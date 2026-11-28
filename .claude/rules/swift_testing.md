@@ -39,14 +39,30 @@ that uses `URL`, `Date`, `JSONEncoder`, or Foundation string APIs (`replacingOcc
 `.capitalized`, …) must `import Foundation` itself, or it fails with `cannot find 'URL' in
 scope` / `property '…' is not available due to missing import of defining module 'Foundation'`.
 
-## Serialize suites that share global state
+## Give a suite that starts a quiz the `.testWorld` trait
 
-Swift Testing runs suites and tests in parallel by default. Suites that mutate the global
-`Current` (`DeeplinkTests`, `QuizTests`) or other shared static state (`SettingsTests`) are
-marked `@Suite(.serialized)` so they don't race. There is no `setUp`; do per-test setup at
-the top of each `@Test`. Note a parameterless `init()` used only for reset trips SwiftLint's
-`unneeded_synthesized_initializer` on a struct with no stored properties, so use an explicit
-helper (e.g. `resetCurrent()`) called from each test instead.
+Swift Testing runs suites and tests in parallel by default, and a quiz reads and writes the
+global `Current`: the practice record, the quiz level, the pronoun gender, and the analytics
+double. Any suite that starts a `Quiz` or sets the level or gender takes `.testWorld`
+(`TestWorld.swift`), as in `@Suite(.serialized, .testWorld)`. Each test, and each case of a
+parameterized test, then gets an empty `PracticeStore`, its own `AnalyticsSpy`, and the default
+level and gender, and `Current` gets back what it held afterward. The trait is recursive, so
+the suites nested in `QuizTests` and `DeeplinkTests` inherit it. Tests that hold it take turns
+across suites. Do not swap `Current.practice` back by hand. A test that needs a seeded store,
+such as one with mastered items or a Paris calendar, installs it, and the trait puts the old one
+back. `TestWorld.scope { @MainActor in … }` runs a block as the trait runs a test, which is how
+`TestWorldTests` checks the trait itself.
+
+The answering helpers are in `TestUtils.swift`, written once: `QuizQuestion.rightAnswer` (the
+first spelling, in the question's own gender) and `Quiz.answerRightly(count:)`,
+`finishRightly()`, `miss()`, `finishWrongly()`, and `skipChoice(rightly:)`. Use them rather than
+writing a suite's own `correctAnswer(for:)`.
+
+Other shared static state (`SettingsTests`, the game suites) still relies on
+`@Suite(.serialized)`. There is no `setUp`; do per-test setup at the top of each `@Test`. Note a
+parameterless `init()` used only for reset trips SwiftLint's `unneeded_synthesized_initializer`
+on a struct with no stored properties, so use an explicit helper (e.g. `resetCurrent()`) called
+from each test instead.
 
 ## Parameterized tests
 

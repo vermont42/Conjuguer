@@ -10,47 +10,13 @@ import Foundation
 import Testing
 
 @MainActor
-@Suite(.serialized)
+@Suite(.serialized, .testWorld)
 struct QuizSessionTests {
   private func makeQuiz(level: QuizLevel = .elementary, seed: UInt64 = 1, now: @escaping () -> Date = { Date.now }) -> Quiz {
     Current.settings.quizLevel = level
     let quiz = Quiz(gameCenter: GameCenterSpy(), seed: seed, now: now)
     quiz.start()
     return quiz
-  }
-
-  private func correctAnswer(for question: QuizQuestion) -> String {
-    let conjugated = Conjugator.conjugatedString(
-      infinitif: question.verb.infinitif,
-      tense: question.tense,
-      extraLetters: question.verb.extraLetters
-    ) ?? ""
-    return conjugated.components(separatedBy: Tense.alternateConjugationSeparator).first ?? conjugated
-  }
-
-  private func answerRightly(_ quiz: Quiz, count: Int) {
-    for _ in 0 ..< count {
-      guard let question = quiz.currentQuestion, quiz.quizState == .inProgress else {
-        return
-      }
-      if question.choice != nil {
-        quiz.skipChoice()
-        continue
-      }
-      quiz.process(proposedAnswer: correctAnswer(for: question))
-    }
-  }
-
-  private func finishRightly(_ quiz: Quiz) {
-    while quiz.quizState == .inProgress {
-      answerRightly(quiz, count: 1)
-    }
-  }
-
-  private func miss(_ quiz: Quiz) {
-    quiz.skipChoice(rightly: false)
-    quiz.process(proposedAnswer: "x")
-    quiz.continueAfterCorrection()
   }
 
   private func withSpy(_ body: (AnalyticsSpy) throws -> Void) rethrows {
@@ -87,7 +53,7 @@ struct QuizSessionTests {
     #expect(reask.tense == missed.tense)
     quiz.continueAfterCorrection()
 
-    answerRightly(quiz, count: Quiz.reaskGap)
+    quiz.answerRightly(count: Quiz.reaskGap)
     #expect(quiz.currentQuestion?.isReask == true)
     quiz.process(proposedAnswer: "x")
     #expect(quiz.correction?.willBeReasked == false)
@@ -97,8 +63,8 @@ struct QuizSessionTests {
 
   @Test func aRightReaskEarnsHalfPointsAndCountsApart() {
     let quiz = makeQuiz()
-    miss(quiz)
-    finishRightly(quiz)
+    quiz.miss()
+    quiz.finishRightly()
 
     #expect(quiz.score == 9 * 10 + 5)
     #expect(quiz.correctCount == 9)
@@ -111,7 +77,7 @@ struct QuizSessionTests {
 
   @Test func tenMoreContinuesTheSessionAndOnlyTheFirstRoundRanks() {
     let quiz = makeQuiz()
-    finishRightly(quiz)
+    quiz.finishRightly()
     #expect(quiz.shouldShowResults)
     #expect(quiz.canContinue)
     #expect(Current.settings.bestScore(at: .elementary) == 100)
@@ -125,7 +91,7 @@ struct QuizSessionTests {
     #expect(quiz.score == 100)
     #expect(quiz.lastRoundResult == nil, "A new round shows no mark from the last.")
 
-    finishRightly(quiz)
+    quiz.finishRightly()
     #expect(quiz.score == 200)
     #expect(quiz.firstRoundScore == 100)
     #expect(quiz.sessionQuestionCount == 2 * Quiz.questionCount)
@@ -135,7 +101,7 @@ struct QuizSessionTests {
   @Test func tenMoreKeepsTheClock() {
     let quiz = makeQuiz()
     quiz.clockTicked()
-    finishRightly(quiz)
+    quiz.finishRightly()
     quiz.continueSession()
     quiz.clockTicked()
     #expect(quiz.elapsedTime == 2)
@@ -145,7 +111,7 @@ struct QuizSessionTests {
   @Test func tenMoreDrawsVerbsNotYetAsked() {
     let quiz = makeQuiz(level: .advanced, seed: 3)
     let first = Set(quiz.questions.filter { !QuizDraw.isCore($0.verb) }.map(\.verb.id))
-    finishRightly(quiz)
+    quiz.finishRightly()
     quiz.continueSession()
     let second = Set(quiz.questions.suffix(Quiz.questionCount).filter { !QuizDraw.isCore($0.verb) }.map(\.verb.id))
     #expect(first.isDisjoint(with: second))
@@ -171,7 +137,7 @@ struct QuizSessionTests {
     Current.settings.quizLevel = .elementary
     let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 1)
     quiz.start(scope: .verbPage(parler))
-    finishRightly(quiz)
+    quiz.finishRightly()
     #expect(quiz.shouldShowResults)
     #expect(!quiz.canContinue)
   }
@@ -179,10 +145,10 @@ struct QuizSessionTests {
   @Test func eachRoundsCompletionSendsItsQuestionCountAndNoScore() {
     withSpy { spy in
       let quiz = makeQuiz()
-      miss(quiz)
-      finishRightly(quiz)
+      quiz.miss()
+      quiz.finishRightly()
       quiz.continueSession()
-      finishRightly(quiz)
+      quiz.finishRightly()
 
       #expect(spy.signalNames == [.quizStart, .quizCompletion, .quizCompletion])
       let completions = spy.signalParameters.dropFirst()
@@ -196,8 +162,8 @@ struct QuizSessionTests {
     var clock = Date(timeIntervalSince1970: 1_000)
     withSpy { spy in
       let quiz = makeQuiz(now: { clock })
-      miss(quiz)
-      answerRightly(quiz, count: Quiz.reaskGap)
+      quiz.miss()
+      quiz.answerRightly(count: Quiz.reaskGap)
       #expect(quiz.currentQuestion?.isReask == true)
       clock += 20
       quiz.quit()
@@ -234,12 +200,12 @@ struct QuizSessionTests {
     #expect(entries.count == 1)
     #expect(entries.values.first == QuizAbandonment.Entry(level: "intermediate", source: "tab", lastQuestionIndex: 0))
 
-    miss(quiz)
-    answerRightly(quiz, count: Quiz.reaskGap)
+    quiz.miss()
+    quiz.answerRightly(count: Quiz.reaskGap)
     entries = QuizAbandonment.entries(getterSetter: getterSetter)
     #expect(entries.values.first?.lastQuestionIndex == 3, "The re-ask on screen is not counted.")
 
-    finishRightly(quiz)
+    quiz.finishRightly()
     #expect(QuizAbandonment.entries(getterSetter: getterSetter).isEmpty)
 
     quiz.continueSession()

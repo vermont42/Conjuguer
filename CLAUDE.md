@@ -215,7 +215,8 @@ delete it. When a comment is borderline, lean toward deletion.
 The unit tests use **Swift Testing** and live in `ConjuguerTests/`, a synced folder. Their
 conventions and gotchas (the shared `T.testConjugation` helper, the generated
 `VerbModelTests.swift` that must be regenerated rather than hand-edited, `@MainActor` suites,
-explicit `import Foundation`, serialized suites) are in `.claude/rules/swift_testing.md`,
+explicit `import Foundation`, the `.testWorld` trait that every suite starting a quiz takes,
+the shared answering helpers, serialized suites) are in `.claude/rules/swift_testing.md`,
 which loads when you work under `ConjuguerTests/`.
 
 ## Architecture Overview

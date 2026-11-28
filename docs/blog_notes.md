@@ -7519,3 +7519,41 @@ line to go from every tense. The second names had been added on 2026-11-22 so th
 could match the French names to a textbook's. They are gone from the verb page's headings, and
 the `VerbView.secondName` string with them. `Tense.secondName` stays, because the custom quiz's
 tense picker still shows it beside each French name.
+
+## A Test World That Cleans Up After Itself (2026-11-28)
+
+Phase 1 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md) repaired the tests before any
+later phase adds to them. The review had found that one test, the quit test in
+`QuizSessionTests`, misses a question on a clock set to 1970. That miss went into the practice
+record that every suite shares, so it was overdue from 1970-01-02, and every default quiz started
+afterward mixed it in. The strongest seeded suites build their rounds once and cache them. Had
+they built them after the quit test, every one of 120 rounds would have carried the same due
+question. Running the two in that order showed it: Beginner rounds drew six irregular questions
+where the test expects five. The suite had been green only because the scheduler happened to
+build those rounds first.
+
+The fix is a Swift Testing scoping trait, `.testWorld`. Each test of a suite that starts a quiz
+gets an empty record, its own analytics spy, and the default level and pronoun gender, and the
+world gets back what it held when the test ends. The first version of the trait did only that,
+and writing its test turned up a second problem. A scoping trait awaits its test, and the await
+lets another suite's trait run in between. Two suites in parallel could each install a store and
+then run on the other's, and the restore would hand one test's dirty store back to the world.
+The trait therefore holds a turnstile that admits one scoped test at a time. A test that starts
+four scopes at once records four issues without it. The turnstile should cost little, since
+these synchronous tests already ran one at a time on the main actor, and the full run took about
+two minutes.
+
+Two smaller things came along. Fifteen suites had each written their own `correctAnswer(for:)`.
+Most conjugated in the learner's setting rather than the question's own gender, which is what
+grading expects for a sentence or an impersonal verb. They are now one `QuizQuestion.rightAnswer`
+and a handful of `Quiz` helpers in `TestUtils.swift`. And the quiz's DEBUG fixtures were read
+straight from `UserDefaults.standard`, which the test host shares with the simulator. A
+`defaults write` left behind by a check would have swapped a fixture into the suite's draws, as
+Konjugieren's journal records once happening there. The read now goes through
+`Current.getterSetter`, which is the same standard defaults in the app and a fake under tests.
+
+One false alarm is worth recording. A probe meant to show the order no longer matters failed on
+définir, which appears in 70 of 845 non-core Beginner questions. It was not the leak, since it
+failed with the quit test removed too. The dominance test excludes Beginner on purpose, for the
+reason the review's F18 gives: the band holds only a few regular -ir verbs. That is Phase 6's to
+weigh. The suite now runs 1,082 tests in 102 suites, all passing.

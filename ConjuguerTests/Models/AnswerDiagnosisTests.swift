@@ -10,7 +10,7 @@ import Foundation
 import Testing
 
 @MainActor
-@Suite(.serialized)
+@Suite(.serialized, .testWorld)
 struct AnswerDiagnosisTests {
   private func diagnosis(_ key: String, _ tense: Tense, _ answer: String, gender: PronounGender = .feminine) throws -> AnswerDiagnosis? {
     let verb = try #require(Verb.verbs[key])
@@ -116,11 +116,6 @@ struct AnswerDiagnosisTests {
     return quiz
   }
 
-  private func correctAnswer(for question: QuizQuestion) -> String {
-    let conjugated = Conjugator.conjugatedString(infinitif: question.verb.infinitif, tense: question.tense, extraLetters: question.verb.extraLetters) ?? ""
-    return (conjugated.components(separatedBy: Tense.alternateConjugationSeparator).first ?? conjugated).lowercased()
-  }
-
   private func diagnosis(of answer: String, for question: QuizQuestion) -> AnswerDiagnosis? {
     let correctAnswers = Conjugator.conjugatedString(infinitif: question.verb.infinitif, tense: question.tense, extraLetters: question.verb.extraLetters) ?? ""
     return AnswerDiagnosis.diagnose(proposedAnswer: answer, correctAnswers: correctAnswers, verb: question.verb, tense: question.tense, pronounGender: Current.settings.pronounGender)
@@ -159,7 +154,7 @@ struct AnswerDiagnosisTests {
     let quiz = startedQuiz()
     let question = try #require(quiz.currentQuestion)
     quiz.process(proposedAnswer: try diagnosableAnswer(for: question))
-    quiz.process(proposedAnswer: correctAnswer(for: question))
+    quiz.process(proposedAnswer: question.rightAnswer)
 
     #expect(quiz.score == ConjugationResult.secondAttemptMatch.score)
     #expect(quiz.secondAttemptCount == 1)
@@ -201,7 +196,7 @@ struct AnswerDiagnosisTests {
     let quiz = startedQuiz()
     let question = try #require(quiz.currentQuestion)
     quiz.process(proposedAnswer: try diagnosableAnswer(for: question))
-    quiz.process(proposedAnswer: correctAnswer(for: question) + "q")
+    quiz.process(proposedAnswer: question.rightAnswer + "q")
 
     #expect(quiz.correction != nil)
     #expect(quiz.quizResults.last?.conjugationResult == .noMatch)
@@ -210,15 +205,15 @@ struct AnswerDiagnosisTests {
 
   @Test func aSlipSaysAlmost() throws {
     let quiz = startedQuiz()
-    let question = try #require(quiz.questions.first { $0.choice == nil && correctAnswer(for: $0).filter(\.isLetter).count >= AnswerSlip.minimumLetterCount })
-    while quiz.currentQuestion.map({ correctAnswer(for: $0) }) != correctAnswer(for: question) {
+    let question = try #require(quiz.questions.first { $0.choice == nil && $0.rightAnswer.filter(\.isLetter).count >= AnswerSlip.minimumLetterCount })
+    while quiz.currentQuestion?.rightAnswer != question.rightAnswer {
       if quiz.currentQuestion?.choice != nil {
         quiz.skipChoice()
         continue
       }
-      quiz.process(proposedAnswer: correctAnswer(for: try #require(quiz.currentQuestion)))
+      quiz.process(proposedAnswer: try #require(quiz.currentQuestion).rightAnswer)
     }
-    quiz.process(proposedAnswer: correctAnswer(for: question) + "q")
+    quiz.process(proposedAnswer: question.rightAnswer + "q")
 
     #expect(quiz.isAwaitingSecondAttempt)
     #expect(quiz.firstAttemptDiagnosis == nil)

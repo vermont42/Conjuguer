@@ -9,7 +9,7 @@
 import Foundation
 import Testing
 
-// Nested in QuizTests so that its .serialized trait keeps these from racing it over Current.
+// Nested in QuizTests, whose .testWorld trait gives each test here a world of its own.
 extension QuizTests {
   @MainActor
   @Suite("Personal bests and achievements")
@@ -21,23 +21,13 @@ extension QuizTests {
       return quiz
     }
 
-    private func correctAnswer(for question: QuizQuestion) -> String {
-      let conjugated = Conjugator.conjugatedString(
-        infinitif: question.verb.infinitif,
-        tense: question.tense,
-        extraLetters: question.verb.extraLetters,
-        pronounGender: question.pronounGender
-      ) ?? ""
-      return conjugated.components(separatedBy: Tense.alternateConjugationSeparator).first ?? conjugated
-    }
-
     private func finish(_ quiz: Quiz, rightly: Bool = true) {
       while let question = quiz.currentQuestion, quiz.quizState == .inProgress {
         if question.choice != nil {
           quiz.skipChoice(rightly: rightly)
           continue
         }
-        quiz.process(proposedAnswer: rightly ? correctAnswer(for: question) : "x")
+        quiz.process(proposedAnswer: rightly ? question.rightAnswer : "x")
         if quiz.isHeld {
           quiz.continueAfterCorrection()
         }
@@ -52,15 +42,8 @@ extension QuizTests {
       Current.practice = PracticeStore(getterSetter: getterSetter)
     }
 
-    private func restorePractice() {
-      Current.practice = PracticeStore(getterSetter: GetterSetterFake())
-    }
-
     @Test func theResultsReportEveryAchievement() throws {
       try practice(mastering: Mastery.patterns(at: .beginner))
-      defer {
-        restorePractice()
-      }
       let gameCenter = GameCenterSpy(isAuthenticated: true)
       let quiz = startedQuiz(gameCenter, level: .beginner)
       finish(quiz)

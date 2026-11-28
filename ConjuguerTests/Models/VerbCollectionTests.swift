@@ -10,7 +10,7 @@ import Foundation
 import Testing
 
 @MainActor
-@Suite(.serialized)
+@Suite(.serialized, .testWorld)
 struct VerbCollectionTests {
   private func infinitives(_ collection: VerbCollection) -> Set<String> {
     Set(collection.verbs.map(\.infinitif))

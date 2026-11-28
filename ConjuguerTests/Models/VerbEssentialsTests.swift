@@ -170,32 +170,11 @@ struct VerbEssentialsTests {
   }
 }
 
-// Nested in QuizTests so that its .serialized trait keeps these from racing it over Current.
+// Nested in QuizTests, whose .testWorld trait gives each test here a world of its own.
 extension QuizTests {
   @MainActor
   @Suite("Verb Essentials sessions")
   struct VerbEssentialsSessionTests {
-    private func freshPractice() -> PracticeStore {
-      let practice = PracticeStore(getterSetter: GetterSetterFake())
-      Current.practice = practice
-      return practice
-    }
-
-    private func restorePractice() {
-      Current.practice = PracticeStore(getterSetter: GetterSetterFake())
-    }
-
-    private func correctAnswer(for question: QuizQuestion) -> String {
-      let conjugated = Conjugator.conjugatedString(infinitif: question.verb.infinitif, tense: question.tense, extraLetters: question.verb.extraLetters) ?? ""
-      return conjugated.components(separatedBy: Tense.alternateConjugationSeparator).first ?? conjugated
-    }
-
-    private func answerRightly(_ quiz: Quiz) {
-      if let question = quiz.currentQuestion {
-        quiz.process(proposedAnswer: correctAnswer(for: question))
-      }
-    }
-
     private func makeQuiz(seed: UInt64 = 3) -> Quiz {
       Current.settings.quizLevel = .beginner
       let quiz = Quiz(gameCenter: GameCenterSpy(), seed: seed)
@@ -221,18 +200,15 @@ extension QuizTests {
     }
 
     @Test func eachBlankIsGradedAndRecordedAlone() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let quiz = makeQuiz()
       let verb = try #require(quiz.currentQuestion?.verb)
 
-      answerRightly(quiz)
+      quiz.answerRightly()
       #expect(!quiz.isFirstQuestionOfStep)
       quiz.process(proposedAnswer: "x")
       quiz.continueAfterCorrection()
-      answerRightly(quiz)
+      quiz.answerRightly()
       quiz.quit()
 
       let entries = PracticeItem.Stem.shown.map { practice.record.entry(for: .keyConjugation(verb: verb.dictionaryKey, stem: $0))?.lastAnswerWasRight }
@@ -246,7 +222,7 @@ extension QuizTests {
       defer {
         quiz.quit()
       }
-      answerRightly(quiz)
+      quiz.answerRightly()
 
       let rows = try #require(quiz.essentialsRows)
       #expect(rows.map(\.question.tense) == Verb.keyTenses)
@@ -271,7 +247,7 @@ extension QuizTests {
       #expect(quiz.correction?.willBeReasked == true)
       quiz.continueAfterCorrection()
       for _ in 0 ..< 5 {
-        answerRightly(quiz)
+        quiz.answerRightly()
       }
 
       let question = try #require(quiz.currentQuestion)
@@ -292,23 +268,20 @@ extension QuizTests {
       defer {
         quiz.quit()
       }
-      answerRightly(quiz)
-      answerRightly(quiz)
+      quiz.answerRightly()
+      quiz.answerRightly()
 
       quiz.process(proposedAnswer: "faira")
       #expect(quiz.isAwaitingSecondAttempt)
       #expect(quiz.firstAttemptDiagnosis != nil)
-      answerRightly(quiz)
+      quiz.answerRightly()
 
       #expect(quiz.score == 25)
       #expect(quiz.quizResults.last?.conjugationResult == .secondAttemptMatch)
     }
 
     @Test func fiveMoreAsksNewVerbsAndNothingRanksOrIsSent() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let original = Current.analytics
       let spy = AnalyticsSpy()
       Current.analytics = spy
@@ -323,7 +296,7 @@ extension QuizTests {
       let firstVerbs = Set(quiz.questions.map(\.verb.id))
 
       while quiz.quizState == .inProgress {
-        answerRightly(quiz)
+        quiz.answerRightly()
       }
 
       #expect(quiz.score == 150)

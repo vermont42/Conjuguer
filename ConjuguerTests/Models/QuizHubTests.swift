@@ -110,33 +110,16 @@ struct QuizHubTests {
   }
 }
 
-// Nested in QuizTests so that its .serialized trait keeps these from racing it over Current.
+// Nested in QuizTests, whose .testWorld trait gives each test here a world of its own.
 extension QuizTests {
   @MainActor
   @Suite("The last result, kept by quizzes")
   struct LastResultTests {
-    /// A fresh store for the test, since the unit-test world's is shared. Each test puts back an
-    /// empty one with `defer`.
-    private func freshPractice() -> PracticeStore {
-      let practice = PracticeStore(getterSetter: GetterSetterFake())
-      Current.practice = practice
-      return practice
-    }
-
-    private func restorePractice() {
-      Current.practice = PracticeStore(getterSetter: GetterSetterFake())
-    }
-
     private func started(_ scope: QuizScope = .allVerbs, level: QuizLevel = .intermediate, now: Date = .now) -> Quiz {
       Current.settings.quizLevel = level
       let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 11) { now }
       quiz.start(scope: scope)
       return quiz
-    }
-
-    private func correctAnswer(for question: QuizQuestion) -> String {
-      let conjugated = Conjugator.conjugatedString(infinitif: question.verb.infinitif, tense: question.tense, extraLetters: question.verb.extraLetters) ?? ""
-      return conjugated.components(separatedBy: Tense.alternateConjugationSeparator).first ?? conjugated
     }
 
     /// Answers the first question wrongly and the rest rightly, re-ask included.
@@ -148,7 +131,7 @@ extension QuizTests {
           quiz.skipChoice()
           continue
         }
-        quiz.process(proposedAnswer: isFirst ? "definitelywrong" : correctAnswer(for: question))
+        quiz.process(proposedAnswer: isFirst ? "definitelywrong" : question.rightAnswer)
         isFirst = false
         if quiz.correction != nil {
           quiz.continueAfterCorrection()
@@ -157,10 +140,7 @@ extension QuizTests {
     }
 
     @Test func aFinishedQuizKeepsItsResult() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let now = Date(timeIntervalSinceReferenceDate: 816_303_588)
       let quiz = started(now: now)
       try finishMissingFirst(quiz)
@@ -176,10 +156,7 @@ extension QuizTests {
     }
 
     @Test func tenMoreReplacesItWithTheSessionSoFar() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let quiz = started()
       try finishMissingFirst(quiz)
       quiz.continueSession()
@@ -192,23 +169,17 @@ extension QuizTests {
     }
 
     @Test func aQuitQuizKeepsNothing() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let quiz = started()
       let question = try #require(quiz.currentQuestion)
-      quiz.process(proposedAnswer: correctAnswer(for: question))
+      quiz.process(proposedAnswer: question.rightAnswer)
       quiz.quit()
 
       #expect(practice.lastResult == nil)
     }
 
     @Test func aRecordSessionKeepsNoLevel() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let venir = try #require(Verb.verbs["venir"])
       practice.recordAnswer(verb: venir, tense: .futurSimple(.thirdSingular), isCorrect: false)
       let quiz = started(.recordSession(.mistakes))
@@ -230,10 +201,7 @@ extension QuizTests {
     }
 
     @Test func aRecordSessionsLiveActivityNamesTheSession() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let liveActivities = try #require(Current.liveActivities as? LiveActivitiesSpy)
       let venir = try #require(Verb.verbs["venir"])
       practice.recordAnswer(verb: venir, tense: .futurSimple(.thirdSingular), isCorrect: false)
@@ -248,10 +216,7 @@ extension QuizTests {
     }
 
     @Test func aVerbPageQuizNamesItsVerb() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let venir = try #require(Verb.verbs["venir"])
       let quiz = started(.verbPage(venir))
       try finishMissingFirst(quiz)
@@ -263,10 +228,7 @@ extension QuizTests {
     }
 
     @Test func aCollectionsQuizNamesItsCollection() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let quiz = started(.collection(.être))
       try finishMissingFirst(quiz)
 

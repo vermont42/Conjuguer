@@ -148,21 +148,11 @@ struct DailyChallengeTests {
   }
 }
 
-// Nested in QuizTests so that its .serialized trait keeps these from racing it over Current.
+// Nested in QuizTests, whose .testWorld trait gives each test here a world of its own.
 extension QuizTests {
   @MainActor
   @Suite("A daily challenge in a quiz")
   struct ChallengeQuizTests {
-    private func freshPractice() -> PracticeStore {
-      let practice = PracticeStore(getterSetter: GetterSetterFake())
-      Current.practice = practice
-      return practice
-    }
-
-    private func restore() {
-      Current.practice = PracticeStore(getterSetter: GetterSetterFake())
-    }
-
     private func correctAnswer(_ quiz: Quiz) throws -> String {
       let question = try #require(quiz.currentQuestion)
       let conjugated = try #require(Conjugator.conjugatedString(
@@ -179,10 +169,7 @@ extension QuizTests {
     }
 
     @Test func everyQuizAsksTheSameFiveWhateverTheSeedTheLevelAndTheRecord() throws {
-      let practice = freshPractice()
-      defer {
-        restore()
-      }
+      let practice = Current.practice
       let parler = try #require(Verb.verbs["parler"])
       practice.recordAnswer(verb: parler, tense: .imparfait(.firstPlural), isCorrect: false, at: day(-3))
       let expected = cells(DailyChallenge.questions(for: key()))
@@ -197,10 +184,7 @@ extension QuizTests {
     }
 
     @Test func aFinishedChallengeIsKeptOnceAndNeverRanked() throws {
-      let practice = freshPractice()
-      defer {
-        restore()
-      }
+      let practice = Current.practice
       Current.settings.quizLevel = .intermediate
       let bestBefore = Current.settings.bestScore(at: .intermediate)
       let gameCenter = GameCenterSpy(isAuthenticated: true)
@@ -233,10 +217,6 @@ extension QuizTests {
     /// A miss is held for its correction but never re-asked, so that the results are the five
     /// questions the shared text reports.
     @Test func aMissIsNotReasked() throws {
-      freshPractice()
-      defer {
-        restore()
-      }
       let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 5, now: { day(0) })
       quiz.start(scope: .challenge(key()))
       quiz.process(proposedAnswer: "x")
@@ -251,10 +231,7 @@ extension QuizTests {
     }
 
     @Test func aQuitChallengeKeepsNothing() {
-      let practice = freshPractice()
-      defer {
-        restore()
-      }
+      let practice = Current.practice
       let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 6, now: { day(0) })
       quiz.start(scope: .challenge(key()))
       quiz.quit()
@@ -281,13 +258,11 @@ extension QuizTests {
 
     /// The signals name the challenge and its length, and sharing names only the level.
     @Test func theSignalsCarryTheSourceAndNeverTheResult() throws {
-      freshPractice()
       let original = Current.analytics
       let spy = AnalyticsSpy()
       Current.analytics = spy
       defer {
         Current.analytics = original
-        restore()
       }
       let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 7, now: { day(0) })
       quiz.start(scope: .challenge(key(), source: .challengeLink))

@@ -10,7 +10,7 @@ import Foundation
 import Testing
 
 @MainActor
-@Suite(.serialized)
+@Suite(.serialized, .testWorld)
 struct QuizDrawTests {
   private static let seeds: ClosedRange<UInt64> = 1 ... 120
   private static var quizzesByLevel: [QuizLevel: [[QuizQuestion]]] = [:]
@@ -20,9 +20,6 @@ struct QuizDrawTests {
       return quizzes
     }
     Current.settings.quizLevel = level
-    defer {
-      Current.settings.quizLevel = .elementary
-    }
     let quizzes = Self.seeds.map { seed in
       let quiz = Quiz(gameCenter: GameCenterSpy(), seed: seed)
       quiz.start()
@@ -166,9 +163,6 @@ struct QuizDrawTests {
 
   @Test func aScopedQuizIgnoresTheBandAndTheShare() throws {
     Current.settings.quizLevel = .beginner
-    defer {
-      Current.settings.quizLevel = .elementary
-    }
     let verbs = try [verb("parler"), verb("redonner")]
     let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 5)
     quiz.start(scope: .myVerbs(verbs))

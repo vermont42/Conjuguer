@@ -9,7 +9,7 @@
 import Foundation
 import Testing
 
-// Nested in QuizTests so that its .serialized trait keeps these from racing it over Current.
+// Nested in QuizTests, whose .testWorld trait gives each test here a world of its own.
 extension QuizTests {
   @MainActor
   @Suite("Leaderboards by level")
@@ -25,25 +25,6 @@ extension QuizTests {
       let quiz = Quiz(gameCenter: gameCenter, seed: 7)
       quiz.start(scope: scope)
       return quiz
-    }
-
-    private func correctAnswer(for question: QuizQuestion) -> String {
-      let conjugated = Conjugator.conjugatedString(
-        infinitif: question.verb.infinitif,
-        tense: question.tense,
-        extraLetters: question.verb.extraLetters
-      ) ?? ""
-      return conjugated.components(separatedBy: Tense.alternateConjugationSeparator).first ?? conjugated
-    }
-
-    private func finishRightly(_ quiz: Quiz) {
-      while let question = quiz.currentQuestion, quiz.quizState == .inProgress {
-        if question.choice != nil {
-          quiz.skipChoice()
-          continue
-        }
-        quiz.process(proposedAnswer: correctAnswer(for: question))
-      }
     }
 
     private func verb(_ infinitif: String) throws -> Verb {
@@ -69,7 +50,7 @@ extension QuizTests {
     func aRankedSessionReportsToItsLevelsLeaderboard(level: QuizLevel) {
       let gameCenter = GameCenterSpy()
       let quiz = startedQuiz(gameCenter, level: level)
-      finishRightly(quiz)
+      quiz.finishRightly()
 
       #expect(gameCenter.reports == [GameCenterSpy.Report(score: 100, level: level)])
       #expect(Current.settings.bestScore(at: level) == 100)
@@ -79,10 +60,9 @@ extension QuizTests {
       let gameCenter = GameCenterSpy()
       let quiz = startedQuiz(gameCenter, level: .beginner)
       Current.settings.quizLevel = .advanced
-      finishRightly(quiz)
+      quiz.finishRightly()
 
       #expect(gameCenter.reports.map(\.level) == [.beginner])
-      Current.settings.quizLevel = .elementary
     }
 
     @Test func theRankedScoreCountsSecondAttemptsButNotReasks() throws {
@@ -97,7 +77,7 @@ extension QuizTests {
           quiz.skipChoice()
           continue
         }
-        let answer = correctAnswer(for: question).lowercased()
+        let answer = question.rightAnswer.lowercased()
         if !slipped, !question.isReask, answer.filter(\.isLetter).count >= AnswerSlip.minimumLetterCount {
           quiz.process(proposedAnswer: answer + "q")
           #expect(quiz.isAwaitingSecondAttempt)
@@ -118,9 +98,9 @@ extension QuizTests {
     @Test func tenMoreReportsNothing() {
       let gameCenter = GameCenterSpy()
       let quiz = startedQuiz(gameCenter)
-      finishRightly(quiz)
+      quiz.finishRightly()
       quiz.continueSession()
-      finishRightly(quiz)
+      quiz.finishRightly()
 
       #expect(gameCenter.reports.count == 1)
     }
@@ -135,7 +115,7 @@ extension QuizTests {
       ] {
         #expect(!scope.isRanked)
         let quiz = startedQuiz(gameCenter, scope: scope)
-        finishRightly(quiz)
+        quiz.finishRightly()
         #expect(quiz.shouldShowResults)
       }
 

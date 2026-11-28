@@ -43,17 +43,13 @@ struct ImpersonalVerbTests {
   }
 }
 
-// Nested in QuizTests so that its .serialized trait keeps these from racing it over Current.
+// Nested in QuizTests, whose .testWorld trait gives each test here a world of its own.
 extension QuizTests {
   @MainActor
   @Suite("Impersonal verbs under the feminine setting")
   struct ImpersonalVerbSettingTests {
     private func withFeminine(_ body: () throws -> Void) rethrows {
-      let original = Current.settings.pronounGender
       Current.settings.pronounGender = .feminine
-      defer {
-        Current.settings.pronounGender = original
-      }
       try body()
     }
 

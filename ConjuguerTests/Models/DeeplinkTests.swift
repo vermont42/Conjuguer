@@ -10,7 +10,7 @@ import Foundation
 import Testing
 
 @MainActor
-@Suite(.serialized)
+@Suite(.serialized, .testWorld)
 struct DeeplinkTests {
   private func url(_ string: String) -> URL {
     guard let url = URL(string: string) else {
@@ -116,10 +116,6 @@ struct DeeplinkTests {
   /// A link with no valid date asks for today's, and one with no known level asks at the
   /// learner's.
   @Test func testChallengeDeeplinkFallsBackOnABadDateOrLevel() {
-    let level = Current.settings.quizLevel
-    defer {
-      Current.settings.quizLevel = level
-    }
     Current.settings.quizLevel = .elementary
     let router = SceneRouter()
     router.handleURL(url("conjuguer://quiz/challenge?date=2026-02-30&level=advanced&source=challengeLink"))

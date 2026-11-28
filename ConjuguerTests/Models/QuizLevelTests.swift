@@ -10,13 +10,10 @@ import Foundation
 import Testing
 
 @MainActor
-@Suite(.serialized)
+@Suite(.serialized, .testWorld)
 struct QuizLevelTests {
   private func defaultQuizzes(level: QuizLevel, seeds: ClosedRange<UInt64>) -> [QuizQuestion] {
     Current.settings.quizLevel = level
-    defer {
-      Current.settings.quizLevel = .elementary
-    }
     return seeds.flatMap { seed in
       let quiz = Quiz(gameCenter: GameCenterSpy(), seed: seed)
       quiz.start()
@@ -96,9 +93,6 @@ struct QuizLevelTests {
 
   @Test func aStartedQuizCarriesTheLevel() {
     Current.settings.quizLevel = .intermediate
-    defer {
-      Current.settings.quizLevel = .elementary
-    }
     let original = Current.analytics
     let spy = AnalyticsSpy()
     Current.analytics = spy

@@ -1109,6 +1109,11 @@ The answers, with the feminine default: `aurons fini`, `sois venue`, `prirent`, 
 partie`, `eut vu`, `ai eu parlé`, and `soyez rentrées`. A fixture's results show the level chosen
 in Settings.
 
+`Quiz.fixtureName` reads the argument through `Current.getterSetter`, which is the app's standard
+defaults in the simulator and on a device, and a `GetterSetterFake` under unit tests. A unit test
+therefore draws a fixture only when it sets one in that fake, never because a session left one in
+the simulator's defaults.
+
 ### The Answer Frame
 
 The question names the verb and the tense. The person sits beside the field, in the frame that

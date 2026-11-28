@@ -238,21 +238,11 @@ struct RecognitionTests {
   }
 }
 
-// Nested in QuizTests so that its .serialized trait keeps these from racing it over Current.
+// Nested in QuizTests, whose .testWorld trait gives each test here a world of its own.
 extension QuizTests {
   @MainActor
   @Suite("Name the Conjugation sessions")
   struct RecognitionSessionTests {
-    private func freshPractice() -> PracticeStore {
-      let practice = PracticeStore(getterSetter: GetterSetterFake())
-      Current.practice = practice
-      return practice
-    }
-
-    private func restorePractice() {
-      Current.practice = PracticeStore(getterSetter: GetterSetterFake())
-    }
-
     private func rightAnswer(_ quiz: Quiz) throws -> RecognitionAnswer {
       let cell = try #require(quiz.currentQuestion?.recognition?.cells.first)
       let verb = try #require(cell.verb)
@@ -285,10 +275,7 @@ extension QuizTests {
     }
 
     @Test func aRightAnswerScoresAndRecordsNothing() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let original = Current.analytics
       let spy = AnalyticsSpy()
       Current.analytics = spy
@@ -344,10 +331,7 @@ extension QuizTests {
     }
 
     @Test func aWrongAnswerHoldsItsCorrectionAndComesBack() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let quiz = makeQuiz()
       defer {
         quiz.quit()

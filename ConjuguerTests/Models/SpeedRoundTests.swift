@@ -226,7 +226,7 @@ extension QuizTests {
   @MainActor
   @Suite("A Speed Round in a quiz")
   struct SpeedRoundQuizTests {
-    /// The unit-test world's store is shared, so each test puts back an empty one.
+    /// Installs a store whose record has mastered `items`.
     @discardableResult
     private func practice(mastering items: [PracticeItem]) throws -> PracticeStore {
       var record = PracticeRecord()
@@ -236,10 +236,6 @@ extension QuizTests {
       let practice = PracticeStore(getterSetter: getterSetter)
       Current.practice = practice
       return practice
-    }
-
-    private func restorePractice() {
-      Current.practice = PracticeStore(getterSetter: GetterSetterFake())
     }
 
     private func started(gameCenter: GameCenter = GameCenterSpy()) -> Quiz {
@@ -268,9 +264,6 @@ extension QuizTests {
 
     @Test func tooFewMasteredStartsNothing() throws {
       try practice(mastering: [])
-      defer {
-        restorePractice()
-      }
       let quiz = started()
 
       #expect(quiz.quizState == .notStarted)
@@ -279,9 +272,6 @@ extension QuizTests {
 
     @Test func aRightAnswerCountsAndAMissMovesOnAtOnce() throws {
       try practice(mastering: try SpeedRoundTests.items())
-      defer {
-        restorePractice()
-      }
       let quiz = started()
       defer {
         quiz.quit()
@@ -310,9 +300,6 @@ extension QuizTests {
     /// A slip, which earns one more try in any other quiz, is a miss in a Speed Round.
     @Test func aSlipIsAMiss() throws {
       try practice(mastering: try SpeedRoundTests.items())
-      defer {
-        restorePractice()
-      }
       let quiz = started()
       defer {
         quiz.quit()
@@ -327,9 +314,6 @@ extension QuizTests {
 
     @Test func theRecordIsUntouched() throws {
       let practice = try practice(mastering: try SpeedRoundTests.items())
-      defer {
-        restorePractice()
-      }
       let before = practice.record
       let quiz = started()
       for index in 0 ..< 8 {
@@ -343,9 +327,6 @@ extension QuizTests {
     @Test func everyQuestionIsAMasteredItem() throws {
       let items = try SpeedRoundTests.items()
       try practice(mastering: items)
-      defer {
-        restorePractice()
-      }
       let quiz = started()
       defer {
         quiz.quit()
@@ -363,9 +344,6 @@ extension QuizTests {
     /// The minute ends the round, drops the question left unanswered, and keeps a new best.
     @Test func sixtySecondsEndTheRoundAndKeepTheBest() throws {
       let practice = try practice(mastering: try SpeedRoundTests.items())
-      defer {
-        restorePractice()
-      }
       let quiz = started()
       for index in 0 ..< 4 {
         quiz.process(proposedAnswer: index == 1 ? "definitelywrong" : try correctAnswer(quiz))
@@ -403,9 +381,6 @@ extension QuizTests {
 
     @Test func aRoundPostsNoScoreAndSendsNoCounts() throws {
       try practice(mastering: try SpeedRoundTests.items())
-      defer {
-        restorePractice()
-      }
       let original = Current.analytics
       let spy = AnalyticsSpy()
       Current.analytics = spy

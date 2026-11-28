@@ -426,7 +426,7 @@ class Quiz {
       return QuizDraw.modelPracticeQuestions(for: session, record: Current.practice.record, asked: questions, using: &generator)
     case .verbEssentials:
       #if DEBUG
-      if UserDefaults.standard.string(forKey: "CONJUGUER_QUIZ_FIXTURE") == "essentials" {
+      if Self.fixtureName == "essentials" {
         return generateVerbEssentialsFixture()
       }
       #endif
@@ -496,7 +496,7 @@ class Quiz {
   /// prompts are the conjugations the learner is asked to produce at the level.
   private func recognitionQuestions() -> [QuizQuestion] {
     #if DEBUG
-    if UserDefaults.standard.string(forKey: "CONJUGUER_QUIZ_FIXTURE") == "recognition" {
+    if Self.fixtureName == "recognition" {
       return generateRecognitionFixture()
     }
     #endif
@@ -508,7 +508,7 @@ class Quiz {
 
   private func sentenceQuestions() -> [QuizQuestion] {
     #if DEBUG
-    if UserDefaults.standard.string(forKey: "CONJUGUER_QUIZ_FIXTURE") == "sentences" {
+    if Self.fixtureName == "sentences" {
       return generateSentencesFixture()
     }
     #endif
@@ -522,11 +522,20 @@ class Quiz {
   }
 
   #if DEBUG
+  /// The fixture that `-CONJUGUER_QUIZ_FIXTURE <name>` names at launch. It is read through the
+  /// world's defaults, so that the unit tests, whose defaults are a fake, never draw a fixture
+  /// that a session left in the simulator's.
+  static var fixtureName: String? {
+    Current.getterSetter.get(key: fixtureKey)
+  }
+
+  static let fixtureKey = "CONJUGUER_QUIZ_FIXTURE"
+
   private func fixtureQuestions() -> [QuizQuestion]? {
     // Screenshot driver hook: when launched with `-CONJUGUER_QUIZ_FIXTURE screenshot`,
     // build a deterministic 30-question quiz and export the correct answers so the
     // screenshot driver can type them. See docs/screenshot_playbook.md.
-    switch UserDefaults.standard.string(forKey: "CONJUGUER_QUIZ_FIXTURE") {
+    switch Self.fixtureName {
     case "screenshot":
       let fixture = generateScreenshotFixture()
       exportFixtureAnswers(fixture)

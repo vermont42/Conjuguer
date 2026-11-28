@@ -195,16 +195,6 @@ extension QuizTests {
   @MainActor
   @Suite("Choice questions in the quiz")
   struct ChoiceSessionTests {
-    private func freshPractice() -> PracticeStore {
-      let practice = PracticeStore(getterSetter: GetterSetterFake())
-      Current.practice = practice
-      return practice
-    }
-
-    private func restorePractice() {
-      Current.practice = PracticeStore(getterSetter: GetterSetterFake())
-    }
-
     private func makeQuiz(level: QuizLevel = .elementary, scope: QuizScope = .allVerbs, seed: UInt64 = 3) -> Quiz {
       Current.settings.quizLevel = level
       let quiz = Quiz(gameCenter: GameCenterSpy(), seed: seed)
@@ -212,15 +202,10 @@ extension QuizTests {
       return quiz
     }
 
-    private func correctAnswer(for question: QuizQuestion) -> String {
-      let conjugated = Conjugator.conjugatedString(infinitif: question.verb.infinitif, tense: question.tense, extraLetters: question.verb.extraLetters) ?? ""
-      return conjugated.components(separatedBy: Tense.alternateConjugationSeparator).first ?? conjugated
-    }
-
     /// Answers typed questions rightly until the round's choice.
     private func reachTheChoice(_ quiz: Quiz) throws -> ChoicePrompt {
       while let question = quiz.currentQuestion, question.choice == nil {
-        quiz.process(proposedAnswer: correctAnswer(for: question))
+        quiz.process(proposedAnswer: question.rightAnswer)
       }
       return try #require(quiz.currentQuestion?.choice)
     }
@@ -252,10 +237,7 @@ extension QuizTests {
     }
 
     @Test func aRightChoiceHoldsWithItsReasonAndRecordsNothing() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let quiz = makeQuiz()
       defer {
         quiz.quit()
@@ -265,7 +247,7 @@ extension QuizTests {
       let score = quiz.score
       let entries = practice.record.entries.count
 
-      quiz.process(proposedAnswer: correctAnswer(for: try #require(quiz.currentQuestion)))
+      quiz.process(proposedAnswer: try #require(quiz.currentQuestion).rightAnswer)
       #expect(quiz.currentQuestionIndex == index, "A choice is not answered by typing.")
 
       quiz.submitChoice(choice.rightIndex)
@@ -292,10 +274,6 @@ extension QuizTests {
     }
 
     @Test func aWrongChoiceHoldsAndIsNotAskedAgain() throws {
-      _ = freshPractice()
-      defer {
-        restorePractice()
-      }
       let quiz = makeQuiz(level: .intermediate)
       defer {
         quiz.quit()
@@ -326,7 +304,7 @@ extension QuizTests {
           quiz.submitChoice(choice.rightIndex)
           quiz.continueAfterCorrection()
         } else {
-          quiz.process(proposedAnswer: correctAnswer(for: question))
+          quiz.process(proposedAnswer: question.rightAnswer)
         }
       }
 

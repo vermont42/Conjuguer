@@ -9,32 +9,15 @@
 import Foundation
 import Testing
 
-// Nested in QuizTests so that its .serialized trait keeps these from racing it over Current.
+// Nested in QuizTests, whose .testWorld trait gives each test here a world of its own.
 extension QuizTests {
   @MainActor
   @Suite("Practice record")
   struct PracticeTests {
     private let tenDaysAgo = Date.now.addingTimeInterval(-10 * 86_400)
 
-    /// A fresh record for the test, since the unit-test world's is shared. Each test puts back an
-    /// empty one with `defer`, so that its overdue items reach no other suite's quiz.
-    private func freshPractice() -> PracticeStore {
-      let practice = PracticeStore(getterSetter: GetterSetterFake())
-      Current.practice = practice
-      return practice
-    }
-
-    private func restorePractice() {
-      Current.practice = PracticeStore(getterSetter: GetterSetterFake())
-    }
-
     private func verb(_ key: String) throws -> Verb {
       try #require(Verb.verbs[key])
-    }
-
-    private func correctAnswer(for question: QuizQuestion) -> String {
-      let conjugated = Conjugator.conjugatedString(infinitif: question.verb.infinitif, tense: question.tense, extraLetters: question.verb.extraLetters) ?? ""
-      return conjugated.components(separatedBy: Tense.alternateConjugationSeparator).first ?? conjugated
     }
 
     private func item(of question: QuizQuestion) -> PracticeItem {
@@ -42,15 +25,12 @@ extension QuizTests {
     }
 
     @Test func answersAreRecordedAsGivenAndKeptOnQuit() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       Current.settings.quizLevel = .elementary
       let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 11)
       quiz.start()
       let first = try #require(quiz.currentQuestion)
-      quiz.process(proposedAnswer: correctAnswer(for: first))
+      quiz.process(proposedAnswer: first.rightAnswer)
       let second = try #require(quiz.currentQuestion)
       quiz.process(proposedAnswer: "definitelywrong")
       quiz.continueAfterCorrection()
@@ -63,17 +43,14 @@ extension QuizTests {
     }
 
     @Test func everyScopeWritesToTheRecord() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let parler = try verb("parler")
       for scope in [QuizScope.verbPage(parler), .myVerbs([parler])] {
         let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 3)
         quiz.start(scope: scope)
         let question = try #require(quiz.currentQuestion)
 
-        quiz.process(proposedAnswer: correctAnswer(for: question))
+        quiz.process(proposedAnswer: question.rightAnswer)
 
         #expect(practice.record.entry(for: item(of: question))?.lastAnswerWasRight == true)
         quiz.quit()
@@ -106,10 +83,7 @@ extension QuizTests {
     }
 
     @Test func aDefaultSessionMixesInDueItems() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let venir = try verb("venir")
       practice.recordAnswer(verb: venir, tense: .imparfait(.secondSingular), isCorrect: false, at: tenDaysAgo)
       Current.settings.quizLevel = .elementary
@@ -124,10 +98,7 @@ extension QuizTests {
     }
 
     @Test func aDefaultRoundTakesAtMostThreeDueItems() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let parler = try verb("parler")
       for tense in [Tense.indicatifPrésent(.firstSingular), .indicatifPrésent(.secondSingular), .indicatifPrésent(.firstPlural), .imparfait(.firstSingular), .imparfait(.secondPlural)] {
         practice.recordAnswer(verb: parler, tense: tense, isCorrect: false, at: tenDaysAgo)
@@ -147,10 +118,7 @@ extension QuizTests {
     }
 
     @Test func aScopedQuizMixesInNothing() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let venir = try verb("venir")
       practice.recordAnswer(verb: venir, tense: .imparfait(.secondSingular), isCorrect: false, at: tenDaysAgo)
       let parler = try verb("parler")

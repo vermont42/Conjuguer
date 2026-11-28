@@ -184,26 +184,11 @@ extension QuizVerbSet {
   }
 }
 
-// Nested in QuizTests so that its .serialized trait keeps these from racing it over Current.
+// Nested in QuizTests, whose .testWorld trait gives each test here a world of its own.
 extension QuizTests {
   @MainActor
   @Suite("Custom quiz sessions")
   struct CustomQuizSessionTests {
-    private func correctAnswer(for question: QuizQuestion) -> String {
-      let conjugated = Conjugator.conjugatedString(
-        infinitif: question.verb.infinitif,
-        tense: question.tense,
-        extraLetters: question.verb.extraLetters
-      ) ?? ""
-      return conjugated.components(separatedBy: Tense.alternateConjugationSeparator).first ?? conjugated
-    }
-
-    private func finishRightly(_ quiz: Quiz) {
-      while let question = quiz.currentQuestion, quiz.quizState == .inProgress {
-        quiz.process(proposedAnswer: correctAnswer(for: question))
-      }
-    }
-
     private func withSpy(_ body: (AnalyticsSpy) throws -> Void) rethrows {
       let original = Current.analytics
       let spy = AnalyticsSpy()
@@ -230,7 +215,7 @@ extension QuizTests {
         #expect(start[ParameterKey.customChoice.rawValue] == "tenses")
         #expect(start[ParameterKey.collection.rawValue] == nil)
 
-        finishRightly(quiz)
+        quiz.finishRightly()
         #expect(quiz.shouldShowResults)
         #expect(gameCenter.reports.isEmpty)
         #expect(Current.settings.bestScores == bestScores)
@@ -251,7 +236,7 @@ extension QuizTests {
         #expect(start[ParameterKey.collection.rawValue] == "model")
         #expect(start[ParameterKey.customChoice.rawValue] == "both")
 
-        finishRightly(quiz)
+        quiz.finishRightly()
         #expect(quiz.canContinue)
         quiz.continueSession()
         #expect(quiz.questions.count == Quiz.questionCount * 2)

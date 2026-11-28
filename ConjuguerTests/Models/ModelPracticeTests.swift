@@ -276,46 +276,17 @@ struct ModelPracticeTests {
   }
 }
 
-// Nested in QuizTests so that its .serialized trait keeps these from racing it over Current.
+// Nested in QuizTests, whose .testWorld trait gives each test here a world of its own.
 extension QuizTests {
   @MainActor
   @Suite("Model practice sessions")
   struct ModelPracticeSessionTests {
-    private func freshPractice() -> PracticeStore {
-      let practice = PracticeStore(getterSetter: GetterSetterFake())
-      Current.practice = practice
-      return practice
-    }
-
-    private func restorePractice() {
-      Current.practice = PracticeStore(getterSetter: GetterSetterFake())
-    }
-
-    private func correctAnswer(for question: QuizQuestion) -> String {
-      let conjugated = Conjugator.conjugatedString(infinitif: question.verb.infinitif, tense: question.tense, extraLetters: question.verb.extraLetters) ?? ""
-      return conjugated.components(separatedBy: Tense.alternateConjugationSeparator).first ?? conjugated
-    }
-
-    private func finish(_ quiz: Quiz, rightly: Bool) {
-      while let question = quiz.currentQuestion, quiz.quizState == .inProgress {
-        if rightly {
-          quiz.process(proposedAnswer: correctAnswer(for: question))
-        } else {
-          quiz.process(proposedAnswer: "x")
-          quiz.continueAfterCorrection()
-        }
-      }
-    }
-
     private func practice(_ modelID: String) throws -> ModelPractice {
       try #require(ModelPractice.practice(modelID))
     }
 
     @Test func aModelPracticedAloneBecomesKnownAndJoinsAnotherModelsMix() throws {
-      let store = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let store = Current.practice
       Current.settings.quizLevel = .beginner
       let prendre = try practice("5-2")
       let venir = try practice("6-7")
@@ -323,7 +294,7 @@ extension QuizTests {
 
       let alone = Quiz(gameCenter: GameCenterSpy(), seed: 11)
       alone.start(scope: .modelPractice(ModelPracticeSession(modelID: "6-7", mode: .alone)))
-      finish(alone, rightly: true)
+      alone.finishRightly()
 
       #expect(alone.score == 150)
       #expect(venir.isKnown(in: store.record))
@@ -341,13 +312,10 @@ extension QuizTests {
     }
 
     @Test func aWrongRoundLeavesTheModelUnknown() throws {
-      let store = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let store = Current.practice
       let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 13)
       quiz.start(scope: .modelPractice(ModelPracticeSession(modelID: "1-2B", mode: .alone)))
-      finish(quiz, rightly: false)
+      quiz.finishWrongly()
 
       let manger = try practice("1-2B")
       #expect(quiz.sessionQuestionCount == 7)
@@ -355,14 +323,11 @@ extension QuizTests {
     }
 
     @Test func aSpellingChangeRoundRightMakesTheModelKnown() throws {
-      let store = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let store = Current.practice
       let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 14)
       quiz.start(scope: .modelPractice(ModelPracticeSession(modelID: "1-2B", mode: .alone)))
       #expect(quiz.essentialsRows == nil)
-      finish(quiz, rightly: true)
+      quiz.finishRightly()
 
       let manger = try practice("1-2B")
       #expect(quiz.score == 70)
@@ -370,10 +335,7 @@ extension QuizTests {
     }
 
     @Test func anotherRoundContinuesAndNothingRanksOrNamesTheModel() throws {
-      let store = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let store = Current.practice
       let original = Current.analytics
       let spy = AnalyticsSpy()
       Current.analytics = spy
@@ -386,7 +348,7 @@ extension QuizTests {
       let quiz = Quiz(gameCenter: gameCenter, seed: 15)
       quiz.start(scope: .modelPractice(ModelPracticeSession(modelID: "6-7", mode: .alone)))
       let firstVerbs = Set(quiz.questions.map(\.verb.id))
-      finish(quiz, rightly: true)
+      quiz.finishRightly()
 
       #expect(quiz.canContinue)
       #expect(Current.settings.bestScore(at: .beginner) == bestScore)
@@ -403,11 +365,11 @@ extension QuizTests {
       quiz.continueSession()
       #expect(quiz.questions.count == 30)
       #expect(firstVerbs.isDisjoint(with: Set(quiz.questions[15...].map(\.verb.id))))
-      finish(quiz, rightly: true)
+      quiz.finishRightly()
 
       let mixed = Quiz(gameCenter: gameCenter, seed: 16)
       mixed.start(scope: .modelPractice(ModelPracticeSession(modelID: "5-2", mode: .mixed)))
-      finish(mixed, rightly: true)
+      mixed.finishRightly()
       #expect(spy.signalParameters.last?[ParameterKey.questionCount.rawValue] == nil)
       #expect(spy.signalParameters.last?[ParameterKey.source.rawValue] == AnalyticsSource.modelMixed.rawValue)
       #expect(store.lastResult?.kind == .modelMixed)

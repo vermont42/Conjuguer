@@ -39,7 +39,7 @@ enum SpeedRound {
   /// eight that open the round whatever the record holds.
   static func items(from practice: PracticeStore) -> [PracticeItem] {
     #if DEBUG
-    if UserDefaults.standard.string(forKey: "CONJUGUER_QUIZ_FIXTURE") == "speedRound" {
+    if Quiz.fixtureName == "speedRound" {
       return fixtureItems
     }
     #endif

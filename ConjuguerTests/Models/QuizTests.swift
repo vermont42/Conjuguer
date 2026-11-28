@@ -10,7 +10,7 @@ import Foundation
 import Testing
 
 @MainActor
-@Suite(.serialized)
+@Suite(.serialized, .testWorld)
 struct QuizTests {
   // A seeded quiz is deterministic, so a test can read the built questions, conjugate each
   // itself, and feed the correct answer back.
@@ -21,35 +21,6 @@ struct QuizTests {
     return quiz
   }
 
-  // The exported/scored form is the first of any slash-separated alternates, which
-  // ConjugationResult scores as a total match (mirrors Quiz.exportFixtureAnswers).
-  private func correctAnswer(for question: QuizQuestion) -> String {
-    let conjugated = Conjugator.conjugatedString(
-      infinitif: question.verb.infinitif,
-      tense: question.tense,
-      extraLetters: question.verb.extraLetters
-    ) ?? ""
-    return conjugated.components(separatedBy: Tense.alternateConjugationSeparator).first ?? conjugated
-  }
-
-  private func answerAllCorrectly(_ quiz: Quiz) {
-    while let question = quiz.currentQuestion, quiz.quizState == .inProgress {
-      if question.choice != nil {
-        quiz.skipChoice()
-        continue
-      }
-      quiz.process(proposedAnswer: correctAnswer(for: question))
-    }
-  }
-
-  private func answerAllWrongly(_ quiz: Quiz) {
-    while quiz.quizState == .inProgress {
-      quiz.skipChoice(rightly: false)
-      quiz.process(proposedAnswer: "x")
-      quiz.continueAfterCorrection()
-    }
-  }
-
   @Test func testQuizLifecycle() {
     Current.settings.quizLevel = .elementary
     let quiz = Current.quiz
@@ -58,7 +29,7 @@ struct QuizTests {
     #expect(quiz.quizState == .inProgress)
     #expect(quiz.questions.count == 10)
 
-    answerAllWrongly(quiz)
+    quiz.finishWrongly()
 
     // Every miss is asked again but the round's choice question.
     #expect(quiz.quizResults.count == 19)
@@ -74,7 +45,7 @@ struct QuizTests {
     let quiz = Current.quiz
 
     quiz.start()
-    answerAllWrongly(quiz)
+    quiz.finishWrongly()
 
     #expect(quiz.score == 0)
   }
@@ -84,7 +55,7 @@ struct QuizTests {
   @Test(arguments: QuizLevel.allCases)
   func everyLevelScoresTenARightAnswerAndNothingElse(level: QuizLevel) {
     let quiz = makeDeterministicQuiz(level: level)
-    answerAllCorrectly(quiz)
+    quiz.finishRightly()
 
     #expect(quiz.currentQuestionIndex == 10)
     #expect(quiz.shouldShowResults)
@@ -94,11 +65,11 @@ struct QuizTests {
 
   @Test func testBestScoreWriteBack() {
     let winningQuiz = makeDeterministicQuiz()
-    answerAllCorrectly(winningQuiz)
+    winningQuiz.finishRightly()
     #expect(Current.settings.bestScore(at: .elementary) == 100)
 
     let losingQuiz = makeDeterministicQuiz()
-    answerAllWrongly(losingQuiz)
+    losingQuiz.finishWrongly()
     #expect(losingQuiz.score == 0)
     #expect(Current.settings.bestScore(at: .elementary) == 100, "A lower score must not overwrite the stored best.")
   }
@@ -135,12 +106,12 @@ struct QuizTests {
   @Test func recordsTheAppsSpellingOfAVariant() throws {
     let quiz = makeDeterministicQuiz()
     let question = try #require(quiz.questions.first)
-    let conjugation = correctAnswer(for: question).lowercased()
+    let conjugation = question.rightAnswer.lowercased()
     let variant = try #require(StandardVariants.variants(of: conjugation, verb: question.verb, tense: question.tense).first ?? Optional(conjugation))
     quiz.process(proposedAnswer: variant)
     let result = try #require(quiz.quizResults.first)
     #expect(result.conjugationResult == .totalMatch)
-    #expect(result.shownSpelling == (variant == conjugation ? nil : correctAnswer(for: question)))
+    #expect(result.shownSpelling == (variant == conjugation ? nil : question.rightAnswer))
     quiz.quit()
   }
 
@@ -154,7 +125,7 @@ struct QuizTests {
     #expect(quiz.currentQuestionIndex == 0)
     #expect(quiz.quizResults.count == 1)
 
-    quiz.process(proposedAnswer: correctAnswer(for: first))
+    quiz.process(proposedAnswer: first.rightAnswer)
     #expect(quiz.quizResults.count == 1, "An answer typed while a correction is held is not graded.")
 
     quiz.continueAfterCorrection()
@@ -166,7 +137,7 @@ struct QuizTests {
   @Test func aRightAnswerAdvancesAtOnce() throws {
     let quiz = makeDeterministicQuiz()
     let first = try #require(quiz.questions.first)
-    quiz.process(proposedAnswer: correctAnswer(for: first))
+    quiz.process(proposedAnswer: first.rightAnswer)
     #expect(quiz.correction == nil)
     #expect(quiz.currentQuestionIndex == 1)
     quiz.quit()
@@ -180,7 +151,7 @@ struct QuizTests {
         quiz.skipChoice()
         continue
       }
-      let answer = correctAnswer(for: question).lowercased()
+      let answer = question.rightAnswer.lowercased()
       if answer.filter(\.isLetter).count >= AnswerSlip.minimumLetterCount {
         return (answer + "q", answer)
       }
@@ -281,7 +252,7 @@ struct QuizTests {
         quiz.skipChoice()
         continue
       }
-      quiz.process(proposedAnswer: correctAnswer(for: question))
+      quiz.process(proposedAnswer: question.rightAnswer)
     }
     quiz.process(proposedAnswer: "x")
     #expect(quiz.correction != nil)
@@ -291,7 +262,7 @@ struct QuizTests {
     quiz.continueAfterCorrection()
     #expect(quiz.currentQuestion?.isReask == true, "A miss on the last question is asked again before the results.")
     #expect(!quiz.shouldShowResults)
-    answerAllCorrectly(quiz)
+    quiz.finishRightly()
     #expect(quiz.shouldShowResults)
     #expect(quiz.quizState == .notStarted)
     #expect(quiz.quizResults.count == 11)

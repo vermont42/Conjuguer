@@ -10,7 +10,7 @@ import Foundation
 import Testing
 
 @MainActor
-@Suite(.serialized)
+@Suite(.serialized, .testWorld)
 struct QuizScopeTests {
   private let seeds: [UInt64] = Array(1 ... 200)
 
@@ -27,15 +27,6 @@ struct QuizScopeTests {
     Set(questions.compactMap { QuizTenseSlot(tense: $0.tense) })
   }
 
-  private func correctAnswer(for question: QuizQuestion) -> String {
-    let conjugated = Conjugator.conjugatedString(
-      infinitif: question.verb.infinitif,
-      tense: question.tense,
-      extraLetters: question.verb.extraLetters
-    ) ?? ""
-    return conjugated.components(separatedBy: Tense.alternateConjugationSeparator).first ?? conjugated
-  }
-
   @Test func theDefaultQuizIsRankedAndAsksTheLearnersLevel() {
     Current.settings.quizLevel = .intermediate
     let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 3)
@@ -46,7 +37,6 @@ struct QuizScopeTests {
     #expect(quiz.questions.count == Quiz.questionCount)
     #expect(slots(quiz.questions).isSubset(of: QuizLevel.intermediate.slots))
     quiz.quit()
-    Current.settings.quizLevel = .elementary
   }
 
   @Test(arguments: QuizLevel.allCases)
@@ -116,16 +106,13 @@ struct QuizScopeTests {
   /// offer it no longer.
   private func rounds(of scope: QuizScope, level: QuizLevel, seed: UInt64) -> [[QuizQuestion]] {
     Current.settings.quizLevel = level
-    defer {
-      Current.settings.quizLevel = .elementary
-    }
     let quiz = Quiz(gameCenter: GameCenterSpy(), seed: seed)
     quiz.start(scope: scope)
     var rounds: [[QuizQuestion]] = []
     var roundStart = 0
     while quiz.quizState == .inProgress, rounds.count < 100 {
       while quiz.quizState == .inProgress, let question = quiz.currentQuestion {
-        quiz.process(proposedAnswer: correctAnswer(for: question))
+        quiz.process(proposedAnswer: question.rightAnswer)
       }
       rounds.append(Array(quiz.questions[roundStart...]))
       roundStart = quiz.questions.count
@@ -324,13 +311,12 @@ struct QuizScopeTests {
     #expect(!quiz.scope.isRanked)
     #expect(quiz.level == .advanced)
     for question in quiz.questions {
-      quiz.process(proposedAnswer: correctAnswer(for: question))
+      quiz.process(proposedAnswer: question.rightAnswer)
     }
     #expect(quiz.shouldShowResults)
     #expect(quiz.score == Quiz.questionCount * 10)
     #expect(Current.settings.bestScores == bestScores)
     #expect(gameCenter.reports.isEmpty)
-    Current.settings.quizLevel = .elementary
   }
 
   // sortir (obtain) conjugates like finir and sortir (exit) like partir, so each entry must be
@@ -341,7 +327,7 @@ struct QuizScopeTests {
     quiz.start(scope: .verbPage(obtain))
     let questionCount = quiz.questions.count
     for question in quiz.questions {
-      quiz.process(proposedAnswer: correctAnswer(for: question))
+      quiz.process(proposedAnswer: question.rightAnswer)
     }
     #expect(quiz.quizResults.count == questionCount)
     #expect(quiz.quizResults.allSatisfy { $0.conjugationResult == .totalMatch })
@@ -366,9 +352,6 @@ struct QuizScopeTests {
       Current.analytics = original
     }
     Current.settings.quizLevel = .intermediate
-    defer {
-      Current.settings.quizLevel = .elementary
-    }
 
     let quiz = Quiz(gameCenter: GameCenterSpy())
     quiz.start(scope: scope)

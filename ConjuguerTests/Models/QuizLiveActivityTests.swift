@@ -13,6 +13,7 @@ import Testing
 // spy's counts before and after its own steps. The steps are synchronous on the main actor, so no
 // other test's quiz can start or end between them.
 @MainActor
+@Suite(.testWorld)
 struct QuizLiveActivityTests {
   private func spy() throws -> LiveActivitiesSpy {
     try #require(Current.liveActivities as? LiveActivitiesSpy)

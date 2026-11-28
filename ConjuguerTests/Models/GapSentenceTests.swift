@@ -224,16 +224,6 @@ extension QuizTests {
   @MainActor
   @Suite("Phrases à trous sessions")
   struct SentenceSessionTests {
-    private func freshPractice() -> PracticeStore {
-      let practice = PracticeStore(getterSetter: GetterSetterFake())
-      Current.practice = practice
-      return practice
-    }
-
-    private func restorePractice() {
-      Current.practice = PracticeStore(getterSetter: GetterSetterFake())
-    }
-
     private func makeQuiz(level: QuizLevel = .beginner, seed: UInt64 = 7, gameCenter: GameCenterSpy = GameCenterSpy()) -> Quiz {
       Current.settings.quizLevel = level
       let quiz = Quiz(gameCenter: gameCenter, seed: seed)
@@ -242,10 +232,6 @@ extension QuizTests {
     }
 
     @Test func aSentencesGenderWinsOverTheSetting() throws {
-      let original = Current.settings.pronounGender
-      defer {
-        Current.settings.pronounGender = original
-      }
       Current.settings.pronounGender = .masculine
       let feminine = try #require(QuizQuestion(sentence: try GapSentenceTests.sentence(#"{"id": "a", "verb": "partir", "tense": "passéComposé", "person": "fs", "gender": "f", "fr": "Je {suis partie} tôt.", "en": "x", "reviewed": true}"#)))
       let unmarked = try #require(QuizQuestion(sentence: try GapSentenceTests.sentence(#"{"id": "b", "verb": "finir", "tense": "passéComposé", "person": "fs", "fr": "J’{ai fini}.", "en": "x", "reviewed": true}"#)))
@@ -275,10 +261,7 @@ extension QuizTests {
     }
 
     @Test func aRightRoundScoresRecordsAndContinuesWithNewSentences() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let original = Current.analytics
       let spy = AnalyticsSpy()
       Current.analytics = spy
@@ -314,10 +297,6 @@ extension QuizTests {
     }
 
     @Test func aWrongAnswerHoldsTheCompletedSentenceAndComesBackInIt() throws {
-      _ = freshPractice()
-      defer {
-        restorePractice()
-      }
       let quiz = makeQuiz()
       defer {
         quiz.quit()

@@ -168,23 +168,11 @@ struct QuizRecordSessionTests {
   }
 }
 
-// Nested in QuizTests so that its .serialized trait keeps these from racing it over Current.
+// Nested in QuizTests, whose .testWorld trait gives each test here a world of its own.
 extension QuizTests {
   @MainActor
   @Suite("Record sessions")
   struct RecordSessionTests {
-    /// A fresh record for the test, since the unit-test world's is shared. Each test puts back an
-    /// empty one with `defer`.
-    private func freshPractice() -> PracticeStore {
-      let practice = PracticeStore(getterSetter: GetterSetterFake())
-      Current.practice = practice
-      return practice
-    }
-
-    private func restorePractice() {
-      Current.practice = PracticeStore(getterSetter: GetterSetterFake())
-    }
-
     private func daysAgo(_ days: Double) -> Date {
       Date.now.addingTimeInterval(-days * 86_400)
     }
@@ -196,15 +184,10 @@ extension QuizTests {
       return quiz
     }
 
-    private func correctAnswer(for question: QuizQuestion) -> String {
-      let conjugated = Conjugator.conjugatedString(infinitif: question.verb.infinitif, tense: question.tense, extraLetters: question.verb.extraLetters) ?? ""
-      return conjugated.components(separatedBy: Tense.alternateConjugationSeparator).first ?? conjugated
-    }
-
     private func finish(_ quiz: Quiz, correctly: Bool) throws {
       while quiz.quizState == .inProgress {
         let question = try #require(quiz.currentQuestion)
-        quiz.process(proposedAnswer: correctly ? correctAnswer(for: question) : "definitelywrong")
+        quiz.process(proposedAnswer: correctly ? question.rightAnswer : "definitelywrong")
         if quiz.correction != nil {
           quiz.continueAfterCorrection()
         }
@@ -226,10 +209,7 @@ extension QuizTests {
     }
 
     @Test func reviewAsksTheMostOverdueTenThenTheRest() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let patterns = try missTwelvePatterns(in: practice)
       #expect(QuizRecordSession.review.askableCount(from: practice) == 12)
 
@@ -248,10 +228,7 @@ extension QuizTests {
     }
 
     @Test func aShortReviewAsksWhatIsDueAndDoesNotContinue() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let venir = try #require(Verb.verbs["venir"])
       practice.recordAnswer(verb: venir, tense: .futurSimple(.firstPlural), isCorrect: false, at: daysAgo(4))
       practice.recordAnswer(verb: venir, tense: .indicatifPrésent(.firstSingular), isCorrect: false, at: daysAgo(3))
@@ -266,10 +243,7 @@ extension QuizTests {
     }
 
     @Test func anEmptyRecordStartsNothing() {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       for session in QuizRecordSession.allCases {
         #expect(session.askableCount(from: practice) == 0)
         let quiz = started(session)
@@ -279,16 +253,13 @@ extension QuizTests {
     }
 
     @Test func aMistakeLeavesOnceAnsweredRight() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let patterns = try missTwelvePatterns(in: practice)
       let quiz = started(.mistakes)
       #expect(items(of: quiz) == Array(patterns.reversed().prefix(10)))
 
       let first = try #require(quiz.currentQuestion)
-      quiz.process(proposedAnswer: correctAnswer(for: first))
+      quiz.process(proposedAnswer: first.rightAnswer)
       quiz.quit()
 
       #expect(practice.missedItems() == Array(patterns.reversed().dropFirst()))
@@ -296,10 +267,7 @@ extension QuizTests {
     }
 
     @Test func aMistakeMissedAgainDoesNotReturnInTenMore() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let patterns = try missTwelvePatterns(in: practice)
       let quiz = started(.mistakes)
 
@@ -314,10 +282,7 @@ extension QuizTests {
     }
 
     @Test func aRecordSessionSendsNoCountsAndPostsNoScore() throws {
-      let practice = freshPractice()
-      defer {
-        restorePractice()
-      }
+      let practice = Current.practice
       let spy = try #require(Current.analytics as? AnalyticsSpy)
       _ = try missTwelvePatterns(in: practice)
       let gameCenter = GameCenterSpy()

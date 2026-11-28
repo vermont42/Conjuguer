@@ -200,17 +200,12 @@ extension QuizTests {
   @MainActor
   @Suite("A daily session in a quiz")
   struct DailySessionQuizTests {
-    /// The unit-test world's store is shared, so each test puts back an empty one.
+    /// A store that keeps its days in Paris, as `day(_:)` counts them.
     @discardableResult
-    private func freshPractice() -> PracticeStore {
+    private func parisPractice() -> PracticeStore {
       let practice = PracticeStore(getterSetter: GetterSetterFake(), calendar: paris)
       Current.practice = practice
       return practice
-    }
-
-    private func restore() {
-      Current.practice = PracticeStore(getterSetter: GetterSetterFake())
-      Current.settings.dailyReminder = .off
     }
 
     private func correctAnswer(_ quiz: Quiz) throws -> String {
@@ -241,10 +236,7 @@ extension QuizTests {
     }
 
     @Test func aSessionAsksTenAtTheLevelDueItemsFirstAndNothingBeyondIt() throws {
-      let practice = freshPractice()
-      defer {
-        restore()
-      }
+      let practice = parisPractice()
       let parler = try #require(Verb.verbs["parler"])
       let venir = try #require(Verb.verbs["venir"])
       let due = [
@@ -271,10 +263,7 @@ extension QuizTests {
     }
 
     @Test func tenDueItemsFillTheSessionMostOverdueFirst() throws {
-      let practice = freshPractice()
-      defer {
-        restore()
-      }
+      let practice = parisPractice()
       let parler = try #require(Verb.verbs["parler"])
       let tenses = PersonNumber.allCases.map(Tense.indicatifPrésent) + PersonNumber.allCases.map(Tense.imparfait)
       for (index, tense) in tenses.enumerated() {
@@ -294,10 +283,7 @@ extension QuizTests {
     }
 
     @Test func finishingExtendsTheStreakAndSendsItsBand() throws {
-      let practice = freshPractice()
-      defer {
-        restore()
-      }
+      let practice = parisPractice()
       let original = Current.analytics
       let spy = AnalyticsSpy()
       Current.analytics = spy
@@ -325,10 +311,7 @@ extension QuizTests {
     }
 
     @Test func aQuitSessionDoesNotCount() throws {
-      let practice = freshPractice()
-      defer {
-        restore()
-      }
+      let practice = parisPractice()
       let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 8, now: { day(0) })
       quiz.start(scope: .daily())
       quiz.process(proposedAnswer: try correctAnswer(quiz))
@@ -341,10 +324,7 @@ extension QuizTests {
     /// Two days, a missed day, then two sessions: the first's results offer the second, which
     /// repairs.
     @Test func aStreakIsRepairedAcrossDays() throws {
-      let practice = freshPractice()
-      defer {
-        restore()
-      }
+      let practice = parisPractice()
       try finishDailySession(at: day(0))
       try finishDailySession(at: day(1))
       #expect(practice.streakStatus(at: day(3)) == .repairable(length: 2, sessionsToday: 0))
@@ -362,9 +342,8 @@ extension QuizTests {
 
     /// On the real clock and calendar, which the plan reads.
     @Test func finishingReschedulesTheReminderWhileItIsOn() throws {
-      Current.practice = PracticeStore(getterSetter: GetterSetterFake())
       defer {
-        restore()
+        Current.settings.dailyReminder = .off
       }
       let reminders = try #require(Current.reminderScheduler as? ReminderSchedulerSpy)
       Current.settings.dailyReminder = .on
@@ -381,10 +360,7 @@ extension QuizTests {
     }
 
     @Test func theReminderNamesItselfAsTheSource() throws {
-      freshPractice()
-      defer {
-        restore()
-      }
+      parisPractice()
       let original = Current.analytics
       let spy = AnalyticsSpy()
       Current.analytics = spy

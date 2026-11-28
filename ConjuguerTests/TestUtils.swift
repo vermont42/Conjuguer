@@ -169,6 +169,20 @@ extension Tense {
   }
 }
 
+extension QuizQuestion {
+  /// The first of the conjugator's spellings of the cell, in the gender the question agrees in,
+  /// which grading takes as a total match.
+  @MainActor var rightAnswer: String {
+    let conjugated = Conjugator.conjugatedString(
+      infinitif: verb.infinitif,
+      tense: tense,
+      extraLetters: verb.extraLetters,
+      pronounGender: pronounGender
+    ) ?? ""
+    return conjugated.components(separatedBy: Tense.alternateConjugationSeparator).first ?? conjugated
+  }
+}
+
 extension Quiz {
   /// Chooses a choice question's right sentence, or its other when `rightly` is false, and
   /// continues past the reason, so that a test that types its answers can go on. Does nothing
@@ -179,5 +193,38 @@ extension Quiz {
     }
     submitChoice(rightly ? choice.rightIndex : 1 - choice.rightIndex)
     continueAfterCorrection()
+  }
+
+  /// Answers the next `count` questions rightly, a choice question with its right sentence.
+  @MainActor func answerRightly(count: Int = 1) {
+    for _ in 0 ..< count {
+      guard quizState == .inProgress, let question = currentQuestion else {
+        return
+      }
+      if question.choice != nil {
+        skipChoice()
+      } else {
+        process(proposedAnswer: question.rightAnswer)
+      }
+    }
+  }
+
+  @MainActor func finishRightly() {
+    while quizState == .inProgress, currentQuestion != nil {
+      answerRightly()
+    }
+  }
+
+  /// Answers the current question wrongly, typed or choice, and continues past the correction.
+  @MainActor func miss() {
+    skipChoice(rightly: false)
+    process(proposedAnswer: "x")
+    continueAfterCorrection()
+  }
+
+  @MainActor func finishWrongly() {
+    while quizState == .inProgress {
+      miss()
+    }
   }
 }

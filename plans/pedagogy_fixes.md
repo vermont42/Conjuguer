@@ -26,7 +26,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 
 | Phase | Status | Date | Commit | Findings | Decisions, all answered 2026-11-27 |
 |---:|---|---|---|---|---|
-| 1 | Not started | | | T1, T7 | None |
+| 1 | Awaiting Josh | 2026-11-28 | | T1, T7, T9 (the fixture default) | None |
 | 2 | Not started | | | L15, L18, F2 (the stripping), F3, F8, F10, C4, G4 | None. Josh reviews one new line |
 | 3 | Not started | | | F4, F7, F9, F11, F12, F13, F2 (the frame) | D8, D9, D10. Josh reviews the new lines and the six verbs |
 | 4 | Not started | | | L1, L2, F6 (the record), F19 | D1, D2, D6 |
@@ -1642,6 +1642,11 @@ restores them afterward, applied to every suite that starts a `Quiz`. It replace
 `freshPractice()` and `restorePractice()` pairs that some suites have and others lack
 ([T7](#t7)).
 
+**Fixed on `main` 2026-11-28, Phase 1,** as suggested, with one addition: the tests that hold the
+trait take turns across suites, through a turnstile in `TestWorld`. The leak reproduced first: the
+quit test left three overdue items, and with them Beginner rounds drew six irregular questions
+where `halfOfEachQuizIsIrregular` expects five (the finding guessed four).
+
 <a id="t2"></a>
 ### T2. Nothing pins what the daily challenge draws (Read, Medium)
 
@@ -1785,6 +1790,13 @@ and Phase 6's note records one copy once passing `extraLetters: nil` and failing
 **Fix.** [T1](#t1)'s trait, the helpers moved to `TestUtils.swift`, and the comments rewritten
 to say what protects.
 
+**Fixed on `main` 2026-11-28, Phase 1.** There were eleven such comments, not six. All eleven
+now name the trait. `correctAnswer(for:)` had fifteen copies, not four. All of them became
+`QuizQuestion.rightAnswer`, which conjugates in the question's own gender, and the identical
+finishing helpers became `Quiz.answerRightly(count:)`, `finishRightly()`, `miss()`, and
+`finishWrongly()`. Helpers that do something else, such as `finishMissingFirst`, stay in their
+suites.
+
 <a id="t8"></a>
 ### T8. What depends on the simulator's language and on today's data (Reviewer, Low)
 
@@ -1848,6 +1860,8 @@ Phase 13 did for its own.
   `UserDefaults.standard`'s `CONJUGUER_QUIZ_FIXTURE` in DEBUG with no guard for unit tests. The
   test host reads the simulator's defaults, so a value left by a session's `defaults write`
   would swap a fixture into the suite's draws. Konjugieren's journal records that happening.
+  **Fixed on `main` 2026-11-28, Phase 1:** `Quiz.fixtureName` reads the key through
+  `Current.getterSetter`, which is a fake under unit tests.
 - **Whether every pattern can be drawn.** No test shows that each of the 901 Advanced patterns
   is reachable by some slot, pool, and band verb, which The Keystone achievement assumes.
 
@@ -2392,6 +2406,49 @@ process.
 **Tell Josh he could try:** nothing on screen. The test count should not fall.
 
 **How it differed:**
+
+- **The trait also makes its tests take turns.** A scoping trait's setup and its test's body are
+  separated by an await, so two suites running in parallel could each install a store and then
+  run on the other's, and the save-and-restore would hand one test's store back to the world.
+  `TestWorld` holds a turnstile (an actor) that admits one scoped test at a time, and a task-local
+  flag lets `TestWorld.scope` nest inside a test without waiting on itself. A test that runs four
+  scopes at once fails without the turnstile (four issues) and passes with it.
+- **The trait sets the defaults as well as restoring them.** Each test starts at Beginner and
+  the feminine gender (`Settings.quizLevelDefault`, `pronounGenderDefault`) with its own
+  `AnalyticsSpy`, rather than at whatever the previous test left. The suites' own `withSpy`
+  helpers still work and were left alone.
+- **Where it applies.** `QuizTests` (and the sixteen suites nested in it), `DeeplinkTests` (and
+  its nested practice-set suite), `QuizSessionTests`, `QuizDrawTests`, `QuizLevelTests`,
+  `QuizScopeTests`, `AnswerDiagnosisTests`, `VerbCollectionTests`, and `QuizLiveActivityTests`.
+  `RoutedSheetTests` and `LearnerVerbsTests` build worlds of their own and start no quiz, so they
+  were left alone. Only `Quiz` writes `Current.practice`, so no unscoped suite reaches the record.
+- **Kept seeded stores.** The Speed Round and achievement suites still install a store with
+  mastered items, and the daily session suite one on Paris's calendar (`parisPractice()`). The
+  trait puts the world's back. `DailySessionQuizTests` keeps one `defer` that turns the reminder
+  off, a setting the trait does not cover.
+- **The regression test is not the quit test's last line.** Under the trait, the quit test still
+  fills the store it is given, so the plan's `#expect(Current.practice.dueItems().isEmpty)` would
+  fail there. `TestWorldTests.aQuitAt1970LeavesTheRecordItFoundEmpty` runs the quit test in a
+  nested scope and checks that the record around it is the same store and still empty.
+- **The order, checked by a probe.** A temporary suite ran the quit test, then
+  `halfOfEachQuizIsIrregular` and `noVerbOutsideTheCoreDominatesALevel` at each level, then
+  `theDefaultQuizDrawsEachTenseAtItsWeight`, each in its own scope and in that order in one
+  process, with the draw caches empty. It passed. It was deleted before the final run. (A first
+  version of the probe also ran the dominance test at Beginner, which that test excludes on
+  purpose. It failed on définir, 70 of 845 questions outside the core, which is [F18](#f18) and
+  not the leak.)
+- **The fixture guard** was done by routing all five reads through `Current.getterSetter` rather
+  than by detecting the test host, so the app's own behavior is unchanged: in the simulator and
+  on a device that is the standard defaults, as before. A test sets the key in the fake to draw
+  a fixture. `TestWorldTests.aFixtureLeftInTheSimulatorsDefaultsIsNeverDrawn` failed against the
+  old read of `UserDefaults.standard` and passes now.
+- **Counts.** 1,082 tests in 102 suites, all passing, on Conjuguer's iPhone simulator. `HEAD`
+  declares four fewer `@Test`s than the tree now does, and the four are `TestWorldTests`. No
+  simulator check was needed, since nothing a learner sees changed.
+- **Docs.** `.claude/rules/swift_testing.md` now describes the trait and the shared helpers in
+  place of "serialize suites that share global state". `CLAUDE.md` points at it,
+  `docs/project_structure.md` lists the two new files, and `docs/feature_architecture.md` says
+  how the fixture is read.
 
 ## Phase 2: A Slip Is a Typing Slip
 
