@@ -15,6 +15,14 @@ struct ConjugationMatch: Hashable {
   /// True when the text is the participe passé agreed (allée, allés, allées) rather than as
   /// its cell shows it (allé). Only the participe passé matches this way.
   let isAgreement: Bool
+
+  /// Which spellings of a cell count as the cell. Search matches the conjugator's own, since the
+  /// verb page shows only those. The quiz's checks of whether an answer is another cell match
+  /// every spelling grading accepts, so that connait, for tu connais, is il's form as connaît is.
+  enum Spelling {
+    case conjugator
+    case graded
+  }
 }
 
 extension Verb {
@@ -25,8 +33,9 @@ extension Verb {
   /// "etait" matches nothing, because a cell is spelled one way, and search folds accents
   /// before it gets here. A cell the verb's defect group lacks never matches, and neither
   /// does the infinitive, which is not a cell. `ConjugationResult.grade` is more lenient: it
-  /// ignores the pronouns typed around an answer and accepts `StandardVariants`.
-  func conjugations(matching text: String) -> [ConjugationMatch] {
+  /// ignores the pronouns typed around an answer and accepts `StandardVariants`, which the
+  /// `.graded` spelling accepts too.
+  func conjugations(matching text: String, spelling: ConjugationMatch.Spelling = .conjugator) -> [ConjugationMatch] {
     let wanted = Self.normalizedConjugation(text)
     guard !wanted.isEmpty else {
       return []
@@ -34,7 +43,7 @@ extension Verb {
     let defectGroup = defectGroupId.flatMap { DefectGroup.defectGroups[$0] }
     var matches: [ConjugationMatch] = []
     for tense in Self.cellsInPageOrder where defectGroup?.isDefectiveForTense(tense) != true {
-      let spellings = spellings(of: tense)
+      let spellings = spellings(of: tense, spelling: spelling)
       if spellings.contains(wanted) {
         matches.append(ConjugationMatch(tense: tense, isAgreement: false))
       } else if tense == .participePassé, spellings.contains(where: { ConjugationMap.agreedForms(ofParticiple: $0).contains(wanted) }) {
@@ -44,7 +53,7 @@ extension Verb {
     return matches
   }
 
-  private func spellings(of tense: Tense) -> Set<String> {
+  private func spellings(of tense: Tense, spelling: ConjugationMatch.Spelling) -> Set<String> {
     let genders: [PronounGender] = tense.isCompound ? [.masculine, .feminine] : [.masculine]
     var spellings: Set<String> = []
     for gender in genders {
@@ -53,6 +62,9 @@ extension Verb {
       }
       for alternate in conjugation.components(separatedBy: Tense.alternateConjugationSeparator) {
         spellings.insert(Self.normalizedConjugation(alternate))
+        if spelling == .graded {
+          spellings.formUnion(StandardVariants.variants(of: Self.normalizedConjugation(alternate), verb: self, tense: tense))
+        }
         if case .impératif(let personNumber) = tense, isReflexive {
           spellings.insert(Self.normalizedConjugation(personNumber.impératifAndPossibleReflexivePronoun(alternate, isReflexive: true)))
         }

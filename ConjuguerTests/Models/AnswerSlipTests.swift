@@ -18,16 +18,15 @@ struct AnswerSlipTests {
 
   @Test(arguments: [
     ("être", Tense.indicatifPrésent(.secondPlural), "etes"),
-    ("acheter", .indicatifPrésent(.firstSingular), "achete"),
     ("payer", .indicatifPrésent(.firstSingular), "pàie"),
-    ("placer", .passéSimple(.thirdSingular), "placa"),
     ("préférer", .passéComposé(.firstSingular), "ai prefere"),
     ("parler", .passéComposé(.firstSingular), "ai parle"),
     ("parler", .passéComposé(.firstSingular), "j'ai parle"),
-    ("prendre", .indicatifPrésent(.thirdPlural), "prenent"),
     ("prendre", .indicatifPrésent(.thirdPlural), "ils prennnent"),
     ("finir", .futurSimple(.firstPlural), "fniirons"),
-    ("vouloir", .indicatifPrésent(.firstSingular), "veus"),
+    ("parler", .indicatifPrésent(.firstPlural), "parlon"),
+    ("prendre", .passéComposé(.thirdSingular), "a oris"),
+    ("faire", .passéSimple(.firstPlural), "fimes"),
     ("aller", .passéComposé(.firstSingular), "suis allé"),
     ("souvenir", .indicatifPrésent(.firstSingular), "je me souvien")
   ])
@@ -35,8 +34,10 @@ struct AnswerSlipTests {
     #expect(try isSlip(infinitif, tense, answer))
   }
 
-  // Each of these is near the right answer but spells another cell of the verb, or is too short
-  // for one letter to be a slip.
+  // Each of these is near the right answer but spells another cell of the verb, as grading spells
+  // it, or changes a letter that the conjugator marks irregular or the vowel of a passé simple, or
+  // is too short for one letter to be a slip. achete and placa drop the accent and the cedilla of
+  // achÈte and plaÇa, which the spelling-change diagnosis names before it gives another try.
   @Test(arguments: [
     ("parler", Tense.participePassé, "parle"),
     ("parler", .indicatifPrésent(.firstSingular), "parlé"),
@@ -49,7 +50,17 @@ struct AnswerSlipTests {
     ("vouloir", .indicatifPrésent(.firstSingular), "veut"),
     ("être", .participePassé, "ete"),
     ("parler", .indicatifPrésent(.firstSingular), "xyz"),
-    ("parler", .indicatifPrésent(.firstSingular), "tu parle")
+    ("parler", .indicatifPrésent(.firstSingular), "tu parle"),
+    ("prendre", .passéComposé(.thirdSingular), "a prit"),
+    ("mettre", .passéComposé(.thirdSingular), "a mit"),
+    ("prendre", .indicatifPrésent(.thirdPlural), "prenent"),
+    ("vouloir", .indicatifPrésent(.firstSingular), "veus"),
+    ("pouvoir", .indicatifPrésent(.firstSingular), "peus"),
+    ("faire", .passéSimple(.firstPlural), "fûmes"),
+    ("finir", .passéSimple(.firstPlural), "finâmes"),
+    ("connaître", .indicatifPrésent(.secondSingular), "connait"),
+    ("acheter", .indicatifPrésent(.firstSingular), "achete"),
+    ("placer", .passéSimple(.thirdSingular), "placa")
   ])
   func goesStraightToTheCorrection(infinitif: String, tense: Tense, answer: String) throws {
     #expect(try !isSlip(infinitif, tense, answer))

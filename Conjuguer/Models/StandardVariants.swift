@@ -42,8 +42,10 @@ enum StandardVariants {
   // eût), in dû, and in croître, which would otherwise be read as croire (il croît, crû). The
   // exception does not reach derivatives, so accroître gives accroit and redevoir redu. Jeûner
   // keeps it as jeûne does.
+  private static let keepCircumflexes: Set<String> = ["croître", "jeûner"]
+
   private static func withoutCircumflexes(_ conjugation: String, infinitif: String, tense: Tense) -> String? {
-    guard infinitif != "croître", infinitif != "jeûner", conjugation.contains(where: { $0 == "î" || $0 == "û" }) else {
+    guard !keepCircumflexes.contains(infinitif), conjugation.contains(where: { $0 == "î" || $0 == "û" }) else {
       return nil
     }
     let keepsEndings = keepsCircumflexOfEnding(tense)
@@ -121,8 +123,9 @@ enum StandardVariants {
   ]
 
   // The rectifications write the futur and conditionnel of céder's kind with the è of its
-  // présent: je cèderai, ils règleraient. A verb whose présent has no è (créer, réserver) is not
-  // of that kind.
+  // présent: je cèderai, ils règleraient, je lèguerai. A verb whose présent has no è (créer,
+  // réserver) is not of that kind. The u of gu and qu is no vowel here, so léguer and
+  // hypothéquer are of the kind.
   private static func withGraveInFuturStem(_ conjugation: String, verb: Verb, tense: Tense) -> String? {
     switch tense {
     case .futurSimple, .conditionnelPrésent:
@@ -141,7 +144,7 @@ enum StandardVariants {
       let vowels: Set<Character> = ["a", "e", "i", "o", "u", "y", "é", "è", "ê", "â", "î", "ô", "û", "œ"]
       for index in characters.indices.reversed() where characters[index] == "é" {
         var next = index + 1
-        while next < characters.count, !vowels.contains(characters[next]) {
+        while next < characters.count, !vowels.contains(characters[next]) || (characters[next] == "u" && ["g", "q"].contains(characters[next - 1])) {
           next += 1
         }
         if next > index + 1, next + 1 < characters.count, characters[next] == "e", characters[next + 1] == "r" {
@@ -154,12 +157,16 @@ enum StandardVariants {
   }
 
   // Single-verb rectifications: sursoir's futur (the Académie already wrote j'assoirai), the
-  // participles absout and dissout, interpeler conjugated as appeler is, and argüer.
+  // participles absout and dissout, interpeler conjugated as appeler is, and argüer. The présent's
+  // je absous and tu dissous are not participles and keep their s.
   private static func rectifiedSpelling(_ conjugation: String, verb: Verb, tense: Tense) -> String? {
     switch verb.infinitif {
     case "surseoir":
       return conjugation.contains("surseoi") ? conjugation.replacingOccurrences(of: "surseoi", with: "sursoi") : nil
     case "absoudre", "dissoudre":
+      guard tense == .participePassé || tense.isCompound else {
+        return nil
+      }
       let words = conjugation.split(separator: " ").map { word in
         word.hasSuffix("sous") ? word.dropLast() + "t" : word
       }
@@ -187,16 +194,27 @@ enum StandardVariants {
     switch (infinitif, tense) {
     case ("vouloir", .impératif(.firstPlural)), ("vouloir", .subjonctifPrésent(.firstPlural)), ("vouloir", .subjonctifPrésent(.secondPlural)):
       return conjugation.replacingOccurrences(of: "voul", with: "veuill")
-    case ("éclore", .indicatifPrésent(.thirdSingular)), ("enclore", .indicatifPrésent(.thirdSingular)),
-      ("déclore", .indicatifPrésent(.thirdSingular)), ("forclore", .indicatifPrésent(.thirdSingular)):
+    case (_, .indicatifPrésent(.thirdSingular)) where circumflexDoublets.contains(infinitif):
       return conjugation.hasSuffix("ot") ? String(conjugation.dropLast(2)) + "ôt" : nil
     default:
       return nil
     }
   }
 
+  private static let circumflexDoublets: Set<String> = ["éclore", "enclore", "déclore", "forclore"]
+
   /// Être verbs whose compound tenses the quiz also accepts with avoir.
   static let avoirAlsoAccepted: Set<String> = ["passer"]
+
+  /// Every infinitive these rules name. A misspelled one would not lose a variant but gain one: a
+  /// verb dropped from `traditionallyOpenE` would accept il achette.
+  static var namedInfinitives: Set<String> {
+    keepCircumflexes
+      .union(traditionallyOpenE)
+      .union(circumflexDoublets)
+      .union(avoirAlsoAccepted)
+      .union(["surseoir", "absoudre", "dissoudre", "interpeller", "arguer", "vouloir"])
+  }
 
   // Passer takes avoir with a direct object (j'ai passé un examen), its commonest use, and the
   // quiz gives no context to rule one out. The participle does not agree with avoir.

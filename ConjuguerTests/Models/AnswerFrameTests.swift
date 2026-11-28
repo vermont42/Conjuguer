@@ -65,8 +65,13 @@ struct AnswerFrameTests {
           }
         }
         for segment in frame.trailingSegments {
-          if case .reflexiveSuffix(let suffix) = segment {
+          switch segment {
+          case .reflexiveSuffix(let suffix):
             typed += suffix
+          case .punctuation(let mark):
+            typed += " " + mark
+          default:
+            break
           }
         }
         let grade = ConjugationResult.grade(proposedAnswer: typed, correctAnswers: answers, verb: verb, tense: tense)

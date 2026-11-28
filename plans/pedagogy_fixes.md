@@ -27,7 +27,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | Phase | Status | Date | Commit | Findings | Decisions, all answered 2026-11-27 |
 |---:|---|---|---|---|---|
 | 1 | Done | 2026-11-28 | `2a3e66e` | T1, T7, T9 (the fixture default) | None |
-| 2 | Not started | | | L15, L18, F2 (the stripping), F3, F8, F10, C4, G4 | None. Josh reviews one new line |
+| 2 | Awaiting Josh | 2026-11-28 | | L15, L18, F2 (the stripping), F3, F8, F10, C4, G4 | None. Josh chose the new line on 2026-11-28 |
 | 3 | Not started | | | F4, F7, F9, F11, F12, F13, F2 (the frame) | D8, D9, D10. Josh reviews the new lines and the six verbs |
 | 4 | Not started | | | L1, L2, F6 (the record), F19 | D1, D2, D6 |
 | 5 | Not started | | | L3, L4, L5, L17, P6 | D3, D4, D5. Josh reviews two lines |
@@ -254,6 +254,10 @@ This is the French case of it.
 pronoun. Pin "que je parle", "qu'il parle", "que j'aie parlé", and "qu'elles se souviennent".
 Whether the frame should show `que je ______` is [D8](#d8).
 
+**Fixed on `main` (2026-11-28, Phase 2), the stripping.** A leading "que " or "qu'" is dropped for
+the four subjonctif tenses, from `AnswerSpelling.subjonctifConjunctions`, which `ConjugationQuery`
+now reads too. The frame is Phase 3.
+
 <a id="f3"></a>
 ### F3. "j'absout" and "tu dissout" are graded right (Run, Medium)
 
@@ -276,6 +280,9 @@ compound tense".
 
 **Fix.** Apply the rewrite only when `tense == .participePassé || tense.isCompound`, and add the
 six cells to `StandardVariantsTests.rejectsNonVariant`.
+
+**Fixed on `main` (2026-11-28, Phase 2)** as suggested. The six cells are in `rejectsNonVariant`,
+and three grade as `.noMatch` in `ConjugationResultTests`.
 
 <a id="f4"></a>
 ### F4. Three pronominal verbs are expected with an agreement French does not make, and the diagnosis teaches it (Run, Medium)
@@ -401,6 +408,9 @@ hypothéquer, léguer, reléguer, réséquer, ségréguer, subdéléguer (a revi
 **Fix.** Treat gu and qu as consonants in the scan, and add léguer and hypothéquer to
 `StandardVariantsTests.acceptsVariant`.
 
+**Fixed on `main` (2026-11-28, Phase 2)** as suggested. léguer, déléguer, hypothéquer, and
+disséquer are in `acceptsVariant`.
+
 <a id="f9"></a>
 ### F9. "manoeuvre" is graded wrong, and the quiz's keys lack œ and ï (Run, Low)
 
@@ -427,6 +437,9 @@ frame's own word.
 **Fix.** Strip a trailing "!" or "." and the spaces before it in `normalized`, and extend the
 frame test to type the `.punctuation` segment. This plan's default is to forgive it, as
 Konjugieren's does.
+
+**Fixed on `main` (2026-11-28, Phase 2).** `AnswerSpelling.normalized` drops a closing "!" or "."
+and the spaces before it, and the frame test types the `.punctuation` segment.
 
 <a id="f11"></a>
 ### F11. Pronoun stripping accepts French that is wrong (Run, Low)
@@ -886,6 +899,11 @@ defaults, as they were Konjugieren's. The participle's ending needs a line of it
 "The participe passé of finir is fini. -it is the passé simple.", for Josh to review in both
 languages.
 
+**Fixed on `main` (2026-11-28, Phase 2).** The capital rule and the graded cell check, as
+suggested. The participle got a diagnosis of its own (`participleAsPasséSimple`), and the passé
+simple's vowel a rule of its own, since fîmes has no capital to protect. See Phase 2's **How it
+differed**.
+
 <a id="l16"></a>
 ### L16. The mix is guaranteed for the questions drawn, not for the round (Read, Low)
 
@@ -922,6 +940,9 @@ the s, and names î among the letters that differ. The learner is told that a sp
 accepts was part of the error. Passer's "ai" is marked the same way in "j'ai passées".
 
 **Fix.** Align with the nearest accepted spelling, `StandardVariants` included.
+
+**Fixed on `main` (2026-11-28, Phase 2)** as suggested: `AnswerDifference.nearest` takes the verb
+and aligns with `AnswerSpelling.acceptedSpellings`.
 
 <a id="l19"></a>
 ### L19. Small points in the sentences (Reviewer's script, Low)
@@ -1015,6 +1036,9 @@ records a miss, which is then re-asked and, until [L1](#l1) is fixed, listed in 
 
 **Fix.** `submit()` ignores a Return whose normalized input is empty and keeps the focus, as the
 recognition path does for an incomplete answer.
+
+**Fixed on `main` (2026-11-28, Phase 2).** `Quiz.process` ignores an answer that normalizes to
+nothing, and `QuizView.submit()` keeps the focus.
 
 <a id="c5"></a>
 ### C5. The streak's day keys and the reminder's dates are written in the device's calendar (Run by a reviewer's script, Low)
@@ -1507,6 +1531,10 @@ in `verbs.xml` today.
 **Fix.** One test that every infinitive named in `StandardVariants`, `AnswerDiagnoser.eitherAuxiliary`,
 and [F4](#f4)'s new set is a verb.
 
+**Fixed on `main` (2026-11-28, Phase 2).** `StandardVariantsTests.everyNamedInfinitiveIsAVerb`
+reads `StandardVariants.namedInfinitives` and `AnswerDiagnosis.namedInfinitives`. Phase 3 adds
+[F4](#f4)'s set to it.
+
 ## Smells, Duplication, and Elegance
 
 <a id="s1"></a>
@@ -1586,6 +1614,9 @@ and one place turns it into a line.
   compare accents exactly, so the German plan's fold does not apply here.
 
 **Fix.** One function for each rule, in the phase that touches it.
+
+**Phase 2 (2026-11-28) did the pronoun stripping:** `ConjugationQuery` builds its subject,
+reflexive, and que sets from `AnswerSpelling`'s lists. The rest waits for the phases named.
 
 <a id="s4"></a>
 ### S4. The record is encoded and written whole after every answer (Suspected, Low)
@@ -2482,6 +2513,72 @@ Return changes nothing.
 answers above.
 
 **How it differed:**
+
+- **The line, chosen by Josh on 2026-11-28.** Of two drafts, he chose the one that names the
+  error without giving the participle: "Finit is the passé simple, not the participe passé." /
+  "Finit est le passé simple, et non le participe passé." (`Diagnosis.participleAsPasseSimple`).
+  The other gave it ("The participe passé of finir is fini."), which would have made the repair a
+  copy. The diagnosis (`participleAsPasséSimple`) fires when the typed participle is a singular
+  passé simple of the verb that differs from the participle only in a final s or t: ai finit, ai
+  dis, a prit, ai eut, suis partit, and finit alone for the participe passé. It runs after
+  `missingAuxiliary`. A form that is also the participle agreed is the agreement's: `ai finis`
+  gets "With avoir, the participle does not agree", since finis is fini's plural.
+- **fûmes needed a rule of its own.** The conjugator writes faire's passé simple Fîmes, with the
+  capital on the F, so the capital rule does not reach the î. In the passé simple and the
+  subjonctif imparfait, a substitution among a, i, and u (accents aside) is not a slip, so fûmes
+  and finâmes go to the correction while fimes is still a slip.
+- **The capital rule reaches further than the plan said, as it did in Konjugieren.** A dropped
+  accent on a capital is not a slip either, so `achete` for achÈte and `placa` for plaÇa left
+  `AnswerSlipTests.earnsOneMoreTry`. The learner sees no change: the spelling-change diagnosis
+  names both and gives the same second try. A deletion touches the capitals when dropping a
+  capital would give the same word, since otherwise `prenent` passed by dropping the plain n of
+  prenNent. An insertion touches them only between two capitals, so `prennnent` stays a slip. In a
+  compound tense only the participle's capitals count, because the auxiliary's (SUis, aI) are
+  être's and avoir's and would make every typo in them grammatical.
+- **The shape of the one function.** `AnswerSpelling.acceptedSpellings(of:verb:tense:)` returns
+  `AcceptedSpelling`s, the conjugator's alternates and then their variants, each variant in mixed
+  case where its letters agree with its alternate's (plait keeps plaÎt's capital as plaIt), so the
+  slip check can read capitals on a variant too. Grading, `AnswerSlip`, and
+  `AnswerDifference.nearest` (which now takes the verb in place of `isReflexive`) read it. The cell
+  check is `Verb.conjugations(matching:spelling: .graded)`; search keeps `.conjugator`, the default.
+  Both of the diagnoser's cell checks, `otherCell` and `otherEntry`, use `.graded`.
+- **What the graded cell check found besides connait.** `connaitrons` for ils connaîtront is now
+  "That is the conjugation for nous." rather than a slip, and `dissout` for je dissous, once F3
+  stopped accepting it, is "the conjugation for elle". `plait` for je plais is il's as well.
+- **The correction shows a variant when it is nearer.** `connaitrons` is shown against connaitront
+  with only its s and t marked, and `j'ai passées` against ai passé. A variant is shown in the
+  capitals it kept, so connaitront has no red letter where connaîtront had none either.
+- **The empty Return is refused in `Quiz.process` as well as in `QuizView.submit()`**, so that a
+  test can pin it and no other caller can record "" as a miss. `normalized` drops a lone "!" too,
+  so " ! " is empty.
+- **G4's list of switch keys.** `StandardVariants.namedInfinitives` unions the sets and a literal
+  list of the six infinitives the `switch`es name (surseoir, absoudre, dissoudre, interpeller,
+  arguer, vouloir), which must be kept beside those switches by hand. Éclore's three doublets
+  moved into a set, `circumflexDoublets`, and croître and jeûner into `keepCircumflexes`. The two
+  diagnoser lists moved from the private `AnswerDiagnoser` to `AnswerDiagnosis`. The test passes on
+  today's data, and failed when agneler was misspelled for a run.
+- **The `slips` fixture grew from twelve questions to twenty-one**, adding prendre's and finir's
+  passé composé, connaître's tu, dissoudre's je, faire's passé simple, connaître's futur,
+  parler's subjonctif, aller's impératif, and léguer's futur, so the phase's answers can be typed
+  on a device. `docs/feature_architecture.md` lists what each answer gets.
+- **Tests.** The new expectations recorded 186 issues on the old code (with the new diagnosis
+  case and a `nearest(verb:)` overload declared first, so that the tests compiled), 126 of them the
+  frame test's impératif cells, and each failed for the reason its row names. Final run: 1,085 tests in 102 suites, all passing, on
+  Conjuguer's iPhone simulator. The three new `@Test`s are `anEmptyReturnChangesNothing`,
+  `anAcceptedSpellingIsNotMarked`, and `everyNamedInfinitiveIsAVerb`; the rest are rows. SwiftLint
+  `--strict`: 0 violations. `check_docs.py`: 0 problems. A probe suite drove the `slips` fixture
+  through every answer and was deleted before the final run.
+- **Devices.** iPhone 17, English, `slips`: two empty Returns on question 1 changed nothing; `a
+  prit` showed the new line and, typed again, a correction marking only t and s with the line under
+  it; `ai finit`, `connait`, and `dissout` each got their line and a repair; `fûmes` went straight
+  to the correction; `connaitrons` showed "That is the conjugation for nous." and a correction
+  marking only s and t; `que je parle` and `va !` scored 10; `lèguerai` was right. The same in
+  French up to `a prit`, whose line read "Prit est le passé simple, et non le participe passé.
+  Encore un essai." iPad Pro 11, English: the line on one row, and after Return past `a prit`'s
+  correction, a second Return on the empty field left the quiz on 14 / 22. The English run's
+  results announced a new best for Intermediate. The simulator's `bestScore.intermediate` read "100"
+  afterward and was written back as the string "100", the iPad's quiz was quit before its results,
+  and the iPad was shut down. Launch arguments set the fixture, so no default was left behind.
 
 ## Phase 3: What Grading Accepts
 

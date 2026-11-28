@@ -672,7 +672,7 @@ class Quiz {
     }
   }
 
-  // Twelve questions, unshuffled, each with a wrong answer to type. The answers, and which of
+  // Twenty-one questions, unshuffled, each with an answer to type. The answers, and which of
   // them earn one more try, are listed in docs/feature_architecture.md § Quiz.
   private func generateSlipsFixture() -> [QuizQuestion] {
     let plan: [(infinitif: String, tense: Tense)] = [
@@ -687,7 +687,16 @@ class Quiz {
       ("prendre", .subjonctifImparfait(.thirdSingular)),
       ("avoir", .subjonctifImparfait(.thirdSingular)),
       ("venir", .indicatifPrésent(.thirdSingular)),
-      ("vouloir", .indicatifPrésent(.firstSingular))
+      ("vouloir", .indicatifPrésent(.firstSingular)),
+      ("prendre", .passéComposé(.thirdSingular)),
+      ("finir", .passéComposé(.firstSingular)),
+      ("connaître", .indicatifPrésent(.secondSingular)),
+      ("dissoudre", .indicatifPrésent(.firstSingular)),
+      ("faire", .passéSimple(.firstPlural)),
+      ("connaître", .futurSimple(.thirdPlural)),
+      ("parler", .subjonctifPrésent(.firstSingular)),
+      ("aller", .impératif(.secondSingular)),
+      ("léguer", .futurSimple(.firstSingular))
     ]
     return plan.map { spec in
       QuizQuestion(verb: Verb.verbForInfinitif(spec.infinitif), tense: spec.tense)
@@ -856,8 +865,16 @@ class Quiz {
     impératifPersonNumbers.next()
   }
 
+  /// Grades a typed answer. An answer with nothing in it, as a hardware keyboard's repeated Return
+  /// sends, is no answer and changes nothing.
   func process(proposedAnswer: String) {
-    guard quizState == .inProgress, !isHeld, currentQuestionIndex < questions.count, questions[currentQuestionIndex].choice == nil else {
+    guard
+      quizState == .inProgress,
+      !isHeld,
+      currentQuestionIndex < questions.count,
+      questions[currentQuestionIndex].choice == nil,
+      !AnswerSpelling.normalized(proposedAnswer).isEmpty
+    else {
       return
     }
     let question = questions[currentQuestionIndex]
@@ -918,8 +935,8 @@ class Quiz {
         difference: AnswerDifference.nearest(
           answer: proposedAnswer,
           correctAnswers: correctAnswers,
-          tense: tense,
-          isReflexive: verb.isReflexive
+          verb: verb,
+          tense: tense
         ),
         diagnosis: diagnosis,
         willBeReasked: willBeReasked

@@ -1819,6 +1819,23 @@
         }
       }
     },
+    "Diagnosis.participleAsPasseSimple" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is the passé simple, not the participe passé."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ est le passé simple, et non le participe passé."
+          }
+        }
+      }
+    },
     "Diagnosis.pronominalAuxiliary" : {
       "extractionState" : "manual",
       "localizations" : {

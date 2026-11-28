@@ -463,6 +463,10 @@ enum L {
       String(localized: "Diagnosis.missingAuxiliary")
     }
 
+    static func participleAsPasséSimple(_ form: String) -> String {
+      String(localized: "Diagnosis.participleAsPasseSimple", defaultValue: "\(form) is the passé simple, not the participe passé.")
+    }
+
     static func otherEntry(_ given: String, _ asked: String) -> String {
       String(localized: "Diagnosis.otherEntry", defaultValue: "That is \(given). The question asks \(asked).")
     }

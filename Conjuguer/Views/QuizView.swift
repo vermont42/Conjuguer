@@ -581,6 +581,10 @@ struct QuizView: View {
       }
       quiz.submitRecognition(answer)
     } else {
+      guard !AnswerSpelling.normalized(input).isEmpty else {
+        refocusField(after: .milliseconds(50))
+        return
+      }
       quiz.process(proposedAnswer: input)
     }
     if quiz.isAwaitingSecondAttempt {

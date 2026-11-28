@@ -7557,3 +7557,53 @@ définir, which appears in 70 of 845 non-core Beginner questions. It was not the
 failed with the quit test removed too. The dominance test excludes Beginner on purpose, for the
 reason the review's F18 gives: the band holds only a few regular -ir verbs. That is Phase 6's to
 weigh. The suite now runs 1,082 tests in 102 suites, all passing.
+
+## A Slip Is a Typing Slip (2026-11-28)
+
+Phase 2 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md) gave the quiz's "Almost! Try
+once more." back to the errors it was built for. The slip rule had been written as "one edit from
+a right answer, or only accents wrong", and a diagnosis was tried first. So a slip had become
+whatever no diagnosis named, and that included the errors the questions exist to catch. "a prit"
+for a pris, "prenent" for prennent, and "veus" for veux were each one letter off, and each earned
+a second try at half points as if the finger had slipped.
+
+The conjugator already knew which letters those were. It writes the irregular letters of a cell
+in capitals, so that the verb page can draw them in red: prIS, prenNent, vEUX. Konjugieren had
+met the same problem with ablaut ("sung" for sang) and settled it by refusing any edit that
+touches a capital. The same rule works here, with three French adjustments. A compound tense's
+auxiliary carries être's and avoir's own capitals (SUis, aI), which say nothing about the verb
+asked, so only the participle's count. Dropping a letter from a doubled pair is ambiguous, since
+dropping either n of prenNent leaves prenent, so a deletion counts as touching the mark if any
+reading of it does. And a dropped accent on a capital counts too, which moved "achete" for achète
+out of the slips. The learner sees no difference there, because the spelling-change diagnosis
+already named that error and gave the same second try.
+
+Two errors had no capital to protect. Faire's passé simple is written Fîmes, its mark on the F, so
+"fûmes" was a slip. The passé simple's vowel (a, i, or u) is the tense's lesson, so a change of
+that vowel in the passé simple or the subjonctif imparfait is no longer one. Finir is regular, so
+"j'ai finit" had no capital either. It is one of the commonest written errors in French, and it
+got a diagnosis of its own: a participle written as the verb's singular passé simple, differing
+only in a final s or t. I drafted two lines. Josh chose the one that names the error without
+giving the answer, "Finit is the passé simple, not the participe passé.", so that the repair is
+still recall and not a copy.
+
+The other half of the phase was making the quiz agree with itself about what is right. Grading
+had accepted the 1990 spellings since November 22, but the slip check's "is this another cell?"
+compared with the conjugator's spellings only. So "connaît" for tu connais was named as il's
+form, and the same error typed "connait", the spelling the quiz invites, was called a slip. The
+correction had the same blind spot and marked accepted letters as wrong. Now one function lists
+a cell's accepted spellings, and grading, the slip check, the correction, and the diagnosis all
+read it. Turning it on found a case nobody had listed: "connaitrons" for ils connaîtront had been
+a slip, and is now nous's form.
+
+The rest was small. "que je parle" is right in the subjonctif, as every conjugation table prints
+it, and search drops que from the same list. "va !", typed with the frame's own mark, is right.
+Absout and dissout are accepted only as participles, where "dissout" had been accepted for je
+dissous. The 1990 futur of léguer's kind (je lèguerai) is accepted, since a scan for "é,
+consonants, er" now reads the u of gu and qu as a consonant. An empty Return, which a hardware
+keyboard sends when a second press follows a correction, no longer records a miss. And a test
+now checks that every infinitive the variant rules name is a verb, since a misspelled name would
+not lose a variant but gain one, "il achette".
+
+The suite runs 1,085 tests in 102 suites, all passing. On the iPhone, in both languages, and on
+the iPad, the new line fits, and the corrections mark only what was wrong.

@@ -85,14 +85,15 @@ struct AnswerDifference: Equatable {
     return AnswerDifference(given: given, givenMarks: givenMarks, expected: expected, expectedMarks: expectedMarks)
   }
 
-  /// How a wrong answer differs from the nearest way to write the cell right. Of the cell's
-  /// "/"-separated conjugations, the nearest is shown, the first winning a tie, so that a learner
-  /// who typed payent for paie/paye is shown paye. The answer is read
-  /// as grading reads it (`AnswerSpelling.candidates`), so a typed pronoun of the asked person
-  /// is dropped.
-  static func nearest(answer: String, correctAnswers: String, tense: Tense, isReflexive: Bool) -> AnswerDifference {
-    let givenOptions = AnswerSpelling.candidates(for: answer, tense: tense, isReflexive: isReflexive)
-    let targets = correctAnswers.components(separatedBy: Tense.alternateConjugationSeparator)
+  /// How a wrong answer differs from the nearest way to write the cell right. Of the spellings
+  /// grading accepts (`AnswerSpelling.acceptedSpellings`), the nearest is shown, the first
+  /// winning a tie, so that a learner who typed payent for paie/paye is shown paye, and one who
+  /// typed connaitrons for connaîtront is shown connaitront with only its t marked. The answer is
+  /// read as grading reads it (`AnswerSpelling.candidates`), so a typed pronoun of the asked
+  /// person is dropped.
+  static func nearest(answer: String, correctAnswers: String, verb: Verb, tense: Tense) -> AnswerDifference {
+    let givenOptions = AnswerSpelling.candidates(for: answer, tense: tense, isReflexive: verb.isReflexive)
+    let targets = AnswerSpelling.acceptedSpellings(of: correctAnswers, verb: verb, tense: tense).map(\.spelling)
 
     var best: (distance: Int, given: String, expected: String)?
     for given in givenOptions {

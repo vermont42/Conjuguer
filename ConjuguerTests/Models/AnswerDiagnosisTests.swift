@@ -50,6 +50,17 @@ struct AnswerDiagnosisTests {
     ("dire", .indicatifPrésent(.secondPlural), "disez", .vousTes(infinitif: "dire")),
     ("finir", .indicatifPrésent(.secondPlural), "finissons", .otherPerson(pronouns: ["nous"])),
     ("finir", .indicatifPrésent(.thirdSingular), "finis", .otherPerson(pronouns: ["je", "tu"])),
+    ("connaître", .indicatifPrésent(.secondSingular), "connaît", .otherPerson(pronouns: ["elle"])),
+    ("connaître", .indicatifPrésent(.secondSingular), "connait", .otherPerson(pronouns: ["elle"])),
+    ("plaire", .indicatifPrésent(.firstSingular), "plait", .otherPerson(pronouns: ["elle"])),
+    ("finir", .passéComposé(.firstSingular), "ai finit", .participleAsPasséSimple(form: "finit")),
+    ("finir", .passéComposé(.firstSingular), "j'ai finis", .agreementWithAvoir),
+    ("placer", .passéSimple(.thirdSingular), "placa", .spellingChange(infinitif: "placer", .cedilla)),
+    ("dire", .passéComposé(.firstSingular), "j'ai dis", .participleAsPasséSimple(form: "dis")),
+    ("prendre", .passéComposé(.thirdSingular), "a prit", .participleAsPasséSimple(form: "prit")),
+    ("avoir", .futurAntérieur(.firstPlural), "aurons eut", .participleAsPasséSimple(form: "eut")),
+    ("partir", .passéComposé(.firstSingular), "je suis partit", .participleAsPasséSimple(form: "partit")),
+    ("finir", .participePassé, "finit", .participleAsPasséSimple(form: "finit")),
     ("venir", .passéSimple(.thirdSingular), "venait", .otherTense(.imparfait(.thirdSingular), pronouns: [])),
     ("venir", .passéSimple(.firstPlural), "venait", .otherTense(.imparfait(.thirdSingular), pronouns: ["elle"])),
     ("parler", .passéComposé(.firstSingular), "j'avais parlé", .otherTense(.plusQueParfait(.firstSingular), pronouns: [])),
@@ -85,7 +96,8 @@ struct AnswerDiagnosisTests {
     ("parler", .indicatifPrésent(.firstSingular), ""),
     ("demeurer", .passéComposé(.thirdSingular), "a demeuré"),
     ("accourir", .passéComposé(.thirdSingular), "est accourue"),
-    ("prendre", .passéSimple(.thirdSingular), "prena")
+    ("prendre", .passéSimple(.thirdSingular), "prena"),
+    ("voir", .passéComposé(.firstSingular), "ai vis")
   ])
   func saysNothingUncertain(key: String, tense: Tense, answer: String) throws {
     #expect(try diagnosis(key, tense, answer) == nil)
@@ -107,6 +119,7 @@ struct AnswerDiagnosisTests {
     #expect(AnswerDiagnosis.otherTense(.passéSimple(.thirdSingular), pronouns: ["il"]).line == "That is the passé simple, for il.")
     #expect(AnswerDiagnosis.regularForm(infinitif: "prendre", exemplar: "rendre").line == "That is the regular form, as rendre has it. Prendre is irregular here.")
     #expect(AnswerDiagnosis.otherGroup(infinitif: "finir", exemplar: "parler").line == "That is how verbs like parler are conjugated, and finir is not one.")
+    #expect(AnswerDiagnosis.participleAsPasséSimple(form: "finit").line == "Finit is the passé simple, not the participe passé.")
   }
 
   private func startedQuiz() -> Quiz {

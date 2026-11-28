@@ -24,6 +24,8 @@ enum AnswerDiagnosis: Equatable {
   case auxiliaryWithoutObject(infinitif: String)
   /// allée alone for suis allée.
   case missingAuxiliary
+  /// ai finit, ai dis, a prit: the participle written as a singular passé simple.
+  case participleAsPasséSimple(form: String)
   /// The asked cell of the infinitive's other entry: sortir (obtain) for sortir (exit).
   case otherEntry(given: String, asked: String)
   /// nous mangons, nous lancons, j'appele, je pese, je céde, j'employe: the verb conjugated as
@@ -67,6 +69,8 @@ enum AnswerDiagnosis: Equatable {
       return L.Diagnosis.auxiliaryWithoutObject(infinitif)
     case .missingAuxiliary:
       return L.Diagnosis.missingAuxiliary
+    case .participleAsPasséSimple(let form):
+      return L.Diagnosis.participleAsPasséSimple(form.capitalizedFirstLetter)
     case let .otherEntry(given, asked):
       return L.Diagnosis.otherEntry(given, asked)
     case let .spellingChange(infinitif, change):
@@ -137,6 +141,7 @@ enum AnswerDiagnosis: Equatable {
       AnswerDiagnoser.agreementWithAvoir,
       AnswerDiagnoser.wrongAuxiliary,
       AnswerDiagnoser.missingAuxiliary,
+      AnswerDiagnoser.participleAsPasséSimple,
       AnswerDiagnoser.otherEntry,
       AnswerDiagnoser.spellingChange,
       AnswerDiagnoser.futurStem,
@@ -151,6 +156,24 @@ enum AnswerDiagnosis: Equatable {
       }
     }
     return nil
+  }
+
+  /// Être verbs that take avoir with a direct object (j'ai monté la valise), which the quiz gives
+  /// them none of.
+  static let transitiveWithAvoir: Set<String> = [
+    "descendre", "entrer", "monter", "redescendre", "remonter", "rentrer", "ressortir", "retourner", "sortir", "tomber"
+  ]
+
+  /// Verbs whose other auxiliary is also standard in some sense or register (j'ai demeuré à Paris,
+  /// il est accouru, le livre est paru), so that no line about the auxiliary is certain.
+  static let eitherAuxiliary: Set<String> = [
+    "accourir", "apparaître", "convenir", "déchoir", "demeurer", "disconvenir", "disparaître", "échapper", "expirer", "paraître",
+    "réapparaître", "réchapper", "repartir", "ressusciter", "trépasser", "vieillir"
+  ]
+
+  /// Every infinitive the diagnosis names in a list.
+  static var namedInfinitives: Set<String> {
+    transitiveWithAvoir.union(eitherAuxiliary)
   }
 }
 
@@ -167,19 +190,6 @@ private struct AnswerDiagnoser {
   private static let finirModelID = "2-1"
   private static let rendreModelID = "5-1A"
   private static let regularModelIDs = [parlerModelID, finirModelID, rendreModelID]
-
-  /// Être verbs that take avoir with a direct object (j'ai monté la valise), which the quiz gives
-  /// them none of.
-  private static let transitiveWithAvoir: Set<String> = [
-    "descendre", "entrer", "monter", "redescendre", "remonter", "rentrer", "ressortir", "retourner", "sortir", "tomber"
-  ]
-
-  /// Verbs whose other auxiliary is also standard in some sense or register (j'ai demeuré à Paris,
-  /// il est accouru, le livre est paru), so that no line about the auxiliary is certain.
-  private static let eitherAuxiliary: Set<String> = [
-    "accourir", "apparaître", "convenir", "déchoir", "demeurer", "disconvenir", "disparaître", "échapper", "expirer", "paraître",
-    "réapparaître", "réchapper", "repartir", "ressusciter", "trépasser", "vieillir"
-  ]
 
   init(verb: Verb, tense: Tense, correctAnswers: String, candidates: Set<String>, pronounGender: PronounGender) {
     self.verb = verb
@@ -241,7 +251,7 @@ private struct AnswerDiagnoser {
   }
 
   func wrongAuxiliary() -> AnswerDiagnosis? {
-    guard !Self.eitherAuxiliary.contains(verb.infinitif), !acceptsAvoir else {
+    guard !AnswerDiagnosis.eitherAuxiliary.contains(verb.infinitif), !acceptsAvoir else {
       return nil
     }
     let given: Auxiliary = takesÊtre ? .avoir : .être
@@ -251,7 +261,7 @@ private struct AnswerDiagnoser {
     if verb.isReflexive {
       return .pronominalAuxiliary
     }
-    if verb.auxiliary == .être, Self.transitiveWithAvoir.contains(verb.infinitif) {
+    if verb.auxiliary == .être, AnswerDiagnosis.transitiveWithAvoir.contains(verb.infinitif) {
       return .auxiliaryWithoutObject(infinitif: verb.infinitif)
     }
     return .wrongAuxiliary(infinitif: verb.infinitif, expected: verb.auxiliary)
@@ -264,13 +274,44 @@ private struct AnswerDiagnoser {
     return .missingAuxiliary
   }
 
+  /// The participle written as a singular passé simple of the verb that differs from it only at
+  /// its end, in an s or a t: ai finit and ai finis for fini, ai dis for dit, a prit for pris, ai
+  /// eut for eu. A form that is also the participle agreed (lus, of lu) is the agreement's error.
+  func participleAsPasséSimple() -> AnswerDiagnosis? {
+    guard tense == .participePassé || tense.isCompound else {
+      return nil
+    }
+    let bare = Self.alternates(of: Conjugator.conjugatedString(infinitif: verb.infinitif, tense: .participePassé, extraLetters: verb.extraLetters, pronounGender: .masculine))
+    let passéSimples = [PersonNumber.firstSingular, .secondSingular, .thirdSingular]
+      .map { Tense.passéSimple($0) }
+      .filter(verb.hasCell)
+      .flatMap { Self.alternates(of: Conjugator.conjugatedString(infinitif: verb.infinitif, tense: $0, extraLetters: verb.extraLetters, pronounGender: .masculine)) }
+    let forms = passéSimples.filter { form in
+      guard let last = form.last, last == "s" || last == "t", !participles.contains(form) else {
+        return false
+      }
+      return bare.contains { participle in
+        form.dropLast() == participle || (form.count == participle.count && form.dropLast() == participle.dropLast())
+      }
+    }
+    for form in forms {
+      let wrongConjugations = correctAnswers.map { answer in
+        (answer.split(separator: " ").dropLast().map(String.init) + [form]).joined(separator: " ")
+      }
+      if isAnswer(among: wrongConjugations) {
+        return .participleAsPasséSimple(form: form)
+      }
+    }
+    return nil
+  }
+
   func otherEntry() -> AnswerDiagnosis? {
     let others = Verb.verbs.values
       .filter { $0.infinitif == verb.infinitif && $0.id != verb.id }
       .sorted { $0.id < $1.id }
     for other in others {
       let isOthersCell = candidates.contains { candidate in
-        !correctAnswers.contains(candidate) && other.conjugations(matching: candidate).contains { $0.tense == tense }
+        !correctAnswers.contains(candidate) && other.conjugations(matching: candidate, spelling: .graded).contains { $0.tense == tense }
       }
       if isOthersCell {
         return .otherEntry(given: other.infinitifWithPossibleExtraLetters, asked: verb.infinitifWithPossibleExtraLetters)
@@ -380,7 +421,7 @@ private struct AnswerDiagnoser {
     let askedName = tense.titleCaseName
     let matches = candidates
       .filter { !correctAnswers.contains($0) }
-      .flatMap { verb.conjugations(matching: $0) }
+      .flatMap { verb.conjugations(matching: $0, spelling: .graded) }
       .filter { $0.tense != tense }
     let sameTense = matches.filter { $0.tense.titleCaseName == askedName }
     if !sameTense.isEmpty {

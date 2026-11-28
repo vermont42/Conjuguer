@@ -35,7 +35,20 @@ struct ConjugationResultTests {
     ("parler", .passéComposé(.firstSingular), "ai parle", .noMatch),
     ("parler", .indicatifPrésent(.firstSingular), "xyz", .noMatch),
     ("parler", .indicatifPrésent(.firstSingular), "tu parle", .noMatch),
-    ("aller", .passéComposé(.firstPlural), "sommes allés", .noMatch)
+    ("aller", .passéComposé(.firstPlural), "sommes allés", .noMatch),
+    ("parler", .subjonctifPrésent(.firstSingular), "que je parle", .totalMatch),
+    ("parler", .subjonctifPrésent(.thirdSingular), "qu’il parle", .totalMatch),
+    ("parler", .subjonctifPassé(.firstSingular), "que j'aie parlé", .totalMatch),
+    ("parler", .subjonctifImparfait(.firstSingular), "que je parlasse", .totalMatch),
+    ("parler", .subjonctifPlusQueParfait(.thirdSingular), "qu'elle eût parlé", .totalMatch),
+    ("souvenir", .subjonctifPrésent(.thirdPlural), "qu'elles se souviennent", .totalMatch),
+    ("parler", .indicatifPrésent(.firstSingular), "que je parle", .noMatch),
+    ("aller", .impératif(.secondSingular), "va !", .totalMatch),
+    ("parler", .impératif(.secondSingular), "parle!", .totalMatch),
+    ("parler", .indicatifPrésent(.firstSingular), "je parle.", .totalMatch),
+    ("dissoudre", .indicatifPrésent(.firstSingular), "dissout", .noMatch),
+    ("absoudre", .indicatifPrésent(.secondSingular), "absout", .noMatch),
+    ("dissoudre", .impératif(.secondSingular), "dissout", .noMatch)
   ])
   func gradesAnswer(infinitif: String, tense: Tense, answer: String, expected: ConjugationResult) throws {
     #expect(try grade(infinitif, tense, answer).result == expected)
@@ -44,7 +57,9 @@ struct ConjugationResultTests {
   @Test(arguments: [
     ("connaître", Tense.indicatifPrésent(.thirdSingular), "il connait", "connaÎt"),
     ("céder", .futurSimple(.firstSingular), "je cèderai", "céderai"),
-    ("étiqueter", .indicatifPrésent(.firstSingular), "j'étiquète", "étiquetTe")
+    ("étiqueter", .indicatifPrésent(.firstSingular), "j'étiquète", "étiquetTe"),
+    ("léguer", .futurSimple(.firstSingular), "je lèguerai", "léguerai"),
+    ("hypothéquer", .conditionnelPrésent(.firstPlural), "nous hypothèquerions", "hypothéquerions")
   ])
   func showsTheAppsSpellingOfAVariant(infinitif: String, tense: Tense, answer: String, shown: String) throws {
     #expect(try grade(infinitif, tense, answer) == AnswerGrade(result: .totalMatch, shownSpelling: shown))

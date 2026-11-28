@@ -27,13 +27,18 @@ nonisolated struct ConjugationQuery: Equatable {
   /// or in the start of a pronoun after one, as in "dis-", "dis-m", and "lève-to".
   let isStillBeingTyped: Bool
 
-  // ce, c', ça, and cela are the subjects of c'est, ce sont, ça va, and cela suffit. ca is ça
-  // typed without a cedilla.
-  private static let subjects: Set<String> = [
-    "je", "j'", "tu", "il", "elle", "on", "nous", "vous", "ils", "elles", "ce", "c'", "ça", "ca", "cela"
-  ]
-  private static let reflexives: Set<String> = ["me", "m'", "te", "t'", "se", "s'"]
-  private static let others: Set<String> = ["que", "qu'", "ne", "n'", "y", "en"]
+  // The pronouns and the que are the ones the quiz forgives (`AnswerSpelling`), as words. ce, c',
+  // ça, and cela are the subjects of c'est, ce sont, ça va, and cela suffit. ca is ça typed
+  // without a cedilla. nous and vous count as reflexive only when they come twice.
+  private static let subjects = words(of: PersonNumber.allCases.flatMap(AnswerSpelling.subjectPronouns))
+    .union(["ce", "c'", "ça", "ca", "cela"])
+  private static let reflexives = words(of: PersonNumber.allCases.flatMap(AnswerSpelling.reflexivePronouns))
+    .subtracting(["nous", "vous"])
+  private static let others = words(of: AnswerSpelling.subjonctifConjunctions).union(["ne", "n'", "y", "en"])
+
+  private static func words(of prefixes: [String]) -> Set<String> {
+    Set(prefixes.map { $0.trimmingCharacters(in: .whitespaces) })
+  }
   private static let negations: Set<String> = ["pas", "plus", "jamais", "rien", "point", "guère"]
 
   // Inverted and imperative pronouns follow a hyphen: vas-tu, a-t-il, est-ce, lève-toi.

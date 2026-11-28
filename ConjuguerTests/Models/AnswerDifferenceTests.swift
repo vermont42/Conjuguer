@@ -48,28 +48,48 @@ struct AnswerDifferenceTests {
     #expect(difference.expectedMarks == [true, true, true, true])
   }
 
-  @Test func theTypedPronounIsDropped() {
-    let difference = AnswerDifference.nearest(answer: "Je parlais", correctAnswers: "parle", tense: .indicatifPrésent(.firstSingular), isReflexive: false)
+  @Test func theTypedPronounIsDropped() throws {
+    let difference = AnswerDifference.nearest(answer: "Je parlais", correctAnswers: "parle", verb: try #require(Verb.verbs["parler"]), tense: .indicatifPrésent(.firstSingular))
     #expect(difference.given == "parlais")
     #expect(difference.expected == "parle")
   }
 
-  @Test func aPronominalVerbsReflexivePronounIsDropped() {
-    let present = AnswerDifference.nearest(answer: "je me souvient", correctAnswers: "souviens", tense: .indicatifPrésent(.firstSingular), isReflexive: true)
+  @Test func aPronominalVerbsReflexivePronounIsDropped() throws {
+    let souvenir = try #require(Verb.verbs["souvenir"])
+    let present = AnswerDifference.nearest(answer: "je me souvient", correctAnswers: "souviens", verb: souvenir, tense: .indicatifPrésent(.firstSingular))
     #expect(present.given == "souvient")
     #expect(present.expectedMarkedLetters == ["s"])
 
-    let imperative = AnswerDifference.nearest(answer: "souvient-toi", correctAnswers: "souviens", tense: .impératif(.secondSingular), isReflexive: true)
+    let imperative = AnswerDifference.nearest(answer: "souvient-toi", correctAnswers: "souviens", verb: souvenir, tense: .impératif(.secondSingular))
     #expect(imperative.given == "souvient")
   }
 
-  @Test func theNearestAlternateIsShown() {
-    let difference = AnswerDifference.nearest(answer: "payes", correctAnswers: "paie/paye", tense: .indicatifPrésent(.firstSingular), isReflexive: false)
+  @Test func theNearestAlternateIsShown() throws {
+    let difference = AnswerDifference.nearest(answer: "payes", correctAnswers: "paie/paye", verb: try #require(Verb.verbs["payer"]), tense: .indicatifPrésent(.firstSingular))
     #expect(difference.expected == "paye")
   }
 
-  @Test func theFirstAlternateWinsATie() {
-    let difference = AnswerDifference.nearest(answer: "x", correctAnswers: "paie/paye", tense: .indicatifPrésent(.firstSingular), isReflexive: false)
+  @Test func theFirstAlternateWinsATie() throws {
+    let difference = AnswerDifference.nearest(answer: "x", correctAnswers: "paie/paye", verb: try #require(Verb.verbs["payer"]), tense: .indicatifPrésent(.firstSingular))
     #expect(difference.expected == "paie")
+  }
+
+  /// A spelling that grading accepts is no part of the error: connaitrons for connaîtront has
+  /// only its s marked, and j'ai passées for je suis passée only its agreement.
+  @Test func anAcceptedSpellingIsNotMarked() throws {
+    let connaître = try #require(Verb.verbs["connaître"])
+    let futur = Tense.futurSimple(.thirdPlural)
+    let connaîtront = try #require(Conjugator.conjugatedString(infinitif: "connaître", tense: futur, extraLetters: nil, pronounGender: .feminine))
+    let difference = AnswerDifference.nearest(answer: "connaitrons", correctAnswers: connaîtront, verb: connaître, tense: futur)
+    #expect(difference.givenMarks == Array(repeating: false, count: 10) + [true])
+    #expect(difference.expectedMarkedLetters == ["t"])
+
+    let passer = try #require(Verb.verbs["passer"])
+    let passéComposé = Tense.passéComposé(.firstSingular)
+    let suisPassée = try #require(Conjugator.conjugatedString(infinitif: "passer", tense: passéComposé, extraLetters: nil, pronounGender: .feminine))
+    let agreement = AnswerDifference.nearest(answer: "j'ai passées", correctAnswers: suisPassée, verb: passer, tense: passéComposé)
+    #expect(agreement.given == "ai passées")
+    #expect(agreement.givenMarks.filter { $0 }.count == 2)
+    #expect(agreement.expectedMarkedLetters.isEmpty)
   }
 }

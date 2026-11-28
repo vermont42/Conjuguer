@@ -229,6 +229,29 @@ struct QuizTests {
     quiz.quit()
   }
 
+  /// A Return with nothing typed, as a hardware keyboard's second press after a correction sends
+  /// it, is no answer.
+  @Test func anEmptyReturnChangesNothing() throws {
+    let quiz = makeDeterministicQuiz()
+    while quiz.currentQuestion?.choice != nil {
+      quiz.skipChoice()
+    }
+    let index = quiz.currentQuestionIndex
+    let score = quiz.score
+    let resultCount = quiz.quizResults.count
+    for answer in ["", "   ", " ! "] {
+      quiz.process(proposedAnswer: answer)
+      #expect(quiz.correction == nil, "\(answer)")
+      #expect(!quiz.isAwaitingSecondAttempt, "\(answer)")
+      #expect(quiz.currentQuestionIndex == index)
+      #expect(quiz.quizResults.count == resultCount)
+      #expect(quiz.score == score)
+    }
+    quiz.process(proposedAnswer: try #require(quiz.currentQuestion).rightAnswer)
+    #expect(quiz.quizResults.last?.conjugationResult == .totalMatch)
+    quiz.quit()
+  }
+
   @Test func theClockStandsStillWhileACorrectionIsHeld() {
     let quiz = makeDeterministicQuiz()
     quiz.clockTicked()

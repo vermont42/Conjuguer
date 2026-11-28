@@ -38,6 +38,10 @@ struct StandardVariantsTests {
     ("cacheter", .futurSimple(.firstSingular), "cachetterai"),
     ("pelleter", .indicatifPrésent(.thirdSingular), "pellète"),
     ("céder", .futurSimple(.firstSingular), "cèderai"),
+    ("léguer", .futurSimple(.firstSingular), "lèguerai"),
+    ("déléguer", .conditionnelPrésent(.thirdSingular), "délèguerait"),
+    ("hypothéquer", .futurSimple(.firstSingular), "hypothèquerai"),
+    ("disséquer", .conditionnelPrésent(.firstPlural), "dissèquerions"),
     ("préférer", .conditionnelPrésent(.firstSingular), "préfèrerais"),
     ("régler", .conditionnelPrésent(.thirdPlural), "règleraient"),
     ("abréger", .futurSimple(.firstSingular), "abrègerai"),
@@ -90,7 +94,13 @@ struct StandardVariantsTests {
     ("harceler", .indicatifPrésent(.firstSingular), "harcelle"),
     ("acheter", .indicatifPrésent(.firstSingular), "achette"),
     ("geler", .futurSimple(.firstSingular), "gellerai"),
-    ("vouloir", .indicatifPrésent(.firstPlural), "veuillons")
+    ("vouloir", .indicatifPrésent(.firstPlural), "veuillons"),
+    ("dissoudre", .indicatifPrésent(.firstSingular), "dissout"),
+    ("dissoudre", .indicatifPrésent(.secondSingular), "dissout"),
+    ("dissoudre", .impératif(.secondSingular), "dissout"),
+    ("absoudre", .indicatifPrésent(.firstSingular), "absout"),
+    ("absoudre", .indicatifPrésent(.secondSingular), "absout"),
+    ("absoudre", .impératif(.secondSingular), "absout")
   ])
   func rejectsNonVariant(infinitif: String, tense: Tense, nonVariant: String) throws {
     #expect(try !variants(infinitif, tense).contains(nonVariant))
@@ -103,5 +113,14 @@ struct StandardVariantsTests {
     let grade = ConjugationResult.grade(proposedAnswer: "j'ai passé", correctAnswers: correctAnswers, verb: verb, tense: tense)
     #expect(grade.result == .totalMatch)
     #expect(grade.shownSpelling == correctAnswers)
+  }
+
+  /// A misspelled or renamed infinitive in these lists drops no variant. It makes one: the verb
+  /// leaves `traditionallyOpenE`, and il achette is accepted.
+  @Test func everyNamedInfinitiveIsAVerb() {
+    let infinitives = Set(Verb.verbs.values.map(\.infinitif))
+    let named = StandardVariants.namedInfinitives.union(AnswerDiagnosis.namedInfinitives)
+    #expect(named.count > 40)
+    #expect(named.subtracting(infinitives).isEmpty, "\(named.subtracting(infinitives).sorted())")
   }
 }

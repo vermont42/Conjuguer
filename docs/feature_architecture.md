@@ -1092,14 +1092,19 @@ accent marked), `finisons` (a missing letter, marked only in the right answer),
 souvient` (the pronouns dropped, the s marked), and `ecrivias` (a missing accent and a swap). The
 last holds before the results. All but `ecrivias` are slips or diagnosed errors, so each asks for
 one more try first: type it again to reach its correction, where a diagnosed one keeps its line.
-`-CONJUGUER_QUIZ_FIXTURE slips` asks twelve questions, once. Typed in order, with the feminine
-default, every one earns one more try, which the right answer after it takes for 5 points. These
-are slips, which say "Almost!": `etes` (then `êtes`), `ai parle` (`ai parlé`), `prenent`
-(`prennent`), and `veus` (`veux`). The rest are diagnosed (§ Naming the Error), and say why:
-`achete` (type it again to see the line held in the correction), `placa` (`plaça`), `suis allé`
-(`suis allée`, the agreement), `finirions` (finir's conditionnel for its futur), `parle` (the
-présent for the participe passé parlé), `prit` (the passé simple for the subjonctif imparfait
-prît), `eut` (likewise for eût, under four letters), and `viens` (je's présent for il's vient).
+`-CONJUGUER_QUIZ_FIXTURE slips` asks twenty-one questions, once, and re-asks each miss. Typed in
+order, with the feminine default: `etes` and `ai parle` are slips, which say "Almost!" (then
+`êtes`, `ai parlé`). `achete` (type it again to see the line held in the correction), `placa`
+(`plaça`), `suis allé` (`suis allée`, the agreement), `finirions` (finir's conditionnel for its
+futur), `parle` (the présent for the participe passé parlé), `prit` (the passé simple for the
+subjonctif imparfait prît), `eut` (likewise for eût, under four letters), and `viens` (je's présent
+for il's vient) are diagnosed and say why. `prenent` and `veus` go straight to the correction,
+since each changes a letter the conjugator marks irregular. Then: `a prit` and `ai finit` get the
+participle's line (then `a pris`, `ai fini`); `connait` for tu connais and `dissout` for je dissous
+are "the conjugation for elle"; `fûmes` for faire's nous goes to the correction; `connaitrons` is
+"the conjugation for nous", and typed again its correction marks only the s and the t;
+`que je parle`, `va !`, and `lèguerai` are right, the last with léguerai beside the checkmark. A
+Return on the empty field changes nothing.
 `-CONJUGUER_QUIZ_FIXTURE diagnoses` asks fifteen questions, once, one for each kind of diagnosis.
 Typed in order, with the feminine default: `suis allé`, `ai parlée`, `a venue`, `m'ai souvenue`,
 `a montée`, `parties`, `sortissent`, `mangons`, `appele`, `venirai`, `faisez`, `finissons`,
@@ -1158,8 +1163,10 @@ clock stood still at each update. Quitting releases a held correction.
 `QuizCorrectionView` sits under the answer field, in a card with a red accent:
 Your Answer and Correct Answer, a row of links, and Continue, capped at 400 points and centered on
 an iPad. `AnswerDifference.nearest` reads the answer as grading does (`AnswerSpelling.candidates`,
-so a typed pronoun is dropped) and picks the nearest of the cell's "/" alternates, the first
-winning a tie. `AnswerDifference.between` aligns the two with `VerbSearch.editDistance`'s costs and
+so a typed pronoun is dropped) and picks the nearest of the spellings grading accepts, the first
+winning a tie, so that a spelling the quiz accepts is never marked as part of the error:
+`connaitrons` for connaîtront is shown connaitront with only its s and t marked, and `j'ai
+passées` for je suis passée is aligned with ai passé. `AnswerDifference.between` aligns the two with `VerbSearch.editDistance`'s costs and
 marks what the cheapest alignment leaves unmatched: a wrong letter or accent on both sides, an
 extra letter in the learner's answer, a missing one only in the right answer, and a swap on both
 letters. Case is ignored, so a red letter is never a difference. The red letters mark
@@ -1178,19 +1185,32 @@ After Continue the next question's feedback slot is empty, since the correction 
 ### One More Try
 
 A wrong answer that is only a slip earns one more attempt before the correction
-(`AnswerSlip.isSlip(proposedAnswer:correctAnswers:verb:tense:)`). A slip is within one edit of a
-right spelling (an insertion, deletion, substitution, or swap of two adjacent letters, as in
-`VerbSearch.editDistance`), or differs from it only in accents, cedillas, and diaereses, however
-many: `etes` for êtes, `ai prefere` for ai préféré. The answer is read as grading reads it, so a
-typed pronoun is dropped first, and it is compared with every alternate and `StandardVariants`
-spelling. The right spelling must have four letters or more, spaces and apostrophes not counted,
-so `ete` for été is not a slip, and no compound answer falls under the limit.
+(`AnswerSlip.isSlip(proposedAnswer:correctAnswers:verb:tense:)`). A slip is a typing slip or a
+dropped accent, not a grammatical error. It is within one edit of a right spelling (an insertion,
+deletion, substitution, or swap of two adjacent letters, as in `VerbSearch.editDistance`), or
+differs from it only in accents, cedillas, and diaereses, however many: `etes` for êtes, `ai
+prefere` for ai préféré. The answer is read as grading reads it, so a typed pronoun is dropped
+first, and it is compared with every spelling grading accepts. The right spelling must have four
+letters or more, spaces and apostrophes not counted, so `ete` for été is not a slip, and no
+compound answer falls under the limit.
+
+**No edit may touch the letters the conjugator writes in capitals** for the asked cell, since they
+are the irregularity the question asks: `prenent` for prenNent, `veus` for vEUX, and `a prit` for a
+prIS go to the correction, while `prennnent` is a slip. An insertion touches the capitals only
+between two of them, and a deletion touches them if dropping a capital would give the same word,
+as dropping either n of prenNent does. A dropped accent on a capital counts too, so `achete` for
+achÈte is the spelling change's error, which its diagnosis names. In a compound tense only the
+participle's capitals count, since the auxiliary's mark être's or avoir's irregularity. **In the
+passé simple and the subjonctif imparfait, the vowel a, i, or u is the lesson**, so `fûmes` for
+fîmes and `finâmes` for finîmes are not slips, while `fimes` is.
 
 **An answer that spells another cell of the verb is not a slip**, however near: `parle` for the
 participe passé parlé is the présent, `prit` for prît the passé simple, and `viens` for il vient
-the wrong person. `Verb.conjugations(matching:)` decides, and a match in the asked cell itself
-does not count, so `suis allé` where the setting asks for suis allée, a participle agreed the
-other way, would be a slip, but the agreement's diagnosis comes first (§ Naming the Error).
+the wrong person. `Verb.conjugations(matching:spelling: .graded)` decides, with the spellings
+grading accepts, so `connait` for tu connais is il's form as `connaît` is, and `connaitrons` for
+ils connaîtront is nous's. A match in the asked cell itself does not count, so `suis allé` where
+the setting asks for suis allée, a participle agreed the other way, would be a slip, but the
+agreement's diagnosis comes first (§ Naming the Error).
 
 `Quiz.firstAttempt` holds the slip while the question waits (`isAwaitingSecondAttempt`). The clock
 keeps running, since the learner is still answering. The feedback slot shows "Almost! Try once
@@ -1218,6 +1238,7 @@ diagnosis is worse than none. The checks run in this order, and the first that f
 | `pronominalAuxiliary` | m'ai souvenu | A pronominal verb takes être in its compound tenses. |
 | `auxiliaryWithoutObject` | a monté | Without a direct object, monter takes être, not avoir. |
 | `missingAuxiliary` | allée alone | This tense needs an auxiliary before the participle. |
+| `participleAsPasséSimple` | ai finit, ai dis, a prit, ai eut | Finit is the passé simple, not the participe passé. |
 | `otherEntry` | sortissent for sortir (exit) | That is sortir (obtain). The question asks sortir (exit). |
 | `spellingChange` | mangons, commencait, appele, achete, cédent, employe | Before a or o, manger keeps an e after the g, so the g stays soft. |
 | `futurStem` | venirai, envoyerai, voirions | Venir has an irregular futur stem, shared by the conditionnel. |
@@ -1232,7 +1253,11 @@ The auxiliary checks pass over verbs whose other auxiliary is also standard in s
 agreement with avoir. The être verbs that take avoir with a direct object (monter, sortir, and
 eight more) get the line about the object, which stays true of j'ai monté la
 valise. The spelling change is read from where parler's conjugation of the verb and the right one
-differ, and a difference that is none of the six changes gets no line. The regular and other-group
+differ, and a difference that is none of the six changes gets no line. A participle written as a
+singular passé simple of the verb, differing from it only in a final s or t (fini and finit, dit and
+dis, pris and prit), gets its own line, which Josh chose on 2026-11-28 to name the error without
+giving the participle. A form that is also the participle agreed (`ai finis`, finis being fini's
+plural) is the agreement's error instead. The regular and other-group
 forms conjugate the verb with parler's, finir's, or rendre's model
 (`Conjugator.conjugate(verb:model:tense:pronounGender:)`); another cell of the verb is checked
 before them, since a real form the learner recalled is the nearer explanation. Tense names stay
@@ -1280,16 +1305,29 @@ best score are reported, at the first round's results only.
 
 `ConjugationResult.grade(proposedAnswer:correctAnswers:verb:tense:)` compares the answer with each
 alternate the conjugator separates with `Tense.alternateConjugationSeparator` ("/"). It first reads
-the answer through `AnswerSpelling.candidates`: case, runs of whitespace, and the keyboard's curly
-apostrophe are ignored, and so is a leading subject pronoun of the asked person (je or j', tu, il,
-elle, or on, nous, vous, ils or elles), so "j'ai parlé" is ai parlé. A pronominal verb's cells come
-without their reflexive pronoun (souviens), so "je me souviens", "me souviens", and the impératif's
-"souviens-toi" pass as well. No pronoun is stripped before another person's answer, an impératif,
-or a participle.
+the answer through `AnswerSpelling.candidates`: case, runs of whitespace, the keyboard's curly
+apostrophe, and a closing "!" or "." are ignored (so "va !", typed with the impératif frame's own
+mark, is va), and so is a leading subject pronoun of the asked person (je or j', tu, il, elle, or
+on, nous, vous, ils or elles), so "j'ai parlé" is ai parlé. A subjonctif may begin with que or qu',
+as conjugation tables print it ("que je parle", "qu'il ait parlé"); `ConjugationQuery` drops the
+same words for search, from the same lists. A pronominal verb's cells come without their reflexive
+pronoun (souviens), so "je me souviens", "me souviens", and the impératif's "souviens-toi" pass as
+well. No pronoun is stripped before another person's answer, an impératif, or a participle. An
+answer with nothing in it, as a hardware keyboard's second Return sends, is no answer:
+`Quiz.process` and `QuizView.submit()` ignore it.
+
+One function lists the spellings a cell accepts, `AnswerSpelling.acceptedSpellings(of:verb:tense:)`:
+the conjugator's alternates, then their `StandardVariants`, each variant keeping the capitals of
+its alternate where the letters agree. Grading, the slip check, the correction, and the
+diagnosis's cell check (`Verb.conjugations(matching:spelling: .graded)`) all read it, so they
+agree on what is right. Search keeps `.conjugator`, the default, since the verb page shows only
+the conjugator's spellings.
 
 - **Total match** (10 points): equal to an alternate, or to one of its `StandardVariants`. A variant
   is a second standard spelling: the 1990 rectifications (il plait, il connait, mu, j'étiquète, je
-  cèderai, sursoirai, absout, interpelons, argüe) and doublets Larousse lists (veuillons, il éclôt).
+  cèderai, je lèguerai, sursoirai, absout, interpelons, argüe) and doublets Larousse lists
+  (veuillons, il éclôt). Absout and dissout are the participles only, in the participe passé and
+  the compound tenses: je dissous and tu absous keep their s.
   Passer's compound tenses also pass with avoir and an unagreed participle (j'ai passé beside je
   suis passée), since passer takes avoir with a direct object and the quiz gives no context; Josh
   chose this on 2026-11-23, for passer alone.
