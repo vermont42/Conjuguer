@@ -27,7 +27,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | Phase | Status | Date | Commit | Findings | Decisions, all answered 2026-11-27 |
 |---:|---|---|---|---|---|
 | 1 | Done | 2026-11-28 | `2a3e66e` | T1, T7, T9 (the fixture default) | None |
-| 2 | Awaiting Josh | 2026-11-28 | | L15, L18, F2 (the stripping), F3, F8, F10, C4, G4 | None. Josh chose the new line on 2026-11-28 |
+| 2 | Done | 2026-11-28 | `15257ce` | L15, L18, F2 (the stripping), F3, F8, F10, C4, G4 | None. Josh chose the new line on 2026-11-28 |
 | 3 | Not started | | | F4, F7, F9, F11, F12, F13, F2 (the frame) | D8, D9, D10. Josh reviews the new lines and the six verbs |
 | 4 | Not started | | | L1, L2, F6 (the record), F19 | D1, D2, D6 |
 | 5 | Not started | | | L3, L4, L5, L17, P6 | D3, D4, D5. Josh reviews two lines |
