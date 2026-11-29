@@ -164,6 +164,13 @@ material for the release notes.
     of 2,000 entries, answer a few questions in a Release build on the oldest supported iPhone, and
     watch the next question's animation in Instruments. If a save shows, encode the record off the
     main actor rather than coalescing it.
+22. **Reset Practice while signed in to Game Center** (finding P8 of
+    [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md), Phase 13), which ran only against
+    `GameCenterSpy` in the simulator. With a sandbox player who has earned an achievement, tap
+    Reset Practice: View Achievements should show the achievement's progress back at zero, and a
+    leaderboard score should stay, as the reset's description says. Answer a question that earns
+    progress, and check that it rises again. Then sign out, reset, sign in, and check that Game
+    Center still holds the progress, since a reset made signed out changes nothing there.
 
 ## On Release Day
 

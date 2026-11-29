@@ -14,7 +14,10 @@ suggested fix. The phases at the end cite findings by label.
 built from [`../Konjugieren/docs/pedagogy_research.md`](../../Konjugieren/docs/pedagogy_research.md),
 in 24 phases and a Closing, from `5bd3650` (the commit before Phase 1) through `bd06478`.
 **Reviewed at:** `945e5e9`, so the review covers the code as it stands on `main`, including what
-[`verb_browse_fixes.md`](verb_browse_fixes.md) changed afterward. Nothing was fixed.
+[`verb_browse_fixes.md`](verb_browse_fixes.md) changed afterward. Nothing was fixed in the
+review itself. The phases since fixed every finding, bar a ruling (P2) and a
+measurement that left the code alone (S4), and the Closing (2026-11-29) found each one carrying
+its line.
 **Line numbers are those of `945e5e9` and will drift as phases land, so find code by the type
 and function each finding names.**
 
@@ -43,7 +46,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 15 | Done | 2026-11-29 | `3835c39` | I1, I3, I4, I5, I6, T9 (the catalogs) | D22. Josh chose four answers on 2026-11-29 and reviews every line |
 | 16 | Done | 2026-11-29 | `2470e2a` | S1, S3, S4, C8, C10 (the rest) | None. Nothing for Josh to review on screen |
 | 17 | Done | 2026-11-29 | `ba275f2` | T3, T4, T5, T8, T9, S3 (the test loops), F5 (bruire) | None. Josh reviews bruire's compound tenses |
-| Closing | Not started | | | The audit | None |
+| Closing | Awaiting Josh | 2026-11-29 | | The audit | None. Josh rules on four open choices |
 
 ## Verdict
 
@@ -1160,6 +1163,12 @@ with `describe_ui` before touching anything.
 `NSCalendarDayChanged`, which every row that reads `.now` takes. Compute the challenge's key
 inside the button's action.
 
+**Fixed on `main` 2026-11-29, Phase 11, as suggested.** `QuizHubView` keeps the hub's date in
+`@State` and moves it on appearing, on the scene becoming active, and on `NSCalendarDayChanged`;
+every row of `QuizHub` reads that date, and the challenge row's tap asks a hub built at that
+moment. `QuizHubRowTests` pins the rows across a change of day. Not seen across a real midnight:
+`docs/release.md` item 14.
+
 <a id="c2"></a>
 ### C2. A link that arrives during a sheet's quiz ends it without a word, and without `quizQuit` (Read, Medium)
 
@@ -1674,6 +1683,12 @@ second try (`checkmark.circle`) and a right first try (`checkmark.circle.fill`) 
 streak, or the challenge line, or move focus to it. Give each mark a label from its
 `ConjugationResult`.
 
+**Fixed on `main` 2026-11-29, Phase 11.** `Quiz.completeRound` speaks the score and the right
+answers ("Score: 80, Correct: 8 / 10") before a best, a streak, or a challenge's line, for every
+round but the Speed Round's, whose time-up line already says its right answers. Each mark reads
+right, right on the second try, or wrong (`ConjugationResult.spokenName`), with the verb. Read from
+the accessibility tree, not heard.
+
 <a id="i3"></a>
 ### I3. "et 1 autres" (Run, Low)
 
@@ -1843,6 +1858,10 @@ widget does not read the record); § One More Try's limit (a eu and six others f
 leaderboard line; and `AnswerSlip`'s "suis allé" comment. Left: § Speed Round's "across batches
 too", for [T9](#t9)'s Phase 17, and `docs/voiceover.md`'s correction, for [I1](#i1)'s Phase 15.
 
+**Phase 15 (2026-11-29)** rewrote `docs/voiceover.md`'s `QuizCorrectionView` row for the split
+correction, and Phase 17 made the Speed Round meet "across batches too", so every line of G1 is
+done, the Closing found.
+
 <a id="g2"></a>
 ### G2. `docs/release.md` lacks the device checks the phases left undone (Reviewer, Low)
 
@@ -1966,6 +1985,14 @@ shape's bug. Two smaller copies: "why Start is disabled" is worked out in
 **Fix.** A `QuizHubView` over a model that computes the rows from one injected date and
 refreshes when the day changes, which is also [C1](#c1)'s fix. `CustomQuiz` returns a blocker,
 and one place turns it into a line.
+
+**Fixed on `main` 2026-11-29, Phase 11.** `QuizHub`, a value built from one date, decides every
+row, and `QuizHubView` and `QuizHubRows.swift` draw them, with `QuizHubRowTests` over the decisions.
+`LastQuizResultRow` is gone into `QuizHubRowContent`. `CustomQuiz.blocker(at:myVerbs:)` and
+`Blocker.line` serve the tab's note and the practice set's sheet. `QuizView.swift` went from 1,615
+lines to about 800 and keeps, besides the question, the bindings, sign-in, and the requests that
+arrive while a quiz is under way (Phase 11's note says why). The work each render does is the same
+as before.
 
 <a id="s3"></a>
 ### S3. One rule, written more than once (Reviewer, Low)
@@ -4290,7 +4317,7 @@ The quiz signals' `source`, beside E2 and F2:
 | `verbEssentials`, `recognition`, `sentences`, `speedRound` | "the Verb Essentials, Name the Conjugation, Sentences, or Speed Round exercise" | « L'essentiel du verbe », « Identifier la forme verbale », « Phrases à trous », « Contre-la-montre » |
 | `verbPage` | "a verb's page" | « la page d'un verbe » |
 | `list` | "a collection" | « une collection » |
-| `sharedLink`, `qrCode` | "a practice set opened from a shared link or a QR code" | « une série d'exercices ouverte depuis un lien partagé ou un code QR » |
+| `sharedLink`, `qrCode` | "a practice set opened from a shared link or a QR code" | « une fiche d'exercices ouverte depuis un lien partagé ou un code QR » (« série » until Phase 15) |
 | `modelAlone`, `modelMixed` | "the practice of a conjugation model, alone or mixed with models you know" | « l'exercice d'un modèle de conjugaison, seul ou mélangé aux modèles que vous connaissez » |
 | `deeplink` | "a link from outside the app, Control Center, or a shortcut" | « un lien venu de l'extérieur de l'application, le Centre de contrôle ou un raccourci » |
 
@@ -4499,3 +4526,94 @@ earlier phases left. **Depends on:** every earlier phase. **Decisions:** none.
 - Mark this plan finished in its Status section.
 
 **How it differed:**
+
+- **The checks.** `run_tests.sh` ran 1,217 tests in 110 suites, all passing with the one known
+  issue (the trait's own test), the count Phase 17 left, on the Conjuguer iPhone 17 simulator.
+  `swiftlint lint --strict` over the whole tree found no violation, and `check_docs.py` found 0
+  problems before the Closing's edits and after them. The Closing changed no Swift.
+- **Every finding carries a line.** A scan of the 81 findings for a "fixed", ruled, or left line
+  found three without one, all Phase 11's: [C1](#c1), [S2](#s2), and [I2](#i2). Phase 11's note
+  said what it did, but under the phase only. Each now has its line, from that note. [G1](#g1)'s
+  last two items, which Phase 14 left for Phases 15 and 17, were done and now say so. Every
+  multi-part finding (L8, C9, C10, P8, G1, I6, S3, T4, T9) was read bullet by bullet. Of the 81,
+  one was ruled rather than fixed ([P2](#p2), the four sources that stay) and one measured and left
+  ([S4](#s4), with the device's measure in `docs/release.md` item 21). The review's opening, which
+  still said "Nothing was fixed", now says that.
+- **What the phases deferred.** Each phase's note was searched for what waits, and every deferral
+  is done or in `docs/release.md` (items 12 to 21), but one: Phase 13's Reset Practice was tried
+  only against `GameCenterSpy`, so whether `resetAchievements` clears a real player's progress, and
+  whether it rises again, is new item 22. No deferral needed a `// TODO:`, and the Swift sources
+  hold none. Four choices the phases made are Josh's to overrule, and none blocks anything:
+  - **Phase 5:** a verb opened from the recent lookups counts as a visit, as in Konjugieren, not
+    as a search.
+  - **Phase 12:** when nothing in My Verbs is starred, the hub hides Share and says nothing about
+    why.
+  - **Phase 17:** bruire has no compound tenses, since its group's description leaves out the
+    participe passé, so the verb page strikes them through and the quiz does not ask them.
+  - **`docs/release.md` item 12:** the four pattern achievements' new descriptions, drafted in both
+    languages, wait for his wording.
+- **Phase 14's table agrees with `Analytics.swift` at HEAD.** The file is unchanged since Phase 14
+  (`dd5d5b2`), and nothing since has added a `.signal(name:` site or a parameter. The 26
+  `AnalyticsName` cases, the 19 `ParameterKey` cases, the 38 `AnalyticsSource` cases, and the 16
+  `viewName` values the app sends (the 14 `recordsAppearance` screens, `QuizView`, and
+  `VerbView`) each have their row. One cell was stale: Phase 15 renamed a practice set « fiche
+  d’exercices » in the staged text, and the table still quoted « série ». The cell now quotes the
+  staged text and says what it was.
+- **For Konjugieren and Conjugar,** below. Two read-only subagents each checked one sibling's code
+  at HEAD and its own `plans/pedagogy_fixes.md`, and the three claims that matter most for each
+  (the salt, the correction's single element, the reset) were confirmed here by search. Neither
+  sibling was changed.
+
+### For Konjugieren and Conjugar
+
+What this review found that would carry over, checked on 2026-11-29 against Konjugieren at
+`421ed70` (its fixes plan through Phase 13) and Conjugar at `7f5a6c2` (through Phase 12, with
+Phase 13 uncommitted in its working tree). "Their" labels are the sibling plan's own.
+
+**Both apps:**
+
+- **The salt** ([P7](#p7)). Each calls `TelemetryDeck.Config(appID:)` with no salt, and each shipped
+  policy says "On your device, any identifiers are salted and hashed before leaving the app"
+  (Konjugieren's `docs/privacy_policy.txt`, Conjugar's `docs/privacy_policy3.txt`, and the German and
+  Spanish lines). Neither plan names it. Conjuguer's staged text says "hashed" and leaves the code
+  alone, since a salt set now would count every install as new once. Conjugar's policy also lists
+  fewer SDK defaults than 2.14.1 sends, which Konjugieren's already lists.
+- **The held correction is one element** ([I1](#i1)). Both `QuizCorrectionView`s use
+  `.accessibilityElement(children: .ignore)` with one label, so the German or Spanish answer is read
+  in the interface's voice. Conjugar tags its Spanish runs with an attributed language, and its
+  Phase 13 assumes VoiceOver honors them. Conjuguer found no speech-language key in SwiftUI's
+  accessibility attributes, and split the card. Neither plan has it as a finding. Conjugar's A2
+  says no one has listened.
+- **Reset Practice leaves the achievements** ([P8](#p8)). Neither calls `resetAchievements`.
+  Konjugieren's staged policy says the record "is never sent" though achievement progress goes to
+  Game Center. Conjugar's text already says the progress goes there. Neither plan resets them.
+
+**Konjugieren only:**
+
+- **A link during a practice set's quiz** ([C2](#c2)). `World.handleURL`'s `clearDeeplinkTargets()`
+  sets `practiceSet` to nil, which closes the set's sheet and its quiz, and no `quitQuiz` is sent.
+  Not in its plan. Conjugar fixed this in its Phase 1 (`AppRouter`'s `heldLinks`).
+- **A set's link under onboarding** ([C3](#c3)), probably, not run: the set's sheet hangs off
+  `MainTabView` and onboarding is a cover above it. Not in its plan. Conjugar waits for its covers,
+  and Josh ruled on 2026-11-24 not to fix the case of another, non-quiz sheet.
+- **An empty Return is graded** ([C4](#c4)). `Quiz.submitAnswer` has no guard. Not in its plan.
+  Conjugar returns early, and its Phase 13 keeps the field's focus.
+- **The calendar of the streak's keys** ([C5](#c5)). `DailyStreak.dayKey` formats in
+  `Calendar.autoupdatingCurrent`, so a Buddhist or Chinese calendar writes other keys, and the
+  reminders' identifiers use them. Its challenge keys are already Gregorian. Their C2 fixed time
+  zones, not the calendar. Conjugar fixed this in its Phase 9.
+- **The overdue record between suites** ([T1](#t1)) is their T6, Phase 14, not started.
+- **`docs/game_center_setup.md`** still says "a week or more away" in two places, the App Store
+  Connect copy that Conjuguer's `docs/release.md` item 12 redrafts.
+
+**Conjugar only:**
+
+- **The hub across midnight** ([C1](#c1)). The challenge's key is read at the tap, but the daily
+  session's row, the challenge's done state, and Review's count read `.now` at render, and nothing
+  redraws them when the day turns. Their S2, Phase 15, not started, is the place for it.
+
+**Does not carry over:** [L14](#l14) (in both, a set over a collection is a fixed list), the
+second round's count ([P3](#p3), fixed in both), the allow-list ([P5](#p5), both have one, per
+signal rather than per key), and the challenge link's window: both refuse only a day that has not
+begun anywhere, and accept any past day, so Conjuguer's hour short at the edges does not arise.
+Konjugieren already redraws its hub on `significantTimeChangeNotification`.

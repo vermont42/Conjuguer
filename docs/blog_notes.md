@@ -8325,3 +8325,38 @@ own expectations was wrong: a mixed venir round that knows only aller's model ca
 partner verbs from a model of one verb, which an existing test already said.
 
 The suite went from 1,202 tests to 1,217.
+
+## Closing the Pedagogy Fixes (2026-11-29)
+
+Seventeen phases fixed what the pedagogy review found, and the Closing's job was to check that
+nothing fell through. The suite was green at the count Phase 17 left, 1,217 tests in 110 suites,
+and the lint and doc checks were clean, so the audit was mostly reading.
+
+The plan asks every fixed finding to carry a line under it saying so. A scan of all 81 found three
+without one, and all three were Phase 11's: the hub across midnight, the hub's own file, and the
+results under VoiceOver. That phase had written a careful note under its own heading and never gone
+back to the findings. The work was done; the trail was broken. A later reader who arrives at C1
+from a link would have seen only the bug. The lesson is small and procedural. A per-finding line
+is what makes a plan of this size navigable, and a phase that fixes three findings at once is the
+one most likely to skip it.
+
+The search for deferrals found one that no document held. Phase 13 made Reset Practice also reset
+the Game Center achievements, and tried it only against the spy, since the simulator has no real
+player. That is now item 22 of the release checklist. Four other choices the phases made on their
+own are listed for Josh, among them bruire's compound tenses, which Phase 17's tests struck out.
+
+Phase 14 had built a table setting every signal, key, and value beside its staged line in both
+languages. `Analytics.swift` hasn't changed since, and every case still has its row. One French cell
+had gone stale, because Phase 15 renamed a practice set from « série » to « fiche d’exercices » in
+the staged text after the table quoted it.
+
+The carry-over list was the most useful part. Both siblings are midway through their own fix
+plans, so the question was not only whether a defect exists there but whether their plan already
+has it. Two read-only subagents took one sibling each, and I confirmed their weightiest claims by
+search. Three things apply to both apps and appear in neither plan. Both policies promise
+identifiers "salted and hashed" on the device while the SDK is configured with no salt. Both
+corrections are one accessibility element, so the German or Spanish answer comes in an English
+voice. And neither Reset Practice touches the achievements. Konjugieren also still closes a
+practice set's quiz in silence when a link arrives and grades an empty Return. Conjugar fixed both
+of those in its first phases, which says something about how differently two ports of one design
+can drift.
