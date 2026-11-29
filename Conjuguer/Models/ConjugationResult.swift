@@ -25,7 +25,7 @@ enum ConjugationResult {
   /// pronominal verb's reflexive pronoun (`AnswerSpelling.candidates`). An answer spelled as a
   /// `StandardVariants` variant is a total match whose `shownSpelling` is the conjugator's.
   static func grade(proposedAnswer: String, correctAnswers: String, verb: Verb, tense: Tense) -> AnswerGrade {
-    let candidates = AnswerSpelling.candidates(for: proposedAnswer, tense: tense, isReflexive: verb.isReflexive)
+    let candidates = AnswerSpelling.candidates(for: proposedAnswer, tense: tense, verb: verb)
     let accepted = AnswerSpelling.acceptedSpellings(of: correctAnswers, verb: verb, tense: tense)
     guard let match = accepted.first(where: { candidates.contains($0.graded) }) else {
       return AnswerGrade(result: .noMatch, shownSpelling: nil)

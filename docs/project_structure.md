@@ -240,7 +240,7 @@ Conjuguer/
     ├── ExampleCard.swift       # The verb page's example sentence and Chanson de Roland line, which owns its place in the chanson's lines
     ├── FailedVerbSearchView.swift # The verb list's empty state: no results, a guess at the verb meant, and the email-us line
     ├── FlowLayout.swift        # Lays children in wrapping rows, offering each the row's width: the Related Verbs chips, the quiz's sentences and chips, the mastery page
-    ├── FrenchLetterKeyRow.swift   # é è ê â î ô û ç keys that replace the sort picker while a search field is focused, and sit above the keyboard for the quiz's answer field
+    ├── FrenchLetterKeyRow.swift   # é è ê â î ô û ç keys that replace the sort picker while a search field is focused, and, with ï and œ added, sit above the keyboard for the quiz's answer field
     ├── GameCenterAuthView.swift   # UIViewController shim + coordinator for presenting Game Center auth
     ├── GameView.swift          # The retro arcade minigame
     ├── InfoBrowseView.swift    # Info articles grouped by category; hosts the tutor entry and its unavailability cell

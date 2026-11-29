@@ -101,6 +101,16 @@ nonisolated enum Tense: Hashable {
     }
   }
 
+  /// The four tenses that conjugation tables print after que.
+  var isSubjonctif: Bool {
+    switch self {
+    case .subjonctifPrésent, .subjonctifImparfait, .subjonctifPassé, .subjonctifPlusQueParfait:
+      return true
+    default:
+      return false
+    }
+  }
+
   @MainActor func conjugatedAuxiliary(personNumber: PersonNumber, auxiliary: Auxiliary) -> String {
     let verb = auxiliary.verb
     let tense: Tense

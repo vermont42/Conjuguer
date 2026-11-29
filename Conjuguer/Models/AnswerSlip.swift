@@ -45,7 +45,7 @@ enum AnswerSlip {
   /// connais is il's. A participle agreed the other way is another spelling of the asked cell,
   /// so suis allé for suis allée is a slip.
   static func isSlip(proposedAnswer: String, correctAnswers: String, verb: Verb, tense: Tense) -> Bool {
-    let candidates = AnswerSpelling.candidates(for: proposedAnswer, tense: tense, isReflexive: verb.isReflexive)
+    let candidates = AnswerSpelling.candidates(for: proposedAnswer, tense: tense, verb: verb)
     let spellings = AnswerSpelling.acceptedSpellings(of: correctAnswers, verb: verb, tense: tense)
     let isNear = candidates.contains { candidate in
       spellings.contains { isSlip(candidate, of: $0.spelling, tense: tense) }

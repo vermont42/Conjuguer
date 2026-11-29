@@ -355,8 +355,7 @@ extension Mastery {
   static func pronoun(_ person: PersonNumber, before form: String, hasAspiratedH: Bool) -> String {
     switch person {
     case .firstSingular:
-      let elides = form.lowercased().first.map { "aeiouyéèêàâîïôûœ".contains($0) || ($0 == "h" && !hasAspiratedH) } ?? false
-      return elides ? "j'" : "je "
+      return PersonNumber.elides(before: form, hasAspiratedH: hasAspiratedH) ? "j'" : "je "
     case .secondSingular:
       return "tu "
     case .thirdSingular:

@@ -29,7 +29,7 @@ query use it too.
 | `ModelSearch.swift` | Finds a model by its exemplar or by any of its verbs, through `VerbSearch` without glosses |
 | `FailedVerbSearchView.swift` | The verb list's empty state: `ContentUnavailableView.search`, the guess, and the line asking the learner to email a missing verb |
 | `VerbSearchCommands.swift`, `VerbSearchArrowKeys.swift` | Command-F, and the arrow keys through results, on iPad and Mac |
-| `FrenchLetterKeyRow.swift` | é è ê â î ô û ç keys, with an `insert` closure: the search fields append, and the quiz's answer field inserts at the cursor |
+| `FrenchLetterKeyRow.swift` | é è ê â î ô û ç keys for search, with ï and œ added for the quiz (`quizLetters`), and an `insert` closure: the search fields append, and the quiz's answer field inserts at the cursor |
 | `BrowseRow.swift` | The row both tabs show: a French title, a subtitle (English gloss, or the French verb that found a model), and a badge |
 | `VerbSort.swift`, `ModelSort.swift` | The sort orders: Frequency (the default) and Alphabetical for verbs; Irregularity, Alphabetical, and Identifier for models. `Settings` stores the choice. Search ignores them |
 
@@ -1077,10 +1077,12 @@ for it. `Quiz(gameCenter:seed:)` takes a seed that makes every draw repeatable;
 
 A debug launch argument, `-CONJUGUER_QUIZ_FIXTURE screenshot`, replaces the draw with a fixed plan for
 App Store screenshots and exports its answers (see
-[`screenshot_playbook.md`](screenshot_playbook.md)). `-CONJUGUER_QUIZ_FIXTURE grading` asks eleven
+[`screenshot_playbook.md`](screenshot_playbook.md)). `-CONJUGUER_QUIZ_FIXTURE grading` asks seventeen
 questions whose right answers exercise the grading below. Typed in order, with
 the feminine default: `il connait`, `je parle`, `j'ai parlé`, `nous sommes allées`, `j'étiquète`,
-`je cèderai`, `je me souviens`, `souviens-toi`, `êtes`, `il plait`, and `j'ai passé`.
+`je cèderai`, `je me souviens`, `souviens-toi`, `êtes`, `il plait`, `j'ai passé`, `qu'elle parle`
+(its frame `qu'elle ______`), `vous êtes allée`, `je manoeuvre`, `j'ai monté`, `allée`, and
+`elles se sont complu`.
 `-CONJUGUER_QUIZ_FIXTURE frames` asks one question for each kind of answer frame:
 `je` (parler), `j'` (aimer), `je` (haïr, aspirated h), `elle`, `elles`, `j' (fém.)` (parler,
 passé composé), `nous (fém.)` (aller), `je me`, `je m'` (s'absenter), `tu t' (fém.)`, `(tu) ______-toi !`,
@@ -1105,10 +1107,11 @@ are "the conjugation for elle"; `fûmes` for faire's nous goes to the correction
 "the conjugation for nous", and typed again its correction marks only the s and the t;
 `que je parle`, `va !`, and `lèguerai` are right, the last with léguerai beside the checkmark. A
 Return on the empty field changes nothing.
-`-CONJUGUER_QUIZ_FIXTURE diagnoses` asks fifteen questions, once, one for each kind of diagnosis.
+`-CONJUGUER_QUIZ_FIXTURE diagnoses` asks twenty questions, once, one for each kind of diagnosis.
 Typed in order, with the feminine default: `suis allé`, `ai parlée`, `a venue`, `m'ai souvenue`,
-`a montée`, `parties`, `sortissent`, `mangons`, `appele`, `venirai`, `faisez`, `finissons`,
-`venait`, `prendu`, and `finent`. Each asks for one more try with its line.
+`a entré`, `parties`, `sortissent`, `mangons`, `appele`, `venirai`, `faisez`, `finissons`,
+`venait`, `prendu`, `finent`, `je aime`, `j'parle`, `j'hais`, `je souviens`, and `se sont
+complues`. Each asks for one more try with its line.
 `-CONJUGUER_QUIZ_FIXTURE levels` asks eight questions, once, one in each tense only Advanced asks.
 The answers, with the feminine default: `aurons fini`, `sois venue`, `prirent`, `fût`, `fusse
 partie`, `eut vu`, `ai eu parlé`, and `soyez rentrées`. A fixture's results show the level chosen
@@ -1133,6 +1136,9 @@ The question names the verb and the tense. The person sits beside the field, in 
   impersonal verb (`Verb.isImpersonal`: falloir, pleuvoir, the weather verbs, apparoir, chaloir),
   which is il and ils under any setting, as on its verb page, in search results, in the widget,
   and in the results' rows (`Verb.pronounGender(for:)`, kept on each `QuizResult`).
+- **A subjonctif** puts que before the pronoun, as conjugation tables print it: `que je ______`,
+  `qu'il ______`, `que j' ______`. Que elides before il, elle, on, ils, and elles. Josh chose it on
+  2026-11-27 (D8 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md)).
 - **A compound tense** adds the gender its participle may agree with, `(fém.)` or `(masc.)`, after
   je, tu, nous, and vous, whose pronouns do not show it. It shows for every compound tense, avoir
   verbs included, so that it does not reveal the auxiliary, and for no simple tense.
@@ -1145,8 +1151,8 @@ The question names the verb and the tense. The person sits beside the field, in 
 The frame's words are not graded. A learner who types them anyway (`j'ai parlé`, `souviens-toi`)
 is still right, through `AnswerSpelling`. The words are hidden from VoiceOver, and the field's
 label reads the frame as one prompt (`AnswerFrame.spokenPrompt`): "je, feminine, blank", with an
-elided pronoun read whole and "singular" or "plural" after il, elle, ils, and elles, which sound
-alike. `AnswerFrameView` keeps the field outside the `ForEach`es that draw the words, so that the
+elided pronoun read whole ("que il, singular, blank") and "singular" or "plural" after il, elle,
+ils, and elles, which sound alike. `AnswerFrameView` keeps the field outside the `ForEach`es that draw the words, so that the
 field keeps its identity, and the keyboard its focus, when the next question's words differ.
 
 ### The Held Correction
@@ -1232,11 +1238,16 @@ diagnosis is worse than none. The checks run in this order, and the first that f
 
 | Diagnosis | Example | Line |
 |---|---|---|
+| `unelided` | je ai parlé, je me absente, que il parle | Before a vowel or a mute h, je becomes j’. |
+| `elidedBeforeConsonant` | j'parle, qu'je parle | Je becomes j’ only before a vowel or a mute h. |
+| `elidedBeforeAspiratedH` | j'hais | The h of haïr is aspirated, so je does not elide. |
+| `droppedReflexive` | je souviens | Se souvenir is pronominal, so its reflexive pronoun cannot be left out. |
 | `agreement` | suis allé for suis allée | With être, the participle agrees with the subject, here feminine. |
+| `participleDoesNotAgree` | elles se sont complues | The participle of se complaire does not agree with the subject. |
 | `agreementWithAvoir` | ai parlée | With avoir, the participle does not agree with the subject. |
 | `wrongAuxiliary` | ai allé; est mangé | Aller takes être, not avoir, in its compound tenses. |
 | `pronominalAuxiliary` | m'ai souvenu | A pronominal verb takes être in its compound tenses. |
-| `auxiliaryWithoutObject` | a monté | Without a direct object, monter takes être, not avoir. |
+| `auxiliaryWithoutObject` | a entré | Without a direct object, entrer takes être, not avoir. |
 | `missingAuxiliary` | allée alone | This tense needs an auxiliary before the participle. |
 | `participleAsPasséSimple` | ai finit, ai dis, a prit, ai eut | Finit is the passé simple, not the participe passé. |
 | `otherEntry` | sortissent for sortir (exit) | That is sortir (obtain). The question asks sortir (exit). |
@@ -1248,11 +1259,18 @@ diagnosis is worse than none. The checks run in this order, and the first that f
 | `regularForm` | prendu, ils prendent, a ouvri | That is the regular form, as rendre has it. Prendre is irregular here. |
 | `otherGroup` | ils finent, rendâmes, a metté | That is how verbs like parler are conjugated, and finir is not one. |
 
-The auxiliary checks pass over verbs whose other auxiliary is also standard in some sense
-(demeurer, accourir, apparaître), and passer, whose avoir is accepted, so j'ai passée is the
-agreement with avoir. The être verbs that take avoir with a direct object (monter, sortir, and
-eight more) get the line about the object, which stays true of j'ai monté la
-valise. The spelling change is read from where parler's conjugation of the verb and the right one
+The four pronoun checks run first and only on an answer whose conjugation is right behind a wrong
+pronoun; the others read past the pronoun, so je ai allé is told of its auxiliary. The pronoun
+lines and `participleDoesNotAgree` are Josh's of 2026-11-28. The agreement names no number for
+vous, which may address one person ("here feminine"). The auxiliary checks pass over verbs whose
+other auxiliary is also standard in some sense (accourir, apparaître), and the ten whose avoir
+is accepted (passer, monter, demeurer, and the rest above), so j'ai passée and j'ai montée are the
+agreement with avoir. Entrer and tomber, which take avoir with a direct object but are not
+accepted with it, get the line about the object, which stays true of j'ai entré les données. Se complaire, s'entre-nuire, and s'arroger
+(`Verb.nonAgreeingPronominals`) take être without agreeing: their pronoun is an indirect object,
+or, for s'arroger, the participle agrees only with a direct object placed before it, and tables
+print it invariable. The conjugator, the verb page, and the grading all write elles se sont
+complu. The spelling change is read from where parler's conjugation of the verb and the right one
 differ, and a difference that is none of the six changes gets no line. A participle written as a
 singular passé simple of the verb, differing from it only in a final s or t (fini and finit, dit and
 dis, pris and prit), gets its own line, which Josh chose on 2026-11-28 to name the error without
@@ -1308,11 +1326,17 @@ alternate the conjugator separates with `Tense.alternateConjugationSeparator` ("
 the answer through `AnswerSpelling.candidates`: case, runs of whitespace, the keyboard's curly
 apostrophe, and a closing "!" or "." are ignored (so "va !", typed with the impératif frame's own
 mark, is va), and so is a leading subject pronoun of the asked person (je or j', tu, il, elle, or
-on, nous, vous, ils or elles), so "j'ai parlé" is ai parlé. A subjonctif may begin with que or qu',
+on, nous, vous, ils or elles), so "j'ai parlé" is ai parlé. A pronoun is stripped only as French
+writes it: je, me, te, se, and que elide before a vowel or a mute h and nowhere else, by the rule
+the frame follows (`PersonNumber.elides(before:hasAspiratedH:)`). "je ai parlé", "j'parle", "j'hais",
+and "que il parle" are therefore not right; `AnswerSpelling.readings` records what the pronoun got
+wrong, and the diagnosis names it (§ Naming the Error). A subjonctif may begin with que or qu',
 as conjugation tables print it ("que je parle", "qu'il ait parlé"); `ConjugationQuery` drops the
 same words for search, from the same lists. A pronominal verb's cells come without their reflexive
 pronoun (souviens), so "je me souviens", "me souviens", and the impératif's "souviens-toi" pass as
-well. No pronoun is stripped before another person's answer, an impératif, or a participle. An
+well, and so does the bare "souviens". A subject typed without the reflexive ("je souviens") does
+not. Nous and vous are subject and reflexive alike, so "nous souvenons" passes as the reflexive
+alone. No pronoun is stripped before another person's answer, an impératif, or a participle. An
 answer with nothing in it, as a hardware keyboard's second Return sends, is no answer:
 `Quiz.process` and `QuizView.submit()` ignore it.
 
@@ -1330,7 +1354,17 @@ the conjugator's spellings.
   the compound tenses: je dissous and tu absous keep their s.
   Passer's compound tenses also pass with avoir and an unagreed participle (j'ai passé beside je
   suis passée), since passer takes avoir with a direct object and the quiz gives no context; Josh
-  chose this on 2026-11-23, for passer alone.
+  chose this on 2026-11-23, on 2026-11-27 extended it to monter, descendre, sortir, rentrer,
+  retourner, and demeurer, and on 2026-11-28 to remonter, redescendre, and ressortir
+  (`StandardVariants.avoirAlsoAccepted`). Wiktionnaire gives avoir for each with a direct object,
+  and for demeurer in the sense of to live.
+  Vous may address one person, so a compound tense's vous also passes with the singular of the
+  setting's gender (vous êtes allée beside vous êtes allées; vous êtes allé under masculine or
+  "both"). A participe passé question passes with the participle agreed (allée, allés, allées),
+  with allé shown, except for a participle that never agrees: an impersonal verb's (fallu, neigé)
+  and those of `StandardVariants.invariableParticiples` (été, pu, nui, plu, ri, souri, suffi, lui,
+  menti, ressemblé, succédé), whose verbs take no direct object. Josh chose the list on 2026-11-28. Oe typed for œ passes (je manoeuvre), with manœuvre shown. Josh chose these
+  three on 2026-11-27 (D9).
   The conjugator writes some -eler and -eter verbs the traditional way (étiquette) and some the
   rectified way (ruissèle), and either spelling passes, except for the verbs whose traditional
   spelling already has the è (acheter, geler, harceler, modeler). A right answer spelled as a
@@ -1345,7 +1379,9 @@ the conjugator's spellings.
   is wrong. Many such answers are slips, which earn one more try for half the points (§ One More
   Try).
 
-**The accent keys.** The answer field is an ordinary `TextField`, so `FrenchLetterKeyRow` sits in a
+**The accent keys.** The quiz's row adds ï and œ to search's eight (`FrenchLetterKeyRow.quizLetters`),
+since haïr, œuvrer, manœuvrer, and écœurer need them and grading does not fold them as search
+does. The answer field is an ordinary `TextField`, so `FrenchLetterKeyRow` sits in a
 `ToolbarItem(placement: .keyboard)` above the keyboard, unlike the search fields'. The field binds
 its `TextSelection`, and a key replaces the selection or inserts at the cursor, then leaves the
 cursor after the letter. With a hardware keyboard, iOS draws the toolbar as a floating bar at the

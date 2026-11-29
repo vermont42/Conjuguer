@@ -10,15 +10,17 @@ import SwiftUI
 /// The accented letters French verb forms use, to show above the keyboard. The caller decides
 /// where a letter goes, so a field that tracks its selection can insert at the cursor.
 struct FrenchLetterKeyRow: View {
-  // ï and œ, in fourteen verbs between them, are left out because search folds them (hair
-  // finds haïr), and no verb form uses à, ù, or ë.
-  static let letters = ["é", "è", "ê", "â", "î", "ô", "û", "ç"]
+  // Search folds ï and œ, which fourteen verbs use between them (hair finds haïr), so its row
+  // leaves them out. The quiz does not fold them. No verb form uses à, ù, or ë.
+  static let searchLetters = ["é", "è", "ê", "â", "î", "ô", "û", "ç"]
+  static let quizLetters = ["é", "è", "ê", "â", "î", "ï", "ô", "œ", "û", "ç"]
 
+  var letters = Self.searchLetters
   let insert: (String) -> Void
 
   var body: some View {
     HStack(spacing: 6) {
-      ForEach(Self.letters, id: \.self) { letter in
+      ForEach(letters, id: \.self) { letter in
         Button {
           insert(letter)
         } label: {

@@ -92,7 +92,7 @@ struct AnswerDifference: Equatable {
   /// read as grading reads it (`AnswerSpelling.candidates`), so a typed pronoun of the asked
   /// person is dropped.
   static func nearest(answer: String, correctAnswers: String, verb: Verb, tense: Tense) -> AnswerDifference {
-    let givenOptions = AnswerSpelling.candidates(for: answer, tense: tense, isReflexive: verb.isReflexive)
+    let givenOptions = AnswerSpelling.candidates(for: answer, tense: tense, verb: verb)
     let targets = AnswerSpelling.acceptedSpellings(of: correctAnswers, verb: verb, tense: tense).map(\.spelling)
 
     var best: (distance: Int, given: String, expected: String)?

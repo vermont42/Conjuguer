@@ -29,8 +29,24 @@ struct AnswerDiagnosisTests {
     ("venir", .futurAntérieur(.thirdSingular), "aura venue", .wrongAuxiliary(infinitif: "venir", expected: .être)),
     ("manger", .passéComposé(.thirdSingular), "elle est mangée", .wrongAuxiliary(infinitif: "manger", expected: .avoir)),
     ("souvenir", .passéComposé(.firstSingular), "je m'ai souvenu", .pronominalAuxiliary),
-    ("monter", .passéComposé(.thirdSingular), "a monté", .auxiliaryWithoutObject(infinitif: "monter")),
-    ("sortir exit", .passéComposé(.firstSingular), "j'ai sorti", .auxiliaryWithoutObject(infinitif: "sortir")),
+    ("entrer", .passéComposé(.thirdSingular), "a entré", .auxiliaryWithoutObject(infinitif: "entrer")),
+    ("tomber", .passéComposé(.firstSingular), "j'ai tombé", .auxiliaryWithoutObject(infinitif: "tomber")),
+    ("monter", .passéComposé(.firstSingular), "j'ai montée", .agreementWithAvoir),
+    ("aller", .passéComposé(.secondPlural), "vous êtes allé", .agreement(isFeminine: true, isPlural: false)),
+    ("aller", .passéComposé(.secondPlural), "êtes allés", .agreement(isFeminine: true, isPlural: false)),
+    ("complaire", .passéComposé(.thirdPlural), "elles se sont complues", .participleDoesNotAgree(citation: "se complaire")),
+    ("complaire", .passéComposé(.firstSingular), "je me suis complue", .participleDoesNotAgree(citation: "se complaire")),
+    ("arroger", .plusQueParfait(.thirdSingular), "s'était arrogée", .participleDoesNotAgree(citation: "s'arroger")),
+    ("parler", .passéComposé(.firstSingular), "je ai parlé", .unelided(pronoun: "je", elided: "j'")),
+    ("aimer", .indicatifPrésent(.firstSingular), "je aime", .unelided(pronoun: "je", elided: "j'")),
+    ("souvenir", .passéComposé(.thirdSingular), "elle se est souvenue", .unelided(pronoun: "se", elided: "s'")),
+    ("parler", .subjonctifPrésent(.thirdSingular), "que elle parle", .unelided(pronoun: "que", elided: "qu'")),
+    ("parler", .indicatifPrésent(.firstSingular), "j'parle", .elidedBeforeConsonant(pronoun: "je", elided: "j'")),
+    ("souvenir", .indicatifPrésent(.firstSingular), "je m'souviens", .elidedBeforeConsonant(pronoun: "me", elided: "m'")),
+    ("haïr France", .indicatifPrésent(.firstSingular), "j'hais", .elidedBeforeAspiratedH(infinitif: "haïr", pronoun: "je")),
+    ("souvenir", .indicatifPrésent(.firstSingular), "je souviens", .droppedReflexive(citation: "se souvenir")),
+    ("absenter", .passéComposé(.thirdPlural), "elles sont absentées", .droppedReflexive(citation: "s'absenter")),
+    ("aller", .passéComposé(.firstSingular), "je ai allé", .wrongAuxiliary(infinitif: "aller", expected: .être)),
     ("aller", .passéComposé(.firstSingular), "allée", .missingAuxiliary),
     ("prendre", .passéComposé(.firstPlural), "pris", .missingAuxiliary),
     ("sortir exit", .indicatifPrésent(.thirdPlural), "sortissent", .otherEntry(given: "sortir (obtain)", asked: "sortir (exit)")),
@@ -95,6 +111,12 @@ struct AnswerDiagnosisTests {
     ("parler", .indicatifPrésent(.firstSingular), "xyz"),
     ("parler", .indicatifPrésent(.firstSingular), ""),
     ("demeurer", .passéComposé(.thirdSingular), "a demeuré"),
+    ("monter", .passéComposé(.firstSingular), "j'ai monté"),
+    ("remonter", .passéComposé(.firstSingular), "j'ai remonté"),
+    ("aller", .passéComposé(.secondPlural), "vous êtes allée"),
+    ("complaire", .passéComposé(.thirdPlural), "elles se sont complu"),
+    ("aller", .participePassé, "allée"),
+    ("souvenir", .indicatifPrésent(.firstPlural), "nous souvenons"),
     ("accourir", .passéComposé(.thirdSingular), "est accourue"),
     ("prendre", .passéSimple(.thirdSingular), "prena"),
     ("voir", .passéComposé(.firstSingular), "ai vis")
@@ -120,6 +142,12 @@ struct AnswerDiagnosisTests {
     #expect(AnswerDiagnosis.regularForm(infinitif: "prendre", exemplar: "rendre").line == "That is the regular form, as rendre has it. Prendre is irregular here.")
     #expect(AnswerDiagnosis.otherGroup(infinitif: "finir", exemplar: "parler").line == "That is how verbs like parler are conjugated, and finir is not one.")
     #expect(AnswerDiagnosis.participleAsPasséSimple(form: "finit").line == "Finit is the passé simple, not the participe passé.")
+    #expect(AnswerDiagnosis.agreement(isFeminine: true, isPlural: false).line == "With être, the participle agrees with the subject, here feminine.")
+    #expect(AnswerDiagnosis.unelided(pronoun: "je", elided: "j'").line == "Before a vowel or a mute h, je becomes j’.")
+    #expect(AnswerDiagnosis.elidedBeforeConsonant(pronoun: "je", elided: "j'").line == "Je becomes j’ only before a vowel or a mute h.")
+    #expect(AnswerDiagnosis.elidedBeforeAspiratedH(infinitif: "haïr", pronoun: "je").line == "The h of haïr is aspirated, so je does not elide.")
+    #expect(AnswerDiagnosis.droppedReflexive(citation: "se souvenir").line == "Se souvenir is pronominal, so its reflexive pronoun cannot be left out.")
+    #expect(AnswerDiagnosis.participleDoesNotAgree(citation: "s'arroger").line == "The participle of s’arroger does not agree with the subject.")
   }
 
   private func startedQuiz() -> Quiz {

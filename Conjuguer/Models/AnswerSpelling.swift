@@ -77,37 +77,85 @@ enum AnswerSpelling {
   }
 
   /// A normalized answer, then the same answer without the pronouns of the asked person that a
-  /// learner may type around it. The conjugator gives a pronominal verb's cells without their
-  /// reflexive pronoun (souviens, suis souvenue), so "je me souviens", "me souviens", and, in the
-  /// impératif, "souviens-toi" all yield souviens. A subjonctif may begin with que, as in "que je
-  /// parle". No pronoun comes before an impératif or a participle.
-  static func candidates(for answer: String, tense: Tense, isReflexive: Bool) -> [String] {
+  /// learner may type around it, written as French writes them. The conjugator gives a pronominal
+  /// verb's cells without their reflexive pronoun (souviens, suis souvenue), so "je me souviens",
+  /// "me souviens", and, in the impératif, "souviens-toi" all yield souviens. A subjonctif may
+  /// begin with que, as in "que je parle". No pronoun comes before an impératif or a participle.
+  /// A pronoun elided where French does not elide it, or the reverse, is not stripped, and nor is
+  /// a subject whose pronominal verb lost its reflexive pronoun: "je ai parlé" and "je souviens"
+  /// yield nothing that grading accepts (`readings`).
+  static func candidates(for answer: String, tense: Tense, verb: Verb) -> [String] {
+    var seen: Set<String> = []
+    return readings(of: answer, tense: tense, verb: verb)
+      .filter { $0.error == nil && seen.insert($0.text).inserted }
+      .map(\.text)
+  }
+
+  /// Each way of reading a typed answer as pronouns and a conjugation, with what the pronouns got
+  /// wrong, if anything. The diagnosis reads the wrong ones, so that "je ai parlé" is told that
+  /// je elides.
+  static func readings(of answer: String, tense: Tense, verb: Verb) -> [PronounReading] {
     let normalized = normalized(answer)
-    var candidates = [normalized]
+    var readings = [PronounReading(text: normalized, error: nil)]
     guard let personNumber = tense.personNumber else {
-      return candidates
+      return readings
     }
 
     switch tense {
     case .impératif, .impératifPassé:
-      if isReflexive, let suffix = impératifReflexiveSuffix(for: personNumber), normalized.hasSuffix(suffix) {
-        candidates.append(String(normalized.dropLast(suffix.count)))
+      if verb.isReflexive, let suffix = impératifReflexiveSuffix(for: personNumber), normalized.hasSuffix(suffix) {
+        readings.append(PronounReading(text: String(normalized.dropLast(suffix.count)), error: nil))
       }
-      return candidates
-    case .subjonctifPrésent, .subjonctifImparfait, .subjonctifPassé, .subjonctifPlusQueParfait:
-      candidates += strippingPrefix(of: normalized, from: subjonctifConjunctions)
+      return readings
     default:
       break
     }
-
-    candidates += candidates.flatMap { strippingPrefix(of: $0, from: subjectPronouns(for: personNumber)) }
-    if isReflexive {
-      let reflexive = reflexivePronouns(for: personNumber)
-      candidates += candidates.flatMap { strippingPrefix(of: $0, from: reflexive) }
+    if tense.isSubjonctif {
+      readings += stripping(subjonctifConjunctions, from: readings, hasAspiratedH: verb.hasAspiratedH)
     }
 
-    var seen: Set<String> = []
-    return candidates.filter { !$0.isEmpty && seen.insert($0).inserted }
+    let withoutSubject = stripping(subjectPronouns(for: personNumber), from: readings, hasAspiratedH: verb.hasAspiratedH)
+    if verb.isReflexive {
+      let reflexive = reflexivePronouns(for: personNumber)
+      readings += stripping(reflexive, from: readings, hasAspiratedH: verb.hasAspiratedH)
+      readings += stripping(reflexive, from: withoutSubject, hasAspiratedH: verb.hasAspiratedH)
+      readings += withoutSubject.map { PronounReading(text: $0.text, error: $0.error ?? .droppedReflexive) }
+    } else {
+      readings += withoutSubject
+    }
+
+    var seen: Set<PronounReading> = []
+    return readings.filter { !$0.text.isEmpty && seen.insert($0).inserted }
+  }
+
+  /// The pronouns that elide, whole and elided.
+  private static let elisions: [(whole: String, elided: String)] = [("je", "j'"), ("me", "m'"), ("te", "t'"), ("se", "s'"), ("que", "qu'")]
+
+  private static func stripping(_ pronouns: [String], from readings: [PronounReading], hasAspiratedH: Bool) -> [PronounReading] {
+    readings.flatMap { reading in
+      pronouns.compactMap { pronoun -> PronounReading? in
+        guard reading.text.hasPrefix(pronoun) else {
+          return nil
+        }
+        let rest = String(reading.text.dropFirst(pronoun.count)).trimmingCharacters(in: .whitespaces)
+        return PronounReading(text: rest, error: reading.error ?? elisionError(pronoun, before: rest, hasAspiratedH: hasAspiratedH))
+      }
+    }
+  }
+
+  private static func elisionError(_ pronoun: String, before rest: String, hasAspiratedH: Bool) -> PronounReading.Error? {
+    guard !rest.isEmpty, let elision = elisions.first(where: { pronoun == $0.whole + " " || pronoun == $0.elided }) else {
+      return nil
+    }
+    let elides = PersonNumber.elides(before: rest, hasAspiratedH: hasAspiratedH)
+    switch (pronoun == elision.elided, elides) {
+    case (false, true):
+      return .unelided(pronoun: elision.whole, elided: elision.elided)
+    case (true, false):
+      return rest.first == "h" ? .elidedBeforeAspiratedH(pronoun: elision.whole) : .elidedBeforeConsonant(pronoun: elision.whole, elided: elision.elided)
+    default:
+      return nil
+    }
   }
 
   /// Every spelling that grading accepts for a cell whose "/"-separated conjugations the
@@ -153,12 +201,23 @@ enum AnswerSpelling {
     }
     return String(letters)
   }
+}
 
-  private static func strippingPrefix(of text: String, from prefixes: [String]) -> [String] {
-    prefixes
-      .filter { text.hasPrefix($0) }
-      .map { String(text.dropFirst($0.count)).trimmingCharacters(in: .whitespaces) }
+/// A typed answer read as pronouns and what follows them, and what the pronouns got wrong.
+struct PronounReading: Hashable {
+  enum Error: Hashable {
+    /// je ai parlé, il se est souvenu, que il parle.
+    case unelided(pronoun: String, elided: String)
+    /// j'parle, qu'je parle.
+    case elidedBeforeConsonant(pronoun: String, elided: String)
+    /// j'hais.
+    case elidedBeforeAspiratedH(pronoun: String)
+    /// je souviens for je me souviens.
+    case droppedReflexive
   }
+
+  let text: String
+  let error: Error?
 }
 
 /// A spelling that grading accepts for a cell, in mixed case where the conjugator's capitals

@@ -212,4 +212,17 @@ struct MasteryTests {
     #expect(venir.isMastered)
     #expect(beginner.masteredPatternCount == 2)
   }
+
+  /// Je elides by the rule the frame and the grading follow, so yodler, whose y is a consonant,
+  /// keeps je, and haïr's aspirated h does too.
+  @Test(arguments: [
+    ("yodle", false, "je "),
+    ("œuvre", false, "j'"),
+    ("habite", false, "j'"),
+    ("hais", true, "je "),
+    ("parle", false, "je ")
+  ])
+  func jeElidesAsTheFrameDoes(form: String, hasAspiratedH: Bool, expected: String) {
+    #expect(Mastery.pronoun(.firstSingular, before: form, hasAspiratedH: hasAspiratedH) == expected)
+  }
 }

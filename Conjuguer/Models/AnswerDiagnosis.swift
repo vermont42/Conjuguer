@@ -12,8 +12,20 @@ import Foundation
 /// learner meant, because a wrong diagnosis is worse than none. An answer that fits no case gets
 /// none.
 enum AnswerDiagnosis: Equatable {
-  /// suis allé for suis allée.
+  /// je ai parlé, il se est souvenu, que il parle: the conjugation right and the pronoun not
+  /// elided.
+  case unelided(pronoun: String, elided: String)
+  /// j'parle, qu'je parle.
+  case elidedBeforeConsonant(pronoun: String, elided: String)
+  /// j'hais: an aspirated h takes no elision.
+  case elidedBeforeAspiratedH(infinitif: String, pronoun: String)
+  /// je souviens for je me souviens.
+  case droppedReflexive(citation: String)
+  /// suis allé for suis allée. `isPlural` is false for vous, which may address one person.
   case agreement(isFeminine: Bool, isPlural: Bool)
+  /// se sont complues for se sont complu: the participle of one of
+  /// `Verb.nonAgreeingPronominals` agreed.
+  case participleDoesNotAgree(citation: String)
   /// ai mangée for ai mangé.
   case agreementWithAvoir
   /// ai allé for suis allé, or est mangé for a mangé.
@@ -56,8 +68,18 @@ enum AnswerDiagnosis: Equatable {
 
   var line: String {
     switch self {
+    case let .unelided(pronoun, elided):
+      return L.Diagnosis.unelided(pronoun, Self.typographic(elided))
+    case let .elidedBeforeConsonant(pronoun, elided):
+      return L.Diagnosis.elidedBeforeConsonant(pronoun.capitalizedFirstLetter, Self.typographic(elided))
+    case let .elidedBeforeAspiratedH(infinitif, pronoun):
+      return L.Diagnosis.elidedBeforeAspiratedH(infinitif, pronoun)
+    case .droppedReflexive(let citation):
+      return L.Diagnosis.droppedReflexive(citation.capitalizedFirstLetter)
     case let .agreement(isFeminine, isPlural):
       return L.Diagnosis.agreement(Self.agreementName(isFeminine: isFeminine, isPlural: isPlural))
+    case .participleDoesNotAgree(let citation):
+      return L.Diagnosis.participleDoesNotAgree(Self.typographic(citation))
     case .agreementWithAvoir:
       return L.Diagnosis.agreementWithAvoir
     case let .wrongAuxiliary(infinitif, expected):
@@ -109,6 +131,11 @@ enum AnswerDiagnosis: Equatable {
     }
   }
 
+  /// The apostrophe the app's text prints: j’, s’arroger.
+  private static func typographic(_ text: String) -> String {
+    text.replacingOccurrences(of: "'", with: "’")
+  }
+
   private static func agreementName(isFeminine: Bool, isPlural: Bool) -> String {
     switch (isFeminine, isPlural) {
     case (true, false):
@@ -131,13 +158,19 @@ enum AnswerDiagnosis: Equatable {
     guard ConjugationResult.grade(proposedAnswer: proposedAnswer, correctAnswers: correctAnswers, verb: verb, tense: tense).result == .noMatch else {
       return nil
     }
-    let candidates = Set(AnswerSpelling.candidates(for: proposedAnswer, tense: tense, isReflexive: verb.isReflexive))
+    let readings = AnswerSpelling.readings(of: proposedAnswer, tense: tense, verb: verb)
+    if let diagnosis = pronounError(among: readings, correctAnswers: correctAnswers, verb: verb, tense: tense) {
+      return diagnosis
+    }
+    // The other checks read past a wrong pronoun, so that je ai allé is told of its auxiliary.
+    let candidates = Set(readings.map(\.text))
     guard !candidates.isEmpty else {
       return nil
     }
     let diagnoser = AnswerDiagnoser(verb: verb, tense: tense, correctAnswers: correctAnswers, candidates: candidates, pronounGender: pronounGender)
     let checks: [(AnswerDiagnoser) -> () -> AnswerDiagnosis?] = [
       AnswerDiagnoser.agreement,
+      AnswerDiagnoser.participleDoesNotAgree,
       AnswerDiagnoser.agreementWithAvoir,
       AnswerDiagnoser.wrongAuxiliary,
       AnswerDiagnoser.missingAuxiliary,
@@ -158,16 +191,33 @@ enum AnswerDiagnosis: Equatable {
     return nil
   }
 
-  /// Être verbs that take avoir with a direct object (j'ai monté la valise), which the quiz gives
-  /// them none of.
-  static let transitiveWithAvoir: Set<String> = [
-    "descendre", "entrer", "monter", "redescendre", "remonter", "rentrer", "ressortir", "retourner", "sortir", "tomber"
-  ]
+  /// A right conjugation behind a wrong pronoun: the error the pronoun's reading recorded.
+  private static func pronounError(among readings: [PronounReading], correctAnswers: String, verb: Verb, tense: Tense) -> AnswerDiagnosis? {
+    let accepted = Set(AnswerSpelling.acceptedSpellings(of: correctAnswers, verb: verb, tense: tense).map(\.graded))
+    guard let error = readings.first(where: { $0.error != nil && accepted.contains($0.text) })?.error else {
+      return nil
+    }
+    switch error {
+    case let .unelided(pronoun, elided):
+      return .unelided(pronoun: pronoun, elided: elided)
+    case let .elidedBeforeConsonant(pronoun, elided):
+      return .elidedBeforeConsonant(pronoun: pronoun, elided: elided)
+    case .elidedBeforeAspiratedH(let pronoun):
+      return .elidedBeforeAspiratedH(infinitif: verb.infinitif, pronoun: pronoun)
+    case .droppedReflexive:
+      return .droppedReflexive(citation: verb.citationInfinitif)
+    }
+  }
 
-  /// Verbs whose other auxiliary is also standard in some sense or register (j'ai demeuré à Paris,
-  /// il est accouru, le livre est paru), so that no line about the auxiliary is certain.
+  /// Être verbs that take avoir with a direct object (j'ai entré les données), which the quiz
+  /// gives them none of. Those that the quiz accepts with avoir are in
+  /// `StandardVariants.avoirAlsoAccepted` instead.
+  static let transitiveWithAvoir: Set<String> = ["entrer", "tomber"]
+
+  /// Verbs whose other auxiliary is also standard in some sense or register (il est accouru, le
+  /// livre est paru), so that no line about the auxiliary is certain.
   static let eitherAuxiliary: Set<String> = [
-    "accourir", "apparaître", "convenir", "déchoir", "demeurer", "disconvenir", "disparaître", "échapper", "expirer", "paraître",
+    "accourir", "apparaître", "convenir", "déchoir", "disconvenir", "disparaître", "échapper", "expirer", "paraître",
     "réapparaître", "réchapper", "repartir", "ressusciter", "trépasser", "vieillir"
   ]
 
@@ -203,6 +253,10 @@ private struct AnswerDiagnoser {
     verb.auxiliary == .être || verb.isReflexive
   }
 
+  private var isPlural: Bool {
+    tense.personNumber == .firstPlural || tense.personNumber == .thirdPlural
+  }
+
   private var acceptsAvoir: Bool {
     !verb.isReflexive && StandardVariants.avoirAlsoAccepted.contains(verb.infinitif)
   }
@@ -236,11 +290,17 @@ private struct AnswerDiagnoser {
   }
 
   func agreement() -> AnswerDiagnosis? {
-    guard takesÊtre, let personNumber = tense.personNumber, isAnswer(among: compound(with: .être, participles: participles)) else {
+    guard verb.participleAgreesWithSubject, let personNumber = tense.personNumber, isAnswer(among: compound(with: .être, participles: participles)) else {
       return nil
     }
-    let isPlural = [.firstPlural, .secondPlural, .thirdPlural].contains(personNumber)
     return .agreement(isFeminine: pronounGender.isFeminine(personNumber), isPlural: isPlural)
+  }
+
+  func participleDoesNotAgree() -> AnswerDiagnosis? {
+    guard takesÊtre, !verb.participleAgreesWithSubject, isAnswer(among: compound(with: .être, participles: agreedParticiples)) else {
+      return nil
+    }
+    return .participleDoesNotAgree(citation: verb.citationInfinitif)
   }
 
   func agreementWithAvoir() -> AnswerDiagnosis? {

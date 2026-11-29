@@ -556,7 +556,7 @@ struct QuizView: View {
       .accessibilityHint(hint ?? "")
       .toolbar {
         ToolbarItem(placement: .keyboard) {
-          FrenchLetterKeyRow { letter in
+          FrenchLetterKeyRow(letters: FrenchLetterKeyRow.quizLetters) { letter in
             insertLetter(letter)
           }
         }

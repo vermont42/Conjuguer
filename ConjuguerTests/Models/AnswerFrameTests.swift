@@ -40,6 +40,14 @@ struct AnswerFrameTests {
     ("souvenir", .impératif(.secondSingular), .feminine, [.addressee("tu"), .blank, .reflexiveSuffix("-toi"), .punctuation("!")]),
     ("finir", .impératif(.firstPlural), .feminine, [.addressee("nous"), .blank, .punctuation("!")]),
     ("aller", .impératifPassé(.secondPlural), .masculine, [.addressee("vous"), .gender(isFeminine: false), .blank, .punctuation("!")]),
+    ("parler", .subjonctifPrésent(.firstSingular), .feminine, [.pronoun("que je"), .blank]),
+    ("parler", .subjonctifPrésent(.thirdSingular), .masculine, [.pronoun("qu'il"), .blank]),
+    ("parler", .subjonctifImparfait(.thirdPlural), .feminine, [.pronoun("qu'elles"), .blank]),
+    ("aimer", .subjonctifPrésent(.firstSingular), .feminine, [.pronoun("que j'"), .blank]),
+    ("parler", .subjonctifPassé(.firstSingular), .feminine, [.pronoun("que j'"), .gender(isFeminine: true), .blank]),
+    ("aller", .subjonctifPlusQueParfait(.secondPlural), .masculine, [.pronoun("que vous"), .gender(isFeminine: false), .blank]),
+    ("souvenir", .subjonctifPrésent(.thirdPlural), .feminine, [.pronoun("qu'elles se"), .blank]),
+    ("absenter", .subjonctifPrésent(.firstSingular), .feminine, [.pronoun("que je m'"), .blank]),
     ("parler", .participePrésent, .feminine, [.blank]),
     ("venir", .participePassé, .feminine, [.blank])
   ])
@@ -86,7 +94,10 @@ struct AnswerFrameTests {
     ("parler", .indicatifPrésent(.thirdSingular), .masculine, "il, singular, blank"),
     ("absenter", .indicatifPrésent(.thirdPlural), .feminine, "elles se, plural, blank"),
     ("souvenir", .impératif(.secondSingular), .feminine, "tu, blank, toi"),
-    ("venir", .participePassé, .feminine, "blank")
+    ("venir", .participePassé, .feminine, "blank"),
+    ("parler", .subjonctifPrésent(.thirdSingular), .masculine, "que il, singular, blank"),
+    ("parler", .subjonctifPrésent(.thirdPlural), .feminine, "que elles, plural, blank"),
+    ("aimer", .subjonctifPrésent(.firstSingular), .feminine, "que je, blank")
   ])
   func readsFrameAsOnePrompt(infinitif: String, tense: Tense, pronounGender: PronounGender, expected: String) throws {
     #expect(try frame(infinitif, tense, pronounGender).spokenPrompt == expected)

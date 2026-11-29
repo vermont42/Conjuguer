@@ -9,8 +9,10 @@ import Foundation
 
 /// Standard spellings beside the one the conjugator writes: the 1990 rectifications (il plait
 /// beside il plaît, j'amoncèle beside j'amoncelle), doublets that dictionaries list (il éclôt
-/// beside il éclot), and passer's compound tenses with avoir (j'ai passé beside je suis passé).
-/// The quiz accepts them, and the verb page keeps the conjugator's spelling.
+/// beside il éclot), the compound tenses of passer and monter's kind with avoir (j'ai passé beside
+/// je suis passé), vous addressing one person (vous êtes allée beside vous êtes allées), a
+/// participle agreed (allée beside allé), and oe typed for œ. The quiz accepts them, and the verb
+/// page keeps the conjugator's spelling.
 enum StandardVariants {
   /// The variants of one lowercased conjugation, as `Conjugator` writes it for `tense` of `verb`:
   /// one alternate, with its auxiliary in a compound tense ("ai absous").
@@ -29,10 +31,17 @@ enum StandardVariants {
     add(rectifiedSpelling(conjugation, verb: verb, tense: tense))
     add(doublet(conjugation, infinitif: infinitif, tense: tense))
     add(withAvoir(conjugation, verb: verb, tense: tense))
+    add(withSingularVous(conjugation, verb: verb, tense: tense))
+    if tense == .participePassé, !verb.isImpersonal, !invariableParticiples.contains(infinitif) {
+      ConjugationMap.agreedForms(ofParticiple: conjugation).forEach(add)
+    }
 
     let rectified = variants
     for variant in rectified {
       add(withoutCircumflexes(variant, infinitif: infinitif, tense: tense))
+    }
+    for variant in [conjugation] + variants where variant.contains("œ") {
+      add(variant.replacingOccurrences(of: "œ", with: "oe"))
     }
     return variants
   }
@@ -204,7 +213,17 @@ enum StandardVariants {
   private static let circumflexDoublets: Set<String> = ["éclore", "enclore", "déclore", "forclore"]
 
   /// Être verbs whose compound tenses the quiz also accepts with avoir.
-  static let avoirAlsoAccepted: Set<String> = ["passer"]
+  static let avoirAlsoAccepted: Set<String> = [
+    "demeurer", "descendre", "monter", "passer", "redescendre", "remonter", "rentrer", "ressortir", "retourner", "sortir"
+  ]
+
+  // A participle that never agrees has no agreed form to accept: été, pu, nui, plu, ri, souri,
+  // suffi, lui, menti, ressemblé, succédé. These verbs take no direct object, so their participle
+  // stays invariable, and an impersonal verb's (fallu, neigé) does too.
+  private static let invariableParticiples: Set<String> = [
+    "complaire", "déplaire", "entre-nuire", "entrenuire", "être", "luire", "mentir", "nuire", "plaire", "pouvoir", "reluire",
+    "ressembler", "rire", "sourire", "succéder", "suffire"
+  ]
 
   /// Every infinitive these rules name. A misspelled one would not lose a variant but gain one: a
   /// verb dropped from `traditionallyOpenE` would accept il achette.
@@ -213,11 +232,14 @@ enum StandardVariants {
       .union(traditionallyOpenE)
       .union(circumflexDoublets)
       .union(avoirAlsoAccepted)
+      .union(invariableParticiples)
       .union(["surseoir", "absoudre", "dissoudre", "interpeller", "arguer", "vouloir"])
   }
 
-  // Passer takes avoir with a direct object (j'ai passé un examen), its commonest use, and the
-  // quiz gives no context to rule one out. The participle does not agree with avoir.
+  // Passer, monter, descendre, sortir, rentrer, retourner, and their re- verbs take avoir with a
+  // direct object (j'ai passé un examen, j'ai remonté les valises), and demeurer in the sense of to
+  // live (j'ai demeuré à Paris). The quiz gives no context to rule either out. The participle does not agree
+  // with avoir.
   private static func withAvoir(_ conjugation: String, verb: Verb, tense: Tense) -> String? {
     guard avoirAlsoAccepted.contains(verb.infinitif), !verb.isReflexive, tense.isCompound, let personNumber = tense.personNumber,
       let participle = Conjugator.conjugatedString(infinitif: verb.infinitif, tense: .participePassé, extraLetters: verb.extraLetters, pronounGender: .masculine)?
@@ -225,6 +247,23 @@ enum StandardVariants {
       return nil
     }
     return tense.conjugatedAuxiliary(personNumber: personNumber, auxiliary: .avoir).lowercased() + " " + participle.lowercased()
+  }
+
+  // Vous addresses one person as well as several, and the participle is then singular: Madame,
+  // vous êtes allée. The gender stays the one the conjugator agreed with.
+  private static func withSingularVous(_ conjugation: String, verb: Verb, tense: Tense) -> String? {
+    guard tense.isCompound, tense.personNumber == .secondPlural, verb.participleAgreesWithSubject,
+      let space = conjugation.lastIndex(of: " "),
+      let participles = Conjugator.conjugatedString(infinitif: verb.infinitif, tense: .participePassé, extraLetters: verb.extraLetters, pronounGender: .masculine) else {
+      return nil
+    }
+    let given = String(conjugation[conjugation.index(after: space)...])
+    for participle in participles.lowercased().components(separatedBy: Tense.alternateConjugationSeparator) {
+      for (plural, singular) in [("es", "e"), ("s", "")] where Conjugator.agreed(participle: participle, ending: plural) == given {
+        return String(conjugation[...space]) + Conjugator.agreed(participle: participle, ending: singular)
+      }
+    }
+    return nil
   }
 
   private static func rewritingEachWord(of conjugation: String, _ rewrite: (inout [Character]) -> Bool) -> String? {

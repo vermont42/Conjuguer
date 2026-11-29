@@ -7607,3 +7607,52 @@ not lose a variant but gain one, "il achette".
 
 The suite runs 1,085 tests in 102 suites, all passing. On the iPhone, in both languages, and on
 the iPad, the new line fits, and the corrections mark only what was wrong.
+
+## What Grading Accepts: Pronouns, Agreement, and Six Verbs with Avoir (2026-11-28)
+
+Phase 3 of [the pedagogy fixes](../plans/pedagogy_fixes.md) had two halves that pull in opposite
+directions. One half accepts correct French the quiz had marked wrong. The other refuses wrong
+French the quiz had quietly accepted.
+
+The accepted French came from Josh's answers of the day before. "vous êtes allée" is what you say
+to one woman, and the quiz wanted "allées" because it treated vous as always plural. A participe
+passé question now takes "allée" as well as "allé". "manoeuvre", the usual way to type œ without
+the key, is right, and the quiz's accent row gained ï and œ, which search had left out because
+search folds them and grading does not. And monter, descendre, sortir, rentrer, retourner, and
+demeurer now pass with avoir, as passer already did: "j'ai monté" had been graded wrong and the
+learner told that monter takes être, which is false as soon as there is a suitcase to carry up.
+I checked each of the six in Wiktionnaire before adding it. Every one of these answers shows the
+app's own spelling beside the checkmark, so the learner who typed the less common form sees the
+other.
+
+Three verbs were wrong in the conjugator itself. Se complaire and s'entre-nuire have an indirect
+object for a pronoun, so their participle never agrees: "elles se sont complu". The conjugator
+agreed every pronominal verb, so the verb page, the quiz's expected answer, and the diagnosis all
+taught "complues". S'arroger joined them because tables print it invariable. The set lives in the
+conjugation core, where the macOS tool that builds the conjugation map can compile it.
+
+The refused French is the pronouns. Grading had stripped "je " and "j'" from an answer whatever
+followed them, so "je ai parlé" and "j'parle" were right, and it dropped a reflexive pronoun when
+present and never required it, so "je souviens" was right too. Josh chose to give these one more
+try with a line, and of my two drafts for each he chose the one that names the rule: "Before a
+vowel or a mute h, je becomes j’." The interesting part was the shape of the fix. Simply refusing
+to strip a wrong pronoun would make the answer wrong but leave nothing to say about it. So the
+stripping now returns readings, each a possible conjugation with a note of what its pronouns got
+wrong. Grading takes the clean readings. The diagnosis looks for a reading whose conjugation is
+right behind a wrong pronoun, and names the pronoun; failing that, it reads past the pronoun, so
+"je ai allé" is still told about its auxiliary. Que follows the same rule, and the subjonctif's
+frame now shows it, `que je ______` and `qu'il ______`, as conjugation tables print it.
+
+One rule, written in two places, now lives in one. The Mastery page had its own idea of when je
+elides, and it counted y as a vowel: "j'yodle". It now asks the same function as the frame and
+the grading.
+
+Two things I brought back to Josh, and he said yes to both. Accepting an agreed participle for
+every verb had accepted "étée" for être, since nothing in the data marks a participle that never
+agrees, so a list now does: été, pu, nui, plu, ri, souri, suffi, lui, menti, ressemblé, succédé,
+and every impersonal verb's. And remonter, redescendre, and ressortir take avoir as monter does,
+so they joined the six.
+
+To see the new tests fail, I put the old sources back with stubs for the new names: 1,134 issues
+in 51 tests. With the change, the suite runs 1,092 tests in 102 suites, all passing. On the
+iPhone in English and French, and on the iPad, the lines fit and the frame reads `qu'elle`.

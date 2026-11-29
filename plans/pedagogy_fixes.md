@@ -28,7 +28,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 |---:|---|---|---|---|---|
 | 1 | Done | 2026-11-28 | `2a3e66e` | T1, T7, T9 (the fixture default) | None |
 | 2 | Done | 2026-11-28 | `15257ce` | L15, L18, F2 (the stripping), F3, F8, F10, C4, G4 | None. Josh chose the new line on 2026-11-28 |
-| 3 | Not started | | | F4, F7, F9, F11, F12, F13, F2 (the frame) | D8, D9, D10. Josh reviews the new lines and the six verbs |
+| 3 | Awaiting Josh | 2026-11-28 | | F4, F7, F9, F11, F12, F13, F2 (the frame), S3 (elision), T9 (the genders) | D8, D9, D10. Josh chose the new lines on 2026-11-28 |
 | 4 | Not started | | | L1, L2, F6 (the record), F19 | D1, D2, D6 |
 | 5 | Not started | | | L3, L4, L5, L17, P6 | D3, D4, D5. Josh reviews two lines |
 | 6 | Not started | | | F1, F5, F17, F18, F20, L9, L16 | D12, D13, D23. Josh approves the weights |
@@ -258,6 +258,9 @@ Whether the frame should show `que je ______` is [D8](#d8).
 the four subjonctif tenses, from `AnswerSpelling.subjonctifConjunctions`, which `ConjugationQuery`
 now reads too. The frame is Phase 3.
 
+**Fixed on `main` (2026-11-28, Phase 3), the frame.** A subjonctif's frame is `que je ______` or
+`qu'il ______`, que eliding before the pronoun, and VoiceOver reads "que il, singular, blank".
+
 <a id="f3"></a>
 ### F3. "j'absout" and "tu dissout" are graded right (Run, Medium)
 
@@ -314,6 +317,11 @@ by the conjugator's agreement step and by `AnswerDiagnoser.agreement`. This plan
 complaire, entre-nuire, entrenuire, and arroger in it, arroger because tables print it so. Josh
 may overrule that. The file is one of the 25 that `ConjugationMapTool` compiles, so the set must
 not reach `Current`.
+
+**Fixed on `main` (2026-11-28, Phase 3)** as suggested. `Verb.nonAgreeingPronominals` holds the
+four, `Verb.participleAgreesWithSubject` reads it, and the conjugator and the agreement's diagnosis
+read that. An agreed participle of these verbs gets a line of its own, which Josh chose:
+`participleDoesNotAgree`.
 
 <a id="f5"></a>
 ### F5. The quiz asks compound tenses of seoir, messeoir, and paître, which have none (Run, Medium)
@@ -393,6 +401,10 @@ which the frame never said. Nous has no such reading.
 
 **Fix.** See [D9](#d9).
 
+**Fixed on `main` (2026-11-28, Phase 3).** A compound tense's vous passes with the singular of the
+setting's gender, with the app's plural shown, and the agreement's line names no number for vous
+("here feminine").
+
 <a id="f8"></a>
 ### F8. The 1990 futur of léguer's kind is called a typing slip (Run, Low)
 
@@ -424,6 +436,9 @@ away and `folding(.diacriticInsensitive)` does not split it.
 **Fix.** See [D9](#d9) for whether "oe" is right. Either way, show ï and œ in the row where the
 quiz shows it.
 
+**Fixed on `main` (2026-11-28, Phase 3).** "oe" passes for œ in every tense, with œ shown, and the
+quiz's row has ten keys (`FrenchLetterKeyRow.quizLetters`). Search's keeps its eight.
+
 <a id="f10"></a>
 ### F10. Typing the frame's own "!" makes an impératif wrong (Run, Low)
 
@@ -454,6 +469,12 @@ took the trouble to type the pronoun, and no test pins either behavior.
 **Fix.** See [D10](#d10). `PersonNumber.elides(before:hasAspiratedH:)` already decides elision
 for the frame.
 
+**Fixed on `main` (2026-11-28, Phase 3), but for "il est allée".** A wrong elision of je, me, te,
+se, or que, and a reflexive dropped after a typed subject, are no longer stripped, and earn one more
+try with a line (`unelided`, `elidedBeforeConsonant`, `elidedBeforeAspiratedH`, `droppedReflexive`).
+"il est allée" still passes, since D10 did not name it and Phase 1 accepts every third-person
+pronoun on purpose.
+
 <a id="f12"></a>
 ### F12. A participe passé question calls "allée" a typing slip (Run, Low)
 
@@ -464,6 +485,11 @@ other cell and calls it a slip. The probe confirmed it: "Almost! Try once more."
 of the asked cell, with nothing saying the masculine singular is wanted.
 
 **Fix.** See [D9](#d9).
+
+**Fixed on `main` (2026-11-28, Phase 3).** A participe passé question passes with the participle
+agreed, allé shown beside the checkmark, except where the participle never agrees: an impersonal
+verb's, and the sixteen of `StandardVariants.invariableParticiples` (été, pu, nui, plu, ri, and the
+rest), which Josh asked for on 2026-11-28.
 
 <a id="f13"></a>
 ### F13. "j'ai monté" is graded wrong, and the learner is told monter takes être (Run, Low)
@@ -477,6 +503,12 @@ demeuré": `.noMatch`. Demeurer is in `AnswerDiagnoser.eitherAuxiliary`
 "Monter takes être, not avoir, in its compound tenses", which is false as stated.
 
 **Fix.** See [D9](#d9).
+
+**Fixed on `main` (2026-11-28, Phase 3).** The six join passer in
+`StandardVariants.avoirAlsoAccepted`, each checked against Wiktionnaire first: monter, descendre,
+sortir, rentrer, and retourner take avoir with a direct object, and demeurer in the sense of to
+live. The auxiliary's lines no longer fire for them, and j'ai montée gets the agreement with avoir.
+Josh added remonter, redescendre, and ressortir on 2026-11-28, checked the same way.
 
 <a id="f14"></a>
 ### F14. Six choice items mark the passé composé wrong where French uses it, and their reason states a rule that does not hold (Run, Medium)
@@ -1616,7 +1648,9 @@ and one place turns it into a line.
 **Fix.** One function for each rule, in the phase that touches it.
 
 **Phase 2 (2026-11-28) did the pronoun stripping:** `ConjugationQuery` builds its subject,
-reflexive, and que sets from `AnswerSpelling`'s lists. The rest waits for the phases named.
+reflexive, and que sets from `AnswerSpelling`'s lists. **Phase 3 (2026-11-28) did elision:**
+`Mastery.pronoun` and grading call `PersonNumber.elides`, so yodler's je no longer elides on the
+Mastery page. The rest waits for the phases named.
 
 <a id="s4"></a>
 ### S4. The record is encoded and written whole after every answer (Suspected, Low)
@@ -1863,7 +1897,8 @@ Phase 13 did for its own.
   `LastQuizResult`'s stored JSON, so the pattern exists. Pin one literal each for
   `PracticeRecord`, `DailyStreak`, and `DailyChallengeResult`.
 - **Grading under the masculine and "both" settings.** `ConjugationResultTests.gradesAnswer`
-  builds every answer with `.feminine`.
+  builds every answer with `.feminine`. **Fixed on `main` 2026-11-28, Phase 3:**
+  `gradesUnderEveryGenderSetting`.
 - **The catalogs.** No test checks that every key has a translated French value, that French
   punctuation carries U+202F, or that specifiers agree. This review ran those checks by script,
   and they pass, apart from two accessors older than the port, `Info.purposeAndUseHeading` and
@@ -2120,8 +2155,11 @@ named by a line of its own where it now gets "Almost!" or a false line.
 - (d) Avoir for monter, descendre, sortir, rentrer, retourner, and demeurer, as for passer.
 
 **Answered (Josh, 2026-11-27): all four.** For (d), the participle does not agree with avoir, as
-for passer. The session checks each of the six against a dictionary and tells Josh if one of them
+for passer. On 2026-11-28 he added remonter, redescendre, and ressortir to (d), and, for (b), a
+list of verbs whose participle never agrees, so that "étée" is not accepted. The session checks each of the six against a dictionary and tells Josh if one of them
 does not take avoir in standard use.
+Phase 3 checked them in Wiktionnaire on 2026-11-28: all six take avoir in standard use, demeurer
+only in the sense of to live.
 
 <a id="d10"></a>
 **D10. How strict is grading with the pronouns a learner types?** ([F11](#f11))
@@ -2132,7 +2170,12 @@ does not take avoir in standard use.
 - (b) Wrong at once.
 - (c) As now: accepted, since the quiz asks the verb and not the pronoun.
 
-**Answered (Josh, 2026-11-27): (a).**
+**Answered (Josh, 2026-11-27): (a).** On 2026-11-28 he chose the lines: "Before a vowel or a mute
+h, je becomes j’." / "Devant une voyelle ou un h muet, je s’élide en j’."; "Je becomes j’ only
+before a vowel or a mute h." / "Je ne s’élide en j’ que devant une voyelle ou un h muet."; "The h of
+haïr is aspirated, so je does not elide." / "Le h de haïr est aspiré : je ne s’élide pas."; and
+"Se souvenir is pronominal, so its reflexive pronoun cannot be left out." / "Se souvenir est
+pronominal : son pronom réfléchi ne peut pas être omis."
 
 <a id="d11"></a>
 **D11. Which changes to the authored content?** ([L6](#l6), [F14](#f14), [F15](#f15), [F16](#f16))
@@ -2611,6 +2654,68 @@ answers above.
 "manoeuvre"; "j’ai monté"; "je ai parlé".
 
 **How it differed:**
+
+- **The lines, chosen by Josh on 2026-11-28.** Of two drafts for each, he chose the ones that name
+  the rule, recorded under [D10](#d10). Each fills in the pronoun the learner typed (je, me, te,
+  se, que) and its elided form. He also chose a fifth line, not in the phase as written, for an
+  agreed participle of the three non-agreeing verbs: "The participle of se complaire does not
+  agree with the subject." / "Le participe de se complaire ne s’accorde pas avec le sujet."
+  (`participleDoesNotAgree`). Without it, "sont complue" would have been called a typing slip,
+  the error Phase 2 removed.
+- **Grading reads the pronouns as readings, not strippings.** `AnswerSpelling.readings(of:tense:verb:)`
+  returns each way of reading the answer as pronouns and a conjugation, with what the pronouns got
+  wrong (`PronounReading.Error`). `candidates`, which grading, the slip check, and the correction
+  read, keeps the readings with no error. The diagnosis first looks for a reading whose
+  conjugation is right and whose pronoun is wrong, and its other checks read every reading, so
+  "je ai allé" is told of its auxiliary. `candidates` now takes the verb, not `isReflexive`, since
+  elision needs `hasAspiratedH`.
+- **Que's elision is checked too.** "que il parle" and "qu'je parle" get the lines with que in
+  them. The plan named je's cases only; que is the same rule and the frame now shows it.
+- **"nous souvenons" still passes**, read as the reflexive alone, since nous is both subject and
+  reflexive; so does "vous souvenez". Only a subject that cannot be a reflexive (je, tu, il, elle,
+  on, ils, elles) followed by no reflexive is `droppedReflexive`.
+- **The participe passé passes agreed except where it never agrees.** As first built, D9 (b)
+  accepted "étée" for être, since nothing in `verbs.xml` marks an invariable participle. Josh asked
+  for a list on 2026-11-28: `StandardVariants.invariableParticiples` holds être, pouvoir, nuire
+  (with entre-nuire and entrenuire), plaire, déplaire, complaire, rire, sourire, suffire, luire,
+  reluire, mentir, ressembler, and succéder, the verbs grammars give as taking no direct object, and
+  an impersonal verb's participle is excluded too. "étée" is now wrong and goes to the correction,
+  since été is too short for a slip, while "sourie", one letter from souri, is "Almost!", as
+  "allée" was before this phase. Search and `ConjugationMatch` still treat every participle's
+  agreed forms as forms of it.
+- **The diagnosis's lists moved, and remonter's kind joined.** On 2026-11-28 Josh added remonter,
+  redescendre, and ressortir to the verbs accepted with avoir, which Wiktionnaire's notes confirm,
+  so `avoirAlsoAccepted` holds ten. `AnswerDiagnosis.transitiveWithAvoir` keeps entrer and tomber,
+  and demeurer left `eitherAuxiliary`. The test rows and the `diagnoses` fixture use entrer for the
+  line about the object.
+- **The vous singular keeps the setting's gender**: allée under feminine, allé under masculine and
+  under "both", whose vous is masculine. `StandardVariants.withSingularVous` finds the plural
+  ending the conjugator gave and replaces it, through `Conjugator.agreed`, so dus gives dû.
+- **Yodler's je.** `Mastery.pronoun` counted y as a vowel and wrote "j'yodle". It now calls
+  `PersonNumber.elides`, which does not, as [S3](#s3) asked.
+- **`Tense.isSubjonctif`** is new, in the conjugation core, and the frame and the reading share it.
+- **Fixtures.** `grading` grew from eleven questions to seventeen and `diagnoses` from fifteen to
+  twenty, so each answer of this phase can be typed on a device. `docs/feature_architecture.md`
+  lists them. The `diagnoses` fixture's monter became remonter, since a monté is now right.
+- **Tests.** Seven new `@Test`s (`gradesUnderEveryGenderSetting`, `showsTheAppsSpellingInLowercase`,
+  `vousTakesTheSingularOfItsGender`, `readsAWrongPronounAsAnError`, `nousAloneIsReadAsTheReflexive`,
+  `aNonAgreeingPronominalKeepsItsParticipleBare`, `jeElidesAsTheFrameDoes`) and rows in six
+  suites. The rows for the three re- verbs and the invariable participles recorded 13 issues
+  against the phase's first version. Against the old code, with compile stubs for the new API, the seven suites recorded 1,134
+  issues in 51 tests, each new row failing for its reason. Final run: 1,092 tests in 102 suites, all
+  passing, on Conjuguer's iPhone simulator. SwiftLint `--strict`: 0 violations. `check_docs.py`:
+  0 problems. `ConjugationMapTool` builds on its own scheme.
+- **Devices.** iPhone 17, English, `grading`: `je ai parlé` showed "Before a vowel or a mute h, je
+  becomes j’. Try once more.", `je souviens` its line, and both were right on the second try; the
+  subjonctif's frame read `qu'elle`; `vous êtes allée`, `je manoeuvre`, `j'ai monté`, and `allée`
+  were right with êtes allées, manœuvre, suis montée, and allé shown; `elles se sont complu` was
+  right. Results: 15 / 17, Second Try 2. The floating key bar showed ten keys. iPhone 17, French,
+  `diagnoses`: the five new lines read as chosen, with U+202F before the colons. iPad Pro 11,
+  English, `grading`: the line on one row and ten keys in the bar. A first iPad run lost step with
+  my driver, which typed answers into the wrong questions, and so added misses to the iPad's
+  practice record; the second run was driven slowly, then quit, and the iPad shut down. The
+  iPhone's `bestScore.intermediate` is still 100, and launch arguments set the fixtures, so no
+  default was left.
 
 ## Phase 4: What an Answer Does to the Record
 

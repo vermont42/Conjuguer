@@ -607,7 +607,7 @@ class Quiz {
     }
   }
 
-  // Eleven questions whose right answers the grading accepts only since it reads pronouns and
+  // Seventeen questions whose right answers the grading accepts only since it reads pronouns and
   // standard variants, unshuffled. The answers to type are in
   // docs/feature_architecture.md § Grading and Scoring.
   private func generateGradingFixture() -> [QuizQuestion] {
@@ -622,7 +622,13 @@ class Quiz {
       ("souvenir", .impératif(.secondSingular)),
       ("être", .indicatifPrésent(.secondPlural)),
       ("plaire", .indicatifPrésent(.thirdSingular)),
-      ("passer", .passéComposé(.firstSingular))
+      ("passer", .passéComposé(.firstSingular)),
+      ("parler", .subjonctifPrésent(.thirdSingular)),
+      ("aller", .passéComposé(.secondPlural)),
+      ("manœuvrer", .indicatifPrésent(.firstSingular)),
+      ("monter", .passéComposé(.firstSingular)),
+      ("aller", .participePassé),
+      ("complaire", .passéComposé(.thirdPlural))
     ]
     return plan.map { spec in
       QuizQuestion(verb: Verb.verbForInfinitif(spec.infinitif), tense: spec.tense)
@@ -729,7 +735,7 @@ class Quiz {
       ("parler", .passéComposé(.firstSingular)),
       ("venir", .passéComposé(.thirdSingular)),
       ("souvenir", .passéComposé(.firstSingular)),
-      ("monter", .passéComposé(.thirdSingular)),
+      ("entrer", .passéComposé(.thirdSingular)),
       ("partir", .passéComposé(.firstPlural)),
       ("sortir exit", .indicatifPrésent(.thirdPlural)),
       ("manger", .indicatifPrésent(.firstPlural)),
@@ -739,7 +745,12 @@ class Quiz {
       ("finir", .indicatifPrésent(.secondPlural)),
       ("venir", .passéSimple(.thirdSingular)),
       ("prendre", .participePassé),
-      ("finir", .indicatifPrésent(.thirdPlural))
+      ("finir", .indicatifPrésent(.thirdPlural)),
+      ("aimer", .indicatifPrésent(.firstSingular)),
+      ("parler", .indicatifPrésent(.firstSingular)),
+      ("haïr France", .indicatifPrésent(.firstSingular)),
+      ("souvenir", .indicatifPrésent(.firstSingular)),
+      ("complaire", .passéComposé(.thirdPlural))
     ]
     return plan.map { spec in
       QuizQuestion(verb: Verb.verbForInfinitif(spec.key), tense: spec.tense)

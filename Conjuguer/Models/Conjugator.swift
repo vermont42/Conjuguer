@@ -186,7 +186,7 @@ enum Conjugator {
         participle = stems[0] + model.participeEndingRecursive
       }
       let auxiliary = tense.conjugatedAuxiliary(personNumber: personNumber, auxiliary: verb.auxiliary)
-      if verb.isReflexive || verb.auxiliary == .être {
+      if verb.participleAgreesWithSubject {
         let agreementEnding = pronounGender.participePasséEndingForPersonNumber(personNumber)
         return .success(auxiliary + " " + agreed(participle: participle, ending: agreementEnding))
       } else {

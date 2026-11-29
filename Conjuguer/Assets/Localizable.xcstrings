@@ -43,6 +43,91 @@
         }
       }
     },
+    "Diagnosis.droppedReflexive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is pronominal, so its reflexive pronoun cannot be left out."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ est pronominal : son pronom réfléchi ne peut pas être omis."
+          }
+        }
+      }
+    },
+    "Diagnosis.elidedBeforeAspiratedH" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The h of %1$@ is aspirated, so %2$@ does not elide."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le h de %1$@ est aspiré : %2$@ ne s’élide pas."
+          }
+        }
+      }
+    },
+    "Diagnosis.elidedBeforeConsonant" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ becomes %2$@ only before a vowel or a mute h."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ne s’élide en %2$@ que devant une voyelle ou un h muet."
+          }
+        }
+      }
+    },
+    "Diagnosis.participleDoesNotAgree" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The participle of %@ does not agree with the subject."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le participe de %@ ne s’accorde pas avec le sujet."
+          }
+        }
+      }
+    },
+    "Diagnosis.unelided" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before a vowel or a mute h, %1$@ becomes %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devant une voyelle ou un h muet, %1$@ s’élide en %2$@."
+          }
+        }
+      }
+    },
     "⚠️" : {
 
     },

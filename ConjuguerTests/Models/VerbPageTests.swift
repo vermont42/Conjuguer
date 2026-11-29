@@ -36,6 +36,26 @@ struct VerbPageTests {
     #expect(keyConjugations == ["œuvre", "A œuvré", "œuvrera"])
   }
 
+  /// The participle of se complaire, s'entre-nuire, and s'arroger never agrees with the subject,
+  /// in the quiz's expected answer or on the page: elles se sont complu.
+  @Test(arguments: ["complaire", "entre-nuire", "entrenuire", "arroger"])
+  func aNonAgreeingPronominalKeepsItsParticipleBare(key: String) throws {
+    let verb = try verb(key)
+    let participle = try #require(Conjugator.conjugatedString(infinitif: verb.infinitif, tense: .participePassé, extraLetters: nil, pronounGender: .masculine)).lowercased()
+    for pronounGender in PronounGender.allCases {
+      let page = VerbConjugations(verb: verb, pronounGender: pronounGender)
+      for tense in Tense.allConcreteCases where tense.isCompound && verb.hasCell(tense) {
+        let conjugation = try #require(Conjugator.conjugatedString(infinitif: verb.infinitif, tense: tense, extraLetters: nil, pronounGender: pronounGender)).lowercased()
+        #expect(conjugation.hasSuffix(" " + participle), "\(key) \(tense) \(pronounGender): \(conjugation)")
+      }
+      for cell in page.compoundSections.flatMap(\.cells) where verb.hasCell(cell.tense) {
+        let shown = String(cell.display.characters).lowercased()
+        #expect(shown.hasSuffix(participle), "\(key) \(cell.tense) \(pronounGender) on the page: \(shown)")
+      }
+    }
+    #expect(!verb.participleAgreesWithSubject)
+  }
+
   @Test func theCacheGivesBothBlocksInTheGenderAsked() throws {
     let aller = try verb("aller")
     let feminine = VerbConjugations.memoized(for: aller, pronounGender: .feminine)

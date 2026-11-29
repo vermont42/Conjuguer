@@ -423,6 +423,26 @@ enum L {
   }
 
   enum Diagnosis {
+    static func unelided(_ pronoun: String, _ elided: String) -> String {
+      String(localized: "Diagnosis.unelided", defaultValue: "Before a vowel or a mute h, \(pronoun) becomes \(elided).")
+    }
+
+    static func elidedBeforeConsonant(_ pronoun: String, _ elided: String) -> String {
+      String(localized: "Diagnosis.elidedBeforeConsonant", defaultValue: "\(pronoun) becomes \(elided) only before a vowel or a mute h.")
+    }
+
+    static func elidedBeforeAspiratedH(_ infinitif: String, _ pronoun: String) -> String {
+      String(localized: "Diagnosis.elidedBeforeAspiratedH", defaultValue: "The h of \(infinitif) is aspirated, so \(pronoun) does not elide.")
+    }
+
+    static func droppedReflexive(_ citation: String) -> String {
+      String(localized: "Diagnosis.droppedReflexive", defaultValue: "\(citation) is pronominal, so its reflexive pronoun cannot be left out.")
+    }
+
+    static func participleDoesNotAgree(_ citation: String) -> String {
+      String(localized: "Diagnosis.participleDoesNotAgree", defaultValue: "The participle of \(citation) does not agree with the subject.")
+    }
+
     static func agreement(_ agreement: String) -> String {
       String(localized: "Diagnosis.agreement", defaultValue: "With être, the participle agrees with the subject, here \(agreement).")
     }

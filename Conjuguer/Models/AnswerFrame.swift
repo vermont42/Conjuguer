@@ -21,6 +21,7 @@ struct AnswerFrame: Equatable {
     /// not show it.
     case gender(isFeminine: Bool)
     /// The subject pronoun and any reflexive one, elided as the answer requires: j', je me, tu t'.
+    /// A subjonctif's begins with que, as conjugation tables print it: que je, qu'il.
     case pronoun(String)
     case punctuation(String)
     /// The reflexive pronoun that a pronominal impératif takes after a hyphen.
@@ -69,13 +70,17 @@ struct AnswerFrame: Equatable {
       return AnswerFrame(segments: [addressee] + gender + [.blank] + reflexive + [.punctuation("!")])
     default:
       let firstAnswer = answer.components(separatedBy: Tense.alternateConjugationSeparator).first ?? answer
-      let pronoun = personNumber.preamble(forConjugation: firstAnswer, isReflexive: isReflexive, hasAspiratedH: hasAspiratedH, pronounGender: pronounGender)
+      var pronoun = personNumber.preamble(forConjugation: firstAnswer, isReflexive: isReflexive, hasAspiratedH: hasAspiratedH, pronounGender: pronounGender)
+      if tense.isSubjonctif {
+        pronoun = (PersonNumber.elides(before: pronoun, hasAspiratedH: false) ? "qu'" : "que ") + pronoun
+      }
       return AnswerFrame(segments: [.pronoun(pronoun.trimmingCharacters(in: .whitespaces))] + gender + [.blank])
     }
   }
 
-  /// The frame as VoiceOver reads it, as one prompt: "je, feminine, blank". An elided pronoun is
-  /// read whole, and il and ils, which sound alike, are told apart by number.
+  /// The frame as VoiceOver reads it, as one prompt: "je, feminine, blank", "que il, singular,
+  /// blank". An elided pronoun is read whole, and il and ils, which sound alike, are told apart by
+  /// number.
   var spokenPrompt: String {
     segments.flatMap { segment -> [String] in
       switch segment {
@@ -90,7 +95,7 @@ struct AnswerFrame: Equatable {
         return [(isFeminine ? L.PronounGender.feminine : L.PronounGender.masculine).lowercased()]
       case .pronoun(let text):
         let words = text.replacingOccurrences(of: "'", with: "e ").split(separator: " ").map(String.init)
-        switch words.first {
+        switch words.first(where: { $0 != "que" }) {
         case "il", "elle":
           return [words.joined(separator: " "), L.QuizView.singular]
         case "ils", "elles":
