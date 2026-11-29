@@ -118,8 +118,8 @@ enum QuizTenseSlot: CaseIterable {
   }
 
   // A tense is weighted as a whole, whatever its number of cells. A compound tense other than the
-  // passé composé is light because only its auxiliary is new. The weights never change with what
-  // the learner has done.
+  // passé composé is light because only its auxiliary is new, and `weights(of:)` lightens such
+  // tenses further where many are asked. The weights never change with what the learner has done.
   var weight: Int {
     switch self {
     case .indicatifPrésent, .passéComposé:
@@ -209,7 +209,7 @@ enum QuizTenseSlot: CaseIterable {
     case .participePassé:
       return [.regularEr, .regularIr, .regularRe, .irregularParticipePassé, .irregularParticipePassé]
     case .subjonctifPrésent:
-      return [.regularEr, .regularIr, .regularRe, .bigThree]
+      return [.regularEr, .regularIr, .regularRe, .bigThree, .irregularSubjonctifPrésent, .irregularSubjonctifPrésent]
     case .imparfait, .impératif, .participePrésent:
       return [.anyVerb]
     case .futurSimple, .conditionnelPrésent:
@@ -219,17 +219,39 @@ enum QuizTenseSlot: CaseIterable {
     }
   }
 
+  /// A compound tense other than the passé composé, whose only new part is its auxiliary.
+  var addsOnlyAnAuxiliary: Bool {
+    cells.first?.isCompound == true && self != .passéComposé
+  }
+
+  /// What the tenses whose only new part is the auxiliary weigh together, in `weight`'s units,
+  /// when more of them are drawn from than that: Advanced's eight would otherwise weigh 8 of its
+  /// 30 (Josh, 2026-11-27, D12).
+  static let auxiliaryOnlyWeight = 3
+
+  /// The weights `slots` are drawn by. While no more tenses add only an auxiliary than
+  /// `auxiliaryOnlyWeight`, as at Intermediate, each weighs its own `weight`. Beyond that they share
+  /// `auxiliaryOnlyWeight`, and every other weight is scaled by their number to keep the weights whole.
+  static func weights(of slots: [QuizTenseSlot]) -> [Int] {
+    let auxiliaryOnly = slots.filter(\.addsOnlyAnAuxiliary).count
+    guard auxiliaryOnly > auxiliaryOnlyWeight else {
+      return slots.map(\.weight)
+    }
+    return slots.map { $0.addsOnlyAnAuxiliary ? auxiliaryOnlyWeight : $0.weight * auxiliaryOnly }
+  }
+
   static func drawWeighted(from slots: [QuizTenseSlot], using generator: inout some RandomNumberGenerator) -> QuizTenseSlot? {
-    let total = slots.reduce(0) { $0 + $1.weight }
+    let weights = weights(of: slots)
+    let total = weights.reduce(0, +)
     guard total > 0 else {
       return nil
     }
     var roll = Int.random(in: 0 ..< total, using: &generator)
-    for slot in slots {
-      if roll < slot.weight {
+    for (slot, weight) in zip(slots, weights) {
+      if roll < weight {
         return slot
       }
-      roll -= slot.weight
+      roll -= weight
     }
     return nil
   }

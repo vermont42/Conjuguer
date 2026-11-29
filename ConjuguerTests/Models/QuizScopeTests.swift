@@ -27,6 +27,45 @@ struct QuizScopeTests {
     Set(questions.compactMap { QuizTenseSlot(tense: $0.tense) })
   }
 
+  @Test func noQuizAsksSeoirOrPaîtreACompoundTense() throws {
+    let verbs = try ["seoir", "messeoir", "paître"].map { try #require(Verb.verbs[$0]) }
+    var asked: [QuizQuestion] = []
+    for seed in seeds {
+      asked += questions(.myVerbs(verbs), seed: seed, level: .advanced)
+      asked += questions(.verbPage(verbs[seed % 3 == 0 ? 2 : 0]), seed: seed, level: .advanced)
+    }
+    #expect(asked.count > 1_000)
+    #expect(Set(asked.map(\.verb.infinitif)) == ["seoir", "messeoir", "paître"])
+    #expect(!asked.contains { $0.tense.isCompound || $0.tense == .participePassé })
+  }
+
+  // A pronominal verb's passé surcomposé, "elles s'ont été bilées", is not French, and the quiz
+  // does not ask it (Josh, 2026-11-27, D23).
+  @Test func noQuizAsksAPronominalVerbsPasséSurcomposé() throws {
+    let pronominal = try ["biler", "absenter", "souvenir"].map { try #require(Verb.verbs[$0]) }
+    #expect(pronominal.allSatisfy { $0.isReflexive })
+    var asked: [QuizQuestion] = []
+    for seed in seeds {
+      asked += questions(.myVerbs(pronominal), seed: seed, level: .advanced)
+      asked += questions(.verbPage(pronominal[Int(seed) % 3]), seed: seed, level: .advanced)
+    }
+    #expect(asked.contains { QuizTenseSlot(tense: $0.tense) == .passéAntérieur })
+    #expect(!asked.contains { QuizTenseSlot(tense: $0.tense) == .passéSurcomposé })
+
+    Current.settings.quizLevel = .advanced
+    var defaultQuestions: [QuizQuestion] = []
+    for seed in UInt64(1) ... 300 {
+      let quiz = Quiz(gameCenter: GameCenterSpy(), seed: seed)
+      quiz.start()
+      defaultQuestions += quiz.questions
+      quiz.quit()
+    }
+    let surcomposés = defaultQuestions.filter { QuizTenseSlot(tense: $0.tense) == .passéSurcomposé }
+    #expect(surcomposés.count > 15)
+    #expect(!surcomposés.contains { $0.verb.isReflexive })
+    #expect(defaultQuestions.contains { $0.verb.isReflexive && QuizTenseSlot(tense: $0.tense) == .passéAntérieur })
+  }
+
   @Test func theDefaultQuizIsRankedAndAsksTheLearnersLevel() {
     Current.settings.quizLevel = .intermediate
     let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 3)

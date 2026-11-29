@@ -83,12 +83,16 @@ struct QuizScope {
     }
   }
 
-  /// The default quiz mixes in items the practice record says are due, up to
-  /// `QuizDraw.dueItemLimit` a round, and a daily session fills itself with them. A quiz over chosen
-  /// verbs or tenses, or a practice set's, asks what was chosen.
-  var mixesDueItems: Bool {
+  /// Whether a round mixes in items the practice record says are due. The default quiz's first
+  /// round, the ranked one, holds none, so that every learner's ranked round asks the level's mix
+  /// (Josh, 2026-11-27, D13), and its Ten More rounds hold up to `QuizDraw.dueItemLimit`. A daily
+  /// session fills itself with them. A quiz over chosen verbs or tenses, or a practice set's, asks
+  /// what was chosen, and Review asks nothing else.
+  func mixesDueItems(isFirstRound: Bool) -> Bool {
     switch kind {
-    case .allVerbs, .daily:
+    case .allVerbs:
+      return !isFirstRound
+    case .daily:
       return true
     case .myVerbs, .verbPage, .collection, .custom, .practiceSet, .recordSession, .verbEssentials, .modelPractice, .recognition, .sentences, .speedRound, .challenge:
       return false
@@ -100,7 +104,8 @@ struct QuizScope {
   }
 
   /// Only the default quiz, and its Ten More, asks a choice question, one a round from Elementary
-  /// up, so that every ranked round of a level asks the same mix.
+  /// up, since Beginner's tenses have none. The ranked first round holds one too, so its score
+  /// counts the choice's ten points as every learner's does.
   var mixesChoiceQuestions: Bool {
     isRanked
   }
@@ -336,7 +341,7 @@ struct QuizScope {
     let cells = slots.flatMap(\.cells)
     var count = 0
     for verb in verbs {
-      count += cells.count(where: verb.hasCell)
+      count += cells.count(where: verb.canBeQuizzed)
       if count >= limit {
         return limit
       }
@@ -357,7 +362,7 @@ struct QuizScope {
     let asked = Set(asked.map(AskedCell.init))
     let cells = slots(at: level).flatMap(\.cells)
     return verbs.contains { verb in
-      cells.contains { verb.hasCell($0) && !asked.contains(AskedCell(verbID: verb.id, tense: $0)) }
+      cells.contains { verb.canBeQuizzed($0) && !asked.contains(AskedCell(verbID: verb.id, tense: $0)) }
     }
   }
 
@@ -404,7 +409,7 @@ struct QuizScope {
   ) -> [QuizQuestion] {
     var asked = earlier
     func freshCells(of slot: QuizTenseSlot, for verb: Verb) -> [Tense] {
-      slot.cells.filter { verb.hasCell($0) && !asked.contains(AskedCell(verbID: verb.id, tense: $0)) }
+      slot.cells.filter { verb.canBeQuizzed($0) && !asked.contains(AskedCell(verbID: verb.id, tense: $0)) }
     }
     var askable = slots.filter { slot in
       deck.contains { !freshCells(of: slot, for: $0).isEmpty }
@@ -449,7 +454,7 @@ struct QuizScope {
     while questions.count < count, let slot = QuizTenseSlot.drawWeighted(from: slots, using: &generator) {
       slots.removeAll { $0 == slot }
       let candidates = verbs.flatMap { verb in
-        slot.cells.filter(verb.hasCell).map { QuizQuestion(verb: verb, tense: $0) }
+        slot.cells.filter(verb.canBeQuizzed).map { QuizQuestion(verb: verb, tense: $0) }
       }
       if let question = candidates.randomElement(using: &generator) {
         questions.append(question)
@@ -461,7 +466,7 @@ struct QuizScope {
       func unasked(_ tenses: [Tense]) -> [QuizQuestion] {
         verbs.flatMap { verb in
           tenses
-            .filter { verb.hasCell($0) && !asked.contains(AskedCell(verbID: verb.id, tense: $0)) }
+            .filter { verb.canBeQuizzed($0) && !asked.contains(AskedCell(verbID: verb.id, tense: $0)) }
             .map { QuizQuestion(verb: verb, tense: $0) }
         }
       }
@@ -496,9 +501,40 @@ extension Verb {
     return !defectGroup.isDefectiveForTense(tense)
   }
 
-  /// Whether a quiz at `level` has anything to ask of this verb. Six verbs use only the
-  /// infinitif, and a few have no présent or impératif to ask a beginner.
+  /// Whether a quiz may ask this cell: the verb has it, and it is not a pronominal verb's passé
+  /// surcomposé, which the conjugator builds as no French does, "elles s'ont été bilées" (Josh,
+  /// 2026-11-27, D23). The verb page still shows it.
+  func canBeQuizzed(_ tense: Tense) -> Bool {
+    guard hasCell(tense) else {
+      return false
+    }
+    if case .passéSurcomposé = tense {
+      return !isReflexive
+    }
+    return true
+  }
+
+  /// Whether a quiz at `level` has anything to ask of this verb, whatever its band, as Test Me
+  /// asks. Six verbs use only the infinitif, and a few have no présent or impératif to ask a
+  /// beginner.
   func canBeQuizzed(at level: QuizLevel) -> Bool {
-    level.slots.flatMap(\.cells).contains(where: hasCell)
+    level.slots.flatMap(\.cells).contains(where: canBeQuizzed)
+  }
+}
+
+extension QuizLevel {
+  /// Whether the level asks `tense` of `verb`: the tense is one of the level's, the verb is in its
+  /// band, and a quiz may ask the verb that cell. The due items, the sentences, the choice
+  /// questions, the Mastery page, and the reminder's count all ask this.
+  func asks(_ tense: Tense, of verb: Verb) -> Bool {
+    asks(tense) && holds(verb) && verb.canBeQuizzed(tense)
+  }
+
+  func asks(_ tense: Tense) -> Bool {
+    QuizTenseSlot(tense: tense).map(slots.contains) ?? false
+  }
+
+  func holds(_ verb: Verb) -> Bool {
+    band.map(verb.isIn) ?? true
   }
 }

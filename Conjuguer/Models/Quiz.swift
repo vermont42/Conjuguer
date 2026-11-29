@@ -469,20 +469,27 @@ class Quiz {
     scope.questions(level: level, asked: questions, using: &generator)
   }
 
-  /// The default quiz's draw: due items where the scope mixes them in, the level's or the chosen
-  /// tenses over a band, and a choice question where the scope asks one.
+  /// The default quiz's draw: the level's or the chosen tenses over a band, due items where the
+  /// scope mixes them into the round, and a choice question where the scope asks one. A daily
+  /// session asks its due items first and draws the rest. Ten More draws a full round and puts its
+  /// due items in the places of questions of the same standing, so that the mix holds.
   private func mixedQuestions() -> [QuizQuestion] {
     let slots = scope.slots(at: level)
     let band = scope.band(at: level)
-    let due = scope.mixesDueItems
-      ? QuizDraw.dueQuestions(for: Current.practice.dueItems(at: now()), slots: slots, band: band, limit: scope.dueItemLimit, using: &generator)
-      : []
     let choices = scope.mixesChoiceQuestions ? ChoiceQuestions.askable(at: level) : []
-    let asked = Set((questions + due).map(\.verb.id))
-    let count = scope.questionCount - due.count - (choices.isEmpty ? 0 : 1)
-    let drawn = QuizDraw.questions(slots: slots, band: band, count: count, asked: asked, using: &generator)
-      .map(question(of:))
-    var round = QuizDraw.mixing(due, into: drawn, using: &generator)
+    let count = scope.questionCount - (choices.isEmpty ? 0 : 1)
+    let dueItems = scope.mixesDueItems(isFirstRound: questions.isEmpty) ? Current.practice.dueItems(at: now()) : []
+    var round: [QuizQuestion]
+    if scope.isDaily {
+      let due = QuizDraw.dueQuestions(for: dueItems, level: level, limit: scope.dueItemLimit, using: &generator)
+      let drawn = QuizDraw.questions(slots: slots, band: band, count: count - due.count, asked: Set((questions + due).map(\.verb.id)), using: &generator)
+        .map(question(of:))
+      round = QuizDraw.mixing(due, into: drawn, using: &generator)
+    } else {
+      let drawn = QuizDraw.questions(slots: slots, band: band, count: count, asked: Set(questions.map(\.verb.id)), using: &generator)
+        .map(question(of:))
+      round = dueItems.isEmpty ? drawn : QuizDraw.placing(dueItems, level: level, into: drawn, using: &generator)
+    }
     // Drawn after the typed questions, so that they come from the generator as a round without a
     // choice would draw them.
     let choice = QuizDraw.choice(from: choices, excluded: Set(questions.compactMap(\.choice?.question.id)), using: &generator)
@@ -574,7 +581,7 @@ class Quiz {
     let persons = tense(.secondSingular).isImpératif ? PersonNumber.impératifPersonNumbers : PersonNumber.allCases
     let start = persons.firstIndex(of: drawn) ?? 0
     let rotated = persons[start...] + persons[..<start]
-    let personNumber = rotated.first { verb.hasCell(tense($0)) } ?? drawn
+    let personNumber = rotated.first { verb.canBeQuizzed(tense($0)) } ?? drawn
     return QuizQuestion(verb: verb, tense: tense(personNumber))
   }
 

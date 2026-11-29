@@ -102,15 +102,38 @@ struct QuizDrawTests {
     }
   }
 
+  private func drawn(at level: QuizLevel, seeds: ClosedRange<UInt64>) -> [QuizDrawnQuestion] {
+    seeds.flatMap { seed in
+      var generator = SeededRandomNumberGenerator(seed: seed)
+      return QuizDraw.questions(slots: level.slots, band: level.band, count: Quiz.questionCount - 1, asked: [], using: &generator)
+    }
+  }
+
   // A pool that holds only a verb or two for some role and share would ask them in quiz after
-  // quiz. The core verbs recur by design, and so do the band's few regular -ir verbs: at Beginner
-  // most often, and at Elementary each in about 2% of questions, under the cap of one in forty.
-  @Test(arguments: [QuizLevel.elementary, .intermediate, .advanced])
-  func noVerbOutsideTheCoreDominatesALevel(level: QuizLevel) {
-    let questions = quizzes(at: level).joined().filter { !QuizDraw.isCore($0.verb) }
-    let counts = Dictionary(grouping: questions, by: \.verb.id).mapValues(\.count)
+  // quiz. The draw promises at least two core questions a round of nine among eight core verbs, so
+  // a core verb is asked in about 3% of questions, and no other verb should be asked as often as
+  // the core verbs are on average. Beginner's three regular -ir verbs once were: définir in 5.5%
+  // of questions, before a pool listed twice counted once in so small a band.
+  @Test(arguments: QuizLevel.allCases)
+  func noVerbOutsideTheCoreIsAskedAsOftenAsACoreVerb(level: QuizLevel) {
+    let questions = drawn(at: level, seeds: 1 ... 600)
+    let core = questions.count { QuizDraw.isCore($0.verb) }
+    let counts = Dictionary(grouping: questions.filter { !QuizDraw.isCore($0.verb) }, by: \.verb.id).mapValues(\.count)
     let (id, count) = counts.max { $0.value < $1.value } ?? ("", 0)
-    #expect(count * 40 <= questions.count, "\(level): \(id) \(count) of \(questions.count)")
+    #expect(count * QuizDraw.coreInfinitifs.count < core, "\(level): \(id) \(count) against \(core) core questions")
+  }
+
+  // Fasse, puisse, sache, veuille, doive, and vienne are the subjonctifs a learner most needs,
+  // and their pool, listed twice of six, takes about a third of the tense's questions. Venir is
+  // one of seventy-odd verbs of the pool in Intermediate's band, so its model stands for it.
+  @Test func anIntermediateRoundAsksIrregularSubjonctifs() {
+    let subjonctifs = drawn(at: .intermediate, seeds: 1 ... 600).filter { $0.slot == .subjonctifPrésent }
+    let irregular = subjonctifs.filter { QuizVerbPool.irregularSubjonctifPrésent.admits($0.verb) }
+    #expect(Set(irregular.map(\.verb.infinitif)).isSuperset(of: ["faire", "pouvoir", "savoir", "vouloir", "devoir"]))
+    #expect(irregular.contains { $0.verb.model == Verb.verbs["venir"]?.model })
+    let share = Double(irregular.count) / Double(subjonctifs.count)
+    #expect(subjonctifs.count > 400)
+    #expect(abs(share - 1.0 / 3.0) < 0.08, "\(share)")
   }
 
   @Test func thePoolsReadTheData() throws {
@@ -123,7 +146,12 @@ struct QuizDrawTests {
       (.êtreAuxiliary, ["aller", "venir", "rester", "tomber"], ["parler", "souvenir", "avoir"]),
       (.irregularParticipePassé, ["être", "avoir", "venir", "prendre", "mettre", "voir", "ouvrir"], ["parler", "finir", "vendre", "partir", "sentir", "fiche", "maudire"]),
       (.regularRadicalFutur, ["parler", "finir", "rendre", "prendre"], ["aller", "venir", "appeler", "voir"]),
-      (.irregularRadicalFutur, ["aller", "être", "faire", "venir", "appeler", "envoyer"], ["parler", "finir", "dire"])
+      (.irregularRadicalFutur, ["aller", "être", "faire", "venir", "appeler", "envoyer"], ["parler", "finir", "dire"]),
+      (
+        .irregularSubjonctifPrésent,
+        ["faire", "pouvoir", "savoir", "vouloir", "devoir", "venir", "tenir", "prendre", "dire", "voir", "boire", "recevoir", "croire"],
+        ["être", "avoir", "aller", "parler", "appeler", "finir", "rendre", "partir", "dormir", "ouvrir", "mettre", "courir"]
+      )
     ]
     for (pool, admitted, refused) in cases {
       for infinitif in admitted {

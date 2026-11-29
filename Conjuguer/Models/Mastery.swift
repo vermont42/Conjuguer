@@ -269,8 +269,8 @@ struct Mastery {
   private static var coreVerbCache: [QuizLevel: [CoreVerb]] = [:]
 
   /// Which patterns exist depends only on a verb's model and on whether its compound tenses take
-  /// être, apart from the cells a defect group removes, so one verb of each kind that has a cell
-  /// stands for the rest. Measuring every verb of Advanced's band would take seconds.
+  /// être, apart from the cells a defect group removes and a pronominal verb's passé surcomposé, so
+  /// one verb of each kind that the level asks the cell of stands for the rest. Measuring every verb of Advanced's band would take seconds.
   private static func layout(at level: QuizLevel) -> PatternLayout {
     if let cached = layoutCache[level] {
       return cached
@@ -293,7 +293,7 @@ struct Mastery {
           continue
         }
         for tense in slot.cells {
-          guard let verb = verbs.first(where: { !VerbConjugations.isDefective(verb: $0, tense: tense) }) else {
+          guard let verb = verbs.first(where: { level.asks(tense, of: $0) }) else {
             continue
           }
           let item = PracticeItem.exercised(by: tense, of: verb)

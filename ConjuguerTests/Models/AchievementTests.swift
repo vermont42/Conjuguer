@@ -86,7 +86,7 @@ struct AchievementTests {
   @Test func anEmptyRecordEarnsNothing() {
     let progress = Achievement.progress(in: PracticeRecord())
     #expect(progress.count == Achievement.allCases.count)
-    #expect(Achievement.allCases.compactMap { progress[$0]?.required } == [46, 223, 368, 901, 8, 10, 25, 50, 20])
+    #expect(Achievement.allCases.compactMap { progress[$0]?.required } == [46, 223, 368, 895, 8, 10, 25, 50, 20])
     #expect(progress.values.allSatisfy { $0.mastered == 0 && $0.percentComplete == 0 && !$0.isComplete })
   }
 

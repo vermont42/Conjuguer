@@ -79,6 +79,12 @@ struct DefectGroup {
       }
     }
 
+    // Every compound tense is built on the participe passé, so a verb that does not use it, as
+    // seoir and paître do not, has none: "il a sis" is not French.
+    if defective, tenses.contains(.participePassé) {
+      tenses += Tense.allConcreteCases.filter(\.isCompound)
+    }
+
     setDefectivity(tenses, defective)
   }
 

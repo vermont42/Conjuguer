@@ -43,7 +43,7 @@ enum DailyReminderPlan {
   /// The reminders from `now` on, at `minutes` after midnight of each day, as the record and the
   /// streak would stand then were nothing more practiced. Today's is left out once its time has
   /// passed or its session is done.
-  static func reminders(record: PracticeRecord, streak: DailyStreak, minutes: Int, now: Date, calendar: Calendar = .current) -> [ScheduledReminder] {
+  static func reminders(record: PracticeRecord, streak: DailyStreak, level: QuizLevel, minutes: Int, now: Date, calendar: Calendar = .current) -> [ScheduledReminder] {
     let today = calendar.startOfDay(for: now)
     return (0 ..< dayCount).compactMap { offset in
       guard
@@ -61,7 +61,7 @@ enum DailyReminderPlan {
         identifier: identifierPrefix + DailyStreak.dayKey(date, calendar: calendar),
         date: date,
         title: L.DailyReminder.title,
-        body: body(status: status, dueCount: record.dueItems(at: date).filter(\.isAskable).count)
+        body: body(status: status, dueCount: record.dueItems(at: date).count { QuizDraw.asks($0, at: level) })
       )
     }
   }
@@ -87,6 +87,6 @@ extension World {
     guard !Verb.verbs.isEmpty else {
       return
     }
-    reminderScheduler.schedule(DailyReminderPlan.reminders(record: practice.record, streak: practice.dailyStreak, minutes: settings.dailyReminderMinutes, now: now))
+    reminderScheduler.schedule(DailyReminderPlan.reminders(record: practice.record, streak: practice.dailyStreak, level: settings.quizLevel, minutes: settings.dailyReminderMinutes, now: now))
   }
 }

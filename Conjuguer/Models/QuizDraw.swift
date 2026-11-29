@@ -20,6 +20,7 @@ enum QuizVerbPool: CaseIterable {
   case anyVerb
   case regularRadicalFutur
   case irregularRadicalFutur
+  case irregularSubjonctifPrésent
 
   static let bigThreeInfinitifs: Set<String> = ["être", "avoir", "aller"]
   static let rendreModelID = "5-1A"
@@ -48,8 +49,15 @@ enum QuizVerbPool: CaseIterable {
       return !QuizVerbTraits.of(verb).hasIrregularRadicalFutur
     case .irregularRadicalFutur:
       return QuizVerbTraits.of(verb).hasIrregularRadicalFutur
+    case .irregularSubjonctifPrésent:
+      return !Self.bigThreeInfinitifs.contains(verb.infinitif) && VerbDraw.isIrregular(verb) && QuizVerbTraits.of(verb).hasIrregularSubjonctifPrésent
     }
   }
+
+  /// A pool listed more than once in a tense's pools counts once while the band holds fewer of
+  /// its verbs than this, since Beginner's three regular -ir verbs, agir, choisir, and définir,
+  /// otherwise took two fifths of its regular présent questions.
+  static let repeatedPoolMinimum = 10
 }
 
 /// Where a verb's model departs from the regular pattern, read from the capitals with which the
@@ -59,6 +67,7 @@ struct QuizVerbTraits {
   let hasIrregularIndicatifPrésent: Bool
   let hasIrregularParticipePassé: Bool
   let hasIrregularRadicalFutur: Bool
+  let hasIrregularSubjonctifPrésent: Bool
 
   @MainActor private static var traitsByModel: [String: QuizVerbTraits] = [:]
 
@@ -72,10 +81,26 @@ struct QuizVerbTraits {
     let traits = QuizVerbTraits(
       hasIrregularIndicatifPrésent: PersonNumber.allCases.contains { isMarked(.indicatifPrésent($0)) },
       hasIrregularParticipePassé: isMarked(.participePassé),
-      hasIrregularRadicalFutur: isMarked(.radicalFutur)
+      hasIrregularRadicalFutur: isMarked(.radicalFutur),
+      hasIrregularSubjonctifPrésent: PersonNumber.allCases.contains { hasMarkedStem(verb, .subjonctifPrésent($0), ending: subjonctifEndings[$0] ?? "") }
     )
     traitsByModel[verb.model] = traits
     return traits
+  }
+
+  private static let subjonctifEndings: [PersonNumber: String] = [
+    .firstSingular: "e", .secondSingular: "es", .thirdSingular: "e", .firstPlural: "ions", .secondPlural: "iez", .thirdPlural: "ent"
+  ]
+
+  /// Whether the conjugator marks a letter of the cell before its ending. Partir's parte is marked
+  /// only in its ending, which the conjugator writes against finir's, though its stem is the
+  /// infinitive's, while vienne, fasse, and prenne are marked in the stem.
+  private static func hasMarkedStem(_ verb: Verb, _ tense: Tense, ending: String) -> Bool {
+    guard let form = Conjugator.conjugatedString(infinitif: verb.infinitif, tense: tense, extraLetters: verb.extraLetters) else {
+      return false
+    }
+    let stem = form.lowercased().hasSuffix(ending) ? form.dropLast(ending.count) : Substring(form)
+    return stem.contains(where: \.isUppercase)
   }
 }
 
@@ -125,19 +150,9 @@ enum QuizDraw {
     !verb.isIn(frequentDerivativeBand) && isDerivative(verb)
   }
 
-  /// `asked` holds the IDs of verbs asked earlier in the session, which a draw passes over while
-  /// another verb fits.
-  @MainActor static func questions(
-    level: QuizLevel,
-    count: Int,
-    asked earlier: Set<String>,
-    using generator: inout some RandomNumberGenerator
-  ) -> [QuizDrawnQuestion] {
-    questions(slots: level.slots, band: level.band, count: count, asked: earlier, using: &generator)
-  }
-
   /// The questions of `slots` over `band`, nil for every verb, as a level's default quiz or a
-  /// custom quiz that left its verbs to a band asks them.
+  /// custom quiz that left its verbs to a band asks them. `asked` holds the IDs of verbs asked
+  /// earlier in the session, which a draw passes over while another verb fits.
   @MainActor static func questions(
     slots tenseSlots: [QuizTenseSlot],
     band: FrequencyBand?,
@@ -187,9 +202,16 @@ enum QuizDraw {
       slots[index].isIrregular = offset < irregularNeeded
     }
 
+    func weightedPools(of tense: QuizTenseSlot) -> [QuizVerbPool] {
+      var listed: Set<QuizVerbPool> = []
+      return tense.verbPools.filter { pool in
+        listed.insert(pool).inserted || candidates(tense, pool).count >= QuizVerbPool.repeatedPoolMinimum
+      }
+    }
+
     var asked = earlier
     return slots.compactMap { slot in
-      let pools = slot.tense.verbPools
+      let pools = weightedPools(of: slot.tense)
       let fitting = pools.filter { !candidates(slot.tense, $0).verbs(role: slot.role, isIrregular: slot.isIrregular).isEmpty }
       let verbs: CandidateVerbs
       if let pool = fitting.randomElement(using: &generator) {
@@ -235,23 +257,46 @@ enum QuizDraw {
     var isIrregular: Bool?
   }
 
-  /// The band's verbs that a pool admits and that have some cell of the tense, sorted once by
-  /// what a role and the irregular share ask of them. A quiz reads them thirty times, and the
-  /// tests draw thousands of quizzes, so they are kept.
-  fileprivate struct Candidates {
-    private let buckets: [Bucket: [Verb]]
+  /// What a question's verb counts toward in a round's mix: a core verb, a prefixed verb within or
+  /// beyond `frequentDerivativeBand`, or another verb, and whether it is irregular. A due item takes
+  /// the place of a drawn question of the same standing, so that every count the draw promises
+  /// holds for the round.
+  struct Standing: Hashable {
+    let kind: Kind
+    let isIrregular: Bool
 
-    private struct Bucket: Hashable {
-      let kind: Kind
-      let isIrregular: Bool
-    }
-
-    private enum Kind: CaseIterable {
+    enum Kind: CaseIterable {
       case core
       case frequentDerivative
       case rareDerivative
       case other
     }
+
+    @MainActor init(_ verb: Verb) {
+      if QuizDraw.isCore(verb) {
+        kind = .core
+      } else if QuizDraw.isRareDerivative(verb) {
+        kind = .rareDerivative
+      } else if QuizDraw.isDerivative(verb) {
+        kind = .frequentDerivative
+      } else {
+        kind = .other
+      }
+      isIrregular = VerbDraw.isIrregular(verb)
+    }
+
+    init(kind: Kind, isIrregular: Bool) {
+      self.kind = kind
+      self.isIrregular = isIrregular
+    }
+  }
+
+  /// The band's verbs that a pool admits and that have some cell of the tense the quiz asks,
+  /// sorted once by standing. A quiz reads them thirty times, and the tests draw thousands of
+  /// quizzes, so they are kept.
+  fileprivate struct Candidates {
+    private let buckets: [Standing: [Verb]]
+    let count: Int
 
     private struct Key: Hashable {
       let band: FrequencyBand?
@@ -267,27 +312,17 @@ enum QuizDraw {
         return cached
       }
       let cells = slot.cells
-      var buckets: [Bucket: [Verb]] = [:]
-      for verb in QuizDraw.verbs(in: band) where !QuizDraw.excludedEntries.contains(verb.dictionaryKey) && pool.admits(verb) && cells.contains(where: verb.hasCell) {
-        let kind: Kind
-        if QuizDraw.isCore(verb) {
-          kind = .core
-        } else if QuizDraw.isRareDerivative(verb) {
-          kind = .rareDerivative
-        } else if QuizDraw.isDerivative(verb) {
-          kind = .frequentDerivative
-        } else {
-          kind = .other
-        }
-        buckets[Bucket(kind: kind, isIrregular: VerbDraw.isIrregular(verb)), default: []].append(verb)
+      var buckets: [Standing: [Verb]] = [:]
+      for verb in QuizDraw.verbs(in: band) where !QuizDraw.excludedEntries.contains(verb.dictionaryKey) && pool.admits(verb) && cells.contains(where: verb.canBeQuizzed) {
+        buckets[Standing(verb), default: []].append(verb)
       }
-      let candidates = Candidates(buckets: buckets)
+      let candidates = Candidates(buckets: buckets, count: buckets.values.reduce(0) { $0 + $1.count })
       cache[key] = candidates
       return candidates
     }
 
     func verbs(role: Role, isIrregular: Bool?) -> CandidateVerbs {
-      let kinds: [Kind]
+      let kinds: [Standing.Kind]
       switch role {
       case .core:
         kinds = [.core]
@@ -300,7 +335,7 @@ enum QuizDraw {
       }
       let irregularities = isIrregular.map { [$0] } ?? [true, false]
       return CandidateVerbs(parts: kinds.flatMap { kind in
-        irregularities.compactMap { buckets[Bucket(kind: kind, isIrregular: $0)] }
+        irregularities.compactMap { buckets[Standing(kind: kind, isIrregular: $0)] }
       })
     }
   }

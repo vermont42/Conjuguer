@@ -18,6 +18,27 @@ struct DefectGroupTests {
     DefectGroup(id: "test", descriptionEn: "en", descriptionFr: "fr", usesOnly: usesOnly, doesntUse: nil)
   }
 
+  @Test func aGroupWithoutTheParticipeHasNoCompoundTense() {
+    let defectGroup = group(doesntUse: "pp")
+    #expect(defectGroup.isDefectiveForTense(.participePassé))
+    #expect(defectGroup.isDefectiveForTense(.passéComposé(.thirdSingular)))
+    #expect(defectGroup.isDefectiveForTense(.impératifPassé(.secondSingular)))
+    #expect(!defectGroup.isDefectiveForTense(.indicatifPrésent(.thirdSingular)))
+    #expect(!defectGroup.isDefectiveForTense(.participePrésent))
+  }
+
+  // Seoir and messeoir are group 18 and paître group 20, which do not use the participe passé,
+  // so "il a sis" and "il avait pu" are not French.
+  @Test(arguments: ["seoir", "messeoir", "paître"])
+  func seoirAndPaîtreHaveNoCompoundTense(infinitif: String) throws {
+    let verb = try #require(Verb.verbs[infinitif])
+    let defectGroup = try #require(verb.defectGroupId.flatMap { DefectGroup.defectGroups[$0] })
+    for tense in Tense.allConcreteCases where tense.isCompound {
+      #expect(defectGroup.isDefectiveForTense(tense), "\(infinitif): \(tense)")
+    }
+    #expect(!defectGroup.isDefectiveForTense(.indicatifPrésent(.thirdSingular)))
+  }
+
   @Test func testH2PMarksSecondPluralImpératifPassé() {
     let defectGroup = group(doesntUse: "h2p")
     #expect(

@@ -73,7 +73,7 @@ extension QuizTests {
       ]
       var generator = SeededRandomNumberGenerator(seed: 5)
 
-      let questions = QuizDraw.dueQuestions(for: items, slots: QuizLevel.elementary.slots, band: QuizLevel.elementary.band, using: &generator)
+      let questions = QuizDraw.dueQuestions(for: items, level: .elementary, using: &generator)
 
       // Elementary asks no passé simple and no subjonctif, and the rare verb is beyond its band.
       #expect(questions.map(\.tense) == [.futurSimple(.thirdSingular), .indicatifPrésent(.firstPlural), .passéComposé(.thirdSingular)])
@@ -82,39 +82,112 @@ extension QuizTests {
       #expect(questions.allSatisfy { $0.verb.isIn(.top300) })
     }
 
-    @Test func aDefaultSessionMixesInDueItems() throws {
+    @Test func tenMoreMixesInDueItems() throws {
       let practice = Current.practice
       let venir = try verb("venir")
       practice.recordAnswer(verb: venir, tense: .imparfait(.secondSingular), answer: .wrong, at: tenDaysAgo)
+      let venirPrésent = PracticeItem.exercised(by: .indicatifPrésent(.thirdSingular), of: venir)
       Current.settings.quizLevel = .elementary
+      var checked = 0
+      var placed = 0
 
-      for seed in UInt64(1) ... 5 {
+      for seed in UInt64(1) ... 8 {
         let quiz = Quiz(gameCenter: GameCenterSpy(), seed: seed)
         quiz.start()
-        #expect(quiz.questions.count == Quiz.questionCount)
-        #expect(quiz.questions.contains { $0.verb == venir && $0.tense == .indicatifPrésent(.thirdSingular) })
+        quiz.finishRightly()
+        guard practice.dueItems().contains(venirPrésent) else {
+          quiz.quit()
+          continue
+        }
+        let firstRound = quiz.questions.count
+        quiz.continueSession()
+        #expect(quiz.questions.count - firstRound == Quiz.questionCount)
+        // A due item takes the place of a question of its standing, and waits when there is none.
+        let round = quiz.questions[firstRound...]
+        let asksVenir = round.contains { $0.verb == venir && $0.tense == .indicatifPrésent(.thirdSingular) }
+        #expect(asksVenir || !round.contains { QuizDraw.Standing($0.verb) == QuizDraw.Standing(venir) }, "seed \(seed)")
+        placed += asksVenir ? 1 : 0
+        checked += 1
         quiz.quit()
       }
+      #expect(checked >= 4)
+      #expect(placed >= 2)
     }
 
-    @Test func aDefaultRoundTakesAtMostThreeDueItems() throws {
+    // The ranked round is the same for every learner of a level: whatever the record holds, a
+    // seed draws the questions it draws for an empty record (Josh, 2026-11-27, D13).
+    @Test(arguments: [QuizLevel.elementary, .advanced])
+    func theFirstRoundHoldsNoDueItem(level: QuizLevel) throws {
+      Current.settings.quizLevel = level
+      let seeds = UInt64(1) ... 30
+      func firstRounds() -> [[String]] {
+        seeds.map { seed in
+          let quiz = Quiz(gameCenter: GameCenterSpy(), seed: seed)
+          quiz.start()
+          defer {
+            quiz.quit()
+          }
+          return quiz.questions.map { $0.choice?.question.id ?? "\($0.verb.id) \($0.tense)" }
+        }
+      }
+      let empty = firstRounds()
+      let practice = Current.practice
+      for infinitif in ["venir", "faire", "parler", "redonner", "finir"] {
+        let verb = try verb(infinitif)
+        for tense in [Tense.indicatifPrésent(.thirdSingular), .passéComposé(.thirdSingular), .futurSimple(.firstPlural), .imparfait(.secondSingular)] {
+          practice.recordAnswer(verb: verb, tense: tense, answer: .wrong, at: tenDaysAgo)
+        }
+      }
+      #expect(practice.dueItems().count >= 10)
+      #expect(firstRounds() == empty)
+    }
+
+    // Due items take the places of drawn questions of the same standing, so a round that holds
+    // regular due items still asks half of its typed questions of irregular verbs, and its core
+    // and prefixed verbs as an unmixed round does.
+    @Test func aRoundWithDueItemsKeepsItsMix() throws {
+      let practice = Current.practice
+      let parler = try verb("parler")
+      for tense in [Tense.indicatifPrésent(.firstSingular), .indicatifPrésent(.secondSingular), .indicatifPrésent(.firstPlural), .imparfait(.firstSingular), .imparfait(.secondPlural), .futurSimple(.thirdPlural)] {
+        practice.recordAnswer(verb: parler, tense: tense, answer: .wrong, at: tenDaysAgo)
+      }
+      let dueKeys = Set(practice.dueItems().map(\.key))
+      Current.settings.quizLevel = .elementary
+      var placed = 0
+
+      for seed in UInt64(1) ... 30 {
+        let quiz = Quiz(gameCenter: GameCenterSpy(), seed: seed)
+        quiz.start()
+        quiz.finishRightly()
+        let firstRound = quiz.questions.count
+        quiz.continueSession()
+        let typed = quiz.questions[firstRound...].filter { $0.choice == nil }
+        #expect(typed.count == Quiz.questionCount - 1)
+        #expect(typed.filter { VerbDraw.isIrregular($0.verb) }.count == (typed.count + 1) / QuizDraw.irregularShareDivisor, "seed \(seed)")
+        #expect(typed.filter { QuizDraw.isCore($0.verb) }.count >= QuizDraw.minimumCoreQuestions, "seed \(seed)")
+        #expect(typed.contains { QuizDraw.isDerivative($0.verb) }, "seed \(seed)")
+        placed += typed.filter { dueKeys.contains(item(of: $0).key) }.count
+        quiz.quit()
+      }
+      #expect(placed >= 30)
+    }
+
+    @Test func aTenMoreRoundTakesAtMostThreeDueItems() throws {
       let practice = Current.practice
       let parler = try verb("parler")
       for tense in [Tense.indicatifPrésent(.firstSingular), .indicatifPrésent(.secondSingular), .indicatifPrésent(.firstPlural), .imparfait(.firstSingular), .imparfait(.secondPlural)] {
         practice.recordAnswer(verb: parler, tense: tense, answer: .wrong, at: tenDaysAgo)
       }
       Current.settings.quizLevel = .elementary
-      let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 9)
-
-      quiz.start()
-
-      #expect(quiz.questions.count == Quiz.questionCount)
-      let dueKeys = Set(practice.dueItems().map(\.key))
-      #expect(quiz.questions.filter { dueKeys.contains(item(of: $0).key) }.count >= QuizDraw.dueItemLimit)
-      quiz.quit()
       var generator = SeededRandomNumberGenerator(seed: 1)
-      let due = QuizDraw.dueQuestions(for: practice.dueItems(), slots: QuizLevel.elementary.slots, band: QuizLevel.elementary.band, using: &generator)
+      let due = QuizDraw.dueQuestions(for: practice.dueItems(), level: .elementary, using: &generator)
       #expect(due.count == QuizDraw.dueItemLimit)
+
+      let dueKeys = Set(practice.dueItems().map(\.key))
+      let drawn = try ["chanter", "donner", "garder", "porter"].map { QuizQuestion(verb: try verb($0), tense: .conditionnelPrésent(.thirdSingular)) }
+      let round = QuizDraw.placing(practice.dueItems(), level: .elementary, into: drawn, using: &generator)
+      #expect(round.count == drawn.count)
+      #expect(round.filter { dueKeys.contains(item(of: $0).key) }.count == QuizDraw.dueItemLimit)
     }
 
     @Test func aScopedQuizMixesInNothing() throws {
@@ -129,10 +202,10 @@ extension QuizTests {
         #expect(quiz.questions.allSatisfy { $0.verb == parler })
         quiz.quit()
       }
-      #expect(!QuizScope.myVerbs([parler]).mixesDueItems)
-      #expect(QuizScope.allVerbs.mixesDueItems)
+      #expect(!QuizScope.myVerbs([parler]).mixesDueItems(isFirstRound: false))
+      #expect(QuizScope.allVerbs.mixesDueItems(isFirstRound: false))
       let practiceSetScope = PracticeSet(custom: CustomQuiz(verbSet: .band(.top100)), level: .beginner).scope(source: .sharedLink)
-      #expect(!practiceSetScope.mixesDueItems)
+      #expect(!practiceSetScope.mixesDueItems(isFirstRound: false))
     }
   }
 }

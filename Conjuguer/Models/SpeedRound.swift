@@ -214,7 +214,7 @@ extension QuizDraw {
   @MainActor static func speedRoundCells(of stem: PracticeItem.Stem, verb: Verb, slots: [QuizTenseSlot]) -> [Tense] {
     var cells = stem.askedCell(of: verb).map { [$0] } ?? []
     for slot in slots where slot.verbPools.contains(where: { $0.admits(verb) }) {
-      cells += slot.cells.filter { PracticeItem.Stem($0) == stem && verb.hasCell($0) && !cells.contains($0) }
+      cells += slot.cells.filter { PracticeItem.Stem($0) == stem && verb.canBeQuizzed($0) && !cells.contains($0) }
     }
     return cells
   }

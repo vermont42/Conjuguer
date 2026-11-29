@@ -78,16 +78,39 @@ struct QuizLevelTests {
     }
   }
 
-  // At Advanced the weights total 30, so the présent's 3 is 10% of the draws, the imparfait's 2
-  // is 6.7%, and the plus-que-parfait's 1 is 3.3%.
+  // At Advanced the eight tenses that add only an auxiliary weigh 3 together, against the 22 of the
+  // rest, which `weights(of:)` scales by eight: of 200, the présent's 24 is 12% of the draws, the
+  // imparfait's 16 is 8%, the participe passé's 8 is 4%, and the eight tenses' 24 is 12% (Josh,
+  // 2026-11-27, D12).
   @Test func theDefaultQuizDrawsEachTenseAtItsWeight() {
     let questions = defaultQuizzes(level: .advanced, seeds: 1 ... 600)
-    let total = QuizLevel.advanced.slots.reduce(0) { $0 + $1.weight }
-    #expect(total == 30)
-    for slot in [QuizTenseSlot.indicatifPrésent, .imparfait, .plusQueParfait, .participePassé] {
-      let share = Double(questions.filter { QuizTenseSlot(tense: $0.tense) == slot }.count) / Double(questions.count)
-      let expected = Double(slot.weight) / Double(total)
-      #expect(abs(share - expected) < expected * 0.2, "\(slot): \(share) against \(expected)")
+    let slots = QuizLevel.advanced.slots
+    let weights = Dictionary(uniqueKeysWithValues: zip(slots, QuizTenseSlot.weights(of: slots)))
+    let total = weights.values.reduce(0, +)
+    #expect(total == 200)
+    func share(_ isCounted: (QuizTenseSlot) -> Bool) -> Double {
+      Double(questions.count { QuizTenseSlot(tense: $0.tense).map(isCounted) ?? false }) / Double(questions.count)
+    }
+    for slot in [QuizTenseSlot.indicatifPrésent, .imparfait, .participePassé] {
+      let expected = Double(weights[slot] ?? 0) / Double(total)
+      #expect(abs(share { $0 == slot } - expected) < expected * 0.2, "\(slot): \(share { $0 == slot }) against \(expected)")
+    }
+    let auxiliaryOnly = share(\.addsOnlyAnAuxiliary)
+    #expect(abs(auxiliaryOnly - 0.12) < 0.12 * 0.2, "\(auxiliaryOnly)")
+  }
+
+  @Test func theTensesThatAddOnlyAnAuxiliaryWeighAsAClass() {
+    let auxiliaryOnly: Set<QuizTenseSlot> = [
+      .plusQueParfait, .conditionnelPassé, .futurAntérieur, .subjonctifPassé, .subjonctifPlusQueParfait, .passéAntérieur, .passéSurcomposé, .impératifPassé
+    ]
+    #expect(Set(QuizTenseSlot.allCases.filter(\.addsOnlyAnAuxiliary)) == auxiliaryOnly)
+    let advanced = QuizLevel.advanced.slots
+    let weights = QuizTenseSlot.weights(of: advanced)
+    for (slot, weight) in zip(advanced, weights) {
+      #expect(weight == (auxiliaryOnly.contains(slot) ? QuizTenseSlot.auxiliaryOnlyWeight : slot.weight * auxiliaryOnly.count), "\(slot)")
+    }
+    for level in [QuizLevel.beginner, .elementary, .intermediate] {
+      #expect(QuizTenseSlot.weights(of: level.slots) == level.slots.map(\.weight), "\(level)")
     }
   }
 

@@ -96,12 +96,14 @@ material for the release notes.
     state a rule the code never kept (finding L5 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md),
     Phase 5). Josh approves the wording first. Drafts, each within the 120 characters allowed:
     - "Master all 46 patterns that Beginner asks. A pattern is mastered after two right answers
-      at least three days apart." (and 223 for Elementary, 368 for Intermediate, 901 for Advanced)
+      at least three days apart." (and 223 for Elementary, 368 for Intermediate, 895 for Advanced)
     - "Maîtrisez les 46 formes du niveau Débutant. Une forme est maîtrisée après deux réussites
       espacées de 3 jours." (and the same for Élémentaire, Intermédiaire, and Avancé)
 
     Then update the tables in [`game_center_setup.md`](game_center_setup.md) § The Achievements,
-    and the paragraph above them that says the tables still hold the older wording.
+    and the paragraph above them that says the tables still hold the older wording. The Advanced
+    description in App Store Connect says 901 patterns, and Advanced asks 895 since a pronominal
+    verb's passé surcomposé left the quiz (Phase 6 of the same plan), so the draft's 895 replaces it.
 
 ## On Release Day
 

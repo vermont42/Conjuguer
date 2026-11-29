@@ -126,16 +126,12 @@ struct GapSentence: Decodable, Identifiable, Hashable {
     return AnswerFrame(segments: segments)
   }
 
-  /// Whether a level asks this sentence: its verb is in the level's band, and its tense is one of
-  /// the level's that the verb has.
+  /// Whether a level asks this sentence: whether it asks the sentence's cell of its verb.
   @MainActor func isAskable(at level: QuizLevel) -> Bool {
-    guard let verb, let slot, let tense, level.slots.contains(slot), verb.hasCell(tense) else {
+    guard let verb, let tense else {
       return false
     }
-    guard let band = level.band else {
-      return true
-    }
-    return verb.isIn(band)
+    return level.asks(tense, of: verb)
   }
 }
 

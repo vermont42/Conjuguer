@@ -138,7 +138,7 @@ struct DailySessionTests {
     #expect(!scope.isRanked)
     #expect(!scope.continues)
     #expect(scope.startsLiveActivity)
-    #expect(scope.mixesDueItems)
+    #expect(scope.mixesDueItems(isFirstRound: false))
     #expect(scope.dueItemLimit == Quiz.questionCount)
     #expect(!scope.mixesChoiceQuestions)
     #expect(scope.asksByLevel)
@@ -151,7 +151,7 @@ struct DailySessionTests {
   }
 
   @Test func remindersComeEachDayAtTheChosenTime() {
-    let reminders = DailyReminderPlan.reminders(record: PracticeRecord(), streak: DailyStreak(), minutes: 18 * 60 + 15, now: day(0, hour: 9), calendar: paris)
+    let reminders = DailyReminderPlan.reminders(record: PracticeRecord(), streak: DailyStreak(), level: .elementary, minutes: 18 * 60 + 15, now: day(0, hour: 9), calendar: paris)
 
     #expect(reminders.count == DailyReminderPlan.dayCount)
     let first = reminders[0]
@@ -163,7 +163,7 @@ struct DailySessionTests {
   }
 
   @Test func todaysReminderIsLeftOutOnceItsTimeHasPassed() throws {
-    let reminders = DailyReminderPlan.reminders(record: PracticeRecord(), streak: DailyStreak(), minutes: 8 * 60, now: day(0, hour: 9), calendar: paris)
+    let reminders = DailyReminderPlan.reminders(record: PracticeRecord(), streak: DailyStreak(), level: .elementary, minutes: 8 * 60, now: day(0, hour: 9), calendar: paris)
 
     #expect(reminders.count == DailyReminderPlan.dayCount - 1)
     #expect(paris.component(.day, from: try #require(reminders.first).date) == 3)
@@ -171,7 +171,7 @@ struct DailySessionTests {
 
   /// Today's session done, today's reminder goes. The days after say what the streak needs.
   @Test func aDoneDayGetsNoReminderAndARepairableDaySaysSo() {
-    let reminders = DailyReminderPlan.reminders(record: PracticeRecord(), streak: streak(sessionsOn: [0]), minutes: 18 * 60, now: day(0, hour: 9), calendar: paris)
+    let reminders = DailyReminderPlan.reminders(record: PracticeRecord(), streak: streak(sessionsOn: [0]), level: .elementary, minutes: 18 * 60, now: day(0, hour: 9), calendar: paris)
 
     #expect(reminders.count == DailyReminderPlan.dayCount - 1)
     #expect(reminders.map(\.identifier).first == "dailyReminder.2026-11-03")
@@ -189,10 +189,26 @@ struct DailySessionTests {
     // Right on day 0 as a new item, so due three days later.
     record.recordAnswer(.exercised(by: .imparfait(.firstSingular), of: parler), answer: .right, at: day(0), calendar: paris)
     record.recordAnswer(.keyConjugation(verb: "notaverb", stem: .présent), answer: .wrong, at: day(-1), calendar: paris)
-    let reminders = DailyReminderPlan.reminders(record: record, streak: DailyStreak(), minutes: 18 * 60, now: day(0, hour: 9), calendar: paris)
+    let reminders = DailyReminderPlan.reminders(record: record, streak: DailyStreak(), level: .elementary, minutes: 18 * 60, now: day(0, hour: 9), calendar: paris)
 
     #expect(reminders[0].body == L.DailyReminder.bodyDue(2))
     #expect(reminders[3].body == L.DailyReminder.bodyDue(3))
+  }
+
+  @Test func aReminderCountsOnlyWhatItsLevelAsks() throws {
+    let parler = try #require(Verb.verbs["parler"])
+    let venir = try #require(Verb.verbs["venir"])
+    var record = PracticeRecord()
+    record.recordAnswer(.exercised(by: .indicatifPrésent(.firstSingular), of: parler), answer: .wrong, at: day(-1), calendar: paris)
+    record.recordAnswer(.exercised(by: .imparfait(.firstSingular), of: parler), answer: .wrong, at: day(-1), calendar: paris)
+    record.recordAnswer(.exercised(by: .passéSimple(.thirdSingular), of: venir), answer: .wrong, at: day(-1), calendar: paris)
+    func body(at level: QuizLevel) -> String? {
+      DailyReminderPlan.reminders(record: record, streak: DailyStreak(), level: level, minutes: 18 * 60, now: day(0, hour: 9), calendar: paris).first?.body
+    }
+
+    #expect(body(at: .beginner) == L.DailyReminder.bodyDue(1))
+    #expect(body(at: .elementary) == L.DailyReminder.bodyDue(2))
+    #expect(body(at: .advanced) == L.DailyReminder.bodyDue(3))
   }
 }
 

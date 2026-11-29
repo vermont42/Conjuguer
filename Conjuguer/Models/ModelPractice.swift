@@ -171,7 +171,7 @@ struct ModelPractice: Identifiable {
     }
     let cells = Tense.allConcreteCases.filter { tense in
       isAskedAsMarkedCell(tense)
-        && verb.hasCell(tense)
+        && verb.canBeQuizzed(tense)
         && PracticeItem.exercised(by: tense, of: verb) == .pattern(model: modelID, tense: tense.articleKey, person: tense.personNumber?.rawValue, takesÊtre: false)
     }
     guard cells.count >= minimumMarkedCells else {
@@ -309,7 +309,7 @@ extension QuizDraw {
       for _ in verbs.indices {
         let verb = verbs[cursor]
         cursor = (cursor + 1) % verbs.count
-        if verb.hasCell(tense) {
+        if verb.canBeQuizzed(tense) {
           return QuizQuestion(verb: verb, tense: tense)
         }
       }

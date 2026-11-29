@@ -228,7 +228,7 @@ struct RecognitionTests {
 
     #expect(scope.isRecognition)
     #expect(!scope.isRanked)
-    #expect(!scope.mixesDueItems)
+    #expect(!scope.mixesDueItems(isFirstRound: false))
     #expect(scope.asksByLevel)
     #expect(scope.continues)
     #expect(scope.sendsQuestionCounts)

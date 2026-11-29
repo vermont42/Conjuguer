@@ -148,7 +148,7 @@ carrying the image.
 | 1 | Patterns Beginner | `conjuguer.achievement.patterns.beginner` | 10 | All 46 patterns that Beginner asks |
 | 2 | Patterns Elementary | `conjuguer.achievement.patterns.elementary` | 25 | All 223 that Elementary asks |
 | 3 | Patterns Intermediate | `conjuguer.achievement.patterns.intermediate` | 50 | All 368 that Intermediate asks |
-| 4 | Patterns Advanced | `conjuguer.achievement.patterns.advanced` | 100 | All 901 that Advanced asks |
+| 4 | Patterns Advanced | `conjuguer.achievement.patterns.advanced` | 100 | All 895 that Advanced asks |
 | 5 | Pillars | `conjuguer.achievement.verbs.pillars` | 25 | The three key conjugations of être, avoir, aller, faire, pouvoir, vouloir, devoir, and savoir |
 | 6 | Ten Irregulars | `conjuguer.achievement.verbs.core10` | 25 | The three key conjugations of 10 of the 50 most frequent irregular verbs |
 | 7 | Twenty-Five Irregulars | `conjuguer.achievement.verbs.core25` | 50 | The same, of 25 |

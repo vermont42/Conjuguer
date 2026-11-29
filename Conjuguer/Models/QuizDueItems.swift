@@ -12,43 +12,63 @@ import Foundation
 extension QuizDraw {
   static let dueItemLimit = 3
 
-  /// A question for each due item that the slots ask and the band holds, in the record's order,
-  /// most overdue first, and at most `limit`. A key conjugation asks its own cell of its
+  /// A question for each due item that the level asks, in the record's order, most overdue first,
+  /// and at most `limit` of those that `accepts` takes. A key conjugation asks its own cell of its
   /// verb. A pattern asks its cell of a verb from the band that shares the pattern. An item the
   /// level does not ask, such as a passé simple below Advanced, or a looked-up verb beyond the band,
-  /// waits, so that the default quiz stays within its level.
+  /// waits, so that the default quiz stays within its level. `accepts` is asked once of each
+  /// question, so that a round can place it as it is drawn.
   @MainActor static func dueQuestions(
     for items: [PracticeItem],
-    slots: [QuizTenseSlot],
-    band: FrequencyBand?,
+    level: QuizLevel,
     limit: Int = dueItemLimit, // swiftlint:disable:this function_default_parameter_at_end
+    accepting accepts: (QuizQuestion) -> Bool = { _ in true },
     using generator: inout some RandomNumberGenerator
   ) -> [QuizQuestion] {
-    guard !items.isEmpty else {
-      return []
-    }
-    let (bandVerbs, bandKeys) = dueCandidates(in: band)
-    let askedSlots = Set(slots)
     var questions: [QuizQuestion] = []
-
     for item in items where questions.count < limit {
-      guard let tense = item.tense, let slot = QuizTenseSlot(tense: tense), askedSlots.contains(slot) else {
+      guard let question = dueQuestion(for: item, level: level, using: &generator), accepts(question) else {
         continue
       }
-      switch item {
-      case .keyConjugation:
-        guard let verb = item.verb, bandKeys.contains(verb.dictionaryKey), verb.hasCell(tense) else {
-          continue
-        }
-        questions.append(QuizQuestion(verb: verb, tense: tense))
-      case .pattern:
-        guard let verb = patternVerb(for: item, tense: tense, from: bandVerbs, using: &generator) else {
-          continue
-        }
-        questions.append(QuizQuestion(verb: verb, tense: tense))
-      }
+      questions.append(question)
     }
     return questions
+  }
+
+  @MainActor private static func dueQuestion(for item: PracticeItem, level: QuizLevel, using generator: inout some RandomNumberGenerator) -> QuizQuestion? {
+    guard let (tense, verbs) = askedVerbs(for: item, at: level) else {
+      return nil
+    }
+    if case .keyConjugation = item {
+      return verbs.first.map { QuizQuestion(verb: $0, tense: tense) }
+    }
+    return verbs.randomElement(using: &generator).map { QuizQuestion(verb: $0, tense: tense) }
+  }
+
+  /// Whether a default round or a daily session at `level` can ask the item, which the reminder
+  /// counts.
+  @MainActor static func asks(_ item: PracticeItem, at level: QuizLevel) -> Bool {
+    askedVerbs(for: item, at: level) != nil
+  }
+
+  /// The item's cell and the verbs of the level's band it may be asked of: a key conjugation's own
+  /// verb, or those sharing a pattern. Nil when the level asks none.
+  @MainActor private static func askedVerbs(for item: PracticeItem, at level: QuizLevel) -> (tense: Tense, verbs: [Verb])? {
+    guard let tense = item.tense, level.asks(tense) else {
+      return nil
+    }
+    let (bandVerbs, bandKeys) = dueCandidates(in: level.band)
+    let verbs: [Verb]
+    switch item {
+    case .keyConjugation:
+      guard let verb = item.verb, bandKeys.contains(verb.dictionaryKey), level.asks(tense, of: verb) else {
+        return nil
+      }
+      verbs = [verb]
+    case .pattern:
+      verbs = patternVerbs(for: item, tense: tense, from: bandVerbs)
+    }
+    return verbs.isEmpty ? nil : (tense, verbs)
   }
 
   @MainActor private static var dueCandidatesByBand: [FrequencyBand?: (verbs: [Verb], keys: Set<String>)] = [:]
@@ -83,13 +103,38 @@ extension QuizDraw {
       return []
     }
     func fits(_ verb: Verb) -> Bool {
-      verb.hasCell(tense) && PracticeItem.exercised(by: tense, of: verb) == item
+      verb.canBeQuizzed(tense) && PracticeItem.exercised(by: tense, of: verb) == item
     }
     var fitting = verbs.filter { $0.model == model && fits($0) }
     if fitting.isEmpty, PracticeItem.patternBases.contains(model) {
       fitting = verbs.filter { $0.model != model && PracticeItem.patternBase(of: $0) == model && fits($0) }
     }
     return fitting
+  }
+
+  /// The drawn round with due items in the places of drawn questions of the same standing, one of
+  /// the same tense where there is one, so that the counts the draw promises hold for the whole
+  /// round. A due item waits when no unplaced question shares its standing, or when another
+  /// question of the round asks its verb.
+  @MainActor static func placing(_ items: [PracticeItem], level: QuizLevel, into drawn: [QuizQuestion], using generator: inout some RandomNumberGenerator) -> [QuizQuestion] {
+    var round = drawn
+    var placed: Set<Int> = []
+    func claimsAPlace(for question: QuizQuestion) -> Bool {
+      let standing = Standing(question.verb)
+      let slot = QuizTenseSlot(tense: question.tense)
+      let open = round.indices.filter { !placed.contains($0) && Standing(round[$0].verb) == standing }
+      guard let index = open.first(where: { QuizTenseSlot(tense: round[$0].tense) == slot }) ?? open.first else {
+        return false
+      }
+      guard !round.indices.contains(where: { $0 != index && round[$0].verb.id == question.verb.id }) else {
+        return false
+      }
+      round[index] = question
+      placed.insert(index)
+      return true
+    }
+    _ = dueQuestions(for: items, level: level, accepting: claimsAPlace, using: &generator)
+    return round
   }
 
   /// The drawn questions with the due ones placed among them at random.

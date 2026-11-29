@@ -31,7 +31,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 3 | Done | 2026-11-28 | `c693a56` | F4, F7, F9, F11, F12, F13, F2 (the frame), S3 (elision), T9 (the genders) | D8, D9, D10. Josh chose the new lines on 2026-11-28 |
 | 4 | Done | 2026-11-28 | `cb61701` | L1, L2, F6 (the record), F19, T4 (the lookup test), T9 (L1, L2, the record's shape) | D1, D2, D6. Josh ruled on a missed cell on 2026-11-28 |
 | 5 | Done | 2026-11-28 | `e7b30fa` | L3, L4, L5, L17, P6, S3 (mastered) | D3, D4, D5. Josh reviews two lines |
-| 6 | Not started | | | F1, F5, F17, F18, F20, L9, L16 | D12, D13, D23. Josh approves the weights |
+| 6 | Awaiting Josh | 2026-11-28 | | F1, F5, F17, F18, F20, L9, L16, S3 (what a level asks), T5, L12 (the count's level) | D12, D13, D23. Josh approves the weights |
 | 7 | Not started | | | F6 (the exercises), L11 | D7, D16 (d). Josh reviews the list of verbs |
 | 8 | Not started | | | L6, L7, L8, T2, F14, F15 | D11 (a) to (c), D14, D15, D16 (a), (b). Josh reviews the items |
 | 9 | Not started | | | F16, F21, L19 | D11 (d). Josh reviews the redrafts |
@@ -233,6 +233,14 @@ slot, weighted so that roughly a third of subjonctif questions take it. Check th
 the same way. The daily challenge draws through the same pools, so its questions change on the
 day this lands ([T2](#t2)).
 
+**Fixed on `main` 2026-11-28, Phase 6:** `QuizVerbTraits.hasIrregularSubjonctifPrésent` reads a
+capital before the subjonctif's ending, so partir's parte, marked only in its ending, and mettre's
+mette, unmarked, stay out, and `.irregularSubjonctifPrésent` is listed twice of six. It takes 32% of
+Intermediate's subjonctif questions over 600 seeded rounds and 37% of Advanced's. Of the 45
+irregular verbs the passé simple's pools leave out, 43 have a passé simple the conjugator does not
+mark (partir, servir, battre, rompre), and only vaincre and convaincre (vainquis) one it does, so no
+trait was added for the passé simple.
+
 <a id="f2"></a>
 ### F2. "que je parle" is graded wrong (Run, Medium)
 
@@ -344,6 +352,10 @@ checks `verb.hasCell(question.tense)`, the predicate the draw itself uses ([T4](
 **Fix.** In `DefectGroup.init`, when the participe passé is unused, mark every compound tense
 unused in every person. Only groups 18 and 20 change. Check that the verb page's strike-through
 follows, since it reads the same group. Add a test that names seoir and paître.
+
+**Fixed on `main` 2026-11-28, Phase 6:** as suggested, in `DefectGroup.applyDefect`. The verb page
+strikes the compound tenses through, since it reads the same group. `QuizScopeTests.noQuizAsksSeoirOrPaîtreACompoundTense`
+names the three verbs and checks the tense, not `hasCell`.
 
 <a id="f6"></a>
 ### F6. Key conjugations are the il forms, which in French do not carry the verb (Run, Medium)
@@ -575,6 +587,9 @@ and a participle. Konjugieren's weights were set for a language with fewer of th
 
 **Fix.** See [D12](#d12).
 
+**Fixed on `main` 2026-11-28, Phase 6:** `QuizTenseSlot.weights(of:)`; see [D12](#d12) for the
+weights and what 600 rounds then ask.
+
 <a id="f18"></a>
 ### F18. At Beginner, three verbs take about two fifths of the regular présent questions (Reviewer, Low)
 
@@ -589,6 +604,12 @@ share is the reviewer's arithmetic, not a run.
 **Fix.** Weight a pool by what the band holds: one `regularIr` entry while the band has fewer
 than, say, ten such verbs. Measure the share first, over seeds, and say in **How it differed**
 what it was.
+
+**Fixed on `main` 2026-11-28, Phase 6:** a pool listed twice counts once while the band holds fewer
+than ten of its verbs (`QuizVerbPool.repeatedPoolMinimum`). Over 600 seeded Beginner draws, agir,
+choisir, and définir were 41% of the regular présent questions before and 25% after; définir fell
+from 5.5% of all questions to 3.7%, more than the other two because it is also Beginner's regular
+derivative. Elementary's band holds eleven -ir verbs, so its pools are unchanged.
 
 <a id="f19"></a>
 ### F19. A defective irregular verb's surviving cells are recorded under an item no session can ask (Run, Low)
@@ -627,6 +648,11 @@ bilées" is not French. A pronominal verb takes être, and its rare passé surco
 "s'est eu".
 
 **Fix.** See [D23](#d23).
+
+**Fixed on `main` 2026-11-28, Phase 6:** `Verb.canBeQuizzed(_:)` refuses a pronominal verb's passé
+surcomposé, and every draw asks it in place of `hasCell`. The Mastery page lost se ficher's six
+passé surcomposé patterns, the only ones carried by pronominal verbs alone, so Advanced shows 895
+patterns, not 901.
 
 <a id="f21"></a>
 ### F21. A few sentences are unidiomatic (Reviewer, Low)
@@ -840,6 +866,9 @@ same mix". Josh ruled on both for Konjugieren on 2026-11-27.
 
 **Fix.** See [D13](#d13).
 
+**Fixed on `main` 2026-11-28, Phase 6:** the first round holds no due items ([D13](#d13)), and the
+comment on `mixesChoiceQuestions` no longer claims what due items broke.
+
 <a id="l10"></a>
 ### L10. A miss on a round's last question is re-asked on the next screen (Read, Low)
 
@@ -880,6 +909,9 @@ streak that can be repaired so that a lapse does not discourage.
 **Fix.** Count what the session would ask. Give the notification a line of its own that opens
 with the offer, such as "Two sessions today keep your 3-day streak going.", for Josh to review
 in both languages.
+
+**Phase 6 (2026-11-28) did the count's level:** the reminder counts the due items its level asks
+(`QuizDraw.asks(_:at:)`). The cap at a session's ten and the repair day's line wait for Phase 10.
 
 <a id="l13"></a>
 ### L13. The Speed Round's minute counts timer ticks (Read, Low)
@@ -979,6 +1011,11 @@ stand outside the role counts, so a due rare derivative adds to the "one to thre
 **Fix.** See [D13](#d13), which settles whether a default quiz's first round holds due items at
 all. If any round keeps them, draw the full count and let due items take slots of matching role
 and regularity.
+
+**Fixed on `main` 2026-11-28, Phase 6:** `QuizDraw.placing` draws Ten More's round whole and puts each
+due item in the place of a drawn question of the same `QuizDraw.Standing` (core, frequent or rare
+derivative, or other, and irregular or not), of its own tense where it can. A due item with no such
+place waits. The daily session still asks its due items first, up to ten, since it is a review.
 
 <a id="l17"></a>
 ### L17. Dismissing the review card hides its items from today's Review (Read, Low)
@@ -1698,6 +1735,11 @@ reflexive, and que sets from `AnswerSpelling`'s lists. **Phase 3 (2026-11-28) di
 `Mastery.pronoun` and grading call `PersonNumber.elides`, so yodler's je no longer elides on the
 Mastery page. The rest waits for the phases named.
 
+**Phase 6 (2026-11-28) did what a level asks:** `QuizLevel.asks(_:of:)` (the level's tense, its
+band, and `Verb.canBeQuizzed(_:)`), which the due draw, `GapSentence.isAskable(at:)` and so the
+choice questions, the Mastery page's layout, and the reminder's count (`QuizDraw.asks(_:at:)`) call.
+`Verb.canBeQuizzed(at:)` keeps its own question, Test Me's, which has no band.
+
 <a id="s4"></a>
 ### S4. The record is encoded and written whole after every answer (Suspected, Low)
 
@@ -1866,6 +1908,12 @@ the test about one time in five with no change in the true distribution.
 
 **Fix.** Assert the share a verb's pool and bucket predict, within a few standard deviations, or
 raise the sample from 120 rounds to 600.
+
+**Fixed on `main` 2026-11-28, Phase 6:** `noVerbOutsideTheCoreIsAskedAsOftenAsACoreVerb` draws 600
+rounds at every level, Beginner included, and asserts that no other verb is asked as often as the
+core verbs are on average, which the two core questions a round guarantee. The margin is several
+standard deviations at each level (Beginner's définir, 170 against about 280), and the test failed
+at Beginner before [F18](#f18)'s fix.
 
 <a id="t6"></a>
 ### T6. Two tests read the wall clock (Reviewer, Low)
@@ -2256,6 +2304,14 @@ Josh reviews every new or redrafted item before it ships, as he reviewed the ori
 
 **Answered (Josh, 2026-11-27): (a).** The session proposes the weights and shows what an Advanced
 round then asks over many seeds, and Josh approves them before they ship.
+
+**Proposed, Phase 6 (2026-11-28), for Josh to approve:** the eight share a weight of 3 when more
+than three are asked, and every other weight is multiplied by their number, eight, so Advanced's
+weights total 200: présent and passé composé 24 each, a two 16, a participle 8, and each of the
+eight 3. Over 600 seeded Advanced rounds of nine, the eight went from 1,487 of 5,400 questions
+(27.5%) to 623 (11.5%), and with the passé composé from 37% to 23%. The présent rose from 531 to
+628, the passé simple from 395 to 444, the subjonctif imparfait from 354 to 449. Intermediate's
+two keep their 1 each.
 
 <a id="d13"></a>
 **D13. What does a default quiz's first round hold?** ([L9](#l9), [L16](#l16))
@@ -3002,6 +3058,84 @@ purpose.
 subjonctifs and for fewer compound tenses.
 
 **How it differed:**
+
+- **The subjonctif's trait reads the stem, not the whole cell.** Read as the other three traits
+  are, any capital in a subjonctif cell, it would have admitted partir, dormir, ouvrir, and courir,
+  whose parte, dorme, ouvre, and coure the conjugator marks only in the ending it writes against
+  finir's. `hasIrregularSubjonctifPrésent` looks for a capital before the ending (e, es, e, ions,
+  iez, ent), so 52 models are in: fasse, puisse, sache, veuille, doive, vienne, prenne, dise, voie,
+  boive, reçoive, croyions. Mettre's mette is unmarked and stays out, though F1 named it. The pool is
+  listed twice of six and takes 32% of Intermediate's subjonctif questions. Venir itself is one of
+  seventy-odd verbs of the pool in Intermediate's band and was never drawn in 600 seeded rounds, so
+  the test asks for its model (convenir, retenir, détenir came up) and for the five core verbs.
+- **The passé simple's list, for Josh.** Its pools leave out 45 irregular verbs, those with a
+  regular participle outside rendre's model. 43 have a passé simple the conjugator does not mark
+  (sortir, servir, partir, accueillir, sentir, battre, recueillir, ressentir, dormir, combattre,
+  débattre, rompre, foutre, and the rest), so their passé simple looks like finir's or rendre's.
+  Only vaincre and convaincre (vainquis) have one it marks. No trait was added; adding vaincre's
+  model to the pool is a one-line change if Josh wants it.
+- **The weights, for Josh to approve** (recorded under [D12](#d12)). The eight share 3 only when
+  more than three are drawn from, so Beginner to Intermediate draw exactly as before, seed for seed,
+  and a custom quiz of two such tenses keeps their 1 each. The rule lives in
+  `QuizTenseSlot.weights(of:)`, which every weighted draw reads, Test Me's and a list's included.
+- **The repeated pool.** "Weighted by what the band holds" is read as: a pool listed more than once
+  in a tense counts once while the band holds fewer than ten of its verbs for that tense. At
+  Beginner only regular -ir is affected; the new subjonctif pool, at Intermediate and above, holds
+  far more than ten.
+- **Due items in the round.** `QuizScope.mixesDueItems` became `mixesDueItems(isFirstRound:)`: the
+  default quiz's first round holds none, Ten More's hold up to three, and the daily session fills
+  itself first as before. The plan said due items "take slots of matching role and regularity". A
+  drawn slot's role does not settle what its verb counts toward, since a free slot can draw a core
+  verb, so `QuizDraw.Standing`, which the draw's buckets already were, is matched instead: the
+  replaced verb's kind and irregularity. Every count the draw guarantees then holds by
+  construction. A due item takes a place of its own tense first. One whose standing has no place,
+  or whose verb another question asks, waits. A due pattern draws a random verb of its pattern, so
+  three parler patterns need not all fit. `QuizDraw.dueQuestions` now takes the level and an
+  `accepting` closure, so the round can claim a place as each due item is drawn.
+- **The daily session keeps its due items first.** It is a review of up to ten due items, and
+  matching each to a drawn place would cut it to two or three. Its mix is unchanged.
+- **One predicate for a quiz's cells.** D23's exclusion had to reach every draw, so
+  `Verb.canBeQuizzed(_:)` replaced `hasCell` in the default draw's candidates, the person rotation,
+  the lists, Test Me, the due items, the remembered cell, `Stem.askedCell(of:)`, the Speed Round's
+  cells, the model practice, Name the Conjugation, and the challenge. The conjugator, the verb page,
+  the diagnosis, the widget's wrong answers, and search still read `hasCell`. `QuizLevel.asks(_:of:)`
+  adds the level's tenses and band.
+- **The reminder's count** now takes the level (`DailyReminderPlan.reminders(…level:…)`), and
+  `World.rescheduleReminders` passes the setting's. A change of level does not itself reschedule;
+  the next foregrounding does. The cap at ten and the line wait for Phase 10 ([L12](#l12)).
+- **The dead overload went**: `QuizDraw.questions(level:count:asked:using:)` had no caller.
+- **The challenge.** Phase 8 has not landed, so there is no golden test. Today's challenge at
+  Intermediate and Advanced draws differently from the day before this phase, through the new pools
+  and weights.
+- **Counts that changed.** The Mastery page and the Patterns Advanced achievement count 895
+  patterns at Advanced, not 901: se ficher's six passé surcomposé patterns were the only ones whose
+  verbs are all pronominal. `docs/game_center_setup.md`'s milestone and `docs/release.md` item 12's
+  draft say 895; the descriptions in App Store Connect still say 901, and item 12 says so.
+- **Tests.** Nine new `@Test`s: `aGroupWithoutTheParticipeHasNoCompoundTense`,
+  `seoirAndPaîtreHaveNoCompoundTense` (three cases), `noQuizAsksSeoirOrPaîtreACompoundTense`,
+  `noQuizAsksAPronominalVerbsPasséSurcomposé`, `theFirstRoundHoldsNoDueItem` (Elementary and
+  Advanced, comparing each seed's round over a full record with its round over an empty one),
+  `aRoundWithDueItemsKeepsItsMix`, `theTensesThatAddOnlyAnAuxiliaryWeighAsAClass`,
+  `anIntermediateRoundAsksIrregularSubjonctifs`, and `aReminderCountsOnlyWhatItsLevelAsks`.
+  `aDefaultSessionMixesInDueItems` became `tenMoreMixesInDueItems`, `aDefaultRoundTakesAtMostThreeDueItems`
+  became `aTenMoreRoundTakesAtMostThreeDueItems`, and the dominance test became
+  `noVerbOutsideTheCoreIsAskedAsOftenAsACoreVerb` ([T5](#t5)). `theDefaultQuizDrawsEachTenseAtItsWeight`
+  checks the présent, the imparfait, the participe passé, and the eight as a class. The Speed Round
+  test now expects vienne among mastered vient's cells, and parte not. With the old behavior put
+  back behind the new names (the old weights, pools, and repeats, no compound defects, `hasCell`,
+  due items first in every round, the old count), the new and changed tests recorded 125 issues,
+  each for its reason. Final run: 1,125 tests in 103 suites, all passing, on Conjuguer's iPhone
+  simulator. SwiftLint `--strict`: 0 violations. `check_docs.py`: 0 problems. A probe suite
+  measured the shares and was deleted before the final run.
+- **Device.** iPhone 17, English, Advanced, with both plists copied first: a default quiz asked
+  vouloir's présent, contraindre's impératif, entreprendre's subjonctif présent (entreprenne, a form
+  the old pools could never ask), arriver's passé antérieur, avoir's subjonctif imparfait,
+  attendre's présent, a choice, retirer's présent, tomber's passé composé, and demeurer's futur
+  antérieur. Its subjonctif field's label reads "que elle, singular, blank", though the frame
+  shows qu'elle. That label is Phase 3's, and I did not look into whether it is deliberate. The plists were restored,
+  the level written back to Intermediate, and a relaunch left the record and the last result as
+  they were. Nothing a learner reads changed and no layout either, so the French and iPad runs were
+  skipped.
 
 ## Phase 7: Verb Essentials, a Model's Practice, and Name the Conjugation
 

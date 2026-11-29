@@ -140,7 +140,7 @@ enum DailyChallenge {
     guard let constructor = drawn.slot.constructor else {
       return drawn.slot.cells.first.map { QuizQuestion(verb: drawn.verb, tense: $0) }
     }
-    let persons = drawn.slot.persons.filter { drawn.verb.hasCell(constructor($0)) }
+    let persons = drawn.slot.persons.filter { drawn.verb.canBeQuizzed(constructor($0)) }
     return persons.randomElement(using: &generator).map { QuizQuestion(verb: drawn.verb, tense: constructor($0)) }
   }
 

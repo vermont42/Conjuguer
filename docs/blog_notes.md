@@ -7757,3 +7757,66 @@ The suite runs 1,116 tests, all passing. With the old rules put back behind the 
 new test failed, 47 issues in all. One device lesson: the Mastery row's identifier, placed on the
 row inside its new link, came out of the accessibility tree eight times joined by hyphens, the trap
 the simulator skill warns about. It belongs on the link.
+
+## The Draw: What a Round of Ten Asks (2026-11-28)
+
+Phase 6 of the pedagogy fixes was about the draw, the code that decides which verbs and tenses a
+default quiz asks. Its biggest finding was an absence. In 1,200 seeded rounds at Intermediate and
+Advanced, the quiz had never once asked fasse, puisse, sache, veuille, doive, or vienne. The
+subjonctif présent's pools held the regular verbs, rendre's model, and être, avoir, and aller, and
+nothing else. The forms a learner of the subjonctif most needs were outside every pool.
+
+The fix was a new pool, read as the others are from the capitals the conjugator writes where a
+verb departs from its pattern. Read naively, any capital in a subjonctif cell, it took in partir,
+dormir, and ouvrir, whose parte, dorme, and ouvre are marked only in the ending the conjugator
+writes against finir's. Their stem is the infinitive's, and nothing about them is hard. So the
+trait looks for a capital before the ending: vienne's I and N, fasse's SS, croyions's Y. Fifty-two
+models qualify. The pool is listed twice among six, and it now takes about a third of the tense's
+questions. The two core questions of a round can at last be a subjonctif of faire or pouvoir.
+Venir itself still never came up in 600 rounds at Intermediate, as one of seventy-odd verbs in the
+pool, but its model did, through convenir, retenir, and détenir.
+
+The passé simple got a check rather than a pool. Its pools use the participle as a stand-in for
+an irregular passé simple, and the question was what that misses. Of the 45 irregular verbs it
+leaves out, 43 have a passé simple that the conjugator does not mark: partir's partis and
+battre's battis look like finir's and rendre's. Only vaincre and convaincre, with vainquis, are
+truly left out, too few to justify a trait.
+
+Two findings were the quiz asking French that does not exist. "Il a sis", the passé composé of
+seoir, came from a defect group that marked the participe passé unused and left every compound
+tense built on it. Now a verb without its participle has no compound tense, on the verb page too.
+"Elles s'ont été bilées", the passé surcomposé of a pronominal verb, came from the conjugator. Josh
+chose to stop asking it rather than teach the conjugator a form almost nobody uses. That needed one
+question every draw could ask, so `Verb.canBeQuizzed(_:)` replaced the bare "does the verb have
+this cell" in a dozen places. A level-aware version, `QuizLevel.asks(_:of:)`, replaced five copies
+of "the level asks the tense, the band holds the verb, the cell exists". A side effect showed up in
+the Mastery page's count: Advanced now has 895 patterns, not 901. The six that left were se
+ficher's passé surcomposé, the only patterns whose verbs are all pronominal.
+
+The weights changed at Advanced. French has eight compound tenses whose only new part is the
+auxiliary, and at a weight of one each they had made up 27% of an Advanced round, more than the
+présent and the imparfait together. Josh chose to weigh them as a class. They now share a weight of
+three when more than three are asked, which brings them to 12%. Josh still has to approve the
+number. A smaller weighting fix was at Beginner. Its band of 100 verbs holds just three regular
+-ir verbs, agir, choisir, and définir, and because the présent listed the -ir pool twice, they took
+41% of its regular présent questions. A pool listed twice now counts once while the band holds
+fewer than ten of its verbs, and the three fell to 25%.
+
+The last change was about fairness in the ranked round. A default round used to mix in up to three
+of the learner's own due items, so no two learners' ranked rounds asked the same mix, and the
+draw's promises (half irregular, two core verbs, one to three rare derivatives) held only for the
+questions drawn beside them. Josh ruled that the first round, the ranked one, holds none. Ten
+More's rounds still do, and they now draw a full round and put each due item in the place of a
+drawn question of the same standing: core or not, derivative or not, irregular or not. The
+promises then hold by construction. The test for the first round is the strongest I could think
+of: for thirty seeds, a round drawn over a record full of due items must equal the round drawn
+over an empty one, question for question.
+
+An old test got a better statement, too. "No verb outside the core dominates a level" had a cap
+of one question in forty, fitted to its sample so that any change in how the generator was
+consumed would fail it about one time in five. It now says what the draw promises: no other verb
+is asked as often as the core verbs are on average, measured over 600 rounds at every level,
+Beginner included. That version failed on the old Beginner pools, which is the point.
+
+The suite runs 1,125 tests, all passing. With the old behavior put back behind the new names,
+the new tests recorded 125 issues.

@@ -59,7 +59,7 @@ struct MasteryTests {
     #expect(record.masteryState(of: .keyConjugation(verb: "venir", stem: .présent)) == .learning)
   }
 
-  @Test(arguments: zip(QuizLevel.allCases, [46, 223, 368, 901]))
+  @Test(arguments: zip(QuizLevel.allCases, [46, 223, 368, 895]))
   func eachLevelShowsItsBandsPatterns(level: QuizLevel, count: Int) {
     #expect(Mastery(level: level, record: PracticeRecord()).patternCount == count)
   }

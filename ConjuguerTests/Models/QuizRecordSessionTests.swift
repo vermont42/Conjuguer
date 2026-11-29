@@ -159,7 +159,7 @@ struct QuizRecordSessionTests {
     for session in QuizRecordSession.allCases {
       let scope = QuizScope.recordSession(session)
       #expect(!scope.isRanked)
-      #expect(!scope.mixesDueItems)
+      #expect(!scope.mixesDueItems(isFirstRound: false))
       #expect(!scope.sendsQuestionCounts)
       #expect(scope.continues)
       #expect(scope.source == session.source)

@@ -124,7 +124,7 @@ struct VerbEssentialsTests {
     #expect(scope.isVerbEssentials)
     #expect(scope.source == .verbEssentials)
     #expect(!scope.isRanked)
-    #expect(!scope.mixesDueItems)
+    #expect(!scope.mixesDueItems(isFirstRound: false))
     #expect(scope.continues)
     #expect(scope.asksByLevel)
     #expect(scope.sessionTitle == L.VerbEssentials.title)

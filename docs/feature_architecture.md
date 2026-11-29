@@ -976,7 +976,7 @@ sentences a speaker would use (§ Choice Questions).
 | `CustomQuiz.swift`, `CustomQuizView.swift` | The custom quiz: `CustomQuiz` (chosen tenses and a `QuizVerbSet`), its stored form, `QuizScope.custom(_:myVerbs:)`, and the editor and model list the Quiz tab pushes (§ The Custom Quiz) |
 | `QuizDraw.swift` | The verbs of a quiz whose verbs were not listed (the default quiz, or a custom quiz over a band): `QuizDraw`, which draws them from a band with a fixed share of irregular, core, and prefixed verbs; `QuizVerbPool`, a kind of verb a tense is asked of, read from the data; and `QuizVerbTraits`, where a model is irregular |
 | `QuizLevel.swift` | The four levels, chosen in Settings, and the tenses each asks; `QuizTenseSlot`, a tense as the quiz asks it, with its cells, its weight, and its pools |
-| `QuizScope.swift` | What a quiz asks about, its question count, its analytics source, and its `Kind`, over which ranking, Ten More, the Live Activity, and the draw switch; the questions of a quiz over chosen verbs, no cell twice in a session and a collection's band first; the three-cell floor; `Verb.hasCell(_:)` and `canBeQuizzed(at:)` |
+| `QuizScope.swift` | What a quiz asks about, its question count, its analytics source, and its `Kind`, over which ranking, Ten More, the Live Activity, and the draw switch; the questions of a quiz over chosen verbs, no cell twice in a session and a collection's band first; the three-cell floor; `Verb.hasCell(_:)`, `canBeQuizzed(_:)`, and `canBeQuizzed(at:)`; `QuizLevel.asks(_:of:)` |
 | `QuizQuestion.swift`, `QuizResult.swift`, `QuizState.swift` | A question (verb, tense, and the step it shares with others on one screen), an answered question, and the quiz's lifecycle |
 | `VerbEssentials.swift`, `VerbEssentialsRowView.swift` | Verb Essentials: its scope, its draw, the rows of a step, and where a missed blank returns (§ Verb Essentials) |
 | `ModelPractice.swift`, `ModelPracticeCard.swift`, `ModelPracticeListView.swift` | A model's practice: what it asks, when a model is known, the draws alone and mixed, the card on a model's page, and the hub's list of models (§ Model Practice) |
@@ -1019,12 +1019,17 @@ tense is asked in every person, the literary ones included.
 futur simple, conditionnel présent, subjonctif présent, passé simple, and subjonctif imparfait 2;
 the other compound tenses and both participles 1. A compound tense other than the passé composé is
 light because only its auxiliary is new. A weight belongs to a tense as a whole, whatever its
-number of cells, and never changes with what the learner has done. At Advanced the weights total
-30, so a plus-que-parfait is one draw in thirty.
+number of cells, and never changes with what the learner has done. **The tenses that add only an
+auxiliary weigh as a class** (`QuizTenseSlot.weights(of:)`, Josh, 2026-11-27, D12): where more of
+them are drawn from than `auxiliaryOnlyWeight`, 3, they share that weight, and every other weight
+is scaled by their number to stay whole. Advanced's eight would otherwise weigh 8 of its 30, more
+than the présent and the imparfait together. So at Advanced the weights total 200: the présent 24,
+the imparfait 16, a participle 8, and each of the eight 3, which together are 12% of the draws, or
+24% with the passé composé, against 27% and 37% before. Intermediate's two keep their 1 each.
 
 **Verbs.** The default quiz asks the verbs of the level's band (`QuizLevel.band`): the 100 most
 frequent at Beginner, 300 at Elementary, 1,000 at Intermediate, and all 6,326 at Advanced. A scoped
-quiz asks the verbs chosen, whatever the band. `QuizDraw.questions(level:count:using:)` draws every
+quiz asks the verbs chosen, whatever the band. `QuizDraw.questions(slots:band:count:asked:using:)` draws every
 question's tense by weight first, then fixes what the quiz as a whole asks of its verbs, and only
 then draws each question's pool and verb to fit, so that the counts are exact rather than likely:
 
@@ -1046,7 +1051,10 @@ then draws each question's pool and verb to fit, so that the counts are exact ra
   would otherwise rank #78.
 
 Each question then takes one of its tense's `verbPools` that has a verb fitting its share and
-role, and a verb from that pool not yet asked in the quiz where one can be found. Each person comes
+role, and a verb from that pool not yet asked in the quiz where one can be found. A pool listed twice
+counts once while the band holds fewer than ten of its verbs (`QuizVerbPool.repeatedPoolMinimum`),
+so Beginner's three regular -ir verbs, agir, choisir, and définir, which took 41% of its regular
+présent questions, take 25%. Each person comes
 from a deck of the six (the impératif's from its three). A pool is a rule read from the data and
 applied to the band (`QuizVerbPool.admits`), so that the structure of a tense's questions holds at
 every level:
@@ -1056,7 +1064,7 @@ every level:
 | Indicatif présent | regular -er (2), regular -ir (2), regular -re, the big three (être, avoir, aller), présent stem changers |
 | Passé composé and every other compound tense | regular -er, -ir, -re, the big three, être auxiliaries, irregular participes passés |
 | Participe passé | regular -er, -ir, -re, irregular participes passés (2) |
-| Subjonctif présent | regular -er, -ir, -re, the big three |
+| Subjonctif présent | regular -er, -ir, -re, the big three, irregular subjonctif stems (2) |
 | Imparfait, impératif, participe présent | any verb of the band |
 | Futur simple, conditionnel présent | regular futur stems (2), irregular futur stems |
 | Passé simple, subjonctif imparfait | regular -er, -ir, -re, the big three, irregular participes passés |
@@ -1068,10 +1076,17 @@ marks irregular letters (`QuizVerbTraits`, kept per model): a présent stem chan
 présent cell (je viens, j'appelle, nous mangeons), an irregular futur stem a marked radical
 (viendr-, appeller-), and an irregular participe passé a marked participle, among irregular verbs
 only, since fichu, maudit, and féru alone would make a pool of oddities whenever a question asks a
-regular verb. A question asking an irregular verb draws only from the pools that hold one, so the
-big three never answer for a regular question. `QuizDrawTests` pins the band, the share, the core
-and derivative counts, the pools' rules, sortir, and that no verb outside the core takes more than
-one question in fifty at Elementary and above.
+regular verb. An irregular subjonctif stem is a mark before the subjonctif's ending (fasse, puisse,
+vienne, prenne, croyions), among irregular verbs other than the big three: partir's parte is marked
+only in its ending, and mettre's mette not at all, so neither is in the pool. It takes about a third
+of the subjonctif's questions, and the two core questions of a round can now be a subjonctif of
+faire, pouvoir, savoir, vouloir, or devoir. The passé simple keeps the participle as its stand-in:
+of the 45 irregular verbs its pools leave out, 43 have a passé simple the conjugator does not mark
+(partir's partis, battre's battis), and only vaincre and convaincre (vainquis) one it does. A
+question asking an irregular verb draws only from the pools that hold one, so the big three never
+answer for a regular question. `QuizDrawTests` pins the band, the share, the core and derivative
+counts, the pools' rules, sortir, the subjonctif's share, and that no verb outside the core is asked
+as often as the core verbs are on average, at every level.
 
 **Settings.** The level is stored under `quizLevel`. A new install starts at Beginner. On the first
 launch with levels, a stored `quizDifficulty` of Ridiculous becomes Advanced and anything else
@@ -1085,7 +1100,13 @@ becomes eligible while it is hidden would float over another tab.
 **No question asks a cell the verb lacks.** A drawn person that the verb's defect group marks
 unused gives way to the next person the verb has, so falloir is asked only in the third-person
 singular. A verb without any cell of the tense, such as faillir in the impératif, is never drawn
-for it. `Quiz(gameCenter:seed:)` takes a seed that makes every draw repeatable;
+for it. A group that does not use the participe passé, seoir's and messeoir's (18) and paître's
+(20), uses no compound tense either (`DefectGroup`), so neither the quiz nor the verb page offers
+"il a sis". Every quiz asks a cell through `Verb.canBeQuizzed(_:)`, which also leaves out a
+pronominal verb's passé surcomposé, since the conjugator builds it as "elles s'ont été bilées"
+(Josh, 2026-11-27, D23); the verb page still shows that form. `QuizLevel.asks(_:of:)` adds the
+level's tenses and band, and the due items, the sentences, the choice questions, the Mastery
+page, and the reminder's count ask it. `Quiz(gameCenter:seed:)` takes a seed that makes every draw repeatable;
 `QuizTests` builds a hundred seeded quizzes at each level and finds no defective cell, and
 `QuizLevelTests` pins each level's tenses, the weights, and the pools.
 
@@ -1627,11 +1648,17 @@ Review Card). A diagnosed error's right second attempt counts as wrong: the item
 enters My Mistakes, and the half points stay, since the line named the error (D2). A right re-ask
 moves nothing, since the correction showed the answer a few questions before.
 
-**Due items in a default round.** Up to three a round (`QuizDraw.dueItemLimit`), the most overdue
-first, placed at random among the round's other questions, in Ten More rounds too. Only the
-default quiz and the daily session mix them in (`QuizScope.mixesDueItems`), the daily session up to
-ten (§ Daily Session); a scoped quiz, a custom quiz, and a practice set ask what was chosen. An item is skipped when the level does not ask its tense (a passé simple below Advanced) or
-its verb is beyond the level's band. A pattern is asked of a verb of the band that shares it,
+**Due items in a default round.** None in the first round, the ranked one, so that every
+learner's ranked round of a level asks the same mix (Josh, 2026-11-27, D13). Ten More's rounds
+take up to three (`QuizDraw.dueItemLimit`), the most overdue first: the round is drawn whole, and
+each due item takes the place of a drawn question of the same standing (`QuizDraw.Standing`: core,
+frequent or rare derivative, or other, and irregular or not), one of its own tense where there is
+one, so the irregular half, the core verbs, and the derivatives hold for the round
+(`QuizDraw.placing`). An item with no such place, or whose verb another question asks, waits. Only
+the default quiz and the daily session mix them in (`QuizScope.mixesDueItems(isFirstRound:)`), the
+daily session first and up to ten (§ Daily Session); a scoped quiz, a custom quiz, and a practice
+set ask what was chosen. An item is skipped when the level does not ask its tense (a passé simple
+below Advanced) or its verb is beyond the level's band (`QuizLevel.asks(_:of:)`). A pattern is asked of a verb of the band that shares it,
 preferring the model's own verbs.
 
 **Where it lives.** `PracticeStore` (`Current.practice`) saves JSON under `practiceRecord` in the App
@@ -1747,10 +1774,12 @@ imparfait as three cells always alike, since they are one item.
   passé composé and futur from Elementary, the passé simple at Advanced. A verb counts as mastered
   once each of those is.
 - **Which patterns a level shows**: those a verb of its band can be asked in its tenses, so the
-  page and the default quiz agree: 46 at Beginner, 223 at Elementary, 368 at Intermediate, and 901
-  at Advanced, about half of them spelling changes. Which patterns exist depends only on a verb's
-  model and whether its compound tenses take être, so `Mastery` measures one verb of each kind per
-  cell, skipping a defective one, and caches the result per level. Measuring every verb of
+  page and the default quiz agree (`QuizLevel.asks(_:of:)`): 46 at Beginner, 223 at Elementary,
+  368 at Intermediate, and 895 at Advanced, about half of them spelling changes. Which patterns
+  exist depends only on a verb's model and whether its compound tenses take être, so `Mastery`
+  measures one verb of each kind per cell, skipping one the level does not ask the cell of, and
+  caches the result per level. Advanced had 901 until a pronominal verb's passé surcomposé left the
+  quiz (2026-11-28), which took se ficher's six. Measuring every verb of
   Advanced's band would take seconds; a test measures the other three levels that way and checks
   that the two agree.
 - **What mastered means** (Josh, 2026-11-27, D5). An item in the third box or higher
@@ -2095,7 +2124,8 @@ optional reminder. "Daily Session" in English, "Séance du jour" in French. The 
 Your Practice, with a calendar, or a flame once there is a streak.
 
 - **What it asks** (`QuizScope.daily(source:)`, in `DailySession.swift`). The default quiz's draw,
-  with the record's due items in place of its three: those the level asks and the band holds, most
+  with the record's due items first, where a default round holds none and Ten More three in drawn
+  questions' places: those the level asks and the band holds, most
   overdue first, up to all ten (`QuizScope.dueItemLimit`), so a passé simple due below Advanced
   waits for Review. **No choice question**, since a choice moves nothing in the record, and **no
   Ten More**: a second session is a session of its own, which a repair counts. Never ranked; it
@@ -2122,7 +2152,8 @@ Your Practice, with a calendar, or a flame once there is a streak.
   (`button_settings_openNotificationSettings`), which also show while On if notifications were
   later turned off in the Settings app. `DailyReminderPlan` schedules **one notification a day for
   14 days** rather than one that repeats, so that each can say what that day will have due ("Your
-  daily session is ready, with 11 conjugations due for review.") or that its streak needs repair,
+  daily session is ready, with 11 conjugations due for review.", counting the due items the
+  learner's level asks, `QuizDraw.asks(_:at:)`) or that its streak needs repair,
   and so that a day whose session is done gets none. `World.rescheduleReminders` replaces them when
   the setting or the time changes, a daily session finishes, practice is reset, the verbs finish
   loading, and the app becomes active or goes to the background; a learner away for two weeks stops

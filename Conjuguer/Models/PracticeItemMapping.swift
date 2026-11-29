@@ -151,7 +151,7 @@ extension PracticeItem.Stem {
   /// the first cell of the stem that the verb has, as issu is issir's only cell. Nil when the verb
   /// has none.
   func askedCell(of verb: Verb) -> Tense? {
-    Self.cellsByStem[self]?.first(where: verb.hasCell)
+    Self.cellsByStem[self]?.first(where: verb.canBeQuizzed)
   }
 
   /// Each stem's cells that a quiz can ask, the il form first, then those that show the stem.

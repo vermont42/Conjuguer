@@ -254,7 +254,7 @@ struct ModelPracticeTests {
     #expect(alone.title == "venir (6-7)")
     #expect(alone.sessionTitle == "venir (6-7)")
     #expect(!alone.isRanked)
-    #expect(!alone.mixesDueItems)
+    #expect(!alone.mixesDueItems(isFirstRound: false))
     #expect(!alone.asksByLevel)
     #expect(alone.sendsQuestionCounts)
     #expect(alone.continues)

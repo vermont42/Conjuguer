@@ -78,7 +78,7 @@ final class PracticeStore {
       let verb = item.verb,
       let key = record.entry(for: item)?.missedCell,
       let missed = Tense(cellKey: key),
-      verb.hasCell(missed),
+      verb.canBeQuizzed(missed),
       PracticeItem.exercised(by: missed, of: verb) == item
     else {
       return item.tense

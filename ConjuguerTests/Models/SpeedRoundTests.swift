@@ -159,8 +159,8 @@ struct SpeedRoundTests {
   }
 
   /// Mastered vient asks any cell of the présent's stem that the level asks of venir, or il vient
-  /// itself. Venir's subjonctif présent is never asked by the default quiz, whose pools for it hold
-  /// only regular verbs and être, avoir, and aller, so the round does not ask it either.
+  /// itself. The default quiz asks venir's subjonctif présent, vienne, from a pool of the verbs whose
+  /// subjonctif stem is irregular, and partir's, parte, of no pool, so the round asks only venir's.
   @Test func aKeyConjugationAsksTheCellsOfItsStemThatTheLevelAsks() throws {
     let venir = try verb("venir")
     let être = try verb("être")
@@ -173,7 +173,8 @@ struct SpeedRoundTests {
     let intermediate = QuizDraw.speedRoundCells(of: .présent, verb: venir, slots: QuizLevel.intermediate.slots)
     #expect(intermediate.contains(.imparfait(.firstPlural)))
     #expect(intermediate.contains(.participePrésent))
-    #expect(!intermediate.contains(.subjonctifPrésent(.thirdSingular)))
+    #expect(intermediate.contains(.subjonctifPrésent(.thirdSingular)))
+    #expect(try !QuizDraw.speedRoundCells(of: .présent, verb: verb("partir"), slots: QuizLevel.intermediate.slots).contains(.subjonctifPrésent(.thirdSingular)))
     #expect(intermediate.allSatisfy { PracticeItem.Stem($0) == .présent })
     #expect(QuizDraw.speedRoundCells(of: .présent, verb: être, slots: QuizLevel.intermediate.slots).contains(.subjonctifPrésent(.firstSingular)))
 
@@ -197,7 +198,7 @@ struct SpeedRoundTests {
     #expect(!scope.isRanked)
     #expect(!scope.continues)
     #expect(!scope.startsLiveActivity)
-    #expect(!scope.mixesDueItems)
+    #expect(!scope.mixesDueItems(isFirstRound: false))
     #expect(!scope.mixesChoiceQuestions)
     #expect(!scope.sendsQuestionCounts)
     #expect(!scope.asksByLevel)

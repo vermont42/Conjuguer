@@ -202,7 +202,7 @@ struct RecognitionQuestion: Equatable {
       // prompt's last word is spared conjugating its compound tenses in both genders.
       let endsInParticiple = participleForms(of: verb).contains(lastWord)
       for slot in slots {
-        for tense in slot.cells where verb.hasCell(tense) && (endsInParticiple || !tense.isCompound) {
+        for tense in slot.cells where verb.canBeQuizzed(tense) && (endsInParticiple || !tense.isCompound) {
           let genders: [PronounGender] = tense.isCompound ? [.masculine, .feminine] : [.masculine]
           let writes = genders.contains { gender in
             prompts(of: verb, tense: tense, pronounGender: gender).contains { AnswerSpelling.normalized($0) == wanted }
