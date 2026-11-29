@@ -141,7 +141,7 @@ VoiceOver running.
 | `VerbCollectionRow` | One element: the collection's title as its label and "3 of 100 looked up" as its value, the icon, description, bar, and count inside it ignored. Untested |
 | `InfoBrowseView`, `InfoView` | `.frenchPronunciation(forReal: info.alwaysUsesFrenchPronunciation)` |
 | `QuizView` | The infinitive and the question French, the gloss English, plus the announcements below. The answer field's label reads its frame as one prompt in the interface's language ("je, feminine, blank"; "elles se, plural, blank"; "tu, blank, toi"), and the frame's own words are hidden. Not yet heard with VoiceOver |
-| `QuizCorrectionView` | The two answers read as one element, which takes VoiceOver focus when a correction is held: "Incorrect. Your Answer: parle. Correct Answer: parlé. Letters that differ: é. This question will come up again." (the letters only when three or fewer, and the last sentence unless the question is itself a re-ask), with the hint "Swipe right for the links, then Continue." The verb link is marked French; each link's hint says the quiz waits with its clock stopped. Continue has its own hint, and a Magic Tap also continues. Read from the accessibility tree, not heard |
+| `QuizCorrectionView` | One element for each part, each in one language (Phase 15 of the pedagogy fixes, 2026-11-29). VoiceOver focus lands on "Incorrect. Your Answer:", in the interface's language, with the hint "Swipe right to hear both answers, then the links and Continue."; then the learner's answer, marked French ("none" in the interface's language when empty); "Correct Answer:", whose value is "Letters that differ: é." when three or fewer differ; the right answer, marked French and lowercased; the completed sentence, marked French; the diagnosis and "This question will come up again.", in the interface's language. A recognition correction reads its answer and each right line marked French, with " · " read as a comma. The verb link is marked French; each link's hint says the quiz waits with its clock stopped. Continue has its own hint, and a Magic Tap also continues. The order and the labels were read from the accessibility tree on the iPhone in English and French and on the iPad in English; the voices were not heard |
 | `QuizView` (custom quiz) and `PracticeSetView` | The summary card (`CustomQuizSummaryCard`) is one element, its tense names marked French; a model's name is marked French, a band's or a list's title is not. Share is a menu with the hint "Shares your custom quiz as a link or a QR code". On a practice set's sheet the title carries the header trait, a list's verb chips are marked French, Start has the hint "Starts a quiz over this practice set", and Keep posts "Kept as My Custom Quiz" as an announcement, since the button only dims. The QR code is one image element labeled "QR code for this practice set", and the caption below it reads the set. Read from the accessibility tree, not heard |
 | `MasteryView` | Each mark is its own element, read as its state ("Mastered", "Maîtrisé"). In a regular tense's card each pronoun above a mark is its own element marked French, so VoiceOver reads "je", then the state; a row's family reads "-er verbs" or "-er verbs with être" ("verbes en -er", "verbes en -er avec être"). A spelling-change card's exemplar, first changed form (lowercased), tense names, and pronouns are marked French. A verb row is one button that opens the verb's page (hint "Opens the verb’s page", "Ouvre la page du verbe"), its chevron hidden; inside it the infinitive is French, its gloss English, and each key conjugation French and lowercased after its mark. Section headings carry the header trait with their counts, and tense names too. Read from the accessibility tree, not heard |
 
@@ -155,7 +155,8 @@ answer frame shows it), the tense, the progress, the score, and, with the Quiz C
 the elapsed time. A re-asked question begins with "Asked Again" / "Question reposée", which its
 capsule on screen also reads. When the last answer was right but spelled another
 standard way (connait for connaît), the series begins with "Correct. Also spelled:" and the app's
-spelling, which the label beside the checkmark also reads. Each label is spoken in the interface's language (French
+spelling. On screen the checkmark reads "Correct. Also spelled:" in the interface's language and the
+spelling beside it reads in French, two elements. Each label is spoken in the interface's language (French
 as `fr-FR`, otherwise the device's language and region), each French value in `fr-FR`, and the
 translation in `en-US`. `Utterer` speaks through one shared `AVSpeechSynthesizer`, warms the
 voices off the main thread at launch (`Utterer.setup()`), and plays `Sound.silence` after each utterance, a workaround whose forum thread the
@@ -194,12 +195,23 @@ verb, with its source". Read from the accessibility tree, not heard.
 
 A choice question speaks its setting in `fr-FR`, the setting's English in `en-US`, "Which fits
 here?" / "Laquelle convient ici ?", and the progress, in place of the verb, the pronoun, and the
-tense. Each of its two sentences is one button, read as the sentence and its tense ("Si j'avais
-plus de temps, je voyagerais., imparfait") with the hint "Chooses this sentence." Once one is
-chosen, a sentence's value is "Your choice", "The right choice", or both, and focus moves to the
-reason, one element read as "Correct." and the reason, or "Incorrect. The right choice:", the right
-sentence, and the reason. Magic Tap continues, as from a held correction. Read from the
-accessibility tree, not heard.
+tense. Each of its two sentences is one French element with the button trait, read as the sentence
+and its tense ("Si j'avais plus de temps, je voyagerais., imparfait"); the card is not a `Button`,
+which would flatten the sentence and its mark into one language. Once one is chosen, each marked
+sentence's mark is its own element in the interface's language: "Your choice", "The right choice",
+or both. Focus moves to the reason, one element in the interface's language read as "Correct." or
+"Incorrect." and the reason. The right sentence is not read there, since that would put French in
+the interface's voice: it is one swipe back, marked, and its English is the next element (Josh,
+2026-11-29). Magic Tap continues, as from a held correction. Read from the accessibility tree, not
+heard.
+
+A diagnosis, the choice's reason, and the second attempt's announcement are sentences in the
+interface's language that name French words ("Before a or o, commencer writes ç"). They are read
+whole in the interface's voice, as the Info articles read their French terms (Josh, 2026-11-29).
+Only a French value that stands alone, such as an answer, a sentence, or a form, is marked French.
+
+A Speed Round's miss line is two elements: the icon, read as "Incorrect. The answer was:" in the
+interface's language, and the answer, marked French. Its infinitive is hidden, as before.
 
 A new quiz screen or exercise that changes its question without moving focus needs the same
 announcement, or an `AccessibilityNotification.Announcement`.

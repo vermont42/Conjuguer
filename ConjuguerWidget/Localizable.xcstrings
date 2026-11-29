@@ -147,7 +147,7 @@
           "stringUnit" : { "state" : "translated", "value" : "Correct!" }
         },
         "fr" : {
-          "stringUnit" : { "state" : "translated", "value" : "Correct !" }
+          "stringUnit" : { "state" : "translated", "value" : "Bonne réponse !" }
         }
       }
     },
@@ -169,7 +169,7 @@
           "stringUnit" : { "state" : "translated", "value" : "Incorrect" }
         },
         "fr" : {
-          "stringUnit" : { "state" : "translated", "value" : "Incorrect" }
+          "stringUnit" : { "state" : "translated", "value" : "Mauvaise réponse" }
         }
       }
     },

@@ -327,7 +327,8 @@ Shared/                         # Compiles into BOTH the app and widget targets
 
 ConjuguerTests/
 ├── Info.plist                  # Test-bundle configuration (excluded from the target via membershipExceptions)
-├── LocalizationTests.swift     # Asserts format-style strings substitute their runtime values
+├── LocalizationCatalogTests.swift # Reads both string catalogs from the source tree: every key translated into French (unless marked shouldTranslate false), the same format specifiers in each language, U+202F before French : ; ! ? and inside « », outside the rules' exceptions, and every key L and WidgetL name present
+├── LocalizationTests.swift     # Asserts format-style strings substitute their runtime values and select their plural forms, French's by French rules
 ├── SearchPromptTests.swift     # Which rung of the Verbs prompt ladder fits each width and text size, English and French
 ├── TestUtils.swift             # T.testConjugation shared assertion (threads #_sourceLocation), T.generateVerbModelTests, the quiz-answering helpers (QuizQuestion.rightAnswer, Quiz.answerRightly, finishRightly, miss, finishWrongly, skipChoice), and TestClock, a quiz's `now` moved by hand
 ├── TestWorld.swift             # The .testWorld trait: each test of a suite that starts a quiz gets an empty practice record, its own analytics spy, and the default level and gender, restored afterward, and such tests take turns; a test fails if its spy saw a value outside its key's closed set

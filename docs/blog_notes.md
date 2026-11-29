@@ -8170,3 +8170,49 @@ The rest was small and mostly a matter of checking before fixing. Several of the
 lines were already true, corrected by the phases that fixed their findings, so the useful work
 was confirming which. Of what was left, the funniest was a claim that `CyclingDeck` "reshuffles
 when it runs out". It wraps around in the same order, and the quiz shuffles it once a session.
+
+## One Voice per Element (2026-11-29)
+
+Phase 15 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md) was about how the quiz sounds
+and what its French says. The finding that mattered most was I1. When a learner misses a question,
+the correction card was one VoiceOver element: "Incorrect. Your Answer: parle. Correct Answer:
+parlé." VoiceOver reads an element in one language, so with an English interface the right answer,
+the one word the learner most needs to hear, came out in an English voice.
+
+The first idea was to keep one element and mark the French spans inside its label. That turned out
+not to exist. SwiftUI's accessibility attribute scope has pitch, punctuation, spell-out, and IPA
+keys, but no speech language (read in the iOS 26.2 SDK), and Konjugieren had already learned that
+UIKit's key does not survive the trip into an `AttributedString`. A UIKit view with an attributed
+label would probably work, but neither app has ever tried it, and focus and Magic Tap would need
+rewiring. Josh chose the plainer way: split the card into elements, each in one language. Focus
+lands on "Incorrect. Your Answer:", and each swipe gives one piece in its own voice. It takes more
+swipes, and each word comes in the right voice.
+
+The choice question taught the same lesson twice. Its sentences were `Button`s, and a button
+flattens its children into one element, so the sentence and its "Your choice" mark had to share a
+voice. The card is now a tappable stack whose sentence is a French element with the button trait,
+and whose mark is a separate element in English. The verdict used to read the right sentence aloud
+in the interface's voice. It now says "Incorrect." and the reason, and the right sentence is one
+swipe back, read in French. Diagnoses stay whole English sentences with French words in them,
+read as the Info articles read their terms. Speaking each word in its own voice would have made
+them choppy, and Josh preferred the whole sentence.
+
+None of this could be heard. AXe reports labels and order but not language, so the simulator
+confirms the split and nothing about the voices. A device check now waits in `docs/release.md`.
+
+The French lines were the other half. "Série" had named three things on one tab: the streak, a
+practice set, and a round. The streak keeps it, a set is now a "fiche d'exercices", and a round is
+a "manche", as the Speed Round's already was. Two diagnoses read as if the infinitive itself were
+spelled with ç or è. The review's suggested repair, "le c de %@", would have needed "d'" before
+avancer and acheter, so the lines now say "commencer change c en ç", on the pattern of "céder
+change é en è". The line about verbs like parler now names its tense. Ouvrir is conjugated like
+parler in the présent, so a learner who had just typed "j'ouvre" could read the old line as
+false.
+
+A new test now reads both catalogs from the source tree and holds them to the rules file. Run
+against the old catalog, it recorded 56 issues, and most were not translation errors. Twenty-three
+keys were SwiftUI's own extractions (emoji, a bare `%@`, the app's name) that had never needed
+French. They now say so with `shouldTranslate: false`. Six were tense second names whose French is
+blank on purpose. The real catches were "et 1 autres" and "1 secondes". The English said "1
+seconds" too, which nobody had noticed. Both now use plural variations, because French puts zero
+in the singular and a separate singular key chosen by `count == 1` would have missed that.

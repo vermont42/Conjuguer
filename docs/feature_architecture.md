@@ -1354,7 +1354,7 @@ diagnosis is worse than none. The checks run in this order, and the first that f
 | `otherPerson` | finissons for vous | That is the conjugation for nous. |
 | `otherTense` | venait for the passé simple | That is the imparfait. (With its persons when the asked one is not among them.) |
 | `regularForm` | prendu, ils prendent, a ouvri | That is the regular form, as rendre has it. Prendre is irregular here. |
-| `otherGroup` | ils finent, rendâmes, a metté | That is how verbs like parler are conjugated, and finir is not one. |
+| `otherGroup` | ils finent, rendâmes, a metté | That is how verbs like parler form the indicatif présent, and finir forms it otherwise. The tense is named, since ouvrir and its kind are conjugated as parler in the présent (Phase 15 of the pedagogy fixes). |
 
 The four pronoun checks run first and only on an answer whose conjugation is right behind a wrong
 pronoun; the others read past the pronoun, so je ai allé is told of its auxiliary. The pronoun
@@ -1990,7 +1990,7 @@ voir), each expanding onto the same card. The practice runs in a `QuizSheet` ove
   model at a time, so a known model of ten verbs does not crowd out one of one, and a short side
   leaves the rest to the other (Josh, 2026-11-23). The two kinds never mix.
 - **Sessions.** Titled with the model ("venir (6-7)") or "Mixed: venir (6-7)" ("Mélangé : …");
-  the results offer **Another Round** ("Encore une série"), since a round can be short, and name no
+  the results offer **Another Round** ("Encore une manche"), since a round can be short, and name no
   level. Never ranked, no due items, no `ChangeLevelTip`, no Live Activity (it runs in a sheet).
 - **Signals.** `source` `modelAlone` or `modelMixed`, with `quizStart`'s `collection` `model`, as a
   model's own quiz sends. Neither mode sends counts (`QuizScope.sendsQuestionCounts`): a mixed
@@ -2188,10 +2188,10 @@ review (2026-11-24).
 - **Drafts.** A debug build asks unreviewed items too, with the Draft label; all 66 are reviewed,
   the eight redrafted on 2026-11-28 approved by Josh the same day.
 - **VoiceOver.** The question speaks the setting in French, its gloss, "Which fits here?", and the
-  progress. Each sentence is one button, read as the sentence and its tense; once chosen, its value
-  is "Your choice", "The right choice", or both. Focus moves to the reason, read as "Correct." and
-  the reason, or "Incorrect. The right choice:", the right sentence, and the reason, and the English
-  follows it. Magic Tap continues.
+  progress. Each sentence is one French element with the button trait, read as the sentence and its
+  tense; once chosen, its mark is an element of its own, "Your choice", "The right choice", or both,
+  in the interface's language. Focus moves to the reason, read as "Correct." or "Incorrect." and the
+  reason, and the English follows it. Magic Tap continues. See `docs/voiceover.md`.
 - **The fixture.** `-CONJUGUER_QUIZ_FIXTURE choices`, used when the default quiz starts, asks ten
   items, the right sentence first and second by turns (`Quiz.choicesFixtureIDs`): si j'avais, ai vu,
   travaillais, voudrais, ira, fasses, viendras after j'espère, avais su, naquit, and est tombée.

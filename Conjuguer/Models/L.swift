@@ -549,8 +549,12 @@ enum L {
       String(localized: "Diagnosis.regularForm", defaultValue: "That is the regular form, as \(exemplar) has it. \(infinitif) is irregular here.")
     }
 
-    static func otherGroup(_ exemplar: String, _ infinitif: String) -> String {
-      String(localized: "Diagnosis.otherGroup", defaultValue: "That is how verbs like \(exemplar) are conjugated, and \(infinitif) is not one.")
+    static func otherGroup(_ exemplar: String, _ tense: String, _ infinitif: String) -> String {
+      String(localized: "Diagnosis.otherGroup", defaultValue: "That is how verbs like \(exemplar) form the \(tense), and \(infinitif) forms it otherwise.")
+    }
+
+    static func otherGroupElided(_ exemplar: String, _ tense: String, _ infinitif: String) -> String {
+      String(localized: "Diagnosis.otherGroupElided", defaultValue: "That is how verbs like \(exemplar) form the \(tense), and \(infinitif) forms it otherwise.")
     }
   }
 
@@ -785,14 +789,6 @@ enum L {
 
     static var gameInstructionsText: String {
       String(localized: "Info.gameInstructionsText")
-    }
-
-    static var purposeAndUseHeading: String {
-      String(localized: "Info.purposeAndUseHeading")
-    }
-
-    static var purposeAndUseText: String {
-      String(localized: "Info.purposeAndUseText")
     }
 
     static var terminologyHeading: String {
@@ -1431,14 +1427,6 @@ enum L {
 
     static var correct: String {
       String(localized: "Choice.correct")
-    }
-
-    static func rightChoiceSentence(_ sentence: String) -> String {
-      String(localized: "Choice.rightChoiceSentence", defaultValue: "The right choice: \(sentence)")
-    }
-
-    static var optionHint: String {
-      String(localized: "Choice.optionHint")
     }
 
     static var reasonCompletedEvent: String {

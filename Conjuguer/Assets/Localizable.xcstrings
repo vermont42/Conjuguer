@@ -2,16 +2,16 @@
   "sourceLanguage" : "en",
   "strings" : {
     " (%@)" : {
-
+      "shouldTranslate" : false
     },
     "(%@)" : {
-
+      "shouldTranslate" : false
     },
     "#%@" : {
-
+      "shouldTranslate" : false
     },
     "%@" : {
-
+      "shouldTranslate" : false
     },
     "%@ / %@" : {
       "localizations" : {
@@ -21,7 +21,8 @@
             "value" : "%1$@ / %2$@"
           }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     "%@%@" : {
       "localizations" : {
@@ -31,7 +32,8 @@
             "value" : "%1$@%2$@"
           }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     "%@%% %@" : {
       "localizations" : {
@@ -41,7 +43,8 @@
             "value" : "%1$@%% %2$@"
           }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     "Diagnosis.droppedReflexive" : {
       "extractionState" : "manual",
@@ -157,7 +160,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Certains verbes de cette série d’exercices n’ont pas pu être ouverts dans cette version de Conjuguer et ont été laissés de côté."
+            "value" : "Certains verbes de cette fiche d’exercices n’ont pas pu être ouverts dans cette version de Conjuguer et ont été laissés de côté."
           }
         }
       }
@@ -174,49 +177,49 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les verbes de cette série d’exercices n’ont pas pu être ouverts dans cette version de Conjuguer et ont été laissés de côté."
+            "value" : "Les verbes de cette fiche d’exercices n’ont pas pu être ouverts dans cette version de Conjuguer et ont été laissés de côté."
           }
         }
       }
     },
     "⚠️" : {
-
+      "shouldTranslate" : false
     },
     "⚡" : {
-
+      "shouldTranslate" : false
     },
     "⚽" : {
-
+      "shouldTranslate" : false
     },
     "🇫🇷" : {
-
+      "shouldTranslate" : false
     },
     "🎵" : {
-
+      "shouldTranslate" : false
     },
     "🏴󠁧󠁢󠁥󠁮󠁧󠁿" : {
-
+      "shouldTranslate" : false
     },
     "🐔" : {
-
+      "shouldTranslate" : false
     },
     "🐣" : {
-
+      "shouldTranslate" : false
     },
     "🔮" : {
-
+      "shouldTranslate" : false
     },
     "🤖" : {
-
+      "shouldTranslate" : false
     },
     "🥚" : {
-
+      "shouldTranslate" : false
     },
     "🦾" : {
-
+      "shouldTranslate" : false
     },
     "🧠" : {
-
+      "shouldTranslate" : false
     },
     "AppIcon.arcDeTriomphe" : {
       "extractionState" : "manual",
@@ -316,23 +319,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bonne réponse."
-          }
-        }
-      }
-    },
-    "Choice.optionHint" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chooses this sentence."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisit cette phrase."
           }
         }
       }
@@ -677,23 +663,6 @@
         }
       }
     },
-    "Choice.rightChoiceSentence" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The right choice: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le bon choix : %@"
-          }
-        }
-      }
-    },
     "Choice.yourChoice" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -712,7 +681,7 @@
       }
     },
     "Conjuguer" : {
-
+      "shouldTranslate" : false
     },
     "CustomQuiz.band" : {
       "extractionState" : "manual",
@@ -828,7 +797,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dix questions sur votre choix, et dix de plus quand vous le souhaitez."
+            "value" : "Dix questions selon votre choix, et dix de plus quand vous le souhaitez."
           }
         }
       }
@@ -862,7 +831,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les %@ verbes"
+            "value" : "Tous les %@ verbes"
           }
         }
       }
@@ -1763,7 +1732,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Devant a et o, %@ s’écrit avec ç, pour que le c reste doux."
+            "value" : "Devant a ou o, %@ change c en ç, pour que le c reste doux."
           }
         }
       }
@@ -1848,7 +1817,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Devant un e muet, %@ s’écrit avec è."
+            "value" : "Devant un e muet, %@ change e en è."
           }
         }
       }
@@ -1944,13 +1913,30 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "That is how verbs like %1$@ are conjugated, and %2$@ is not one."
+            "value" : "That is how verbs like %1$@ form the %2$@, and %3$@ forms it otherwise."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "C’est ainsi que se conjuguent les verbes comme %1$@, et %2$@ n’en fait pas partie."
+            "value" : "C’est ainsi que les verbes comme %1$@ forment le %2$@, et %3$@ le forme autrement."
+          }
+        }
+      }
+    },
+    "Diagnosis.otherGroupElided" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is how verbs like %1$@ form the %2$@, and %3$@ forms it otherwise."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est ainsi que les verbes comme %1$@ forment l’%2$@, et %3$@ le forme autrement."
           }
         }
       }
@@ -2103,7 +2089,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Devant a et o, %@ garde un e après le g, pour que le g reste doux."
+            "value" : "Devant a ou o, %@ garde un e après le g, pour que le g reste doux."
           }
         }
       }
@@ -4126,7 +4112,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encore une série"
+            "value" : "Encore une manche"
           }
         }
       }
@@ -4143,7 +4129,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pose une autre série de cet exercice. Le score continue."
+            "value" : "Lance une autre manche de cet exercice. Le score continue."
           }
         }
       }
@@ -4415,7 +4401,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un seul verbe ne fait pas un modèle, si bien que celui-ci n’a pas d’exercice à lui. Son verbe rejoint le mélange des autres modèles dès que vous le connaissez."
+            "value" : "Un seul verbe ne fait pas une règle : ce modèle n’a donc pas d’exercice à lui. Son verbe rejoint le mélange des autres modèles dès que vous le connaissez."
           }
         }
       }
@@ -5605,7 +5591,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quelqu’un a partagé cette série d’exercices avec vous. Commencer pose dix questions, et dix de plus quand vous le souhaitez."
+            "value" : "Quelqu’un a partagé cette fiche d’exercices avec vous. Commencer pose dix questions, et dix de plus quand vous le souhaitez."
           }
         }
       }
@@ -5639,7 +5625,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Série d’exercices introuvable"
+            "value" : "Fiche d’exercices introuvable"
           }
         }
       }
@@ -5690,7 +5676,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Devenue mon quiz sur mesure"
+            "value" : "C’est maintenant mon quiz sur mesure"
           }
         }
       }
@@ -5699,15 +5685,39 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "and %lld more"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "et %lld autres"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "et %lld autre"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "et %lld autres"
+                }
+              }
+            }
           }
         }
       }
@@ -5724,7 +5734,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Code QR de cette série d’exercices"
+            "value" : "Code QR de cette fiche d’exercices"
           }
         }
       }
@@ -5741,7 +5751,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visez le code avec l’app Appareil photo d’un iPhone ou d’un iPad pour ouvrir cette série d’exercices dans Conjuguer."
+            "value" : "Visez le code avec l’app Appareil photo d’un iPhone ou d’un iPad pour ouvrir cette fiche d’exercices dans Conjuguer."
           }
         }
       }
@@ -5809,7 +5819,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une série d’exercices Conjuguer\n%1$@\n\nL’ouvrir dans Conjuguer :\n%2$@\n\nTélécharger Conjuguer sur l’App Store :\n%3$@"
+            "value" : "Une fiche d’exercices Conjuguer\n%1$@\n\nL’ouvrir dans Conjuguer :\n%2$@\n\nTélécharger Conjuguer sur l’App Store :\n%3$@"
           }
         }
       }
@@ -5843,7 +5853,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commence un quiz sur cette série d’exercices"
+            "value" : "Commence un quiz sur cette fiche d’exercices"
           }
         }
       }
@@ -5877,7 +5887,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Série d’exercices"
+            "value" : "Fiche d’exercices"
           }
         }
       }
@@ -6149,7 +6159,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Correct. S’écrit aussi :"
+            "value" : "Bonne réponse. S’écrit aussi :"
           }
         }
       }
@@ -6313,13 +6323,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Swipe right for the links, then Continue."
+            "value" : "Swipe right to hear both answers, then the links and Continue."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Balayez vers la droite pour les liens, puis Continuer."
+            "value" : "Balayez vers la droite pour entendre les deux réponses, puis les liens et Continuer."
           }
         }
       }
@@ -6362,15 +6372,39 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elapsed: %lld seconds"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Elapsed: %lld second"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Elapsed: %lld seconds"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Écoulé : %lld secondes"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Écoulé : %lld seconde"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Écoulé : %lld secondes"
+                }
+              }
+            }
           }
         }
       }
@@ -6404,7 +6438,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Game Center a subi un echec."
+            "value" : "Game Center a échoué."
           }
         }
       }
@@ -6421,7 +6455,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Incorrect."
+            "value" : "Mauvaise réponse."
           }
         }
       }
@@ -6642,7 +6676,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Progrès :"
+            "value" : "Progression :"
           }
         }
       }
@@ -7716,10 +7750,11 @@
             "value" : "Running test %1$@ of %2$@…"
           }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     "Running Unit Tests 🥥" : {
-
+      "shouldTranslate" : false
     },
     "Sentences.description" : {
       "extractionState" : "manual",
@@ -8260,7 +8295,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faux. La réponse était :"
+            "value" : "Mauvaise réponse. La bonne réponse était :"
           }
         }
       }
@@ -9603,7 +9638,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "pas encore demandée"
+            "value" : "pas encore demandé"
           }
         }
       }

@@ -38,7 +38,7 @@ struct QuizCorrectionView: View {
     VStack(alignment: .leading, spacing: Layout.doubleDefaultSpacing) {
       VStack(alignment: .leading, spacing: Layout.defaultSpacing) {
         if let recognition = question.recognition, let answer = correction.recognitionAnswer {
-          answerRow(label: L.QuizView.yourAnswer, text: recognitionGivenText(answer))
+          givenRow(text: recognitionGivenText(answer), spoken: Self.spokenLine(answer.summary))
           VStack(alignment: .leading, spacing: 2) {
             Text(L.QuizView.correctAnswer)
               .smallLabel()
@@ -48,24 +48,34 @@ struct QuizCorrectionView: View {
                 .foregroundStyle(Color.customBlue)
                 .fixedSize(horizontal: false, vertical: true)
                 .frenchPronunciation()
+                .accessibilityLabel(Self.spokenLine(line))
             }
           }
         } else {
-          answerRow(label: L.QuizView.yourAnswer, text: Self.givenText(difference))
-          answerRow(label: L.QuizView.correctAnswer, text: Self.expectedText(difference))
+          givenRow(text: Self.givenText(difference), spoken: difference.given)
+          VStack(alignment: .leading, spacing: 2) {
+            Text(L.QuizView.correctAnswer)
+              .smallLabel()
+              .accessibilityValue(spokenLetters)
+            Self.expectedText(difference)
+              .font(bodyEmphasisFont)
+              .fixedSize(horizontal: false, vertical: true)
+              .frenchPronunciation()
+              .accessibilityLabel(difference.expected.lowercased())
+          }
         }
 
         if let sentence = question.sentence {
           Label {
             Text(verbatim: sentence.completed)
               .italic()
-              .frenchPronunciation()
           } icon: {
             Image(systemName: "text.quote")
           }
           .font(bodyFont)
           .foregroundStyle(Color.customForeground)
           .fixedSize(horizontal: false, vertical: true)
+          .frenchPronunciation()
           .accessibilityIdentifier("quiz_correction_sentence")
         }
 
@@ -85,11 +95,9 @@ struct QuizCorrectionView: View {
             .accessibilityIdentifier("quiz_correction_will_be_asked_again")
         }
       }
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(spokenCorrection)
-      .accessibilityHint(L.QuizView.correctionHint)
-      .accessibilityFocused(accessibilityIsFocused)
-      .accessibilityIdentifier("quiz_correction")
+      // Each part is its own element, because VoiceOver reads an element in one language: the
+      // labels in the interface's, the answers and the sentence in French.
+      .accessibilityElement(children: .contain)
 
       HStack(spacing: Layout.defaultSpacing) {
         if showsVerbLink {
@@ -124,14 +132,21 @@ struct QuizCorrectionView: View {
     .card(accent: ConjugationResult.noMatch.feedbackColor)
   }
 
-  private func answerRow(label: String, text: Text) -> some View {
+  /// The learner's answer under "Your Answer:", which VoiceOver reads first, as "Incorrect. Your
+  /// Answer:", when a correction is held.
+  private func givenRow(text: Text, spoken: String) -> some View {
     VStack(alignment: .leading, spacing: 2) {
-      Text(label)
+      Text(L.QuizView.yourAnswer)
         .smallLabel()
+        .accessibilityLabel("\(L.QuizView.incorrect) \(L.QuizView.yourAnswer)")
+        .accessibilityHint(L.QuizView.correctionHint)
+        .accessibilityFocused(accessibilityIsFocused)
+        .accessibilityIdentifier("quiz_correction")
       text
         .font(bodyEmphasisFont)
         .fixedSize(horizontal: false, vertical: true)
-        .frenchPronunciation()
+        .frenchPronunciation(forReal: !spoken.isEmpty)
+        .accessibilityLabel(spoken.isEmpty ? L.QuizView.none : spoken)
     }
   }
 
@@ -160,34 +175,18 @@ struct QuizCorrectionView: View {
     .accessibilityIdentifier(identifier)
   }
 
-  /// "Incorrect. Your Answer: parle. Correct Answer: parlé. Letters that differ: é. This question
-  /// will come up again.", with the diagnosis, if any, after the letters. The letters are named
-  /// only while there are few enough to help.
-  private var spokenCorrection: String {
-    if let recognition = question.recognition, let answer = correction.recognitionAnswer {
-      let expected = recognition.answerLines.map { $0.replacingOccurrences(of: " · ", with: ", ") }.joined(separator: "; ")
-      var spoken = "\(L.QuizView.incorrect) \(L.QuizView.yourAnswer) \(answer.summary.replacingOccurrences(of: " · ", with: ", ")). \(L.QuizView.correctAnswer) \(expected)."
-      if correction.willBeReasked {
-        spoken += " " + L.QuizView.willBeAskedAgain
-      }
-      return spoken
-    }
-    let given = difference.given.isEmpty ? L.QuizView.none : difference.given
-    var spoken = "\(L.QuizView.incorrect) \(L.QuizView.yourAnswer) \(given). \(L.QuizView.correctAnswer) \(difference.expected.lowercased())."
+  /// "Letters that differ: é", read after "Correct Answer:", only while there are few enough to help.
+  private var spokenLetters: String {
     let letters = difference.expectedMarkedLetters
-    if !letters.isEmpty, letters.count <= Self.maxSpokenLetters {
-      spoken += " " + L.QuizView.differingLetters(letters.joined(separator: ", "))
+    guard !letters.isEmpty, letters.count <= Self.maxSpokenLetters else {
+      return ""
     }
-    if let diagnosis = correction.diagnosis {
-      spoken += " " + diagnosis.line
-    }
-    if let sentence = question.sentence {
-      spoken += " " + sentence.completed
-    }
-    if correction.willBeReasked {
-      spoken += " " + L.QuizView.willBeAskedAgain
-    }
-    return spoken
+    return L.QuizView.differingLetters(letters.joined(separator: ", "))
+  }
+
+  /// "venir, indicatif présent, je", without the dots VoiceOver would read as punctuation.
+  private static func spokenLine(_ line: String) -> String {
+    line.replacingOccurrences(of: " · ", with: ", ")
   }
 
   /// A recognition answer part by part: the infinitive, then the tense and the person, each in red

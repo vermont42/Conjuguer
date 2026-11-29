@@ -494,16 +494,20 @@ struct QuizView: View {
       } else if let miss = quiz.speedRoundMiss {
         SpeedRoundMissLine(miss: miss)
       } else if let result = quiz.lastRoundResult, quiz.isHeld || result.conjugationResult != .noMatch {
+        // With a spelling beside it, the checkmark reads "Correct. Also spelled:" in the interface's
+        // language, and the spelling is read in French.
         Image(systemName: result.conjugationResult.feedbackIconString)
           .font(.title2)
           .foregroundStyle(result.conjugationResult.feedbackColor)
           .symbolEffect(.bounce, value: quiz.quizResults.count)
-          .accessibilityHidden(true)
+          .accessibilityLabel(L.QuizView.alsoSpelledWithColon)
+          .accessibilityHidden(result.shownSpelling == nil)
 
         if let shownSpelling = result.shownSpelling {
           Text(AttributedString(mixedCaseString: shownSpelling))
             .smallLabel()
-            .accessibilityLabel("\(L.QuizView.alsoSpelledWithColon) \(shownSpelling.lowercased())")
+            .frenchPronunciation()
+            .accessibilityLabel(shownSpelling.lowercased())
             .accessibilityIdentifier("quiz_shown_spelling")
         }
       }
@@ -778,16 +782,20 @@ private struct SpeedRoundMissLine: View {
       Image(systemName: ConjugationResult.noMatch.feedbackIconString)
         .font(.title2)
         .foregroundStyle(ConjugationResult.noMatch.feedbackColor)
+        .accessibilityLabel(L.SpeedRound.missedWithColon)
 
       Text(verbatim: miss.infinitif + " ·")
         .smallLabel()
+        .accessibilityHidden(true)
 
       Text(AttributedString(mixedCaseString: miss.answer))
         .font(bodyEmphasisFont)
         .fixedSize(horizontal: false, vertical: true)
+        .frenchPronunciation()
+        .accessibilityLabel(miss.answer.lowercased())
     }
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(L.SpeedRound.missedWithColon + " " + miss.answer.lowercased())
+    // Two elements, since VoiceOver reads an element in one language.
+    .accessibilityElement(children: .contain)
     .accessibilityIdentifier("speed_round_miss")
   }
 }

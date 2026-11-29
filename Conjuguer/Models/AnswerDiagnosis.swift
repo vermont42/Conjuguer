@@ -55,7 +55,8 @@ enum AnswerDiagnosis: Equatable {
   /// prendu, ils prendent: the verb conjugated as the regular model of its infinitive's ending.
   case regularForm(infinitif: String, exemplar: String)
   /// ils finent, nous rendâmes, metté: the verb conjugated as another group's regular model.
-  case otherGroup(infinitif: String, exemplar: String)
+  /// The line names the tense, since ouvrir and its kind are conjugated as parler in the présent.
+  case otherGroup(infinitif: String, exemplar: String, tense: Tense)
 
   enum SpellingChange: Equatable {
     case cedilla
@@ -118,7 +119,7 @@ enum AnswerDiagnosis: Equatable {
       return L.Diagnosis.otherPerson(ListFormatter.localizedString(byJoining: pronouns))
     case let .otherTense(tense, pronouns):
       let name = tense.titleCaseName.lowercased()
-      let isElided = name.first.map { "aeiouéè".contains($0) } ?? false
+      let isElided = Self.elides(name)
       guard !pronouns.isEmpty else {
         return isElided ? L.Diagnosis.otherTenseElided(name) : L.Diagnosis.otherTense(name)
       }
@@ -126,9 +127,16 @@ enum AnswerDiagnosis: Equatable {
       return isElided ? L.Diagnosis.otherTensePersonsElided(name, persons) : L.Diagnosis.otherTensePersons(name, persons)
     case let .regularForm(infinitif, exemplar):
       return L.Diagnosis.regularForm(exemplar, infinitif.capitalizedFirstLetter)
-    case let .otherGroup(infinitif, exemplar):
-      return L.Diagnosis.otherGroup(exemplar, infinitif)
+    case let .otherGroup(infinitif, exemplar, tense):
+      let name = tense.titleCaseName.lowercased()
+      return Self.elides(name) ? L.Diagnosis.otherGroupElided(exemplar, name, infinitif) : L.Diagnosis.otherGroup(exemplar, name, infinitif)
     }
+  }
+
+  // French writes "le passé simple" but "l’imparfait", so a line naming a tense that begins with a
+  // vowel has a key of its own.
+  private static func elides(_ tenseName: String) -> Bool {
+    tenseName.first.map { "aeiouéè".contains($0) } ?? false
   }
 
   /// The apostrophe the app's text prints: j’, s’arroger.
@@ -552,7 +560,7 @@ private struct AnswerDiagnoser {
     let own = [endingModelID, PracticeItem.patternBase(of: verb)].compactMap { $0 }
     for modelID in Self.regularModelIDs where !own.contains(modelID) && verb.model != modelID {
       if isAnswer(among: cell(asModel: modelID)), let exemplar = VerbModel.models[modelID]?.exemplar {
-        return .otherGroup(infinitif: verb.infinitif, exemplar: exemplar)
+        return .otherGroup(infinitif: verb.infinitif, exemplar: exemplar, tense: tense)
       }
     }
     return nil

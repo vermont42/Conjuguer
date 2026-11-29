@@ -29,7 +29,7 @@ struct ChoiceQuestionView: View {
         .accessibilityIdentifier("choice_prompt")
 
       ForEach(Array(choice.options.enumerated()), id: \.offset) { index, option in
-        optionButton(option, index: index)
+        optionCard(option, index: index)
       }
 
       if let chosenIndex {
@@ -72,7 +72,7 @@ struct ChoiceQuestionView: View {
     chosenIndex == nil ? nil : choice.question.english
   }
 
-  private func optionButton(_ option: GapSentence, index: Int) -> some View {
+  private func optionCard(_ option: GapSentence, index: Int) -> some View {
     let isRight = index == choice.rightIndex
     let isChosen = index == chosenIndex
     let isAnswered = chosenIndex != nil
@@ -80,70 +80,70 @@ struct ChoiceQuestionView: View {
     let markColor = isRight ? ConjugationResult.totalMatch.feedbackColor : ConjugationResult.noMatch.feedbackColor
     let tenseName = option.tense?.titleCaseName.lowercased() ?? ""
 
-    return Button {
-      onChoose(index)
-    } label: {
-      VStack(alignment: .leading, spacing: Layout.defaultSpacing / 2) {
-        HStack(alignment: .firstTextBaseline, spacing: Layout.defaultSpacing) {
-          Self.sentenceText(option.french)
-            .font(bodyFont)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .frenchPronunciation()
-          Spacer(minLength: 0)
-          if isMarked {
-            Image(systemName: isRight ? "checkmark.circle.fill" : "xmark.circle.fill")
-              .font(.title2)
-              .foregroundStyle(markColor)
-          }
-        }
-        Text(verbatim: tenseName)
-          .font(captionFont)
-          .foregroundStyle(Color.customGray)
-          .frame(maxWidth: .infinity, alignment: .trailing)
+    // Not a Button, which would make the sentence and its mark one element in one language. The
+    // sentence and its tense are one French element, and the mark is read in the interface's.
+    return VStack(alignment: .leading, spacing: Layout.defaultSpacing / 2) {
+      HStack(alignment: .firstTextBaseline, spacing: Layout.defaultSpacing) {
+        Self.sentenceText(option.french)
+          .font(bodyFont)
+          .multilineTextAlignment(.leading)
+          .fixedSize(horizontal: false, vertical: true)
           .frenchPronunciation()
+          .accessibilityLabel(Text(verbatim: "\(option.completed), \(tenseName)"))
+          .accessibilityAddTraits(isAnswered ? [] : .isButton)
+          .accessibilityAction {
+            choose(index, isAnswered: isAnswered)
+          }
+          .accessibilityIdentifier("choice_option_\(index)")
+        Spacer(minLength: 0)
+        if isMarked {
+          Image(systemName: isRight ? "checkmark.circle.fill" : "xmark.circle.fill")
+            .font(.title2)
+            .foregroundStyle(markColor)
+            .accessibilityLabel(markLabel(isRight: isRight, isChosen: isChosen))
+        }
       }
-      .padding(Layout.doubleDefaultSpacing)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .background(
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
-          .fill(Color.customForeground.opacity(0.06))
-      )
-      .overlay(
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
-          .strokeBorder(isMarked ? markColor : Color.customGray.opacity(0.4), lineWidth: isMarked ? 2 : 1)
-      )
-      .opacity(isAnswered && !isMarked ? 0.6 : 1)
-      .contentShape(.rect)
+      Text(verbatim: tenseName)
+        .font(captionFont)
+        .foregroundStyle(Color.customGray)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .accessibilityHidden(true)
     }
-    .buttonStyle(.plain)
-    // Not disabled, which would dim the right sentence just when the learner should read it.
-    .allowsHitTesting(!isAnswered)
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Text(verbatim: "\(option.completed), \(tenseName)"))
-    .accessibilityValue(accessibilityValue(isRight: isRight, isChosen: isChosen, isAnswered: isAnswered))
-    .accessibilityHint(isAnswered ? "" : L.Choice.optionHint)
-    .accessibilityAddTraits(.isButton)
-    .accessibilityIdentifier("choice_option_\(index)")
+    .padding(Layout.doubleDefaultSpacing)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background(
+      RoundedRectangle(cornerRadius: 12, style: .continuous)
+        .fill(Color.customForeground.opacity(0.06))
+    )
+    .overlay(
+      RoundedRectangle(cornerRadius: 12, style: .continuous)
+        .strokeBorder(isMarked ? markColor : Color.customGray.opacity(0.4), lineWidth: isMarked ? 2 : 1)
+    )
+    .opacity(isAnswered && !isMarked ? 0.6 : 1)
+    .contentShape(.rect)
+    .onTapGesture {
+      choose(index, isAnswered: isAnswered)
+    }
   }
 
-  private func accessibilityValue(isRight: Bool, isChosen: Bool, isAnswered: Bool) -> String {
-    guard isAnswered else {
-      return ""
+  private func choose(_ index: Int, isAnswered: Bool) {
+    guard !isAnswered else {
+      return
     }
-    return [isChosen ? L.Choice.yourChoice : nil, isRight ? L.Choice.rightChoice : nil]
+    onChoose(index)
+  }
+
+  private func markLabel(isRight: Bool, isChosen: Bool) -> String {
+    [isChosen ? L.Choice.yourChoice : nil, isRight ? L.Choice.rightChoice : nil]
       .compactMap { $0 }
       .joined(separator: ", ")
   }
 
-  /// "Correct. Après si, …", or after a wrong choice, "Incorrect. The right choice: Si j’avais plus
-  /// de temps, je voyagerais. Après si, …"
+  /// "Correct. Après si, …" or "Incorrect. Après si, …". The right sentence is not read here, in
+  /// the interface's voice: VoiceOver reads it in French one swipe back, marked as the right choice.
   private func spokenVerdict(isRight: Bool) -> String {
     let reason = choice.question.reason?.line ?? ""
-    guard !isRight else {
-      return "\(L.Choice.correct) \(reason)"
-    }
-    return "\(L.QuizView.incorrect) \(L.Choice.rightChoiceSentence(choice.question.rightSentence.completed)) \(reason)"
+    return "\(isRight ? L.Choice.correct : L.QuizView.incorrect) \(reason)"
   }
 
   /// The sentence with its braced conjugation in bold blue.

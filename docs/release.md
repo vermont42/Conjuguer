@@ -149,6 +149,15 @@ material for the release notes.
     use) and device data, sent with a hashed device identifier and not linked to the person. If
     TelemetryDeck's SDK has been updated since 2.14.1, read its `DefaultSignalPayload.parameters`
     for new defaults first, and bring the staged paragraph about them up to date.
+20. **Listen to the quiz's French under VoiceOver with an English interface** (finding I1 of
+    [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md), Phase 15). Miss a question, and
+    swipe through the correction: "Incorrect. Your Answer:" and "Correct Answer:" should be in the
+    English voice, the two answers and a Phrases à trous sentence in the French one. Choose a
+    choice question's wrong sentence and swipe back: each sentence should be French, its mark
+    ("The right choice") English. Miss a Speed Round question and answer one right spelled another
+    way (connait). The split rests on Konjugieren's finding that one element is read in one
+    language, and only the accessibility tree was read in the simulator. If a French element
+    sounds English, `docs/voiceover.md` is wrong about this pattern, and the fix is elsewhere.
 
 ## On Release Day
 

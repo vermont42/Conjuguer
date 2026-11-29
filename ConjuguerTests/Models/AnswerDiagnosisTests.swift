@@ -85,9 +85,10 @@ struct AnswerDiagnosisTests {
     ("prendre", .indicatifPrésent(.thirdPlural), "ils prendent", .regularForm(infinitif: "prendre", exemplar: "rendre")),
     ("ouvrir", .passéComposé(.thirdSingular), "a ouvri", .regularForm(infinitif: "ouvrir", exemplar: "finir")),
     ("aller", .indicatifPrésent(.thirdPlural), "allent", .regularForm(infinitif: "aller", exemplar: "parler")),
-    ("finir", .indicatifPrésent(.thirdPlural), "finent", .otherGroup(infinitif: "finir", exemplar: "parler")),
-    ("rendre", .passéSimple(.firstPlural), "rendâmes", .otherGroup(infinitif: "rendre", exemplar: "parler")),
-    ("mettre", .passéComposé(.thirdSingular), "a metté", .otherGroup(infinitif: "mettre", exemplar: "parler"))
+    ("finir", .indicatifPrésent(.thirdPlural), "finent", .otherGroup(infinitif: "finir", exemplar: "parler", tense: .indicatifPrésent(.thirdPlural))),
+    ("rendre", .passéSimple(.firstPlural), "rendâmes", .otherGroup(infinitif: "rendre", exemplar: "parler", tense: .passéSimple(.firstPlural))),
+    ("mettre", .passéComposé(.thirdSingular), "a metté", .otherGroup(infinitif: "mettre", exemplar: "parler", tense: .passéComposé(.thirdSingular))),
+    ("ouvrir", .passéSimple(.thirdSingular), "ouvra", .otherGroup(infinitif: "ouvrir", exemplar: "parler", tense: .passéSimple(.thirdSingular)))
   ])
   func namesTheError(key: String, tense: Tense, answer: String, expected: AnswerDiagnosis) throws {
     #expect(try diagnosis(key, tense, answer) == expected)
@@ -140,7 +141,8 @@ struct AnswerDiagnosisTests {
     #expect(AnswerDiagnosis.otherTense(.imparfait(.thirdSingular), pronouns: []).line == "That is the imparfait.")
     #expect(AnswerDiagnosis.otherTense(.passéSimple(.thirdSingular), pronouns: ["il"]).line == "That is the passé simple, for il.")
     #expect(AnswerDiagnosis.regularForm(infinitif: "prendre", exemplar: "rendre").line == "That is the regular form, as rendre has it. Prendre is irregular here.")
-    #expect(AnswerDiagnosis.otherGroup(infinitif: "finir", exemplar: "parler").line == "That is how verbs like parler are conjugated, and finir is not one.")
+    #expect(AnswerDiagnosis.otherGroup(infinitif: "ouvrir", exemplar: "parler", tense: .passéSimple(.thirdSingular)).line == "That is how verbs like parler form the passé simple, and ouvrir forms it otherwise.")
+    #expect(AnswerDiagnosis.otherGroup(infinitif: "finir", exemplar: "parler", tense: .imparfait(.thirdPlural)).line == "That is how verbs like parler form the imparfait, and finir forms it otherwise.")
     #expect(AnswerDiagnosis.participleAsPasséSimple(form: "finit").line == "Finit is the passé simple, not the participe passé.")
     #expect(AnswerDiagnosis.agreement(isFeminine: true, isPlural: false).line == "With être, the participle agrees with the subject, here feminine.")
     #expect(AnswerDiagnosis.unelided(pronoun: "je", elided: "j'").line == "Before a vowel or a mute h, je becomes j’.")

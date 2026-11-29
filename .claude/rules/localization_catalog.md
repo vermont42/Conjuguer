@@ -73,6 +73,18 @@ Leave alone: English values, times (`1:23`), URLs, the irregularity notation in
 text, such as the music's license notice in `Info.creditsText` and the `[;]` of a translated
 quotation.
 
+## What the catalog test checks
+
+`ConjuguerTests/LocalizationCatalogTests.swift` reads both catalogs from the source tree and fails
+on a key with no translated English or French value, on format specifiers that differ between the
+languages, on a French mark without U+202F, and on a key that `L` or `WidgetL` names but the catalog
+lacks. A key that is not text to translate (an emoji, a bare `%@`, the app's name, the test host's
+two lines) carries `"shouldTranslate" : false` and is skipped. An exception the rules above allow is
+listed by key in the test's `punctuationExceptions`, and the six `TenseSecondName` keys whose French
+is deliberately empty in `emptyInFrench`. A count that a French reader sees as a number takes a plural
+variation (`QuizView.elapsed`, `PracticeSet.moreVerbs`), since French puts 0 and 1 in the singular;
+the older separate Singular and Plural keys remain where the count is a formatted string.
+
 ## Searching Within Localizable.xcstrings
 
 Each localization value in `Localizable.xcstrings` occupies a single very long JSON line. Grep matches against these lines are truncated to `[Omitted long matching line]`, making Grep results useless for inspecting content. Instead:

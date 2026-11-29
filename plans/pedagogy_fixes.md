@@ -40,7 +40,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 12 | Done | 2026-11-29 | `476963e` | C2, C3, C9, L14, C10 (the link's), G1 (the sets' lines) | D19, D20, D21. Josh reviews three new strings |
 | 13 | Done | 2026-11-29 | `38cc0fc` | P1, P2, P3, P5, C10 (a link's source), P8 (Reset Practice) | D18 (a), (b), (d). Josh reviews two lines |
 | 14 | Done | 2026-11-29 | `dd5d5b2` | P4, P7, P8, G1, G2, G3 | D18 (c). Josh reads the staged text |
-| 15 | Not started | | | I1, I3, I4, I5, I6 | D22. Josh reviews every line |
+| 15 | Awaiting Josh | 2026-11-29 | | I1, I3, I4, I5, I6, T9 (the catalogs) | D22. Josh chose four answers on 2026-11-29 and reviews every line |
 | 16 | Not started | | | S1, S3, S4, C8, C10 (the rest) | None |
 | 17 | Not started | | | T3, T4, T5, T8, T9 | None |
 | Closing | Not started | | | The audit | None |
@@ -1638,6 +1638,14 @@ Interface Label" does. Or speak the French parts through `Utterer` with `frenchL
 when the correction appears, as `announcePublishedProperties` does for a Speed Round miss. Do
 the same for the choice options and the reason.
 
+**Fixed on `main` 2026-11-29, Phase 15, by splitting into elements (Josh's choice that day).**
+Confirmed by reading, not by ear: the card was one element whose label was a plain `String`, so it
+had one language by construction, and SwiftUI's attribute scope has no speech-language key that
+could mark a span. The correction, each choice sentence and its mark, the Speed Round's miss line,
+and the "Also spelled" line are now elements of one language each. A diagnosis and the choice's
+reason stay one sentence in the interface's voice, and the verdict no longer reads the right
+sentence (Josh, 2026-11-29). The voices wait for a device: `docs/release.md` item 20.
+
 <a id="i2"></a>
 ### I2. The results are announced without the score, and their marks have no label (Reviewer, Low)
 
@@ -1661,6 +1669,9 @@ chips, so a shared list of thirteen verbs reads "et 1 autres".
 **Fix.** A plural variation, or a singular key chosen by `count == 1` as the other count strings
 do.
 
+**Fixed on `main` 2026-11-29, Phase 15:** a plural variation, "et 1 autre". `QuizView.elapsed`
+took one too, since English also said "1 seconds".
+
 <a id="i4"></a>
 ### I4. Two diagnoses say the infinitive is spelled with ç or è (Reviewer, Low)
 
@@ -1672,6 +1683,11 @@ ou o", as the English says.
 **Fix.** "Devant a ou o, le c de %@ prend une cédille, pour rester doux." and "Devant un e muet,
 le e de %@ prend un accent grave."
 
+**Fixed on `main` 2026-11-29, Phase 15, not as suggested:** "de %@" would need "d’" before
+avancer or acheter. The lines read "Devant a ou o, %@ change c en ç, pour que le c reste doux." and
+"Devant un e muet, %@ change e en è.", after `graveForEAcute`'s "change é en è". `softG` said "a
+et o" too and now says "a ou o".
+
 <a id="i5"></a>
 ### I5. "Série" names three things on the Quiz tab (Reviewer, Low)
 
@@ -1680,6 +1696,11 @@ le e de %@ prend un accent grave."
 22's note saw two of the three.
 
 **Fix.** See [D22](#d22).
+
+**Fixed on `main` 2026-11-29, Phase 15:** nine `PracticeSet.*` lines say "fiche d’exercices",
+`ModelPractice.anotherRound` and its hint say "manche", and the streak keeps "Série". Verb
+Essentials' Five More Verbs named no round. The staged policy's last section and
+`feature_architecture.md` follow.
 
 <a id="i6"></a>
 ### I6. Smaller French points (Reviewer, Low)
@@ -1717,6 +1738,14 @@ le e de %@ prend un accent grave."
 says that an answer counts only when its conjugation is due, so Known can take a second day. The
 three hints and Verb Essentials' description say "three or four" for the fourth blank, and the
 French ones say "chacun". The rest wait for Phase 15.
+
+**The rest fixed on `main` 2026-11-29, Phase 15.** "Game Center a échoué."; "Un seul verbe ne fait
+pas une règle : ce modèle n’a donc pas d’exercice à lui."; `otherGroup` names the tense in both
+languages ("That is how verbs like parler form the passé simple, and ouvrir forms it otherwise.",
+with an elided French key for "l’imparfait"); "selon votre choix", "Tous les %@ verbes", "C’est
+maintenant mon quiz sur mesure", "pas encore demandé"; the verdicts are "Bonne réponse." and
+"Mauvaise réponse." throughout, the widget's included (Josh, 2026-11-29); "1 seconde" by a plural
+variation; and "Progression".
 
 ## Gaps and Docs
 
@@ -2228,6 +2257,8 @@ Phase 13 did for its own.
   punctuation carries U+202F, or that specifiers agree. This review ran those checks by script,
   and they pass, apart from two accessors older than the port, `Info.purposeAndUseHeading` and
   `Info.purposeAndUseText` (`L.swift:762-768`), which have no catalog entry and no caller.
+  **Fixed on `main` 2026-11-29, Phase 15:** `LocalizationCatalogTests`, and the two accessors are
+  gone.
 - **The content's elision and gender.** `scripts/gap_sentences.py check` sees only a pronoun
   subject, tests nothing about "je {a…}" against "j’{a…}", does not compare a `gender` key with
   the sentence's subject, and prints "0 problems" without checking forms when
@@ -2677,7 +2708,8 @@ the timer stops.
   round.
 - (c) As now.
 
-**Answered (Josh, 2026-11-27): (a).** He reviews each changed line.
+**Answered (Josh, 2026-11-27): (a).** He reviews each changed line. Built in Phase 15,
+2026-11-29.
 
 <a id="d23"></a>
 **D23. What of a pronominal verb's passé surcomposé?** ([F20](#f20))
@@ -4186,6 +4218,54 @@ describes the correction as built.
 Quiz tab in French.
 
 **How it differed:**
+
+- **Four answers from Josh, 2026-11-29.** The plan left the shape of the fix open, so the session
+  asked before building. (1) The correction is split into elements, not kept as one UIKit element
+  with a speech language on each range, a mechanism neither app has tried. (2) A diagnosis, the
+  choice's reason, and the second attempt's announcement stay whole sentences in the interface's
+  voice, as the Info articles read their French terms; only a French value standing alone is
+  marked French. (3) A wrong choice's verdict is "Incorrect." and the reason, without the right
+  sentence, which is one swipe back, read in French and marked "The right choice". (4) The French
+  verdicts are "Bonne réponse." and "Mauvaise réponse.", the widget's "Correct !" and "Incorrect"
+  included.
+- **I1 confirmed by reading, not by ear.** The card's label was a plain `String` on an element
+  that ignored its children, so it had one language by construction. SwiftUI's
+  `AttributeScopes.AccessibilityAttributes` has no speech-language key (read in the iOS 26.2 SDK),
+  so no span of one label can be marked French. AXe reports no language, so the simulator shows the
+  split but not the voices; `docs/release.md` item 20 is the check by ear.
+- **What the split looks like.** Focus lands on "Incorrect. Your Answer:" (identifier
+  `quiz_correction`, hint "Swipe right to hear both answers, then the links and Continue."); the
+  answer, French; "Correct Answer:" with the differing letters as its value; the right answer,
+  French and lowercased; the sentence, French; the diagnosis and the re-ask line. A choice's card
+  is no longer a `Button`, which would flatten the sentence and its mark into one language: the
+  sentence and tense are one French element with the button trait and an action, and the mark is
+  an element in the interface's language. Its hint, "Chooses this sentence.", went with
+  `Choice.rightChoiceSentence`, since a hint is read in its element's voice. The "Also spelled"
+  line, which the finding did not list, had the same fault and got the same split.
+- **Plurals by variation.** `PracticeSet.moreVerbs` and `QuizView.elapsed` use the catalog's plural
+  variations, not the separate Singular and Plural keys the other counts use, because French puts 0
+  in the singular ("0 seconde") and the count is the number interpolated. A test reads the French
+  bundle and checks 0, 1, and 2.
+- **The catalog test** (`LocalizationCatalogTests`) reads both catalogs from the source tree through
+  `#filePath`. It checks the French, the specifiers, the U+202F, and that every key `L` and
+  `WidgetL` name exists. Against the old catalog it recorded 56 issues: 23 keys with no French,
+  which are not text (emoji, `%@`, the app's name, the test host's two lines) and now carry
+  `shouldTranslate: false`; the six `TenseSecondName` keys whose French is deliberately empty, now
+  named in the test; the missing elided key; specifiers; and the plurals. The rules' punctuation
+  exceptions are listed by key. `.claude/rules/localization_catalog.md` says what the test checks.
+- **I4 not as suggested.** "le c de %@" needs "d’" before avancer and acheter, so the lines follow
+  `graveForEAcute`'s "change é en è". `softG` said "a et o" too.
+- **`otherGroup` names the tense in every case**, not only for ouvrir's kind, since naming it is
+  never false. A tense beginning with a vowel takes `Diagnosis.otherGroupElided`, and
+  `AnswerDiagnosis.elides(_:)` now serves this line and `otherTense`.
+- **The simulator.** iPhone in English, `corrections`: parler, être, finir, aller, and their
+  re-asks read as the elements above; `choices`: each sentence one element with its mark after it;
+  `sentences`: the completed sentence its own element. iPhone in French: the same card, "Mauvaise
+  réponse. Votre réponse :", and the Quiz tab's lines. iPad in English: the same card and order,
+  then shut down. Not driven: a recognition correction, a Speed Round miss, and "Also spelled",
+  whose code paths are the ones above; and Another Round's "Encore une manche", a plain string.
+- **The suite:** 1,198 tests in 109 suites, passing with the one known issue. The staged policy has
+  a dated section, and its last section's French says "fiche d’exercices" and "manche".
 
 ## Phase 16: One Shape for a Quiz's Modes
 
