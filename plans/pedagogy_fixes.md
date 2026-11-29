@@ -38,7 +38,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 10 | Done | 2026-11-29 | `fc934de` | L10, L12, L13, C5, C6, C7, T6, S3 (days), C10 (the Live Activity's timer) | D16 (c), D17. Josh chose the clock on 2026-11-29 and reviews one line |
 | 11 | Done | 2026-11-29 | `78ae44b` | C1, S2, I2, C10 (the hub's) | None. Josh reviews one new string |
 | 12 | Done | 2026-11-29 | `476963e` | C2, C3, C9, L14, C10 (the link's), G1 (the sets' lines) | D19, D20, D21. Josh reviews three new strings |
-| 13 | Awaiting Josh | 2026-11-29 | | P1, P2, P3, P5, C10 (a link's source), P8 (Reset Practice) | D18 (a), (b), (d). Josh reviews two lines |
+| 13 | Done | 2026-11-29 | `38cc0fc` | P1, P2, P3, P5, C10 (a link's source), P8 (Reset Practice) | D18 (a), (b), (d). Josh reviews two lines |
 | 14 | Not started | | | P4, P7, P8, G1, G2, G3 | D18 (c). Josh reads the staged text |
 | 15 | Not started | | | I1, I3, I4, I5, I6 | D22. Josh reviews every line |
 | 16 | Not started | | | S1, S3, S4, C8, C10 (the rest) | None |
