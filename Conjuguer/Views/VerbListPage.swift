@@ -72,7 +72,7 @@ struct VerbListPage<Header: View>: View {
   private var rows: some View {
     ForEach(verbs.sorted(by: order.areInIncreasingOrder)) { verb in
       Button {
-        push(.verb(VerbDestination(verb: verb, source: source)))
+        push(.verb(VerbDestination(verb: verb, source: source, opening: .visit)))
       } label: {
         BrowseRow(verb: verb, isChecked: checksOpenedVerbs && world.learnerVerbs.hasOpened(verb))
           .card()

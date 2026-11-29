@@ -112,7 +112,7 @@ final class SceneRouter {
 
   private func resolve(_ link: Deeplink) -> Destination? {
     switch link {
-    case let .verb(target, source, match):
+    case let .verb(target, source, match, opening):
       let found: Verb?
       switch target {
       case .key(let key):
@@ -121,7 +121,7 @@ final class SceneRouter {
         found = VerbDraw.randomVerb(myVerbs: world.learnerVerbs.myVerbs)
       }
       return found.map { verb in
-        .sheet(.verb(VerbDestination(verb: verb, source: source, marks: match.flatMap { MarkedConjugations(text: $0, on: verb) })))
+        .sheet(.verb(VerbDestination(verb: verb, source: source, opening: opening, marks: match.flatMap { MarkedConjugations(text: $0, on: verb) })))
       }
     case let .search(text, source):
       return .search(SearchRequest(text: text ?? "", source: source))

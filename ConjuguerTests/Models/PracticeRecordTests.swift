@@ -100,7 +100,7 @@ struct PracticeRecordTests {
     #expect(record.entry(for: keys("venir")[0])?.schedule == reviewed)
   }
 
-  @Test func aReviewAndASnoozeMoveOnlyDueItems() {
+  @Test func aReviewMovesOnlyDueItemsAndNoneToMastery() {
     var record = PracticeRecord()
     let présent = keys("venir")[0]
     let passéComposé = keys("venir")[1]
@@ -111,9 +111,10 @@ struct PracticeRecordTests {
     #expect(record.entry(for: présent)?.schedule == ReviewSchedule(box: 1, due: startOf(5)))
     #expect(record.entry(for: passéComposé)?.schedule == ReviewSchedule(box: 1, due: startOf(4)))
 
-    record.snooze([présent, passéComposé], at: date(4), calendar: calendar)
-    #expect(record.entry(for: présent)?.schedule == ReviewSchedule(box: 1, due: startOf(5)))
-    #expect(record.entry(for: passéComposé)?.schedule == ReviewSchedule(box: 1, due: startOf(5)))
+    record.recordReview([présent, passéComposé], at: date(4), calendar: calendar)
+    #expect(record.entry(for: présent)?.schedule == ReviewSchedule(box: 1, due: startOf(5)), "Not yet due, so it keeps its place.")
+    #expect(record.entry(for: passéComposé)?.schedule == ReviewSchedule(box: 1, due: startOf(7)), "Due in the second box, so it waits out that box again.")
+    #expect(record.masteryState(of: passéComposé) == .learning)
   }
 
   @Test func aRightReaskOrARepairedSlipLeavesAMissOnTheList() {
@@ -237,8 +238,8 @@ struct PracticeRecordTests {
 
   @Test func aLookupOfARegularVerbSchedulesNothing() throws {
     let practice = store()
-    practice.recordLookup(try verb("parler"), source: .browse, at: date(1))
-    practice.recordLookup(try verb("attendre"), source: .search, at: date(1))
+    practice.recordLookup(try verb("parler"), opening: .visit, at: date(1))
+    practice.recordLookup(try verb("attendre"), opening: .lookup, at: date(1))
 
     #expect(practice.isEmpty)
   }
@@ -247,7 +248,7 @@ struct PracticeRecordTests {
     let practice = store()
     let venir = try verb("venir")
     practice.recordAnswer(verb: try verb("parler"), tense: .indicatifPrésent(.firstSingular), answer: .wrong, at: date(1))
-    practice.recordLookup(venir, source: .search, at: date(2))
+    practice.recordLookup(venir, opening: .lookup, at: date(2))
 
     let offer = try #require(practice.cardOffer(at: date(5)))
     #expect(offer.verb == venir)
@@ -261,24 +262,39 @@ struct PracticeRecordTests {
     #expect(!practiced.wasLookedUp)
   }
 
-  @Test func revealingTheCardRaisesItsVerbAndDismissingItWaitsADay() throws {
-    let practice = store()
+  @Test func revealingTheCardRaisesItsVerbAndDismissingItHidesTheCardForTheDay() throws {
+    let getterSetter = GetterSetterFake()
+    let practice = store(getterSetter)
     let venir = try verb("venir")
     let prendre = try verb("prendre")
-    practice.recordLookup(venir, source: .search, at: date(1))
-    practice.recordLookup(prendre, source: .search, at: date(2))
+    practice.recordLookup(venir, opening: .lookup, at: date(1))
+    practice.recordLookup(prendre, opening: .lookup, at: date(2))
 
     practice.recordReview(try #require(practice.cardOffer(at: date(3))), at: date(3))
     #expect(practice.cardOffer(at: date(3))?.verb == prendre)
 
-    practice.snooze(try #require(practice.cardOffer(at: date(3))), at: date(3))
-    #expect(practice.cardOffer(at: date(3)) == nil)
-    let snoozed = try #require(practice.cardOffer(at: date(4)))
-    #expect(snoozed.verb == prendre)
+    let due = practice.dueItems(at: date(3))
+    practice.dismissCard(at: date(3))
+    #expect(practice.cardOffer(at: date(3, hour: 23)) == nil)
+    #expect(store(getterSetter).cardOffer(at: date(3, hour: 23)) == nil, "The dismissal survives a relaunch.")
+    #expect(practice.dueItems(at: date(3)) == due, "Its items stay due for Review and the daily session.")
+    #expect(Set(keys("prendre")).isSubset(of: practice.dueItems(at: date(3))))
 
-    practice.recordReview(snoozed, at: date(4))
+    let next = try #require(practice.cardOffer(at: date(4)))
+    #expect(next.verb == prendre)
+    practice.recordReview(next, at: date(4))
     #expect(practice.cardOffer(at: date(5)) == nil)
     #expect(practice.cardOffer(at: date(6))?.verb == venir)
+  }
+
+  @Test func aResetForgetsTheCardsDismissal() throws {
+    let practice = store()
+    practice.recordLookup(try verb("venir"), opening: .lookup, at: date(1))
+    practice.dismissCard(at: date(2))
+    practice.reset()
+    practice.recordLookup(try verb("venir"), opening: .lookup, at: date(1))
+
+    #expect(practice.cardOffer(at: date(2))?.verb == (try verb("venir")))
   }
 
   @Test func aPatternOrAPasséSimpleIsDueButNeverOnTheCard() throws {
@@ -293,8 +309,8 @@ struct PracticeRecordTests {
   /// sortir's two entries keep their own items, and only the irregular one reaches the card.
   @Test func theDoubledEntriesHaveTheirOwnItems() throws {
     let practice = store()
-    practice.recordLookup(try verb("sortir exit"), source: .browse, at: date(1))
-    practice.recordLookup(try verb("sortir obtain"), source: .browse, at: date(1))
+    practice.recordLookup(try verb("sortir exit"), opening: .visit, at: date(1))
+    practice.recordLookup(try verb("sortir obtain"), opening: .visit, at: date(1))
 
     #expect(practice.cardOffer(at: date(3))?.verb == (try verb("sortir exit")))
     #expect(practice.record.entries.keys.allSatisfy { !$0.contains("obtain") })
@@ -303,7 +319,7 @@ struct PracticeRecordTests {
   @Test func aResetSurvivesARelaunch() throws {
     let getterSetter = GetterSetterFake()
     let practice = store(getterSetter)
-    practice.recordLookup(try verb("venir"), source: .browse, at: date(1))
+    practice.recordLookup(try verb("venir"), opening: .visit, at: date(1))
     #expect(!store(getterSetter).isEmpty)
 
     practice.reset()

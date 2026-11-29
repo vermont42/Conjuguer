@@ -1713,7 +1713,7 @@ enum L {
     }
 
     static func locked(needed: Int, mastered: Int) -> String {
-      String(localized: "SpeedRound.locked", defaultValue: "Opens once you have mastered \(needed) forms, those whose next review is a week or more away. So far: \(mastered)")
+      String(localized: "SpeedRound.locked", defaultValue: "Opens once you have mastered \(needed) of the forms the Mastery page shows. A form is mastered after two right answers at least three days apart, and a wrong answer or a search for its verb starts it over. So far: \(mastered)")
     }
 
     static var startHint: String {
@@ -1883,11 +1883,15 @@ enum L {
     }
 
     static func intro(_ level: String) -> String {
-      String(localized: "Mastery.intro", defaultValue: "What your practice has made secure at your level, \(level). A form is mastered once its next review is a week or more away. A wrong answer starts it over.")
+      String(localized: "Mastery.intro", defaultValue: "What your practice has made secure at your level, \(level). A form is mastered after two right answers at least three days apart, and revealing it on the review card can stand in for the first. A wrong answer, or opening its verb from a search, starts it over.")
     }
 
     static var mastered: String {
       String(localized: "Mastery.mastered")
+    }
+
+    static var verbHint: String {
+      String(localized: "Mastery.verbHint")
     }
 
     static var learning: String {

@@ -132,7 +132,11 @@ leaderboard", and "This app is not available in the Games app".
 
 Nine achievements, approved by Josh on 2026-11-24, each for a mastery milestone rather than for
 volume of play. An item counts once it is **mastered**, as the app's Mastery page counts it: in the
-third box of the review ladder, a week or more from its next review. The code is
+third box of the review ladder, which takes two right answers at least three days apart, until a
+wrong answer or a lookup from search starts it over (Josh, 2026-11-27, D5 of
+[`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md)). The four pattern descriptions below,
+as App Store Connect holds them, still give the older wording "a week or more away", which was
+never true of the code; `release.md` holds their replacements for release day. The code is
 `Conjuguer/Models/Achievement.swift`; `AchievementTests.eachAchievementHasItsPermanentID` pins each
 ID literally. **All nine exist in App Store Connect**, created by driving Chrome on 2026-11-24, as
 Josh chose, and read back afterward: each in "Prepare for Submission", added to no version, with
@@ -250,9 +254,9 @@ the table's order: the patterns by level, then the verbs, then the maison d'êtr
 
 `GameCenter.reportAchievements(in:)` computes each achievement's progress from the practice record
 and passes it to `reportAchievementProgress(_:)` as a percentage, so Game Center shows an unearned
-achievement's progress. It is called when the player signs in (the Quiz tab's first appearance),
-when any quiz finishes or is quit, and when a review card is revealed, the moments an item can
-reach the third box. It measures nothing while signed out. `GameCenterReal` holds what it is given
+achievement's progress. It is called when the player signs in (the Quiz tab's first appearance)
+and when any quiz finishes or is quit, the moments an item can reach the third box. A review
+card's reveal raises no item past the second box (since 2026-11-28), so it reports nothing. It measures nothing while signed out. `GameCenterReal` holds what it is given
 until Game Center has said what it already holds (`GKAchievement.loadAchievements`), then sends
 only what has risen. The record can fall, a wrong answer sending an item back down the ladder, but
 an achievement once earned stays earned. Game Center shows its own banner when one completes

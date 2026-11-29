@@ -7706,3 +7706,54 @@ The suite runs 1,106 tests, all passing. With the old behavior put back behind t
 of the fourteen new tests failed. On the iPhone, a fixed quiz showed the counts move as predicted:
 a miss with a right re-ask stayed on the list, a repaired agreement joined it, and an old miss
 answered right at the first try left it.
+
+## Lookups, the Review Card, and What Mastered Means (2026-11-28)
+
+Phase 5 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md) took up three findings about
+how the practice record decides that a learner knows a form, and one about who gets to decide it.
+
+The first was that looking at a verb unlearned it. Opening a verb's page put its key conjugations
+back in the first box, on the theory that a lookup means "I forgot this". That theory fits a
+search. It does not fit tapping the verb in a quiz's correction, in the Verb of the Day widget, in
+a model's list, or in a related verb's chip, and the review found that a learner who missed "il
+viendra" and tapped through to venir lost vient and est venu too. It was also why the Mastery page
+could not link its verbs: looking at a mastered verb would have unmastered it. Josh ruled on
+2026-11-27 that only a search restarts a verb, and that every other way to the page only enters
+what is new.
+
+The second finding was about who made that decision. The code asked the analytics vocabulary:
+every `source` but `reviewCard` rescheduled. Konjugieren, which fixed the same thing the day
+before, kept the test but made it an exhaustive switch over the sources, so a new one would not
+compile until someone placed it. Here the plan asked for more: a value of the app's own, chosen
+where the page is opened. So each of the fourteen places that open a verb page now says `lookup`
+or `visit`, and the analytics source rides beside it, deciding nothing. The one awkward case was
+Look Up a Verb, the Siri and Shortcuts action, which reaches the app only through a URL. Its link
+now carries `opening=lookup`. Any other link, a widget's or a pasted one, opens as a visit.
+
+The third was that the review card could master a verb nobody had typed. Revealing a card moved
+each of its items up a box, and two reveals some days apart reached the third box, which the app
+calls mastered. Venir could be "mastered" on the Mastery page, count toward the achievements, and
+be asked in the Speed Round, all without one typed answer. A reveal now raises an item no further
+than the second box, so it can stand in for one right answer, not two. Dismissing the card had the
+opposite fault: it pushed the card's items to tomorrow, so they vanished from today's Review. Now
+a dismissal changes no item and only hides the card for the day, remembered as a date beside the
+record. On the simulator, Review read 76 due before the dismissal and 76 after a relaunch, where
+the old code would have taken the dismissed verb's items out.
+
+Last, the words. The Mastery page said a form is mastered "once its next review is a week or more
+away". That was never what the code did: an item in the third box stays mastered until a wrong
+answer, however long it goes unreviewed. Josh chose to keep the code and change the words. The
+page and the Speed Round's locked row now say that a form is mastered after two right answers at
+least three days apart, and that a wrong answer or a search starts it over. The same wrong wording
+sits in four Game Center achievement descriptions already in App Store Connect, which cannot change
+until release, so their replacements wait in `docs/release.md`.
+
+A smaller inconsistency came along. The Speed Round's lock counted mastered items of every level
+while the Mastery row beside it counted the level's, so "3 of 5 mastered" could sit next to a
+Mastery row of zero. The lock now counts the forms the Mastery page shows, and a test checks that
+each of them is in the round's pool, so a round that opens always has them to ask.
+
+The suite runs 1,116 tests, all passing. With the old rules put back behind the new names, every
+new test failed, 47 issues in all. One device lesson: the Mastery row's identifier, placed on the
+row inside its new link, came out of the accessibility tree eight times joined by hyphens, the trap
+the simulator skill warns about. It belongs on the link.

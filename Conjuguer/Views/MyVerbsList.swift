@@ -114,7 +114,7 @@ struct MyVerbsList: View {
 
   private func row(_ verb: Verb) -> some View {
     Button {
-      open(VerbDestination(verb: verb, source: .myVerbs))
+      open(VerbDestination(verb: verb, source: .myVerbs, opening: .visit))
     } label: {
       BrowseRow(verb: verb)
     }

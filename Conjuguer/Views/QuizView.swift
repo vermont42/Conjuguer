@@ -978,7 +978,7 @@ struct QuizView: View {
   }
 
   private var speedRoundRow: some View {
-    let masteredCount = SpeedRound.items(from: world.practice).count
+    let masteredCount = SpeedRound.openingCount(at: level, in: world.practice)
     let opens = masteredCount >= SpeedRound.minimumMasteredCount
     let detail = opens
       ? world.practice.speedRoundBest.map { L.SpeedRound.descriptionWithBest($0) } ?? L.SpeedRound.description

@@ -8,7 +8,11 @@
 import Foundation
 
 // Semantic ordering: up the ladder.
-/// How far up the review ladder an item has come, as the Mastery page shows it.
+/// How far up the review ladder an item has come. This is the one test of "mastered", which the
+/// Mastery page, the Speed Round's pool, and the achievements all read: an item that has reached
+/// the third box, until a wrong answer or a lookup from search starts it over (Josh, 2026-11-27).
+/// A reveal on the review card raises no item past the second box, so only typed answers get an
+/// item here.
 enum MasteryState: Equatable, CaseIterable {
   case notPracticed
   case learning
@@ -168,6 +172,16 @@ struct Mastery {
 
   var masteredVerbCount: Int {
     verbs.filter(\.isMastered).count
+  }
+
+  /// Every mastered item the page shows: its patterns and its verbs' key conjugations. The Speed
+  /// Round's locked row counts these, so that it and the Mastery row speak of the same forms.
+  var masteredItems: [PracticeItem] {
+    let patterns = (regularCells + spellingChangeCells).filter { $0.state == .mastered }.map(\.item)
+    let keyConjugations = verbs.flatMap { row in
+      row.keyConjugations.filter { $0.state == .mastered }.map { PracticeItem.keyConjugation(verb: row.verb.dictionaryKey, stem: $0.stem) }
+    }
+    return patterns + keyConjugations
   }
 
   /// The stems the level asks: the présent at Beginner, which asks only the présent and the

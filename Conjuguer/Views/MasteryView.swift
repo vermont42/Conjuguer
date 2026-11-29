@@ -11,8 +11,8 @@ struct MasteryDestination: Hashable {}
 
 /// What the practice record has made secure at the learner's level: the regular families'
 /// patterns, the spelling-change models' own patterns, and the key conjugations of the band's most
-/// used irregular verbs. It only shows. A verb here links to nothing, since opening a verb page is
-/// a lookup, which would send the verb's key conjugations back to the first box.
+/// used irregular verbs. A verb's row opens its page as a visit, which moves nothing recorded, so
+/// looking at a mastered verb does not unmaster it.
 struct MasteryView: View {
   @Environment(World.self) private var world
 
@@ -52,7 +52,12 @@ struct MasteryView: View {
 
         VStack(alignment: .leading, spacing: 0) {
           ForEach(mastery.verbs) { row in
-            MasteryVerbRow(row: row)
+            NavigationLink(value: VerbPageRoute.verb(VerbDestination(verb: row.verb, source: .mastery, opening: .visit))) {
+              MasteryVerbRow(row: row)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(L.Mastery.verbHint)
+            .accessibilityIdentifier("mastery_verb_\(row.id)")
             if row.id != mastery.verbs.last?.id {
               Divider()
             }
@@ -210,6 +215,19 @@ private struct MasteryVerbRow: View {
   let row: Mastery.VerbRow
 
   var body: some View {
+    HStack(spacing: Layout.defaultSpacing) {
+      details
+      Spacer(minLength: 0)
+      Image(systemName: "chevron.right")
+        .font(captionFont)
+        .foregroundStyle(Color.customGray)
+        .accessibilityHidden(true)
+    }
+    .contentShape(Rectangle())
+    .padding(.vertical, Layout.defaultSpacing)
+  }
+
+  private var details: some View {
     VStack(alignment: .leading, spacing: 4) {
       HStack(alignment: .firstTextBaseline, spacing: Layout.defaultSpacing) {
         Text(verbatim: row.verb.citationInfinitif)
@@ -237,8 +255,6 @@ private struct MasteryVerbRow: View {
         }
       }
     }
-    .padding(.vertical, Layout.defaultSpacing)
-    .accessibilityIdentifier("mastery_verb_\(row.id)")
   }
 }
 

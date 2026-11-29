@@ -11,8 +11,8 @@ import SwiftUI
 /// the page is on screen, the app is out of the background, and no sheet of the page's own (Test
 /// Me or a tense's article) covers it. Each event sets one condition and reconciles, so no order
 /// of events can send a `leaveVerbView` without a `viewAppeared` before it, or two `viewAppeared`s
-/// in a row. The page's first visit carries the way the learner reached it and records the open;
-/// every later one is a `resume`, which records nothing.
+/// in a row. The page's first visit carries the way the learner reached it and records the open,
+/// as its `VerbOpening` says; every later one is reported as a `resume` and records nothing.
 ///
 /// The page performs the effects an event returns, so a test can drive the rules without a view.
 /// A class in `@State` rather than an observable value, since the page draws nothing from it and a
@@ -20,7 +20,7 @@ import SwiftUI
 final class VerbVisitTracker {
   enum Effect: Equatable {
     case signal(AnalyticsName, parameters: [String: String])
-    case recordOpen(source: AnalyticsSource)
+    case recordOpen(VerbOpening)
   }
 
   private(set) var visit: VerbVisit?
@@ -30,10 +30,12 @@ final class VerbVisitTracker {
   private var isCovered = false
   private var visibleSections: Set<VerbPageSection> = []
   private let source: AnalyticsSource
+  private let opening: VerbOpening
   private let now: () -> Date
 
-  init(source: AnalyticsSource, now: @escaping () -> Date = { .now }) {
+  init(source: AnalyticsSource, opening: VerbOpening, now: @escaping () -> Date = { .now }) {
     self.source = source
+    self.opening = opening
     self.now = now
   }
 
@@ -88,12 +90,12 @@ final class VerbVisitTracker {
     guard visit == nil else {
       return []
     }
-    let source = hasVisited ? AnalyticsSource.resume : self.source
-    let newVisit = VerbVisit(source: source, start: now(), visibleSections: visibleSections)
+    let isReturn = hasVisited
+    let newVisit = VerbVisit(source: isReturn ? .resume : source, start: now(), visibleSections: visibleSections)
     visit = newVisit
     hasVisited = true
     let view = Effect.signal(.viewAppeared, parameters: newVisit.viewParameters)
-    return source == .resume ? [view] : [view, .recordOpen(source: source)]
+    return isReturn ? [view] : [view, .recordOpen(opening)]
   }
 
   private func end() -> [Effect] {

@@ -26,11 +26,11 @@ struct VerbView: View {
   @State private var hasAppeared = false
   private let scrollToBottomTip = ScrollToBottomTip()
 
-  init(verb: Verb, source: AnalyticsSource, marks: MarkedConjugations? = nil) {
-    self.verb = verb
-    self.marks = marks
-    _compoundTensesAreForcedOn = State(initialValue: marks?.includesCompoundTense ?? false)
-    _visits = State(initialValue: VerbVisitTracker(source: source))
+  init(_ destination: VerbDestination) {
+    verb = destination.verb
+    marks = destination.marks
+    _compoundTensesAreForcedOn = State(initialValue: destination.marks?.includesCompoundTense ?? false)
+    _visits = State(initialValue: VerbVisitTracker(source: destination.source, opening: destination.opening))
   }
 
   private var conjugations: VerbConjugations {
@@ -358,9 +358,9 @@ struct VerbView: View {
       switch effect {
       case let .signal(name, parameters):
         world.analytics.signal(name: name, parameters: parameters)
-      case let .recordOpen(source):
+      case .recordOpen(let opening):
         world.learnerVerbs.recordOpen(verb)
-        world.practice.recordLookup(verb, source: source)
+        world.practice.recordLookup(verb, opening: opening)
       }
     }
   }
@@ -422,7 +422,7 @@ private extension View {
 #Preview {
   PreviewSupport.bootstrap()
   return PreviewStack {
-    VerbView(verb: PreviewSupport.sampleVerb, source: .browse)
+    VerbView(VerbDestination(verb: PreviewSupport.sampleVerb, source: .browse, opening: .visit))
   }
 }
 #endif

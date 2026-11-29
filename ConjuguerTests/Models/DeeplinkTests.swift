@@ -502,7 +502,7 @@ struct DeeplinkTests {
     let links = model.verbsWithDeepLinks().runs.compactMap(\.link)
     #expect(links.count == model.verbs.count)
     for link in links {
-      guard case .verb(.key(let key), .deeplink, nil) = Deeplink(url: link) else {
+      guard case .verb(.key(let key), .deeplink, nil, .visit) = Deeplink(url: link) else {
         Issue.record("Not a verb link: \(link)")
         continue
       }

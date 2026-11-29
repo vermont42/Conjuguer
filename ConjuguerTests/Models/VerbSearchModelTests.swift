@@ -255,7 +255,7 @@ struct VerbSearchModelTests {
     let search = model()
     let recents = [try verb("aller"), try verb("lire")]
     #expect(search.openForReturn(recents: []) == nil)
-    #expect(search.openForReturn(recents: recents) == VerbDestination(verb: recents[0], source: .recent))
+    #expect(search.openForReturn(recents: recents) == VerbDestination(verb: recents[0], source: .recent, opening: .visit))
   }
 
   // An open moves its verb to the top of the recents, so a selection kept as a row would now

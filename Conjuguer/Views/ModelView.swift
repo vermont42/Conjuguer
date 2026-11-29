@@ -57,12 +57,12 @@ struct ModelView: View {
     }
     .environment(\.openURL, OpenURLAction { url in
       guard
-        case .verb(.key(let key), _, _) = Deeplink(url: url),
+        case .verb(.key(let key), _, _, _) = Deeplink(url: url),
         let verb = Verb.verbs[key]
       else {
         return .systemAction
       }
-      verbPagePush(.verb(VerbDestination(verb: verb, source: .modelPage)))
+      verbPagePush(.verb(VerbDestination(verb: verb, source: .modelPage, opening: .visit)))
       return .handled
     })
     .sheet(isPresented: $isShowingIrregularitiesArticle) {

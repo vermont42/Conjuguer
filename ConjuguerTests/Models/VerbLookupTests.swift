@@ -31,7 +31,7 @@ struct VerbLookupTests {
   @Test func testAnInfinitiveOpensItsPageUnmarked() throws {
     let found = lookup("aller")
     #expect(found.findings == [.infinitive(try verb("aller"))])
-    #expect(found.destination == .verb(.key("aller"), source: .lookup))
+    #expect(found.destination == .verb(.key("aller"), source: .lookup, opening: .lookup))
   }
 
   @Test func testAnInfinitivesAnswerGivesItsKeyConjugations() {
@@ -47,7 +47,7 @@ struct VerbLookupTests {
   @Test func testAConjugationOpensItsVerbOnTheMatch() {
     let found = lookup("vais")
     #expect(conjugatedVerbs(found) == ["aller"])
-    #expect(found.destination == .verb(.key("aller"), source: .lookup, match: "vais"))
+    #expect(found.destination == .verb(.key("aller"), source: .lookup, match: "vais", opening: .lookup))
   }
 
   @Test func testTheAnswerNamesTheCellsAndTheVerb() {
@@ -64,13 +64,13 @@ struct VerbLookupTests {
   @Test func testAFoldedConjugationAnswersInTheAppsSpelling() {
     let found = lookup("etait")
     #expect(conjugatedVerbs(found) == ["être"])
-    #expect(found.destination == .verb(.key("être"), source: .lookup, match: "était"))
+    #expect(found.destination == .verb(.key("être"), source: .lookup, match: "était", opening: .lookup))
   }
 
   @Test func testAPronominalCompoundOpensTheAvoirVerbOnItsCell() throws {
     let found = lookup("je me suis levé")
     #expect(conjugatedVerbs(found) == ["lever"])
-    guard case .verb(_, _, let match?) = found.destination else {
+    guard case .verb(_, _, let match?, _) = found.destination else {
       Issue.record("Expected a verb link with a match, found \(found.destination)")
       return
     }
@@ -98,7 +98,7 @@ struct VerbLookupTests {
   func testAnInfinitiveWithAnAccentTwinOpensItsOwnPage(infinitif: String) throws {
     let found = lookup(infinitif)
     #expect(found.findings == [.infinitive(try verb(infinitif))])
-    #expect(found.destination == .verb(.key(infinitif), source: .lookup))
+    #expect(found.destination == .verb(.key(infinitif), source: .lookup, opening: .lookup))
   }
 
   @Test func testAnUnaccentedSpellingOfTwoVerbsNamesBoth() throws {

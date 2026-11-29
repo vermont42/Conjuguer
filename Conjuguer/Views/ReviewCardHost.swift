@@ -59,7 +59,7 @@ struct ReviewCardHost<Content: View>: View {
       content()
     }
     .onAppear {
-      let model = model ?? ReviewCardModel(practice: world.practice, analytics: world.analytics, gameCenter: world.gameCenter)
+      let model = model ?? ReviewCardModel(practice: world.practice, analytics: world.analytics)
       self.model = model
       model.listAppeared(isSuppressed: isSuppressed)
     }

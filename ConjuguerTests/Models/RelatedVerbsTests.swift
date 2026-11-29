@@ -146,7 +146,7 @@ struct RelatedVerbsTests {
     let links = model.verbsWithDeepLinks()
     #expect(String(links.characters) == "haïr (France)")
     let link = try #require(links.runs.compactMap(\.link).first)
-    guard case .verb(.key(let key), _, _) = Deeplink(url: link) else {
+    guard case .verb(.key(let key), _, _, _) = Deeplink(url: link) else {
       Issue.record("Not a verb link: \(link)")
       return
     }

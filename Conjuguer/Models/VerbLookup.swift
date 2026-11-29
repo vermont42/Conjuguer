@@ -69,7 +69,7 @@ struct VerbLookup {
     self.findings = findings
 
     if answers.count == 1, let answer = answers.first {
-      destination = .verb(.key(answer.verb.dictionaryKey), source: .lookup, match: answer.conjugation?.text)
+      destination = .verb(.key(answer.verb.dictionaryKey), source: .lookup, match: answer.conjugation?.text, opening: .lookup)
     } else {
       destination = .search(text: trimmed, source: .lookup)
     }

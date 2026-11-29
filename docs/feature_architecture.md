@@ -596,6 +596,7 @@ same.
 | `tab` | Yes | For `finishSearch` only: a search typed in the Verbs tab, Command-F included. For the quiz signals, a quiz begun from the Quiz tab; for `tapViewLeaderboard` and `tapViewAchievements`, the Quiz tab's buttons. For `viewCollection`, a collection opened in the Models tab |
 | `verbPage` | Yes | The quiz signals only: Test Me on a verb page |
 | `reviewCard` | Yes | The review card, tapped after its conjugations are revealed |
+| `mastery` | No | A verb's row on the Mastery page (§ Mastery) |
 | `list` | Yes | A verb on a featured collection's page; for the quiz signals, a collection's quiz |
 | `sharedLink` | Yes | `viewCollection`: a collection opened from a shared `list/` link. `viewPracticeSet` and the quiz signals: a practice set opened from shared text (§ Practice Sets) |
 | `qrCode` | Yes | `viewPracticeSet` and the quiz signals: a practice set opened from its QR code |
@@ -614,8 +615,9 @@ same.
 | `challengeLink` | Yes | The quiz signals only: a daily challenge opened from a shared result's link (`quiz/challenge?…&source=challengeLink`) |
 | `challengeWidget` | Yes | The quiz signals only: the daily challenge opened by tapping the quiz widget (`quiz/challenge?source=challengeWidget`) |
 
-**How the source travels.** The verb list pushes a `VerbDestination` (verb and source) rather than
-a bare `Verb`, and the cells a search matched (`marks`). A link carries `source` as a query item
+**How the source travels.** The verb list pushes a `VerbDestination` (verb, source, and the
+`VerbOpening` that decides what the open does to the practice record, § The Review Card) rather
+than a bare `Verb`, and the cells a search matched (`marks`). A link carries `source` as a query item
 (`conjuguer://verb/aller?source=widget`), because a widget or an intent can hand the app only a
 URL. `Deeplink(url:)` reads it, falling back to `deeplink`, and `SceneRouter.handle(_:)` stores
 it in the `VerbDestination` of the routed sheet, which passes it to `VerbView`. A model
@@ -672,7 +674,7 @@ conjuguer://<route>[/<target>][?<item>=<value>&…]
 
 | Route | Target | Query items | Opens | Shipped |
 |---|---|---|---|---|
-| `verb` | A `Verb.verbs` key (`aller`; `ha%C3%AFr%20France` for one entry of a doubled infinitive), or `random` | `source`; `match`, a conjugation the page marks as it marks a search's match (`verb/aller?match=vais`) | The verb page as a sheet over the Verbs tab, scrolled to the first marked cell. `random` draws from the 1,000 most frequent verbs, or from My Verbs one time in three (`VerbDraw`). An unknown verb does nothing; a `match` that fills no cell opens the page unmarked | Yes; `match` is unreleased |
+| `verb` | A `Verb.verbs` key (`aller`; `ha%C3%AFr%20France` for one entry of a doubled infinitive), or `random` | `source`; `match`, a conjugation the page marks as it marks a search's match (`verb/aller?match=vais`); `opening=lookup`, which Look Up a Verb sends, so that the open sends the verb's key conjugations back to the first box, as a search's does (§ The Review Card). Without it, or with any other value, the open is a visit | The verb page as a sheet over the Verbs tab, scrolled to the first marked cell. `random` draws from the 1,000 most frequent verbs, or from My Verbs one time in three (`VerbDraw`). An unknown verb does nothing; a `match` that fills no cell opens the page unmarked | Yes; `match` and `opening` are unreleased |
 | `search` | None | `q`, the text; `source` | The verb list with its search field, any verb page closed. With text, the results show with the keyboard down; with none (or `q` empty), the field is cleared and focused for typing | No |
 | `model` | A model's identifier (`1-1`) | `source`, which a shared model sends as `sharedLink` and nothing reads yet | The model page as a sheet over the Models tab. An unknown model does nothing | Yes; `source` is unreleased |
 | `info` | A stable key (`futur_simple`), or a legacy position (`info/0`) | None | The article as a sheet over the Info tab. An unknown key or out-of-range position does nothing | Yes; keys are unreleased |
@@ -850,9 +852,12 @@ verb whose key conjugation is longest overdue, captioned by what touched it last
 ago", or "Practiced 3 days ago" when a quiz answer came after the lookup; "yesterday" for one), its
 gloss, and its key conjugations hidden under a redacted placeholder over "Recall its conjugations,
 then tap to check." A tap anywhere reveals them, red letters and all; a second tap opens the page,
-with `source` `reviewCard`, and a chevron says so; ✕ dismisses the card. Nothing replaces a
-dismissed card until the next opening, and the card hides while a search, the recents, or My Verbs
-shows. A card whose offer no longer holds (its verb looked up from search, a key conjugation
+with `source` `reviewCard`, and a chevron says so; ✕ dismisses the card. A revealed card dismissed
+is replaced at the next opening. A card dismissed before its reveal hides every card for the rest
+of that calendar day, across relaunches (`PracticeStore.dismissCard(at:)`, a `Date` under
+`reviewCardDismissal` in the App Group's defaults, which Reset Practice forgets), since offering the
+next verb at once would undo the dismissal; its items stay due, for Review and the daily session
+(Josh, 2026-11-27, D3). The card hides while a search, the recents, or My Verbs shows. A card whose offer no longer holds (its verb looked up from search, a key conjugation
 answered in a quiz, or Reset Practice) leaves as the record changes, before it can be revealed or
 signalled; a revealed card stays, since its own reveal rescheduled what it showed. On iPad it stops at 560 points rather than spanning the grid. The Suppress Review Card
 setting (`ReviewCardSuppression`, Off by default, stored as `reviewCardSuppression`) hides any card
@@ -866,19 +871,28 @@ the card does not show.
 
 | Piece | Role |
 |---|---|
-| `PracticeStore.cardOffer(at:)` | The verb and its due shown key conjugations, with the days since and whether a lookup or an answer came last |
+| `PracticeStore.cardOffer(at:)` | The verb and its due shown key conjugations, with the days since and whether a lookup or an answer came last; nothing on a day of a dismissal before the reveal |
 | `PracticeStore.holds(_:at:)` | Whether each of an offer's items is still due |
-| `Models/ReviewCardModel.swift` | The rules: the choice, once per opening and again after the background; one signal per offer; one reveal; a snooze for a dismissal before the reveal; and a stale offer dropped. `ReviewCardModelTests` pins each |
+| `Models/ReviewCardModel.swift` | The rules: the choice, once per opening and again after the background; one signal per offer; one reveal; a dismissal before the reveal, which hides the card for the day; and a stale offer dropped. `ReviewCardModelTests` pins each |
 | `Views/ReviewCardHost.swift` | Draws the card above the list it wraps, and tells the model of the list's appearance, the app's phase, the setting, and the record's changes |
 | `Views/ReviewCardView.swift` | The card itself |
 
-**What moves a key conjugation** (Josh for Konjugieren, 2026-11-13, carried over). An open of the
-verb puts its key conjugations in the first box, due the next day, and so does any later open, since
-looking a verb up again suggests it was forgotten. An open from the card itself is the exception
-(`recordLookup(_:source:)` with `reviewCard`). Revealing moves each due one up a box
-(`recordReview`); one not due keeps its place. Dismissing before revealing is no review: each keeps
-its box and returns the next day (`snooze`). Clear in My Verbs empties Recent and leaves the
-practice record. Keys are `Verb.dictionaryKey`s, so sortir's two entries keep their own items.
+**What moves a key conjugation** (Josh, 2026-11-27, D3 and D4, replacing the rules of 2026-11-13
+and 2026-11-25). Only a lookup, an open from search, puts a verb's key conjugations in the first
+box, due the next day, or back there: a search's result or its guess, and Look Up a Verb, the
+routes that say "I had to look this up". Every other open, the card's own, a held correction's
+link, My Verbs, a recent verb, the verb list browsed, a related verb, a collection, a model page,
+an article, the Mastery page, the widget, Spotlight, and a link, enters the key conjugations not
+yet in the record and moves nothing else. What an open means is a `VerbOpening` (`lookup` or
+`visit`), chosen where the page is opened and carried in `VerbDestination` beside the analytics
+source, so that no reporting value decides the schedule (P6). A link carries it as
+`opening=lookup` (§ Deeplinks). Revealing raises each due item to the second box at most
+(`ReviewSchedule.revealed`): one in the first box moves up, and one already in the second or
+higher waits out its own box's interval again; one not due keeps its place. So only typed answers
+reach the third box, where an item counts as mastered (§ Mastery), and a reveal reports no
+achievement. Dismissing before revealing changes no item. Clear in My Verbs empties Recent and
+leaves the practice record. Keys are `Verb.dictionaryKey`s, so sortir's two entries keep their own
+items.
 
 **Signals.** `viewReviewCard`, once per card shown, and `tapRevealReviewCard`, once per reveal,
 with no parameters and no verb. The setting sends nothing.
@@ -1607,7 +1621,9 @@ new item answered right enters the second box, and one answered wrong the first.
 `Quiz.practiceAnswer`), and a miss leaves My Mistakes only on a right first attempt that is not a
 re-ask, and, for a key conjugation with a remembered cell, only on that cell (Josh, 2026-11-27,
 D1, and 2026-11-28). A typing slip's right second attempt may raise the item but leaves a miss on
-the list. A diagnosed error's right second attempt counts as wrong: the item starts over and
+the list. A lookup from search starts an item over too, and any other open of a verb's page only
+enters what is new; a revealed review card raises an item no higher than the second box (§ The
+Review Card). A diagnosed error's right second attempt counts as wrong: the item starts over and
 enters My Mistakes, and the half points stay, since the line named the error (D2). A right re-ask
 moves nothing, since the correction showed the answer a few questions before.
 
@@ -1737,8 +1753,16 @@ imparfait as three cells always alike, since they are one item.
   cell, skipping a defective one, and caches the result per level. Measuring every verb of
   Advanced's band would take seconds; a test measures the other three levels that way and checks
   that the two agree.
-- **The page only shows.** A verb links to nothing, since opening its page is a lookup, which
-  sends its key conjugations back to the first box.
+- **What mastered means** (Josh, 2026-11-27, D5). An item in the third box or higher
+  (`MasteryState`, the one test that the page, the Speed Round's pool, and the achievements read),
+  until a wrong answer or a lookup from search starts it over. It takes two right answers at least
+  three days apart, and a reveal on the review card can stand in for the first only. The
+  introduction says so: "A form is mastered after two right answers at least three days apart, and
+  revealing it on the review card can stand in for the first. A wrong answer, or opening its verb
+  from a search, starts it over."
+- **A verb's row opens its page**, pushed on the Quiz tab's stack with `source` `mastery` as a
+  visit, which moves nothing recorded (D4). A chevron ends the row, and VoiceOver reads the row as
+  one button with the hint "Opens the verb’s page".
 - **Signals.** The page reports itself through `viewAppeared` with `viewName` `MasteryView`.
   Nothing about the record or the level is sent.
 
@@ -2012,13 +2036,16 @@ speed for material already accurate, the fluency strand of Paul Nation's four, a
 where the clock counts. "Speed Round" in English, "Contre-la-montre" in French (Josh, 2026-11-24).
 A row at the foot of the hub's Exercises, with a bolt.
 
-- **What it asks.** Items in the third box or higher (`MasteryState.masteredBox`, an interval of
-  seven days), in key order, that can still be asked (`SpeedRound.masteredItems(in:)`). Nothing
-  is mastered sooner than three days after its first right answer.
-- **When it opens.** At five mastered items, repeated as the minute needs (Josh, 2026-11-24, as in
-  Konjugieren). Below five, the row is no button and reads "Opens once you have mastered 5 forms,
-  those whose next review is a week or more away. So far: 2". Open, it gives the best when there
-  is one.
+- **What it asks.** Mastered items (§ Mastery), of any level, in key order, that can still be
+  asked (`SpeedRound.masteredItems(in:)`). Nothing is mastered sooner than three days after its
+  first right answer, since a reveal on the review card raises no item past the second box.
+- **When it opens.** At five of the forms the Mastery page shows at the learner's level mastered
+  (`SpeedRound.openingCount(at:in:)`), so the row and the hub's Mastery row speak of the same
+  forms; each of them is in the round's pool, so a round that opens has them to ask. Its items are
+  repeated as the minute needs (Josh, 2026-11-24, as in Konjugieren). Below five, the row is no
+  button and reads "Opens once you have mastered 5 of the forms the Mastery page shows. A form is
+  mastered after two right answers at least three days apart, and a wrong answer or a search for
+  its verb starts it over. So far: 2". Open, it gives the best when there is one.
 - **The draw** (`QuizDraw.speedRoundQuestions`). Ten at a time, more as the round reaches the last
   of them. Each item is asked once before any is asked again, and never twice running, across
   batches too. A key conjugation asks any cell of its stem that the level's tenses ask of its verb,
@@ -2199,8 +2226,8 @@ third box. A verb counts once its présent, passé composé, and futur are all m
 (`Achievement.isFullyMastered`), whatever the level; the passé simple is not required.
 `Achievement.progress(in:)` gives each one's mastered and required counts, and
 `GameCenter.reportAchievements(in:)` sends them as percentages through
-`reportAchievementProgress(_:)` when the player signs in, at every quiz's results and quit, and
-when a review card is revealed. It measures nothing while signed out; measuring takes about a
+`reportAchievementProgress(_:)` when the player signs in and at every quiz's results and quit. A
+review card's reveal reports nothing, since it raises no item to the third box. It measures nothing while signed out; measuring takes about a
 tenth of a second the first time, since it builds every level's pattern layout, and milliseconds
 after. `GameCenterReal` holds reports until `GKAchievement.loadAchievements` says what Game Center
 holds, then sends only what has risen, so a wrong answer's fall never reaches Game Center.

@@ -91,6 +91,17 @@ material for the release notes.
     Screen which rows were heard. While VoiceOver is on, take a quiz and check that each question's
     spoken prompt is heard whole: [`timed_workarounds.md`](timed_workarounds.md) § The Quiz's
     Spoken Announcements says how to tell whether its one-second wait is still needed.
+12. **Replace the four pattern achievements' pre-earned descriptions** in App Store Connect, in
+    both localizations, since "a week or more away" and "si sa révision est dans 7 jours ou plus"
+    state a rule the code never kept (finding L5 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md),
+    Phase 5). Josh approves the wording first. Drafts, each within the 120 characters allowed:
+    - "Master all 46 patterns that Beginner asks. A pattern is mastered after two right answers
+      at least three days apart." (and 223 for Elementary, 368 for Intermediate, 901 for Advanced)
+    - "Maîtrisez les 46 formes du niveau Débutant. Une forme est maîtrisée après deux réussites
+      espacées de 3 jours." (and the same for Élémentaire, Intermédiaire, and Avancé)
+
+    Then update the tables in [`game_center_setup.md`](game_center_setup.md) § The Achievements,
+    and the paragraph above them that says the tables still hold the older wording.
 
 ## On Release Day
 

@@ -12,9 +12,10 @@ import Foundation
 /// link names its targets by key and does not resolve them: `World` looks them up, so that a
 /// link naming nothing can change nothing.
 enum Deeplink: Equatable {
-  /// `conjuguer://verb/aller?source=lookup&match=vais`. A `match` names a conjugation that the
-  /// page marks, as it marks a search's match.
-  case verb(VerbTarget, source: AnalyticsSource = .deeplink, match: String? = nil)
+  /// `conjuguer://verb/aller?source=lookup&match=vais&opening=lookup`. A `match` names a
+  /// conjugation that the page marks, as it marks a search's match. `opening=lookup`, which Look
+  /// Up a Verb sends, makes the open a lookup; without it, the open is a visit.
+  case verb(VerbTarget, source: AnalyticsSource = .deeplink, match: String? = nil, opening: VerbOpening = .visit)
 
   /// `conjuguer://search?q=suis&source=lookup`. With no `q`, or an empty one, the search opens
   /// empty and focused for typing.
@@ -80,7 +81,8 @@ enum Deeplink: Equatable {
     let target = url.pathComponents[1]
     switch host {
     case Self.verbHost:
-      self = .verb(target == Self.randomTarget ? .random : .key(target), source: source, match: value(Self.matchName))
+      let opening = value(Self.openingName).flatMap(VerbOpening.init(rawValue:)) ?? .visit
+      self = .verb(target == Self.randomTarget ? .random : .key(target), source: source, match: value(Self.matchName), opening: opening)
     case Self.modelHost:
       self = .model(target, source: source)
     case Self.listHost:
@@ -106,7 +108,7 @@ enum Deeplink: Equatable {
 
   var url: URL {
     switch self {
-    case let .verb(target, source, match):
+    case let .verb(target, source, match, opening):
       let path: String
       switch target {
       case .key(let key):
@@ -114,7 +116,7 @@ enum Deeplink: Equatable {
       case .random:
         path = Self.randomTarget
       }
-      return Self.url(host: Self.verbHost, target: path, items: [Self.item(source), match.map { URLQueryItem(name: Self.matchName, value: $0) }])
+      return Self.url(host: Self.verbHost, target: path, items: [Self.item(source), match.map { URLQueryItem(name: Self.matchName, value: $0) }, Self.item(opening)])
     case let .search(text, source):
       return Self.url(host: Self.searchHost, target: nil, items: [text.map { URLQueryItem(name: Self.searchTextName, value: $0) }, Self.item(source)])
     case let .model(id, source):
@@ -140,6 +142,11 @@ enum Deeplink: Equatable {
   /// hand the app only a URL. A link without one counts as `deeplink`, so that value is left out.
   private static func item(_ source: AnalyticsSource) -> URLQueryItem? {
     source == .deeplink ? nil : URLQueryItem(name: sourceName, value: source.rawValue)
+  }
+
+  /// A visit is what a link means unless it says otherwise, so that value is left out.
+  private static func item(_ opening: VerbOpening) -> URLQueryItem? {
+    opening == .visit ? nil : URLQueryItem(name: openingName, value: opening.rawValue)
   }
 
   private static func item(_ level: QuizLevel?) -> URLQueryItem? {
@@ -173,6 +180,7 @@ enum Deeplink: Equatable {
   private static let startQuizTarget = "start"
   private static let sourceName = "source"
   private static let matchName = "match"
+  private static let openingName = "opening"
   private static let searchTextName = "q"
   private static let dateName = "date"
   private static let levelName = "level"

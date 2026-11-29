@@ -83,7 +83,7 @@ private struct VerbPageNavigation: ViewModifier {
   private func page(_ route: VerbPageRoute) -> some View {
     switch route {
     case .verb(let destination):
-      VerbView(verb: destination.verb, source: destination.source, marks: destination.marks)
+      VerbView(destination)
     case let .model(model, order):
       ModelView(model: model, verbOrder: order)
     case let .relatedList(root, verbs):

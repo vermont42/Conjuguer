@@ -57,6 +57,29 @@ struct SpeedRoundTests {
     #expect(SpeedRound.masteredItems(in: record) == [mastered])
   }
 
+  /// Every form the Mastery page shows at Advanced, mastered: Beginner's page shows fewer, the
+  /// hub's Speed Round row counts what that page counts, and every one of them is in the round's
+  /// pool, so a round that opens has them to ask (S3).
+  @Test func theLockCountsWhatTheMasteryPageCounts() throws {
+    let empty = Mastery(level: .advanced, record: PracticeRecord())
+    let everyItem = (empty.regularCells + empty.spellingChangeCells).map(\.item)
+      + empty.verbs.flatMap { row in row.keyConjugations.map { PracticeItem.keyConjugation(verb: row.verb.dictionaryKey, stem: $0.stem) } }
+    var record = PracticeRecord()
+    Self.master(everyItem, in: &record, from: now, calendar: calendar)
+    let getterSetter = GetterSetterFake()
+    getterSetter.set(key: PracticeRecord.storageKey, value: try #require(record.json))
+    let practice = PracticeStore(getterSetter: getterSetter, calendar: calendar)
+    let pool = Set(SpeedRound.masteredItems(in: practice.record))
+
+    for level in QuizLevel.allCases {
+      let mastered = Mastery(level: level, record: practice.record).masteredItems
+      #expect(SpeedRound.openingCount(at: level, in: practice) == mastered.count, "\(level)")
+      #expect(Set(mastered).isSubset(of: pool), "\(level)")
+    }
+    #expect(SpeedRound.openingCount(at: .advanced, in: practice) == everyItem.count)
+    #expect(SpeedRound.openingCount(at: .beginner, in: practice) < pool.count)
+  }
+
   @Test func anItemThatCanNoLongerBeAskedIsNotMastered() {
     var record = PracticeRecord()
     let unaskable: [PracticeItem] = [

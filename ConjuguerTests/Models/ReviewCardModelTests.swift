@@ -40,11 +40,11 @@ struct ReviewCardModelTests {
 
   /// venir looked up on the 1st and prendre on the 2nd, so on the 3rd venir is the longer overdue.
   private func model(on day: Int = 3) throws -> ReviewCardModel {
-    practice.recordLookup(try verb("venir"), source: .search, at: date(1))
-    practice.recordLookup(try verb("prendre"), source: .search, at: date(2))
+    practice.recordLookup(try verb("venir"), opening: .lookup, at: date(1))
+    practice.recordLookup(try verb("prendre"), opening: .lookup, at: date(2))
     clock.date = date(day)
     let clock = clock
-    return ReviewCardModel(practice: practice, analytics: analytics, gameCenter: GameCenterSpy()) {
+    return ReviewCardModel(practice: practice, analytics: analytics) {
       clock.date
     }
   }
@@ -60,21 +60,54 @@ struct ReviewCardModelTests {
     card.listAppeared(isSuppressed: false)
     #expect(card.card?.offer.verb == (try verb("venir")))
     #expect(card.card?.isRevealed == false)
-    #expect(card.open() == VerbDestination(verb: try verb("venir"), source: .reviewCard))
+    #expect(card.open() == VerbDestination(verb: try verb("venir"), source: .reviewCard, opening: .visit))
   }
 
-  @Test func aDismissalBeforeTheRevealSnoozesTheVerbToTomorrow() throws {
+  @Test func aDismissalBeforeTheRevealLeavesTheItemsDueAndHidesTheCardForTheDay() throws {
     let card = try model()
     card.listAppeared(isSuppressed: false)
     let items = try #require(card.card?.offer.items)
-    let boxes = items.map { practice.record.entry(for: $0)?.schedule.box }
+    let record = practice.record
 
     card.dismiss()
 
     #expect(card.card == nil)
-    #expect(items.map { practice.record.entry(for: $0)?.schedule.box } == boxes)
-    #expect(Set(items).isDisjoint(with: practice.dueItems(at: date(3))))
-    #expect(Set(items).isSubset(of: practice.dueItems(at: date(4))))
+    #expect(practice.record == record)
+    #expect(Set(items).isSubset(of: practice.dueItems(at: date(3))))
+
+    card.appEnteredBackground()
+    card.appBecameActive(isSuppressed: false)
+    #expect(card.card == nil, "Not even prendre's card, which was due too.")
+
+    clock.date = date(4)
+    card.appEnteredBackground()
+    card.appBecameActive(isSuppressed: false)
+    #expect(card.card?.offer.verb == (try verb("venir")))
+  }
+
+  /// A lookup and two reveals, each when due, leave venir learning: only typed answers master it.
+  @Test func aLookupAndTwoRevealsMasterNothing() throws {
+    let card = try model()
+    let venir = try verb("venir")
+    card.listAppeared(isSuppressed: false)
+    card.reveal()
+
+    clock.date = date(6)
+    for verb in [try verb("prendre"), venir] {
+      card.appEnteredBackground()
+      card.appBecameActive(isSuppressed: false)
+      #expect(card.card?.offer.verb == verb)
+      card.reveal()
+    }
+
+    let items = PracticeItem.keyConjugations(of: venir)
+    #expect(items.count == 3)
+    for item in items {
+      #expect(practice.record.entry(for: item)?.schedule == ReviewSchedule(box: 1, due: Self.calendar.startOfDay(for: date(9))))
+      #expect(practice.record.masteryState(of: item) == .learning)
+    }
+    #expect(SpeedRound.masteredItems(in: practice.record).isEmpty)
+    #expect(Achievement.progress(in: practice.record).values.allSatisfy { $0.mastered == 0 })
   }
 
   @Test func aDismissalAfterTheRevealChangesNothing() throws {
@@ -136,7 +169,7 @@ struct ReviewCardModelTests {
   @Test func anOfferEndedByALookupIsNeitherSignalledNorRevealed() throws {
     let card = try model()
     card.listAppeared(isSuppressed: false)
-    practice.recordLookup(try verb("venir"), source: .search, at: date(3))
+    practice.recordLookup(try verb("venir"), opening: .lookup, at: date(3))
     let record = practice.record
 
     card.shown()
@@ -164,7 +197,7 @@ struct ReviewCardModelTests {
     let venir = try verb("venir")
     card.listAppeared(isSuppressed: false)
 
-    practice.recordLookup(venir, source: .reviewCard, at: date(3))
+    practice.recordLookup(venir, opening: .visit, at: date(3))
     card.recordChanged()
     #expect(card.card?.offer.verb == venir)
 

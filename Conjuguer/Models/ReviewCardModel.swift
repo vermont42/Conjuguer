@@ -23,16 +23,14 @@ final class ReviewCardModel {
 
   @ObservationIgnored private let practice: PracticeStore
   @ObservationIgnored private let analytics: Analytics
-  @ObservationIgnored private let gameCenter: GameCenter
   @ObservationIgnored private let now: () -> Date
   @ObservationIgnored private var hasChosen = false
   @ObservationIgnored private var wasSignaled = false
   @ObservationIgnored private var wasInBackground = false
 
-  init(practice: PracticeStore, analytics: Analytics, gameCenter: GameCenter, now: @escaping () -> Date = { .now }) {
+  init(practice: PracticeStore, analytics: Analytics, now: @escaping () -> Date = { .now }) {
     self.practice = practice
     self.analytics = analytics
-    self.gameCenter = gameCenter
     self.now = now
   }
 
@@ -74,29 +72,30 @@ final class ReviewCardModel {
     analytics.signal(name: .viewReviewCard)
   }
 
+  /// A reveal reports no achievement, since it cannot raise an item to the third box, where an
+  /// item counts as mastered.
   func reveal() {
     dropIfStale()
     guard let card, !card.isRevealed else {
       return
     }
     practice.recordReview(card.offer, at: now())
-    gameCenter.reportAchievements(in: practice.record)
     analytics.signal(name: .tapRevealReviewCard)
     self.card?.isRevealed = true
   }
 
   func open() -> VerbDestination? {
-    card.map { VerbDestination(verb: $0.offer.verb, source: .reviewCard) }
+    card.map { VerbDestination(verb: $0.offer.verb, source: .reviewCard, opening: .visit) }
   }
 
-  /// A card dismissed before its conjugations were seen was no review, so its verb's due key
-  /// conjugations return tomorrow in the same box.
+  /// A card dismissed before its conjugations were seen was no review, so its items stay as they
+  /// were, due, and the card is hidden for the rest of the day.
   func dismiss() {
     guard let card else {
       return
     }
     if !card.isRevealed {
-      practice.snooze(card.offer, at: now())
+      practice.dismissCard(at: now())
     }
     self.card = nil
   }

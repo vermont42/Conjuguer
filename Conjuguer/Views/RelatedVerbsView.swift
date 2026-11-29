@@ -69,7 +69,7 @@ struct RelatedVerbsView: View {
 
   private func verbChip(_ verb: Verb) -> some View {
     RelatedChip(text: verb.infinitifWithPossibleExtraLetters, isFrench: true) {
-      push(.verb(VerbDestination(verb: verb, source: .related)))
+      push(.verb(VerbDestination(verb: verb, source: .related, opening: .visit)))
     }
     .accessibilityIdentifier("related_\(verb.dictionaryKey)")
   }

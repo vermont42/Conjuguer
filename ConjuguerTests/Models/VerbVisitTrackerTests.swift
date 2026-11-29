@@ -51,20 +51,20 @@ struct VerbVisitTrackerTests {
   }
 
   @Test func theFirstVisitCarriesItsSourceAndRecordsTheOpen() {
-    let tracker = VerbVisitTracker(source: .search)
-    #expect(tracker.pageAppeared() == [view(.search), .recordOpen(source: .search)])
+    let tracker = VerbVisitTracker(source: .search, opening: .lookup)
+    #expect(tracker.pageAppeared() == [view(.search), .recordOpen(.lookup)])
     #expect(tracker.pageDisappeared() == [leave()])
   }
 
   @Test func aPageThatReturnsResumesWithoutRecordingAnOpen() {
-    let tracker = VerbVisitTracker(source: .browse)
+    let tracker = VerbVisitTracker(source: .browse, opening: .visit)
     _ = tracker.pageAppeared()
     _ = tracker.pageDisappeared()
     #expect(tracker.pageAppeared() == [view(.resume)])
   }
 
   @Test func theBackgroundEndsAVisitAndTheReturnResumesIt() {
-    let tracker = VerbVisitTracker(source: .widget)
+    let tracker = VerbVisitTracker(source: .widget, opening: .visit)
     _ = tracker.pageAppeared()
     #expect(tracker.scenePhaseChanged(to: .inactive).isEmpty)
     #expect(tracker.scenePhaseChanged(to: .background) == [leave()])
@@ -73,7 +73,7 @@ struct VerbVisitTrackerTests {
   }
 
   @Test func thePagesOwnSheetEndsAVisitAndClosingItResumes() {
-    let tracker = VerbVisitTracker(source: .lookup)
+    let tracker = VerbVisitTracker(source: .lookup, opening: .lookup)
     _ = tracker.pageAppeared()
     #expect(tracker.coverChanged(isCovered: true) == [leave()])
     #expect(tracker.scenePhaseChanged(to: .active).isEmpty)
@@ -81,7 +81,7 @@ struct VerbVisitTrackerTests {
   }
 
   @Test func aReturnToTheForegroundUnderTheSheetBeginsNothing() {
-    let tracker = VerbVisitTracker(source: .lookup)
+    let tracker = VerbVisitTracker(source: .lookup, opening: .lookup)
     _ = tracker.pageAppeared()
     _ = tracker.coverChanged(isCovered: true)
     _ = tracker.scenePhaseChanged(to: .background)
@@ -91,7 +91,7 @@ struct VerbVisitTrackerTests {
 
   @Test func aVisitReportsTheDeepestSectionAndItsDwell() {
     var now = Date(timeIntervalSinceReferenceDate: 0)
-    let tracker = VerbVisitTracker(source: .search) { now }
+    let tracker = VerbVisitTracker(source: .search, opening: .lookup) { now }
     _ = tracker.pageAppeared()
     tracker.sectionVisibilityChanged(.compound, isVisible: true)
     tracker.sectionVisibilityChanged(.simple, isVisible: true)
@@ -100,7 +100,7 @@ struct VerbVisitTrackerTests {
   }
 
   @Test func aResumedVisitStartsFromTheSectionsStillOnScreen() {
-    let tracker = VerbVisitTracker(source: .search)
+    let tracker = VerbVisitTracker(source: .search, opening: .lookup)
     _ = tracker.pageAppeared()
     tracker.sectionVisibilityChanged(.etymology, isVisible: true)
     tracker.sectionVisibilityChanged(.related, isVisible: true)
@@ -119,7 +119,7 @@ struct VerbVisitTrackerTests {
       sequences = sequences.flatMap { sequence in events.map { sequence + [$0] } }
     }
     for sequence in sequences {
-      let tracker = VerbVisitTracker(source: .browse)
+      let tracker = VerbVisitTracker(source: .browse, opening: .visit)
       let effects = sequence.flatMap { $0.send(to: tracker) }
       var isVisiting = false
       var views = 0

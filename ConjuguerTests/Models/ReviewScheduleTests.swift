@@ -52,13 +52,14 @@ struct ReviewScheduleTests {
     #expect(schedule.box == ReviewSchedule.intervals.count - 1)
   }
 
-  @Test func aSnoozeKeepsTheBoxAndWaitsADay() {
-    let schedule = ReviewSchedule.start(at: date(1), calendar: calendar).reviewed(at: date(2), calendar: calendar)
+  /// Only a typed answer reaches the third box, where an item counts as mastered.
+  @Test(arguments: [(0, 1, 9), (1, 1, 9), (2, 2, 13), (3, 3, 20)])
+  func aRevealRaisesNoFurtherThanTheSecondBox(box: Int, revealedBox: Int, dueDay: Int) {
+    let schedule = ReviewSchedule(box: box, due: startOf(6))
 
-    let snoozed = schedule.snoozed(at: date(5, hour: 8), calendar: calendar)
+    let revealed = schedule.revealed(at: date(6, hour: 8), calendar: calendar)
 
-    #expect(snoozed.box == schedule.box)
-    #expect(snoozed.due == startOf(6))
+    #expect(revealed == ReviewSchedule(box: revealedBox, due: startOf(dueDay)))
   }
 
   @Test func aNewItemAnsweredRightSkipsToTheSecondBoxAndWrongWaitsADay() {
@@ -96,8 +97,8 @@ struct ReviewScheduleTests {
     let started = ReviewSchedule.start(at: paris(month, day, hour: 12), calendar: calendar)
     #expect(started.due == paris(month, day + 1))
 
-    let snoozed = started.snoozed(at: paris(month, day, hour: 20), calendar: calendar)
-    #expect(snoozed.due == paris(month, day + 1))
+    let revealed = started.revealed(at: paris(month, day, hour: 20), calendar: calendar)
+    #expect(revealed.due == paris(month, day + 3))
 
     let reviewed = ReviewSchedule.start(at: paris(month, day - 2, hour: 12), calendar: calendar)
       .reviewed(at: paris(month, day - 1, hour: 12), calendar: calendar)

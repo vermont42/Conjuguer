@@ -30,7 +30,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 2 | Done | 2026-11-28 | `15257ce` | L15, L18, F2 (the stripping), F3, F8, F10, C4, G4 | None. Josh chose the new line on 2026-11-28 |
 | 3 | Done | 2026-11-28 | `c693a56` | F4, F7, F9, F11, F12, F13, F2 (the frame), S3 (elision), T9 (the genders) | D8, D9, D10. Josh chose the new lines on 2026-11-28 |
 | 4 | Done | 2026-11-28 | `cb61701` | L1, L2, F6 (the record), F19, T4 (the lookup test), T9 (L1, L2, the record's shape) | D1, D2, D6. Josh ruled on a missed cell on 2026-11-28 |
-| 5 | Not started | | | L3, L4, L5, L17, P6 | D3, D4, D5. Josh reviews two lines |
+| 5 | Awaiting Josh | 2026-11-28 | | L3, L4, L5, L17, P6, S3 (mastered) | D3, D4, D5. Josh reviews two lines |
 | 6 | Not started | | | F1, F5, F17, F18, F20, L9, L16 | D12, D13, D23. Josh approves the weights |
 | 7 | Not started | | | F6 (the exercises), L11 | D7, D16 (d). Josh reviews the list of verbs |
 | 8 | Not started | | | L6, L7, L8, T2, F14, F15 | D11 (a) to (c), D14, D15, D16 (a), (b). Josh reviews the items |
@@ -725,6 +725,10 @@ answer.
 
 **Fix.** See [D3](#d3).
 
+**Fixed on `main` 2026-11-28, Phase 5:** `ReviewSchedule.revealed` raises a due item to the
+second box at most and reschedules one already there or higher at its own box. A reveal reports no
+achievement. `ReviewCardModelTests.aLookupAndTwoRevealsMasterNothing` pins venir in box 1.
+
 <a id="l4"></a>
 ### L4. Opening a verb's page erases what the quiz recorded about it (Run, Medium)
 
@@ -745,6 +749,10 @@ linking its verbs for this very reason. Josh set the rule, and kept it for the w
 
 **Fix.** See [D4](#d4).
 
+**Fixed on `main` 2026-11-28, Phase 5:** only an open from search or Look Up a Verb restarts a
+verb's key conjugations; every other open enters what is new. The choice is a `VerbOpening` made
+where the page is opened ([P6](#p6)). The Mastery page's verbs link to their pages.
+
 <a id="l5"></a>
 ### L5. "Mastered" is not what the page says it is (Read, Medium)
 
@@ -760,6 +768,11 @@ which the text does not mention.
 
 **Fix.** See [D5](#d5). Keep `SpeedRound.masteredItems` and `Achievement` on whatever rule
 results.
+
+**Fixed on `main` 2026-11-28, Phase 5:** the rule stays the third box ([D5](#d5) (a)), and
+`Mastery.intro`, `SpeedRound.locked`, and the docs now say so. `MasteryState` is the one test,
+and `SpeedRound.masteredItems` calls it. The four pattern achievements' App Store Connect
+descriptions still give the old wording; `docs/release.md` holds their replacements.
 
 <a id="l6"></a>
 ### L6. A choice question shows the English of the right sentence before the choice (Run, Medium)
@@ -977,6 +990,10 @@ and then opens Review is not asked prendre, which was due. Dismissing a card say
 here". It does not say "not today".
 
 **Fix.** See [D3](#d3).
+
+**Fixed on `main` 2026-11-28, Phase 5:** a dismissal before the reveal changes no item and hides
+every card for the rest of that day, kept as a date beside the record
+(`PracticeStore.dismissCard(at:)`). `PracticeRecord.snooze` and `ReviewSchedule.snoozed` are gone.
 
 <a id="l18"></a>
 ### L18. The correction marks a spelling that grading accepts (Run, Low)
@@ -1328,6 +1345,11 @@ change which lookups reset the schedule.
 enters, a resumption), chosen where the page is opened, with the analytics source beside it.
 [D4](#d4)'s answer replaces the first test in any case.
 
+**Fixed on `main` 2026-11-28, Phase 5:** `VerbOpening` (`lookup`, `visit`) travels in
+`VerbDestination` beside the source and reaches `PracticeStore.recordLookup(_:opening:)`. A link
+carries it as `opening=lookup`, which only Look Up a Verb sends. `VerbVisitTracker` tells a return
+by its own flag rather than by comparing the source to `resume`.
+
 <a id="p7"></a>
 ### P7. The SDK sends parameters neither policy names (Reviewer, read in the SDK's source; older than the port, Medium)
 
@@ -1534,6 +1556,10 @@ Elsewhere:
 
 **Fix.** Correct each with the phase that fixes its finding, and the rest in the docs phase.
 
+**Phase 5 (2026-11-28)** corrected § Speed Round's two lines, the three days and the locked
+line, and `ReviewSchedule`'s comment on late misses. § Speed Round's "across batches too" waits
+for [T9](#t9)'s phase.
+
 <a id="g2"></a>
 ### G2. `docs/release.md` lacks the device checks the phases left undone (Reviewer, Low)
 
@@ -1662,6 +1688,10 @@ and one place turns it into a line.
   compare accents exactly, so the German plan's fold does not apply here.
 
 **Fix.** One function for each rule, in the phase that touches it.
+
+**Phase 5 (2026-11-28) did mastered:** `SpeedRound.masteredItems` calls `MasteryState`, and the
+Speed Round's locked row counts the mastered forms the Mastery page shows at the level
+(`SpeedRound.openingCount(at:in:)`), while the round still draws mastered items of any level.
 
 **Phase 2 (2026-11-28) did the pronoun stripping:** `ConjugationQuery` builds its subject,
 reflexive, and que sets from `AnswerSpelling`'s lists. **Phase 3 (2026-11-28) did elision:**
@@ -2854,6 +2884,89 @@ kind of open they should.
 then look at Mastery; dismiss the review card and open Review.
 
 **How it differed:**
+
+- **What an open means is `VerbOpening`**, `lookup` or `visit`, a new file beside
+  `VerbDestination`, which now requires it, so each of the fourteen places that open a page names
+  its choice. Search's result and guess choose `lookup`; the recents, the verb list browsed, My
+  Verbs, a related verb, a collection, a model page, an article, a correction's link, the review
+  card, and the Mastery page choose `visit`. `VerbView` takes the destination whole. Konjugieren
+  kept an exhaustive switch over `AnalyticsSource` (`LookupRoute.isSearch`); the phase asked for a
+  value of the app's own, so Conjuguer has none, and no reporting value decides the schedule.
+- **Look Up a Verb needed a link item.** A link carries only what its URL says, and the intent
+  reaches the app through a URL. `Deeplink.verb` gained `opening`, written as `opening=lookup` and
+  left out for a visit, so a widget's, Spotlight's, or a shared link opens as a visit, and an
+  unknown value reads as one. `docs/feature_architecture.md` § Deeplinks lists it as unreleased.
+  The recents count as a visit, as in Konjugieren: Josh may want them counted as search.
+- **A return is the tracker's own fact.** `VerbVisitTracker.begin()` asked `source == .resume` of a
+  value it had just set. It now keeps `isReturn`, reports `resume` for it, and records nothing.
+- **The reveal** is `ReviewSchedule.revealed(at:calendar:)`, `max(box, min(box + 1, 1))`, on due
+  items only, as before. `ReviewCardModel` lost its `GameCenter`, since a reveal cannot reach the
+  third box and so reports no achievement.
+- **The dismissal** is a `Date` under `reviewCardDismissal` in the App Group's defaults, through
+  `PracticeStore.dismissCard(at:)`, and `cardOffer(at:)` offers nothing on that calendar day, so
+  it holds across a relaunch. It hides every card that day, as in Konjugieren, since offering the
+  next verb at once would undo the dismissal. Reset Practice forgets it. `snooze` and `snoozed`
+  are gone. The date is staged in `docs/privacy_policy_pending.md` with no line changed.
+- **The Mastery page's rows** are `NavigationLink`s to `VerbPageRoute.verb` with a new source,
+  `mastery`, as a visit, ending in a chevron. VoiceOver reads each row as one button ("faire, do,
+  make, Mastered, fait, Mastered, a fait, Learning, fera") with the hint "Opens the verb’s page"
+  / "Ouvre la page du verbe" (`Mastery.verbHint`, new). Konjugieren made the infinitive and the
+  gloss separate buttons; Conjuguer's row is the verb list's pattern instead. The identifier
+  `mastery_verb_<key>` moved to the link, since on the row inside it AXe read it eight times
+  joined by hyphens.
+- **The Speed Round's lock counts the Mastery page's forms** (`SpeedRound.openingCount(at:in:)`,
+  `Mastery.masteredItems`): patterns and key conjugations the page shows at the learner's level.
+  The round still draws every mastered item of any level, since a mastered item stays mastered
+  when the level changes, and a test checks that each level's counted items are in that pool, so a
+  round that opens has them to ask. A learner who drops to a lower level can see the row lock
+  again. `MasteryState` is the one test of mastered, which `SpeedRound.masteredItems` now calls.
+- **The two lines, for Josh to review.** `Mastery.intro`: "What your practice has made secure at
+  your level, %@. A form is mastered after two right answers at least three days apart, and
+  revealing it on the review card can stand in for the first. A wrong answer, or opening its verb
+  from a search, starts it over." / "Ce que vos exercices ont consolidé à votre niveau, %@. Une
+  forme est maîtrisée après deux bonnes réponses espacées d’au moins trois jours, et la révéler sur
+  la carte de révision peut tenir lieu de la première. Une réponse fausse, ou l’ouverture de son
+  verbe depuis une recherche, la fait repartir de zéro." `SpeedRound.locked`: "Opens once you have
+  mastered %lld of the forms the Mastery page shows. A form is mastered after two right answers at
+  least three days apart, and a wrong answer or a search for its verb starts it over. So far:
+  %lld" / "S’ouvre dès que vous maîtrisez %lld des formes que montre la page Maîtrise. Une forme est
+  maîtrisée après deux bonnes réponses espacées d’au moins trois jours, et une réponse fausse ou la
+  recherche de son verbe la fait repartir de zéro. Pour l’instant : %lld". "At least three days"
+  is exact: a first right answer schedules the second box three days on, and only a right answer
+  when due raises an item.
+- **Beyond the phase.** The four pattern achievements' descriptions in App Store Connect say "a
+  week or more away" ("si sa révision est dans 7 jours ou plus"). `docs/release.md` item 12 holds
+  replacements within 120 characters, and `docs/game_center_setup.md` says the tables still hold the
+  old wording.
+- **Tests.** `VerbOpeningTests` (new): venir in the fifth box keeps it from thirteen visit routes
+  and returns to the first from search, its guess, and Look Up a Verb; a correction's link after a
+  missed il viendra leaves vient and est venu where they were; a visit enters a new verb; a return
+  records nothing; search's result is a lookup and a recent verb a visit; the card's open is a
+  visit; and Look Up a Verb's link is a lookup while a widget's, Spotlight's, a bare, and a bogus
+  one are visits. The routes drawn in views (related, model page, article, My Verbs, collection,
+  correction, Mastery) are pinned as rows of the parameterized test, not through their views.
+  `ReviewScheduleTests` replaces the snooze with the reveal from boxes 0 to 3, `PracticeRecordTests`
+  and `ReviewCardModelTests` pin the dismissal across a relaunch and the next day, a reset
+  forgetting it, and a lookup and two reveals leaving venir learning with no achievement, and
+  `SpeedRoundTests` pins the lock. Against the old rules emulated behind the new API (every open
+  rescheduling, a reveal moving up a box, no dismissal day, the lock counting the whole pool, Look
+  Up a Verb's link a visit), 14 test functions failed with 47 issues: each new one for its reason,
+  four of `VerbLookupTests` whose expected links now say `opening=lookup`, and
+  `theCardOutlivesItsOwnOpenAndItsOwnReveal`, an artifact of emulating every open as rescheduling. Final run: 1,116 tests in 103 suites, all passing, on Conjuguer's iPhone simulator.
+  SwiftLint `--strict`: 0 violations. `check_docs.py`: 0 problems.
+- **Devices.** iPhone 17, English, on the record earlier phases built: the card offered extraire
+  and the Quiz tab's Review read 76 due; ✕, then a relaunch, showed no card, `reviewCardDismissal`
+  held the time, and Review still read 76 (a snooze would have taken extraire out). The Mastery
+  page showed the new intro and a chevron on each verb row; faire's row (fait and a fait Mastered)
+  opened faire's page, and back on the Mastery page both were still Mastered, the record showing a
+  new `lastLookedUp` and boxes 2, 2, and 1 unchanged. At Beginner the Speed Round stayed open on
+  nine mastered forms, and the level was set back to Intermediate. French: the intro wraps in
+  eight lines. iPad Pro 11, English, whose record has three mastered items: the Speed Round's row
+  shows the locked line in three lines, "So far: 3", beside a Mastery row of 1 pattern and 0 verbs;
+  the Mastery page's rows open their pages from their blank right side. Both App Group plists were
+  copied before and restored after, so neither record keeps these checks, and the card shows again
+  on the iPhone; the iPad was shut down. I did not tap through a held correction on a device; the
+  unit test covers it.
 
 ## Phase 6: The Draw
 

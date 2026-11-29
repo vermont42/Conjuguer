@@ -3712,13 +3712,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What your practice has made secure at your level, %@. A form is mastered once its next review is a week or more away. A wrong answer starts it over."
+            "value" : "What your practice has made secure at your level, %@. A form is mastered after two right answers at least three days apart, and revealing it on the review card can stand in for the first. A wrong answer, or opening its verb from a search, starts it over."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce que vos exercices ont consolidé à votre niveau, %@. Une forme est maîtrisée dès que sa prochaine révision est à une semaine ou plus. Une réponse fausse la fait repartir de zéro."
+            "value" : "Ce que vos exercices ont consolidé à votre niveau, %@. Une forme est maîtrisée après deux bonnes réponses espacées d’au moins trois jours, et la révéler sur la carte de révision peut tenir lieu de la première. Une réponse fausse, ou l’ouverture de son verbe depuis une recherche, la fait repartir de zéro."
           }
         }
       }
@@ -3889,6 +3889,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maîtrise"
+          }
+        }
+      }
+    },
+    "Mastery.verbHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the verb’s page"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre la page du verbe"
           }
         }
       }
@@ -8084,13 +8101,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens once you have mastered %lld forms, those whose next review is a week or more away. So far: %lld"
+            "value" : "Opens once you have mastered %lld of the forms the Mastery page shows. A form is mastered after two right answers at least three days apart, and a wrong answer or a search for its verb starts it over. So far: %lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "S’ouvre dès que vous maîtrisez %lld formes, celles dont la prochaine révision est à une semaine ou plus. Pour l’instant : %lld"
+            "value" : "S’ouvre dès que vous maîtrisez %lld des formes que montre la page Maîtrise. Une forme est maîtrisée après deux bonnes réponses espacées d’au moins trois jours, et une réponse fausse ou la recherche de son verbe la fait repartir de zéro. Pour l’instant : %lld"
           }
         }
       }

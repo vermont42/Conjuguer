@@ -16,7 +16,8 @@ import Foundation
 enum SpeedRound {
   static let duration = 60
 
-  /// The round opens once this many items are mastered, and repeats them as a round needs.
+  /// The round opens once this many of the forms the Mastery page shows at the learner's level are
+  /// mastered, and repeats its items as a round needs.
   static let minimumMasteredCount = 5
 
   /// Nobody knows in advance how many questions a learner answers in a minute, so the round draws
@@ -25,10 +26,11 @@ enum SpeedRound {
 
   static let warningSecondsLeft = 10
 
-  /// In key order, so that a seeded draw is the same in every process.
+  /// Every mastered item the round can ask, of any level, since a mastered item stays mastered when
+  /// the level changes. In key order, so that a seeded draw is the same in every process.
   static func masteredItems(in record: PracticeRecord) -> [PracticeItem] {
     record.entries
-      .filter { $0.value.schedule.box >= MasteryState.masteredBox }
+      .filter { MasteryState($0.value) == .mastered }
       .keys
       .sorted()
       .compactMap(PracticeItem.init(key:))
@@ -44,6 +46,18 @@ enum SpeedRound {
     }
     #endif
     return masteredItems(in: practice.record)
+  }
+
+  /// The mastered forms that open the round: those the Mastery page counts at `level`, so that the
+  /// hub's Speed Round row and its Mastery row never disagree. Each is among `items(from:)`, so a
+  /// round that opens always has them to ask.
+  static func openingCount(at level: QuizLevel, in practice: PracticeStore) -> Int {
+    #if DEBUG
+    if Quiz.fixtureName == "speedRound" {
+      return fixtureItems.count
+    }
+    #endif
+    return Mastery(level: level, record: practice.record).masteredItems.count
   }
 
   #if DEBUG

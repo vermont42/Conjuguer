@@ -129,10 +129,10 @@ Conjuguer/
 │   ├── RelatedVerbs.swift      # VerbBase (a verb's base and root: a verbal prefix plus a verb its etymology names, less false pairs), RelatedVerbs, and Verb.related for the verb page's card
 │   ├── RoutedSheet.swift       # The one sheet a link opens over the tabs (a verb's, a model's, or a collection's page, an article, a practice set), each with its own identity, and the tab beneath it
 │   ├── ReviewCardSuppression.swift  # The Suppress Review Card setting's Off and On
-│   ├── ReviewCardModel.swift   # The review card's rules: chosen once per opening and again after the background, signalled once, revealed once, a dismissal before the reveal snoozed, and an offer the record no longer holds dropped
+│   ├── ReviewCardModel.swift   # The review card's rules: chosen once per opening and again after the background, signalled once, revealed once, a dismissal before the reveal hiding the card for the day, and an offer the record no longer holds dropped
 │   ├── SearchReport.swift      # SearchTracker (one verb search, first letter to its end) and SearchReport (finishSearch's banded parameters)
 │   ├── Sound.swift             # Sound-effect enum mapping cases to the bundled MP3s
-│   ├── SpeedRound.swift        # The Speed Round: mastered items, its constants and fixture, QuizScope.speedRound, the draw (each item in turn, a key conjugation's stem cells, a pattern's verbs), SpeedRoundMiss, and AnswerFrame.writtenOut
+│   ├── SpeedRound.swift        # The Speed Round: mastered items, the lock counting what the Mastery page counts, its constants and fixture, QuizScope.speedRound, the draw (each item in turn, a key conjugation's stem cells, a pattern's verbs), SpeedRoundMiss, and AnswerFrame.writtenOut
 │   ├── StandardVariants.swift  # Spellings the quiz accepts beside the conjugator's: the 1990 rectifications (plait, étiquète, cèderai, absout) and dictionary doublets (veuillons, éclôt)
 │   ├── StemAlteration.swift    # A stem alteration: type, chars, the tenses it applies to, additive/inherited flags
 │   ├── SubjonctifPresentGroup.swift   # Subjonctif présent ending groups
@@ -156,7 +156,8 @@ Conjuguer/
 │   ├── VerbSearchKeys.swift    # A verb's infinitive and gloss as search compares them (lowercased, folded, the gloss's meanings), stored on Verb when it is made; the accent fold; compiled by the app and ConjugationMapTool
 │   ├── VerbSearchModel.swift   # The verb list's search: the text, its results and count, the guess found off the main actor, the keyboard selection by verb, what Return opens, and the finishSearch reports
 │   ├── VerbVisit.swift         # VerbVisit: one stretch of a verb page on screen, for viewAppeared and leaveVerbView
-│   ├── VerbDestination.swift   # A verb page to push or present: the verb, its source, and the cells a search marked
+│   ├── VerbDestination.swift   # A verb page to push or present: the verb, its source, its VerbOpening, and the cells a search marked
+│   ├── VerbOpening.swift       # What opening a verb page does to the practice record: a lookup from search restarts its key conjugations, any other visit only enters new ones
 │   ├── VerbVisitTracker.swift  # When a verb page's visits begin and end: each event (appear, disappear, scene phase, the page's own sheet) returns what to signal and whether to record an open
 │   ├── XMLDataParser.swift     # Shared XMLParser delegate base for the three parsers
 │   └── Game/
@@ -374,11 +375,11 @@ ConjuguerTests/
     ├── QuizScopeTests.swift            # Quiz scopes: the default quiz at the learner's level, My Verbs drawing only its verbs at each level, defective verbs, Test Me's three tenses, unranked scoring, doubled entries graded as themselves, source on every quiz signal
     ├── QuizTests.swift                 # Quiz question generation, scoring, and lifecycle; seeded quizzes that never ask a defective cell; the recorded spelling of a variant; the held correction, its stopped clock, and Continue; a slip's one more try, its half points, and its running clock (serialized, .testWorld — mutates Current)
     ├── RecognitionTests.swift          # Name the Conjugation: the cells of fûmes, suis, vis, parle, fait, me souviens, souviens-toi, finissons, avions pris; the level's tenses; pronominal prompts; the infinitive's spellings; each part's grade and line; the correction's lines; the scope; nested in QuizTests, sessions (the draw at each level, nothing recorded, one more try, the held correction and re-ask)
-    ├── ReviewCardModelTests.swift      # The review card: chosen once per opening, a dismissal before and after the reveal, one reveal, one signal per offer, a stale offer dropped, its own open and reveal kept, and suppression
+    ├── ReviewCardModelTests.swift      # The review card: chosen once per opening, a dismissal before the reveal hiding the card until the next day and one after it changing nothing, one reveal, a lookup and two reveals mastering nothing, one signal per offer, a stale offer dropped, its own open and reveal kept, and suppression
     ├── RelatedVerbsTests.swift         # Base-finding on known and false pairs, the rule giving one answer from the English and the French etymologies for every verb, nested roots, the card's two relations, doubled roots, the model page's two orders, and its links naming haïr (France)
-    ├── ReviewScheduleTests.swift       # The review ladder: starts, reviews, snoozes, a new item's first answer, a right answer climbing only when due, a wrong one starting over
+    ├── ReviewScheduleTests.swift       # The review ladder: starts, reviews, a reveal raising no further than the second box, a new item's first answer, a right answer climbing only when due, a wrong one starting over
     ├── PracticeItemTests.swift         # The practice items: pinned and unreadable keys, which verbs are patterns, spelling-change cells, compound tenses with être, every tense's stem, doubled entries, lookups, the shown stems, items asking their own cell back
-    ├── PracticeRecordTests.swift       # The practice record: the ladder through answers, due order, lookups, the card's review, snooze, choice, and caption, patterns and passé simple never on the card, a relaunch, a reset that stays
+    ├── PracticeRecordTests.swift       # The practice record: the ladder through answers, due order, lookups, the card's review and its dismissal for the day, choice, and caption, patterns and passé simple never on the card, a relaunch, a reset that stays
     ├── QuizAchievementTests.swift      # Nested in QuizTests: achievements reported at the results and at a quit and not while signed out, and the per-level bests (new, not beaten, beaten, per level, none after Ten More or an unranked session, none for 0, Reset forgetting them)
     ├── QuizHubTests.swift              # The Quiz tab's last result: its stored form, each scope's kind, titles, collection keys, the store and Reset; nested in QuizTests, a finished, continued, quit, record-session, verb-page, and collection quiz
     ├── QuizPracticeTests.swift         # Nested in QuizTests: answers kept on quit, every scope writing, due items within the level and band, at most three a round, none in a scoped quiz
@@ -407,6 +408,7 @@ ConjuguerTests/
     ├── VerbOrderTests.swift            # The sort comparators: haïr's two entries and two models keep one order whatever the input, French alphabetical order, every list of all verbs agreeing, and distinct row identifiers for a doubled infinitive
     ├── VerbPageTests.swift             # The verb page's cells: œ and æ elide (j'œuvre), the cache's two blocks in the gender asked, no pronoun on a subjectless cell, the schedule holding the page's key conjugations, compound tables
     ├── VerbVisitTests.swift            # A verb visit's deepest section, resume, and banded dwell
+    ├── VerbOpeningTests.swift          # Which ways to a verb's page restart its key conjugations: only search's and Look Up a Verb's, the correction's link sparing the stems not missed, a new verb entered by a visit, and each route's opening
     ├── VerbVisitTrackerTests.swift     # The visit's rules: the first visit's source and open, resumes after a page, the background, and the page's sheet, and every order of five events pairing each view with one leave
     └── WidgetSnapshotWriterTests.swift # Snapshot-bundle generation from the band, writes through a file (missing, corrupt, another day's, a bare list, an identical rewrite skipped, today's verb kept, My Verbs' turns carried), doubled entries, the quiz question, and truncation
 

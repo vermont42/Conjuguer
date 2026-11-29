@@ -133,7 +133,7 @@ final class VerbSearchModel {
     }
     let index = selectedVerbID.flatMap { id in targets.firstIndex { $0.id == id } } ?? 0
     guard isSearching else {
-      return VerbDestination(verb: targets[index], source: .recent)
+      return VerbDestination(verb: targets[index], source: .recent, opening: .visit)
     }
     return open(results[index])
   }
@@ -144,7 +144,7 @@ final class VerbSearchModel {
     if let search = finishSearch() {
       signal(.opened(query: search.query, resultCount: results.count, kind: result.match.kind, position: result.position, source: search.source))
     }
-    return VerbDestination(verb: result.match.verb, source: .search, marks: result.match.conjugation?.marks)
+    return VerbDestination(verb: result.match.verb, source: .search, opening: .lookup, marks: result.match.conjugation?.marks)
   }
 
   /// Nil while the guess is still being found, or when there is none.
@@ -155,7 +155,7 @@ final class VerbSearchModel {
     if let search = finishSearch() {
       signal(.openedGuess(query: search.query, source: search.source))
     }
-    return VerbDestination(verb: guess.verb, source: .searchGuess, marks: guess.conjugation?.marks)
+    return VerbDestination(verb: guess.verb, source: .searchGuess, opening: .lookup, marks: guess.conjugation?.marks)
   }
 
   /// Another surface put text in the field, so the search that follows is that surface's. A

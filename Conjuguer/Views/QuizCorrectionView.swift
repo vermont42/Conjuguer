@@ -97,6 +97,7 @@ struct QuizCorrectionView: View {
             onOpen(.verb(VerbDestination(
               verb: question.verb,
               source: .quizCorrection,
+              opening: .visit,
               marks: MarkedConjugations(tenses: [question.tense])
             )))
           }

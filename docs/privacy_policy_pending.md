@@ -1206,3 +1206,15 @@ Le deuxième point de la section sur les signaux de consultation devient :
 ```
 - Jusqu'où vous avez fait défiler la page d'un verbe (son début, les temps simples, les temps composés, l'étymologie, les exemples ou les verbes apparentés) et, approximativement, combien de temps la page est restée ouverte (moins de 5 secondes, de 5 à 15 secondes, de 15 à 60 secondes, ou davantage)
 ```
+
+## The Mastery page's verbs and the review card's dismissal (pedagogy fixes, Phase 5, 2026-11-28)
+
+No line of the policy changes, in either language. A verb's row on the Mastery page now opens its
+page, and that page's `viewAppeared` carries a new `source` value, `mastery`. It names no verb,
+and the first bullet of the Phase 3 section covers it with "for example", as it covered
+`reviewCard`. Dismissing a review card before revealing it now records the date of the dismissal
+in the App Group's defaults, so that no card returns that day. The date stays on the device, is
+never sent, and Reset Practice forgets it. The practice-record paragraph does not list what the
+record holds field by field, so it needs no change; Phase 14 of
+[`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md), which reads the staged text whole, may
+decide otherwise.

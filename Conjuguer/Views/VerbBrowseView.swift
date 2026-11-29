@@ -215,7 +215,7 @@ struct VerbBrowseView: View {
   private func verbButtons(_ verbs: [Verb], source: AnalyticsSource, highlighted: String?, isCard: Bool) -> some View {
     ForEach(verbs) { verb in
       verbButton(verb, detail: nil, isHighlighted: verb.id == highlighted, isCard: isCard) {
-        push(VerbDestination(verb: verb, source: source))
+        push(VerbDestination(verb: verb, source: source, opening: .visit))
       }
     }
   }

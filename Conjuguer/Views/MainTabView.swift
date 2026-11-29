@@ -47,7 +47,7 @@ struct MainTabView: View {
   private func routedPage(_ page: RoutedSheet.Page) -> some View {
     switch page {
     case .verb(let destination):
-      VerbView(verb: destination.verb, source: destination.source, marks: destination.marks)
+      VerbView(destination)
         .sheetDismissable()
     case .model(let model):
       ModelView(model: model)
