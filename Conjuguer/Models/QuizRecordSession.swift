@@ -50,18 +50,10 @@ enum QuizRecordSession: CaseIterable {
 
 extension PracticeItem {
   /// Whether Review or My Mistakes can ask the item: a pattern this version can read, or a key
-  /// conjugation of a verb still in the verb list, still learned verb by verb, and having the
-  /// cell.
+  /// conjugation of a verb still in the verb list, still learned verb by verb, and having a cell
+  /// of the stem, as `tense` says.
   var isAskable: Bool {
-    guard let tense else {
-      return false
-    }
-    switch self {
-    case .keyConjugation:
-      return verb?.hasCell(tense) == true
-    case .pattern:
-      return true
-    }
+    tense != nil
   }
 }
 
@@ -74,12 +66,14 @@ extension QuizDraw {
   /// otherwise return in Ten More.
   ///
   /// A verb's key conjugations sit together, in the verb page's order, at the place of the first
-  /// one drawn, so that a review of venir reads vient · est venu · viendra.
+  /// one drawn, so that a review of venir reads vient · est venu · viendra. `cell` gives the cell
+  /// each item asks, which for a key conjugation is the one last missed (`PracticeStore.cell(of:)`).
   @MainActor static func sessionQuestions(
     for items: [PracticeItem],
     band: FrequencyBand?,
     excluded: Set<String>,
     limit: Int,
+    cell: (PracticeItem) -> Tense? = { $0.tense },
     using generator: inout some RandomNumberGenerator
   ) -> [QuizQuestion] {
     let bandVerbs = verbs(in: band).filter { !excludedEntries.contains($0.dictionaryKey) }
@@ -89,7 +83,7 @@ extension QuizDraw {
     var count = 0
 
     for item in items where count < limit && !excluded.contains(item.key) && item.isAskable {
-      guard let tense = item.tense else {
+      guard let tense = cell(item) else {
         continue
       }
       let question: QuizQuestion

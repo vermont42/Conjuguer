@@ -22,8 +22,8 @@ struct SpeedRoundTests {
   /// Right answers on two days, four apart, which reach the third box.
   static func master(_ items: [PracticeItem], in record: inout PracticeRecord, from start: Date, calendar: Calendar = .current) {
     for item in items {
-      record.recordAnswer(item, isCorrect: true, at: start, calendar: calendar)
-      record.recordAnswer(item, isCorrect: true, at: start.addingTimeInterval(4 * 86_400), calendar: calendar)
+      record.recordAnswer(item, answer: .right, at: start, calendar: calendar)
+      record.recordAnswer(item, answer: .right, at: start.addingTimeInterval(4 * 86_400), calendar: calendar)
     }
   }
 
@@ -49,8 +49,8 @@ struct SpeedRoundTests {
     let missed = PracticeItem.exercised(by: .indicatifPrésent(.thirdSingular), of: parler)
     var record = PracticeRecord()
     Self.master([mastered], in: &record, from: now, calendar: calendar)
-    record.recordAnswer(learning, isCorrect: true, at: now, calendar: calendar)
-    record.recordAnswer(missed, isCorrect: false, at: now, calendar: calendar)
+    record.recordAnswer(learning, answer: .right, at: now, calendar: calendar)
+    record.recordAnswer(missed, answer: .wrong, at: now, calendar: calendar)
     record.recordLookup([.keyConjugation(verb: "venir", stem: .présent)], at: now, calendar: calendar)
 
     #expect(record.entry(for: mastered)?.schedule.box == MasteryState.masteredBox)

@@ -205,6 +205,26 @@ struct AnswerDiagnosisTests {
     quiz.quit()
   }
 
+  @Test func aRepairedDiagnosisCountsAsAMissInTheRecord() throws {
+    let aller = try #require(Verb.verbs["aller"])
+    Current.settings.quizLevel = .elementary
+    let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 1)
+    quiz.start(scope: .custom(CustomQuiz(tenses: [.passéComposé], verbSet: .myVerbs), myVerbs: [aller]))
+    let question = try #require(quiz.currentQuestion)
+    let person = try #require(question.tense.personNumber)
+    let avoir = ["fs": "ai", "ss": "as", "ts": "a", "fp": "avons", "sp": "avez", "tp": "ont"][person.rawValue] ?? ""
+
+    quiz.process(proposedAnswer: "\(avoir) allé")
+    #expect(quiz.firstAttemptDiagnosis == .wrongAuxiliary(infinitif: "aller", expected: .être))
+    quiz.process(proposedAnswer: question.rightAnswer)
+
+    let item = PracticeItem.keyConjugation(verb: "aller", stem: .passéComposé)
+    #expect(quiz.score == ConjugationResult.secondAttemptMatch.score, "The half points stay.")
+    #expect(Current.practice.record.entry(for: item)?.schedule.box == 0)
+    #expect(Current.practice.missedItems() == [item])
+    quiz.quit()
+  }
+
   @Test func aWrongRepairShowsTheCorrectionWithItsOwnDiagnosis() throws {
     let quiz = startedQuiz()
     let question = try #require(quiz.currentQuestion)

@@ -85,7 +85,7 @@ extension QuizTests {
     @Test func aDefaultSessionMixesInDueItems() throws {
       let practice = Current.practice
       let venir = try verb("venir")
-      practice.recordAnswer(verb: venir, tense: .imparfait(.secondSingular), isCorrect: false, at: tenDaysAgo)
+      practice.recordAnswer(verb: venir, tense: .imparfait(.secondSingular), answer: .wrong, at: tenDaysAgo)
       Current.settings.quizLevel = .elementary
 
       for seed in UInt64(1) ... 5 {
@@ -101,7 +101,7 @@ extension QuizTests {
       let practice = Current.practice
       let parler = try verb("parler")
       for tense in [Tense.indicatifPrésent(.firstSingular), .indicatifPrésent(.secondSingular), .indicatifPrésent(.firstPlural), .imparfait(.firstSingular), .imparfait(.secondPlural)] {
-        practice.recordAnswer(verb: parler, tense: tense, isCorrect: false, at: tenDaysAgo)
+        practice.recordAnswer(verb: parler, tense: tense, answer: .wrong, at: tenDaysAgo)
       }
       Current.settings.quizLevel = .elementary
       let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 9)
@@ -120,7 +120,7 @@ extension QuizTests {
     @Test func aScopedQuizMixesInNothing() throws {
       let practice = Current.practice
       let venir = try verb("venir")
-      practice.recordAnswer(verb: venir, tense: .imparfait(.secondSingular), isCorrect: false, at: tenDaysAgo)
+      practice.recordAnswer(verb: venir, tense: .imparfait(.secondSingular), answer: .wrong, at: tenDaysAgo)
       let parler = try verb("parler")
 
       for scope in [QuizScope.myVerbs([parler]), .verbPage(parler)] {

@@ -37,12 +37,12 @@ struct QuizRecordSessionTests {
     let rightOnly = PracticeItem.pattern(model: "1-1", tense: "futur_simple", person: "ts", takesÊtre: false)
     let repaired = PracticeItem.keyConjugation(verb: "venir", stem: .futur)
     let lookedUpAfterMissing = PracticeItem.keyConjugation(verb: "faire", stem: .présent)
-    record.recordAnswer(first, isCorrect: false, at: daysAgo(3), calendar: calendar)
-    record.recordAnswer(second, isCorrect: false, at: daysAgo(1), calendar: calendar)
-    record.recordAnswer(rightOnly, isCorrect: true, at: daysAgo(2), calendar: calendar)
-    record.recordAnswer(repaired, isCorrect: false, at: daysAgo(4), calendar: calendar)
-    record.recordAnswer(repaired, isCorrect: true, at: daysAgo(0.5), calendar: calendar)
-    record.recordAnswer(lookedUpAfterMissing, isCorrect: false, at: daysAgo(5), calendar: calendar)
+    record.recordAnswer(first, answer: .wrong, at: daysAgo(3), calendar: calendar)
+    record.recordAnswer(second, answer: .wrong, at: daysAgo(1), calendar: calendar)
+    record.recordAnswer(rightOnly, answer: .right, at: daysAgo(2), calendar: calendar)
+    record.recordAnswer(repaired, answer: .wrong, at: daysAgo(4), calendar: calendar)
+    record.recordAnswer(repaired, answer: .right, at: daysAgo(0.5), calendar: calendar)
+    record.recordAnswer(lookedUpAfterMissing, answer: .wrong, at: daysAgo(5), calendar: calendar)
     record.recordLookup([lookedUpAfterMissing, .keyConjugation(verb: "aller", stem: .présent)], at: now, calendar: calendar)
 
     #expect(record.missedItems() == [second, first, lookedUpAfterMissing])
@@ -53,10 +53,10 @@ struct QuizRecordSessionTests {
     #expect(practice.daysUntilNextDue(at: now) == nil)
     let parler = try verb("parler")
 
-    practice.recordAnswer(verb: parler, tense: .indicatifPrésent(.firstSingular), isCorrect: true, at: now)
+    practice.recordAnswer(verb: parler, tense: .indicatifPrésent(.firstSingular), answer: .right, at: now)
     #expect(practice.daysUntilNextDue(at: now) == ReviewSchedule.intervals[1])
 
-    practice.recordAnswer(verb: parler, tense: .indicatifPrésent(.secondSingular), isCorrect: false, at: now)
+    practice.recordAnswer(verb: parler, tense: .indicatifPrésent(.secondSingular), answer: .wrong, at: now)
     #expect(practice.daysUntilNextDue(at: now) == 1)
   }
 
@@ -203,7 +203,7 @@ extension QuizTests {
       let parler = try #require(Verb.verbs["parler"])
       let patterns = try QuizRecordSessionTests.parlerPatterns()
       for (index, pattern) in patterns.enumerated() {
-        practice.recordAnswer(verb: parler, tense: pattern.tense, isCorrect: false, at: daysAgo(Double(30 - index)))
+        practice.recordAnswer(verb: parler, tense: pattern.tense, answer: .wrong, at: daysAgo(Double(30 - index)))
       }
       return patterns.map(\.item)
     }
@@ -230,12 +230,12 @@ extension QuizTests {
     @Test func aShortReviewAsksWhatIsDueAndDoesNotContinue() throws {
       let practice = Current.practice
       let venir = try #require(Verb.verbs["venir"])
-      practice.recordAnswer(verb: venir, tense: .futurSimple(.firstPlural), isCorrect: false, at: daysAgo(4))
-      practice.recordAnswer(verb: venir, tense: .indicatifPrésent(.firstSingular), isCorrect: false, at: daysAgo(3))
+      practice.recordAnswer(verb: venir, tense: .futurSimple(.firstPlural), answer: .wrong, at: daysAgo(4))
+      practice.recordAnswer(verb: venir, tense: .indicatifPrésent(.firstSingular), answer: .wrong, at: daysAgo(3))
 
       let quiz = started(.review)
 
-      #expect(quiz.questions.map(\.tense) == [.indicatifPrésent(.thirdSingular), .futurSimple(.thirdSingular)])
+      #expect(quiz.questions.map(\.tense) == [.indicatifPrésent(.firstSingular), .futurSimple(.firstPlural)], "Review asks the cells that were missed.")
       try finish(quiz, correctly: true)
       #expect(quiz.sessionQuestionCount == 2)
       #expect(quiz.correctCount == 2)
@@ -264,6 +264,21 @@ extension QuizTests {
 
       #expect(practice.missedItems() == Array(patterns.reversed().dropFirst()))
       #expect(QuizRecordSession.mistakes.askableCount(from: practice) == 11)
+    }
+
+    @Test func myMistakesAsksTheCellThatWasMissed() throws {
+      let practice = Current.practice
+      let faire = try #require(Verb.verbs["faire"])
+      let vousFaites = Tense.indicatifPrésent(.secondPlural)
+      practice.recordAnswer(verb: faire, tense: vousFaites, answer: .wrong, at: daysAgo(1))
+
+      let quiz = started(.mistakes)
+      #expect(quiz.questions.map(\.tense) == [vousFaites])
+      #expect(quiz.questions.first?.verb == faire)
+      try finish(quiz, correctly: true)
+
+      #expect(practice.missedItems().isEmpty)
+      #expect(practice.cell(of: .keyConjugation(verb: "faire", stem: .présent)) == .indicatifPrésent(.thirdSingular))
     }
 
     @Test func aMistakeMissedAgainDoesNotReturnInTenMore() throws {

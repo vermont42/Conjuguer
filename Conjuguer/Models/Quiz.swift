@@ -447,6 +447,7 @@ class Quiz {
         band: scope.band(at: level),
         excluded: askedItemKeys,
         limit: scope.questionCount,
+        cell: Current.practice.cell(of:),
         using: &generator
       )
     case .allVerbs, .daily:
@@ -938,9 +939,12 @@ class Quiz {
       finishSpeedRoundAnswer(result)
       return
     }
-    // Each final answer goes into the practice record as it is given, so that a quiz quit after
-    // six questions has still practiced six. A slip's right second attempt counts as right.
-    Current.practice.recordAnswer(verb: verb, tense: tense, isCorrect: conjugationResult != .noMatch, at: now())
+    Current.practice.recordAnswer(
+      verb: verb,
+      tense: tense,
+      answer: Self.practiceAnswer(conjugationResult, isReask: question.isReask, afterDiagnosis: firstAttemptDiagnosis != nil),
+      at: now()
+    )
     finish(result) { willBeReasked in
       QuizCorrection(
         difference: AnswerDifference.nearest(
@@ -953,6 +957,21 @@ class Quiz {
         willBeReasked: willBeReasked
       )
     }
+  }
+
+  /// What a typed answer's final result tells the practice record. A repaired diagnosis counts
+  /// against the item even on a re-ask, since its line gave the error away.
+  static func practiceAnswer(_ result: ConjugationResult, isReask: Bool, afterDiagnosis: Bool) -> PracticeRecord.Answer {
+    guard result != .noMatch else {
+      return .wrong
+    }
+    if result == .secondAttemptMatch, afterDiagnosis {
+      return .repairedDiagnosis
+    }
+    if isReask {
+      return .rightReask
+    }
+    return result == .secondAttemptMatch ? .repairedSlip : .right
   }
 
   /// A Name the Conjugation answer. An answer with any part right earns one more try at half

@@ -1584,7 +1584,16 @@ Challenge).
   2026-11-23). The impératif, the imparfait, the subjonctif présent, and the participe présent count
   against the présent; the participe passé and every compound tense against the passé composé; the
   conditionnel présent against the futur; the subjonctif imparfait against the passé simple. A
-  review asks the il form. Key: `key:venir:present`, `key:sortir exit:passe_simple`.
+  review asks the il form, or, for a defective verb without it, the first cell of the stem the
+  verb has (`Stem.askedCell(of:)`): issir's issu, éclore's subjonctif imparfait. A miss remembers
+  its cell (`Entry.missedCell`, `Tense.cellKey`, such as `indicatif_present:sp`), and Review and
+  My Mistakes ask that cell until it is answered right (Josh, 2026-11-27, D6). A right answer
+  raises a key conjugation only on a cell that shows its stem (`Stem.isShown(by:)`): for the
+  présent, a person of the présent or the impératif, not the imparfait, the subjonctif, or the
+  participe présent, whose stems the il form leaves out (venions, viennent, venant); for the
+  passé composé, a cell with its auxiliary, not the bare participle. A defective verb's asked
+  cell raises its item even when it would not otherwise, so that issu can. A wrong answer on any
+  cell of the stem sends the item back. Key: `key:venir:present`, `key:sortir exit:passe_simple`.
 
 Keys are permanent: changing one orphans every learner's schedule for its item. They name verbs by
 `Verb.dictionaryKey`, tenses by `Tense.articleKey`, and persons by `PersonNumber` raw value, so that
@@ -1593,9 +1602,14 @@ the widget, which has no verb list, can read the record.
 **The ladder** is `ReviewSchedule`'s, 1, 3, 7, 14, and 30 days, the last repeating, with due dates
 at the start of a day. A wrong answer starts an item over. A right one moves it up only when it is
 due, so that a pattern asked three times in a session does not climb three boxes in an afternoon. A
-new item answered right enters the second box, and one answered wrong the first. A slip's right
-second attempt counts as right. A re-ask is another answer: after a miss the item is not due, so a
-right re-ask leaves it in the first box.
+new item answered right enters the second box, and one answered wrong the first.
+`PracticeRecord.recordAnswer` is told how the answer was reached (`PracticeRecord.Answer`, from
+`Quiz.practiceAnswer`), and a miss leaves My Mistakes only on a right first attempt that is not a
+re-ask, and, for a key conjugation with a remembered cell, only on that cell (Josh, 2026-11-27,
+D1, and 2026-11-28). A typing slip's right second attempt may raise the item but leaves a miss on
+the list. A diagnosed error's right second attempt counts as wrong: the item starts over and
+enters My Mistakes, and the half points stay, since the line named the error (D2). A right re-ask
+moves nothing, since the correction showed the answer a few questions before.
 
 **Due items in a default round.** Up to three a round (`QuizDraw.dueItemLimit`), the most overdue
 first, placed at random among the round's other questions, in Ten More rounds too. Only the
@@ -1615,9 +1629,11 @@ Quiz tab's briefing card (`QuizRecordSession`, `QuizScope.recordSession`).
 
 - **Review** asks the record's due items, the most overdue first. **Practice My Mistakes** asks the
   items whose last answer was wrong, the most recently missed first
-  (`PracticeRecord.missedItems()`); an item leaves once answered right, and a lookup does not clear
-  it.
-- **What is asked.** A key conjugation asks its il form of its verb, as the review card shows it. A
+  (`PracticeRecord.missedItems()`); an item leaves once answered right at the first attempt, not
+  as a re-ask or a repair (§ The Practice Record), and a lookup does not clear it.
+- **What is asked.** A key conjugation asks its verb's cell last missed, and otherwise its il form,
+  as the review card shows it (`PracticeStore.cell(of:)`). A default round's due items ask the il
+  form. A
   pattern asks its cell of a verb from the level's band that shares the pattern
   (`QuizDraw.patternVerb`), or of any verb when the band has none, as it may not for a rare
   spelling-change model. Neither is held to the level's tenses or band, so Review asks what the
@@ -2006,7 +2022,7 @@ A row at the foot of the hub's Exercises, with a bolt.
 - **The draw** (`QuizDraw.speedRoundQuestions`). Ten at a time, more as the round reaches the last
   of them. Each item is asked once before any is asked again, and never twice running, across
   batches too. A key conjugation asks any cell of its stem that the level's tenses ask of its verb,
-  by the tense's verb pools, or its own il cell (`speedRoundCells`): mastered vient asks nous
+  by the tense's verb pools, or its own cell, the il form or a defective verb's first (`speedRoundCells`): mastered vient asks nous
   venions at Elementary, but never qu'il vienne, which the default quiz never asks of venir. A
   pattern asks its own cell of a verb of the band that shares it, a different one each time where
   there are several, or of any verb where the band has none. Neither is otherwise held to the

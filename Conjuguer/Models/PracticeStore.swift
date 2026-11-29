@@ -54,9 +54,31 @@ final class PracticeStore {
     record.isEmpty
   }
 
-  func recordAnswer(verb: Verb, tense: Tense, isCorrect: Bool, at date: Date = .now) {
-    record.recordAnswer(.exercised(by: tense, of: verb), isCorrect: isCorrect, at: date, calendar: calendar)
+  func recordAnswer(verb: Verb, tense: Tense, answer: PracticeRecord.Answer, at date: Date = .now) {
+    let item = PracticeItem.exercised(by: tense, of: verb)
+    let cell: String?
+    if case .keyConjugation = item {
+      cell = tense.cellKey
+    } else {
+      cell = nil
+    }
+    record.recordAnswer(item, answer: answer, at: date, cell: cell, canRaise: PracticeItem.answerCanRaise(tense, of: verb), calendar: calendar)
     save()
+  }
+
+  /// The cell Review and My Mistakes ask of the item: a key conjugation's cell last missed, while
+  /// its verb still has it, and otherwise the item's own.
+  func cell(of item: PracticeItem) -> Tense? {
+    guard
+      let verb = item.verb,
+      let key = record.entry(for: item)?.missedCell,
+      let missed = Tense(cellKey: key),
+      verb.hasCell(missed),
+      PracticeItem.exercised(by: missed, of: verb) == item
+    else {
+      return item.tense
+    }
+    return missed
   }
 
   /// A verb page was opened. An open from the review card does not reschedule, since the learner

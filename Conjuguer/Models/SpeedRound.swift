@@ -195,10 +195,10 @@ extension QuizDraw {
     return drawn
   }
 
-  /// The cells a mastered key conjugation can ask: its own, and every cell of `slots` built on the
-  /// same stem that the slot asks of this verb and the verb has.
+  /// The cells a mastered key conjugation can ask: its own (`Stem.askedCell(of:)`), and every cell
+  /// of `slots` built on the same stem that the slot asks of this verb and the verb has.
   @MainActor static func speedRoundCells(of stem: PracticeItem.Stem, verb: Verb, slots: [QuizTenseSlot]) -> [Tense] {
-    var cells = [stem.keyTense]
+    var cells = stem.askedCell(of: verb).map { [$0] } ?? []
     for slot in slots where slot.verbPools.contains(where: { $0.admits(verb) }) {
       cells += slot.cells.filter { PracticeItem.Stem($0) == stem && verb.hasCell($0) && !cells.contains($0) }
     }

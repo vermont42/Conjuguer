@@ -29,7 +29,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 1 | Done | 2026-11-28 | `2a3e66e` | T1, T7, T9 (the fixture default) | None |
 | 2 | Done | 2026-11-28 | `15257ce` | L15, L18, F2 (the stripping), F3, F8, F10, C4, G4 | None. Josh chose the new line on 2026-11-28 |
 | 3 | Done | 2026-11-28 | `c693a56` | F4, F7, F9, F11, F12, F13, F2 (the frame), S3 (elision), T9 (the genders) | D8, D9, D10. Josh chose the new lines on 2026-11-28 |
-| 4 | Not started | | | L1, L2, F6 (the record), F19 | D1, D2, D6 |
+| 4 | Awaiting Josh | 2026-11-28 | | L1, L2, F6 (the record), F19, T4 (the lookup test), T9 (L1, L2, the record's shape) | D1, D2, D6. Josh ruled on a missed cell on 2026-11-28 |
 | 5 | Not started | | | L3, L4, L5, L17, P6 | D3, D4, D5. Josh reviews two lines |
 | 6 | Not started | | | F1, F5, F17, F18, F20, L9, L16 | D12, D13, D23. Josh approves the weights |
 | 7 | Not started | | | F6 (the exercises), L11 | D7, D16 (d). Josh reviews the list of verbs |
@@ -389,6 +389,10 @@ Josh chose the three key conjugations on 2026-11-22 and "verb by verb" for the t
 **Fix.** See [D6](#d6) for the record and [D7](#d7) for the exercises. Correct the doc comment
 either way.
 
+**The record fixed on `main` 2026-11-28, Phase 4:** `Entry.missedCell`, asked back by Review
+and My Mistakes, and `PracticeItem.answerCanRaise`. The doc comment on `Verb.keyConjugations()`
+is corrected. The exercises wait for Phase 7.
+
 <a id="f7"></a>
 ### F7. "vous êtes allée", said to one person, is graded wrong (Run, Low)
 
@@ -604,6 +608,12 @@ the il form is missing, in `PracticeItem.tense` and `isAskable` alike. Add a swe
 every verb and every cell a level can ask of it, the item `exercised(by:of:)` returns is askable
 and its question maps back to it.
 
+**Fixed on `main` 2026-11-28, Phase 4:** `Stem.askedCell(of:)`, which `PracticeItem.tense`,
+`isAskable`, and the Speed Round's cells read. The sweep is
+`PracticeItemTests.everyAskableCellMapsToAnItemThatAsksBack`. On the old code it found the 13
+verbs the reviewer did, among them éclore, enclore, and paître, whose passé simple item had a
+subjonctif imparfait but no il vint.
+
 <a id="f20"></a>
 ### F20. A pronominal verb's passé surcomposé is asked, and the conjugator's form for it is wrong (Run, Low)
 
@@ -665,6 +675,9 @@ after the correction showed the answer is the evidence that aim least needs.
 
 **Fix.** Tell `recordAnswer` what kind of answer it is. See [D1](#d1).
 
+**Fixed on `main` 2026-11-28, Phase 4:** `PracticeRecord.Answer` (from `Quiz.practiceAnswer`).
+A right re-ask moves nothing, and a repaired slip leaves a miss on the list.
+
 <a id="l2"></a>
 ### L2. A diagnosed error, once repaired, counts as right in the record (Run, High)
 
@@ -689,6 +702,9 @@ agreement.
 
 **Fix.** Record a repaired diagnosis as something other than right. See [D2](#d2). Correct the
 comment either way.
+
+**Fixed on `main` 2026-11-28, Phase 4:** `.repairedDiagnosis` starts the item over and enters
+My Mistakes, and the half points stay. The comment's rationale moved to `recordAnswer`.
 
 <a id="l3"></a>
 ### L3. Revealing the review card twice masters a verb never typed (Run, Medium)
@@ -1779,7 +1795,8 @@ Beginner compared with the same draws given `asked: []`.
 - `PracticeItemTests.everyIrregularVerbsLookupMatchesItsKeyConjugations` compares two counts
   that are both `keyConjugationsByStem().map(…)`, equal by construction. The invariant that
   matters, that every cell a level asks maps to an item a session can ask back, has eight
-  hand-picked cases and missed [F19](#f19).
+  hand-picked cases and missed [F19](#f19). **Fixed on `main` 2026-11-28, Phase 4:** replaced by
+  `everyAskableCellMapsToAnItemThatAsksBack`.
 - `QuizDrawTests.aScopedQuizIgnoresTheBandAndTheShare` uses parler and redonner, both regular,
   so no draw over them could ask an irregular verb whatever the share did.
 - `QuizSessionTests.eachRoundsCompletionSendsItsQuestionCountAndNoScore` and the quit test
@@ -1895,7 +1912,9 @@ Phase 13 did for its own.
   added without being optional empties every learner's record. The only test is an
   encode-then-decode round trip, which passes whatever the fields are. `QuizHubTests` does pin
   `LastQuizResult`'s stored JSON, so the pattern exists. Pin one literal each for
-  `PracticeRecord`, `DailyStreak`, and `DailyChallengeResult`.
+  `PracticeRecord`, `DailyStreak`, and `DailyChallengeResult`. **`PracticeRecord`'s fixed on
+  `main` 2026-11-28, Phase 4:** `aRecordWrittenBeforeTheMissedCellStillDecodes`. The other two
+  remain.
 - **Grading under the masculine and "both" settings.** `ConjugationResultTests.gradesAnswer`
   builds every answer with `.feminine`. **Fixed on `main` 2026-11-28, Phase 3:**
   `gradesUnderEveryGenderSetting`.
@@ -1919,6 +1938,8 @@ Phase 13 did for its own.
 - **What [L1](#l1) and [L2](#l2) turn on.** No test reads `missedItems()` after a right
   re-ask, and none reads the record's entry after a repaired diagnosis.
   `aRightReaskEarnsHalfPointsAndCountsApart` and `aRightRepairEarnsHalfPoints` check points.
+  **Fixed on `main` 2026-11-28, Phase 4:** `aRightReaskLeavesTheMissInMyMistakes` and
+  `aRepairedDiagnosisCountsAsAMissInTheRecord`.
 - **The challenge's key around midnight and across a change of time zone**, the choice
   question's exclusion over more than one Ten More, `DailyChallenge.draw` when all twenty
   attempts repeat a verb, and a mixed model practice whose known models change between rounds.
@@ -2046,6 +2067,10 @@ differed**.
 
 **Answered (Josh, 2026-11-27): (a).** A right re-ask and a right second attempt, a slip's included,
 leave the miss on the list.
+
+**Added (Josh, 2026-11-28), with [D6](#d6):** where the record remembers a key conjugation's
+missed cell, only a right first answer on that cell clears the miss. A right "je fais" after a
+missed "vous faites" may raise faire's présent, but faire stays in My Mistakes.
 
 <a id="d2"></a>
 **D2. What does a repaired diagnosis do to the record?** ([L2](#l2))
@@ -2750,6 +2775,57 @@ every cell a level asks mapping to an askable item whose question maps back.
 Mistakes on the hub.
 
 **How it differed:**
+
+- **Josh's ruling, 2026-11-28.** D1 and D6 left one case open: a miss on "vous faites", then a
+  right "je fais". He chose that only a right first answer on the remembered cell clears the miss
+  and the cell. Recorded under [D1](#d1).
+- **The shape is Konjugieren's.** `PracticeRecord.Answer` has five cases, `right`,
+  `repairedSlip`, `repairedDiagnosis`, `rightReask`, and `wrong`, and `recordAnswer` takes it with
+  `cell` and `canRaise`, as Konjugieren's Phase 3 built it. What Conjuguer adds is the cell.
+  `Quiz.practiceAnswer` decides the kind. A repaired diagnosis on a re-ask counts as a repaired
+  diagnosis, since its line gave the error away. That changes nothing in practice, because the
+  item was just missed.
+- **The cell.** `Entry.missedCell` is optional and holds `Tense.cellKey` (`indicatif_present:sp`,
+  `participe_passe`), the article key and person that a pattern's key already uses.
+  `Tense(articleKey:person:)` now reads both. `PracticeStore.cell(of:)` gives the remembered cell
+  while the verb still has it and still maps it to the item, and the il form otherwise.
+  `QuizDraw.sessionQuestions` takes it as a closure. A default round's due items still ask the il
+  form, since the phase named Review and My Mistakes, and `aDefaultSessionMixesInDueItems` pins
+  that. `aShortReviewAsksWhatIsDueAndDoesNotContinue` now expects je viens and nous viendrons,
+  the cells it missed, where it expected the il forms.
+- **Which cells raise.** `Stem.isShown(by:)` is D6's rule as written. For the futur and the passé
+  simple every cell raises. A defective verb's asked cell raises too, or issu could never take
+  issir's item out of the first box, and it would come due every day.
+  `PracticeItem.answerCanRaise` combines the two. A non-raising right answer on a new item puts it
+  in the first box, due tomorrow, where a right answer used to put it in the second.
+- **F19's fallback.** `Stem.askedCell(of:)` takes the il form, then the stem's other cells that
+  show it, then the rest, and it serves `PracticeItem.tense`, `isAskable` (now `tense != nil`),
+  and `speedRoundCells`. Without that last one, the Speed Round would have asked a mastered
+  issir "il est issu".
+- **The sweep replaced the tautology.** T4's
+  `everyIrregularVerbsLookupMatchesItsKeyConjugations` is gone. In its place,
+  `everyAskableCellMapsToAnItemThatAsksBack` covers every verb learned verb by verb, in 0.4
+  seconds. A first version also swept the regular verbs and took 31 seconds, conjugating cells
+  that cannot fail it. A pattern's cell is the one its key names, which
+  `everyAskableCellReadsBackFromItsKey` checks.
+- **T9's literals.** `aRecordWrittenBeforeTheMissedCellStillDecodes` pins a record's JSON as
+  written before the field existed, and `aMissedCellIsStoredByItsKey` pins the new field.
+  `DailyStreak`'s and `DailyChallengeResult`'s literals are left for Phase 17.
+- **Tests.** Fourteen new `@Test`s, and the 58 calls to `recordAnswer(…isCorrect:)` in ten suites
+  now pass `answer: .right` or `.wrong`. To see the new tests fail, I put the old behavior back
+  behind the new names: every right answer counted as right, the il form always asked, every cell
+  raising, and no remembered cell. Each new test failed, 23 issues in all, each for its own
+  reason. Final run: 1,106 tests in 102 suites, all passing, on Conjuguer's iPhone simulator.
+  SwiftLint `--strict`: 0 violations. `check_docs.py`: 0 problems.
+- **Device.** iPhone 17, English, the `screenshot` fixture. My Mistakes read 6 before. I missed
+  question 1 (parler, je parle) and answered its re-ask right, typed "est venu" for venir's "est
+  venue", got the agreement's line, and repaired it, then answered "voit" right at the first try
+  for voir, whose présent was already among the six. Results: Correct 8 / 10, Second Try 1, Asked
+  Again 1 / 1. My Mistakes then read 7. Parler's pattern stayed in box 0 and on the list, venir's
+  passé composé entered with `missedCell` `passe_compose:ts`, and voir's left. Nothing a learner
+  reads changed, and no layout either, so I skipped the French and iPad runs. The fixture came
+  from a launch argument, so no default was left behind. The run added these answers to the
+  simulator's practice record.
 
 ## Phase 5: Lookups, the Review Card, and What Mastered Means
 

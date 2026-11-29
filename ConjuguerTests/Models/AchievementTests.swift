@@ -17,8 +17,8 @@ struct AchievementTests {
   static func master(_ items: [PracticeItem], in record: inout PracticeRecord, from date: Date = now) {
     let later = date.addingTimeInterval(4 * 86_400)
     for item in items {
-      record.recordAnswer(item, isCorrect: true, at: date, calendar: .current)
-      record.recordAnswer(item, isCorrect: true, at: later, calendar: .current)
+      record.recordAnswer(item, answer: .right, at: date, calendar: .current)
+      record.recordAnswer(item, answer: .right, at: later, calendar: .current)
     }
   }
 
@@ -120,7 +120,7 @@ struct AchievementTests {
   @Test func learningCountsForNothing() throws {
     var record = PracticeRecord()
     for item in Mastery.patterns(at: .beginner) {
-      record.recordAnswer(item, isCorrect: true, at: Self.now, calendar: .current)
+      record.recordAnswer(item, answer: .right, at: Self.now, calendar: .current)
     }
 
     #expect(try progress(.patternsBeginner, in: record).mastered == 0)

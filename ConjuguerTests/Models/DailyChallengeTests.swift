@@ -171,7 +171,7 @@ extension QuizTests {
     @Test func everyQuizAsksTheSameFiveWhateverTheSeedTheLevelAndTheRecord() throws {
       let practice = Current.practice
       let parler = try #require(Verb.verbs["parler"])
-      practice.recordAnswer(verb: parler, tense: .imparfait(.firstPlural), isCorrect: false, at: day(-3))
+      practice.recordAnswer(verb: parler, tense: .imparfait(.firstPlural), answer: .wrong, at: day(-3))
       let expected = cells(DailyChallenge.questions(for: key()))
       for (seed, level) in [(UInt64(1), QuizLevel.beginner), (2, .advanced)] {
         Current.settings.quizLevel = level

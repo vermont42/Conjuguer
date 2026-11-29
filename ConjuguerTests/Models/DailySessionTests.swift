@@ -184,11 +184,11 @@ struct DailySessionTests {
     let parler = try #require(Verb.verbs["parler"])
     var record = PracticeRecord()
     for person in [PersonNumber.firstSingular, .secondSingular] {
-      record.recordAnswer(.exercised(by: .indicatifPrésent(person), of: parler), isCorrect: false, at: day(-1), calendar: paris)
+      record.recordAnswer(.exercised(by: .indicatifPrésent(person), of: parler), answer: .wrong, at: day(-1), calendar: paris)
     }
     // Right on day 0 as a new item, so due three days later.
-    record.recordAnswer(.exercised(by: .imparfait(.firstSingular), of: parler), isCorrect: true, at: day(0), calendar: paris)
-    record.recordAnswer(.keyConjugation(verb: "notaverb", stem: .présent), isCorrect: false, at: day(-1), calendar: paris)
+    record.recordAnswer(.exercised(by: .imparfait(.firstSingular), of: parler), answer: .right, at: day(0), calendar: paris)
+    record.recordAnswer(.keyConjugation(verb: "notaverb", stem: .présent), answer: .wrong, at: day(-1), calendar: paris)
     let reminders = DailyReminderPlan.reminders(record: record, streak: DailyStreak(), minutes: 18 * 60, now: day(0, hour: 9), calendar: paris)
 
     #expect(reminders[0].body == L.DailyReminder.bodyDue(2))
@@ -244,9 +244,9 @@ extension QuizTests {
         PracticeItem.exercised(by: .indicatifPrésent(.thirdSingular), of: venir)
       ]
       let beyond = PracticeItem.exercised(by: .passéSimple(.thirdSingular), of: venir)
-      practice.recordAnswer(verb: parler, tense: .imparfait(.firstPlural), isCorrect: false, at: day(-1))
-      practice.recordAnswer(verb: venir, tense: .indicatifPrésent(.thirdSingular), isCorrect: false, at: day(-1))
-      practice.recordAnswer(verb: venir, tense: .passéSimple(.thirdSingular), isCorrect: false, at: day(-1))
+      practice.recordAnswer(verb: parler, tense: .imparfait(.firstPlural), answer: .wrong, at: day(-1))
+      practice.recordAnswer(verb: venir, tense: .indicatifPrésent(.thirdSingular), answer: .wrong, at: day(-1))
+      practice.recordAnswer(verb: venir, tense: .passéSimple(.thirdSingular), answer: .wrong, at: day(-1))
       Current.settings.quizLevel = .elementary
       let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 2, now: { day(0) })
       quiz.start(scope: .daily())
@@ -267,7 +267,7 @@ extension QuizTests {
       let parler = try #require(Verb.verbs["parler"])
       let tenses = PersonNumber.allCases.map(Tense.indicatifPrésent) + PersonNumber.allCases.map(Tense.imparfait)
       for (index, tense) in tenses.enumerated() {
-        practice.recordAnswer(verb: parler, tense: tense, isCorrect: false, at: day(-10 + index))
+        practice.recordAnswer(verb: parler, tense: tense, answer: .wrong, at: day(-10 + index))
       }
       let due = practice.dueItems(at: day(10))
       #expect(due.count == tenses.count)

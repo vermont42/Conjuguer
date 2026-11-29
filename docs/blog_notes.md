@@ -7656,3 +7656,53 @@ so they joined the six.
 To see the new tests fail, I put the old sources back with stubs for the new names: 1,134 issues
 in 51 tests. With the change, the suite runs 1,092 tests in 102 suites, all passing. On the
 iPhone in English and French, and on the iPad, the lines fit and the frame reads `qu'elle`.
+
+## What an Answer Does to the Practice Record (2026-11-28)
+
+Phase 4 of `plans/pedagogy_fixes.md` fixed three ways the practice record believed things the
+learner had not shown.
+
+The first was My Mistakes, which was nearly always empty. A miss is asked again three questions
+later, and the record treated that re-ask as just another answer. So a learner who missed voir's
+présent, saw the correction, and typed "voit" a minute later had cleared the mistake. Recall three
+questions after seeing the answer is the weakest evidence there is, and it was the evidence that
+emptied the list. The second was the one more try. Every diagnosed error, such as "ai allé" for
+aller, gets a line ("Aller takes être, not avoir...") and a second attempt, and a right second
+attempt counted as right. The line often all but states the answer, so "ai allé" followed by "suis
+allée" could take aller's passé composé up a box, and with the item due, to mastered.
+
+Josh had ruled on both on 2026-11-27, the same way Konjugieren did, so I borrowed Konjugieren's
+shape. The record is now told how an answer was reached: right at the first try, right after a
+typing slip, right after a diagnosed error, right as a re-ask, or wrong. A repaired diagnosis
+counts as a miss, though the learner keeps the half points. A repaired slip may raise the item
+but cannot clear a miss. A right re-ask moves nothing.
+
+The third problem is the French one. An irregular verb's présent is one item, shown as its il
+form, but "fait" does not tell you "faites" or "font", and "vient" does not tell you "viennent".
+Every présent cell of faire is filed under that one item. A miss on "vous faites" was asked back
+in My Mistakes as "il fait", answered right, and forgotten. The record now remembers the cell
+that was missed, in a new optional field, so that a record written before the field still decodes
+(a test pins one such record as literal JSON). Review and My Mistakes ask that cell. A right
+answer raises the item only on a cell that shows its stem. For the présent that means a person of
+the présent or the impératif, so "j'allais" and "allant" no longer master "il va". For the passé
+composé it means a cell with its auxiliary, so a bare "venu" no longer masters "est venu".
+
+One case was left open by the rulings, and I asked rather than guessed: after a missed "vous
+faites", does a right "je fais" clear the mistake? Josh said no. Only the missed cell, answered
+right at the first try, clears it.
+
+The smallest bug was the most mechanical. A defective verb such as issir has only its participe
+passé, "issu". Its answers were filed under an item whose question was "il est issu", a cell the
+verb does not have, so no session could ever ask it. An item now asks the il form, or failing that
+the first cell of its stem the verb has. Such a cell must also be allowed to raise the item, or
+issu could never take it out of the first box. A sweep over every verb learned verb by verb now
+checks that each cell a quiz can ask maps to an item that asks a cell back. On the old code it
+found the reviewer's thirteen verbs, including éclore and paître, whose passé simple exists only
+in the subjonctif imparfait. It replaced a test that had compared two counts computed the same
+way. The first version of the sweep took 31 seconds, because it also conjugated thousands of
+regular verbs that could not fail it. Cut to the irregular verbs, it takes under half a second.
+
+The suite runs 1,106 tests, all passing. With the old behavior put back behind the new names, each
+of the fourteen new tests failed. On the iPhone, a fixed quiz showed the counts move as predicted:
+a miss with a right re-ask stayed on the list, a repaired agreement joined it, and an old miss
+answered right at the first try left it.

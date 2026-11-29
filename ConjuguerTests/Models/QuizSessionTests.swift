@@ -75,6 +75,33 @@ struct QuizSessionTests {
     #expect(quiz.quizResults.map(\.isReask) == [false, false, false, false, true] + Array(repeating: false, count: 6))
   }
 
+  @Test func aRightReaskLeavesTheMissInMyMistakes() throws {
+    let quiz = makeQuiz()
+    let missed = try #require(quiz.currentQuestion)
+    let item = PracticeItem.exercised(by: missed.tense, of: missed.verb)
+    quiz.miss()
+
+    quiz.finishRightly()
+
+    #expect(quiz.reaskCorrectCount == 1)
+    #expect(Current.practice.missedItems() == [item])
+    #expect(Current.practice.record.entry(for: item)?.schedule.box == 0)
+  }
+
+  @Test(arguments: [
+    (ConjugationResult.totalMatch, false, false, PracticeRecord.Answer.right),
+    (.noMatch, false, false, .wrong),
+    (.noMatch, true, true, .wrong),
+    (.secondAttemptMatch, false, false, .repairedSlip),
+    (.secondAttemptMatch, false, true, .repairedDiagnosis),
+    (.totalMatch, true, false, .rightReask),
+    (.secondAttemptMatch, true, false, .rightReask),
+    (.secondAttemptMatch, true, true, .repairedDiagnosis)
+  ])
+  func anAnswerTellsTheRecordHowItWasReached(result: ConjugationResult, isReask: Bool, afterDiagnosis: Bool, answer: PracticeRecord.Answer) {
+    #expect(Quiz.practiceAnswer(result, isReask: isReask, afterDiagnosis: afterDiagnosis) == answer)
+  }
+
   @Test func tenMoreContinuesTheSessionAndOnlyTheFirstRoundRanks() {
     let quiz = makeQuiz()
     quiz.finishRightly()

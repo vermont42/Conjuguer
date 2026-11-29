@@ -181,7 +181,7 @@ extension QuizTests {
     @Test func aRecordSessionKeepsNoLevel() throws {
       let practice = Current.practice
       let venir = try #require(Verb.verbs["venir"])
-      practice.recordAnswer(verb: venir, tense: .futurSimple(.thirdSingular), isCorrect: false)
+      practice.recordAnswer(verb: venir, tense: .futurSimple(.thirdSingular), answer: .wrong)
       let quiz = started(.recordSession(.mistakes))
       try finishMissingFirst(quiz)
 
@@ -204,7 +204,7 @@ extension QuizTests {
       let practice = Current.practice
       let liveActivities = try #require(Current.liveActivities as? LiveActivitiesSpy)
       let venir = try #require(Verb.verbs["venir"])
-      practice.recordAnswer(verb: venir, tense: .futurSimple(.thirdSingular), isCorrect: false)
+      practice.recordAnswer(verb: venir, tense: .futurSimple(.thirdSingular), answer: .wrong)
 
       let session = started(.recordSession(.mistakes))
       #expect(liveActivities.lastAttributes?.level == QuizRecordSession.mistakes.title)

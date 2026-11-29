@@ -117,13 +117,65 @@ struct PracticeItemTests {
     #expect(!PracticeItem.Stem.passéSimple.isShown)
   }
 
-  /// The record's items and the card agree on which forms a verb has, for every verb learned
-  /// verb by verb.
-  @Test func everyIrregularVerbsLookupMatchesItsKeyConjugations() {
-    let mismatched = Verb.verbs.values.filter { verb in
-      !PracticeItem.isLearnedByPattern(verb) && PracticeItem.keyConjugations(of: verb).count != verb.keyConjugations().count
+  /// Every cell a quiz can ask of every verb learned verb by verb maps to a key conjugation that
+  /// Review and My Mistakes can ask, and the cell they ask maps back to it. issir's issu, its only
+  /// cell, once mapped to "il est issu", which no session could ask. A pattern asks the cell its
+  /// key names, which `everyAskableCellReadsBackFromItsKey` checks for every cell.
+  @Test func everyAskableCellMapsToAnItemThatAsksBack() {
+    let cells = QuizTenseSlot.allCases.flatMap(\.cells)
+    let verbs = QuizDraw.verbs(in: nil).filter { !QuizDraw.excludedEntries.contains($0.dictionaryKey) && !PracticeItem.isLearnedByPattern($0) }
+    var failures: [String] = []
+    for verb in verbs {
+      for cell in cells where verb.hasCell(cell) {
+        let item = PracticeItem.exercised(by: cell, of: verb)
+        guard let asked = item.tense else {
+          failures.append("\(verb.dictionaryKey) \(cell.cellKey): \(item.key) is not askable")
+          continue
+        }
+        if item.verb != verb || !verb.hasCell(asked) || PracticeItem.exercised(by: asked, of: verb) != item {
+          failures.append("\(verb.dictionaryKey) \(cell.cellKey): \(item.key) asks \(asked.cellKey)")
+        }
+      }
     }
-    #expect(mismatched.map(\.dictionaryKey).isEmpty)
+    #expect(failures.isEmpty, "\(failures.count): \(failures.prefix(20))")
+  }
+
+  @Test func aDefectiveVerbsKeyConjugationAsksTheCellItHas() throws {
+    let issir = try verb("issir")
+    let item = PracticeItem.exercised(by: .participePassé, of: issir)
+
+    #expect(item == .keyConjugation(verb: "issir", stem: .passéComposé))
+    #expect(item.tense == .participePassé)
+    #expect(item.isAskable)
+    #expect(PracticeItem.answerCanRaise(.participePassé, of: issir), "Issu is the only cell that can raise the item.")
+  }
+
+  @Test(arguments: [
+    ("aller", Tense.indicatifPrésent(.firstPlural), true),
+    ("aller", .impératif(.secondSingular), true),
+    ("aller", .imparfait(.firstSingular), false),
+    ("aller", .subjonctifPrésent(.thirdPlural), false),
+    ("aller", .participePrésent, false),
+    ("venir", .passéComposé(.firstSingular), true),
+    ("venir", .plusQueParfait(.thirdPlural), true),
+    ("venir", .participePassé, false),
+    ("venir", .conditionnelPrésent(.firstPlural), true),
+    ("venir", .subjonctifImparfait(.thirdSingular), true),
+    ("parler", .imparfait(.firstSingular), true),
+    ("parler", .participePassé, true)
+  ])
+  func aRightAnswerRaisesAKeyConjugationOnlyWhereItShowsTheStem(key: String, tense: Tense, canRaise: Bool) throws {
+    #expect(PracticeItem.answerCanRaise(tense, of: try verb(key)) == canRaise)
+  }
+
+  @Test func everyAskableCellReadsBackFromItsKey() {
+    let cells = QuizTenseSlot.allCases.flatMap(\.cells)
+    #expect(cells.allSatisfy { Tense(cellKey: $0.cellKey) == $0 })
+    #expect(Tense.indicatifPrésent(.secondPlural).cellKey == "indicatif_present:sp")
+    #expect(Tense.participePassé.cellKey == "participe_passe")
+    #expect(Tense(cellKey: "participe_passe:sp") == nil)
+    #expect(Tense(cellKey: "indicatif_present") == nil)
+    #expect(Tense(cellKey: "bogus:sp") == nil)
   }
 
   /// A review asks an item's own cell, which maps back to the item.

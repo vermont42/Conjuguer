@@ -48,16 +48,16 @@ struct PracticeRecordTests {
   @Test func anAnswerClimbsWhenDueAndStartsOverWhenWrong() {
     var record = PracticeRecord()
 
-    record.recordAnswer(imparfaitTu, isCorrect: true, at: date(1), calendar: calendar)
+    record.recordAnswer(imparfaitTu, answer: .right, at: date(1), calendar: calendar)
     #expect(record.entry(for: imparfaitTu)?.schedule == ReviewSchedule(box: 1, due: startOf(4)))
 
-    record.recordAnswer(imparfaitTu, isCorrect: true, at: date(2), calendar: calendar)
+    record.recordAnswer(imparfaitTu, answer: .right, at: date(2), calendar: calendar)
     #expect(record.entry(for: imparfaitTu)?.schedule == ReviewSchedule(box: 1, due: startOf(4)))
 
-    record.recordAnswer(imparfaitTu, isCorrect: true, at: date(4), calendar: calendar)
+    record.recordAnswer(imparfaitTu, answer: .right, at: date(4), calendar: calendar)
     #expect(record.entry(for: imparfaitTu)?.schedule == ReviewSchedule(box: 2, due: startOf(11)))
 
-    record.recordAnswer(imparfaitTu, isCorrect: false, at: date(5), calendar: calendar)
+    record.recordAnswer(imparfaitTu, answer: .wrong, at: date(5), calendar: calendar)
     #expect(record.entry(for: imparfaitTu)?.schedule == ReviewSchedule(box: 0, due: startOf(6)))
     #expect(record.entry(for: imparfaitTu)?.lastAnswerWasRight == false)
     #expect(record.entry(for: imparfaitTu)?.lastAnswered == date(5))
@@ -65,10 +65,10 @@ struct PracticeRecordTests {
 
   @Test func dueItemsComeLongestOverdueFirst() {
     var record = PracticeRecord()
-    record.recordAnswer(imparfaitTu, isCorrect: false, at: date(3), calendar: calendar)
-    record.recordAnswer(participePassé, isCorrect: false, at: date(1), calendar: calendar)
+    record.recordAnswer(imparfaitTu, answer: .wrong, at: date(3), calendar: calendar)
+    record.recordAnswer(participePassé, answer: .wrong, at: date(1), calendar: calendar)
     record.recordLookup(keys("venir"), at: date(2), calendar: calendar)
-    record.recordAnswer(.pattern(model: "2-1", tense: "imperatif", person: "sp", takesÊtre: false), isCorrect: true, at: date(9), calendar: calendar)
+    record.recordAnswer(.pattern(model: "2-1", tense: "imperatif", person: "sp", takesÊtre: false), answer: .right, at: date(9), calendar: calendar)
 
     #expect(record.dueItems(at: date(9)) == [participePassé] + keys("venir").sorted { $0.key < $1.key } + [imparfaitTu])
     #expect(record.dueItems(at: date(1)).isEmpty)
@@ -77,8 +77,8 @@ struct PracticeRecordTests {
   @Test func aLookupSendsKeyConjugationsBackToTheFirstBox() {
     var record = PracticeRecord()
     let futur = PracticeItem.keyConjugation(verb: "venir", stem: .futur)
-    record.recordAnswer(futur, isCorrect: true, at: date(1), calendar: calendar)
-    record.recordAnswer(futur, isCorrect: true, at: date(4), calendar: calendar)
+    record.recordAnswer(futur, answer: .right, at: date(1), calendar: calendar)
+    record.recordAnswer(futur, answer: .right, at: date(4), calendar: calendar)
 
     record.recordLookup(keys("venir"), at: date(6), calendar: calendar)
 
@@ -104,8 +104,8 @@ struct PracticeRecordTests {
     var record = PracticeRecord()
     let présent = keys("venir")[0]
     let passéComposé = keys("venir")[1]
-    record.recordAnswer(présent, isCorrect: false, at: date(1), calendar: calendar)
-    record.recordAnswer(passéComposé, isCorrect: true, at: date(1), calendar: calendar)
+    record.recordAnswer(présent, answer: .wrong, at: date(1), calendar: calendar)
+    record.recordAnswer(passéComposé, answer: .right, at: date(1), calendar: calendar)
 
     record.recordReview([présent, passéComposé], at: date(2), calendar: calendar)
     #expect(record.entry(for: présent)?.schedule == ReviewSchedule(box: 1, due: startOf(5)))
@@ -116,9 +116,103 @@ struct PracticeRecordTests {
     #expect(record.entry(for: passéComposé)?.schedule == ReviewSchedule(box: 1, due: startOf(5)))
   }
 
+  @Test func aRightReaskOrARepairedSlipLeavesAMissOnTheList() {
+    var record = PracticeRecord()
+    record.recordAnswer(imparfaitTu, answer: .wrong, at: date(1), calendar: calendar)
+
+    record.recordAnswer(imparfaitTu, answer: .rightReask, at: date(1, hour: 13), calendar: calendar)
+    #expect(record.missedItems() == [imparfaitTu])
+    #expect(record.entry(for: imparfaitTu)?.schedule == ReviewSchedule(box: 0, due: startOf(2)))
+
+    record.recordAnswer(imparfaitTu, answer: .repairedSlip, at: date(2), calendar: calendar)
+    #expect(record.missedItems() == [imparfaitTu])
+    #expect(record.entry(for: imparfaitTu)?.schedule == ReviewSchedule(box: 1, due: startOf(5)), "A slip's repair still raises the item.")
+
+    record.recordAnswer(imparfaitTu, answer: .right, at: date(3), calendar: calendar)
+    #expect(record.missedItems().isEmpty)
+  }
+
+  @Test func aRepairedDiagnosisStartsTheItemOverAsAMiss() {
+    var record = PracticeRecord()
+    let passéComposé = keys("aller")[1]
+    record.recordAnswer(passéComposé, answer: .right, at: date(1), calendar: calendar)
+
+    record.recordAnswer(passéComposé, answer: .repairedDiagnosis, at: date(4), calendar: calendar)
+
+    #expect(record.entry(for: passéComposé)?.schedule == ReviewSchedule(box: 0, due: startOf(5)))
+    #expect(record.missedItems() == [passéComposé])
+  }
+
+  @Test func aMissedCellIsClearedOnlyByARightFirstAnswerOnIt() {
+    var record = PracticeRecord()
+    let présent = keys("faire")[0]
+    let vousFaites = Tense.indicatifPrésent(.secondPlural).cellKey
+    record.recordAnswer(présent, answer: .wrong, at: date(1), cell: vousFaites, calendar: calendar)
+    #expect(record.entry(for: présent)?.missedCell == vousFaites)
+
+    record.recordAnswer(présent, answer: .right, at: date(2), cell: Tense.indicatifPrésent(.firstSingular).cellKey, calendar: calendar)
+    record.recordAnswer(présent, answer: .repairedSlip, at: date(3), cell: vousFaites, calendar: calendar)
+    record.recordAnswer(présent, answer: .rightReask, at: date(3), cell: vousFaites, calendar: calendar)
+    #expect(record.missedItems() == [présent], "Only vous faites, answered right at the first attempt, clears the miss (Josh, 2026-11-28).")
+    #expect(record.entry(for: présent)?.missedCell == vousFaites)
+
+    record.recordAnswer(présent, answer: .right, at: date(4), cell: vousFaites, calendar: calendar)
+    #expect(record.missedItems().isEmpty)
+    #expect(record.entry(for: présent)?.missedCell == nil)
+  }
+
+  @Test func aRightAnswerThatCannotRaiseKeepsTheBox() {
+    var record = PracticeRecord()
+    let présent = keys("aller")[0]
+
+    record.recordAnswer(présent, answer: .right, at: date(1), canRaise: false, calendar: calendar)
+    #expect(record.entry(for: présent)?.schedule == ReviewSchedule(box: 0, due: startOf(2)))
+    record.recordAnswer(présent, answer: .right, at: date(4), canRaise: false, calendar: calendar)
+    #expect(record.entry(for: présent)?.schedule == ReviewSchedule(box: 0, due: startOf(2)))
+
+    record.recordAnswer(présent, answer: .wrong, at: date(5), canRaise: false, calendar: calendar)
+    #expect(record.entry(for: présent)?.schedule == ReviewSchedule(box: 0, due: startOf(6)))
+  }
+
+  @Test func jallaisAndThenAllantDoNotRaiseIlVa() throws {
+    let practice = store()
+    let aller = try verb("aller")
+    let présent = keys("aller")[0]
+
+    practice.recordAnswer(verb: aller, tense: .imparfait(.firstSingular), answer: .right, at: date(1))
+    practice.recordAnswer(verb: aller, tense: .participePrésent, answer: .right, at: date(4))
+    #expect(practice.record.entry(for: présent)?.schedule.box == 0)
+
+    practice.recordAnswer(verb: aller, tense: .impératif(.secondSingular), answer: .right, at: date(5))
+    #expect(practice.record.entry(for: présent)?.schedule.box == 1)
+  }
+
+  /// A record that an earlier build wrote, before entries remembered a missed cell, as JSON.
+  @Test func aRecordWrittenBeforeTheMissedCellStillDecodes() throws {
+    let json = #"{"entries":{"key:faire:present":{"schedule":{"box":1,"due":817776000},"lastAnswered":817700000,"lastAnswerWasRight":false,"lastLookedUp":817600000}}}"#
+    let record = try #require(PracticeRecord(json: json))
+    let présent = keys("faire")[0]
+    let entry = try #require(record.entry(for: présent))
+
+    #expect(entry.schedule == ReviewSchedule(box: 1, due: Date(timeIntervalSinceReferenceDate: 817_776_000)))
+    #expect(entry.lastAnswered == Date(timeIntervalSinceReferenceDate: 817_700_000))
+    #expect(entry.lastLookedUp == Date(timeIntervalSinceReferenceDate: 817_600_000))
+    #expect(entry.missedCell == nil)
+    #expect(record.missedItems() == [présent])
+  }
+
+  @Test func aMissedCellIsStoredByItsKey() throws {
+    var record = PracticeRecord()
+    record.recordAnswer(keys("faire")[0], answer: .wrong, at: Date(timeIntervalSinceReferenceDate: 0), cell: Tense.indicatifPrésent(.secondPlural).cellKey, calendar: calendar)
+
+    let json = try #require(record.json)
+    #expect(json.contains(#""missedCell":"indicatif_present:sp""#))
+    #expect(PracticeRecord(json: json) == record)
+  }
+
   @Test func theRecordSurvivesTheJSONRoundTrip() throws {
     var record = PracticeRecord()
-    record.recordAnswer(imparfaitTu, isCorrect: false, at: date(1), calendar: calendar)
+    record.recordAnswer(imparfaitTu, answer: .wrong, at: date(1), calendar: calendar)
     record.recordLookup(keys("haïr France"), at: date(2), calendar: calendar)
 
     let json = try #require(record.json)
@@ -133,7 +227,7 @@ struct PracticeRecordTests {
   @Test func everyAnswerUpdatesItsItemAndSurvivesARelaunch() throws {
     let getterSetter = GetterSetterFake()
     let practice = store(getterSetter)
-    practice.recordAnswer(verb: try verb("chanter"), tense: .imparfait(.secondSingular), isCorrect: false, at: date(1))
+    practice.recordAnswer(verb: try verb("chanter"), tense: .imparfait(.secondSingular), answer: .wrong, at: date(1))
 
     let relaunched = store(getterSetter)
     let entry = relaunched.record.entry(for: imparfaitTu)
@@ -152,7 +246,7 @@ struct PracticeRecordTests {
   @Test func theCardOffersTheIrregularVerbLongestOverdueAndSaysHowItGotThere() throws {
     let practice = store()
     let venir = try verb("venir")
-    practice.recordAnswer(verb: try verb("parler"), tense: .indicatifPrésent(.firstSingular), isCorrect: false, at: date(1))
+    practice.recordAnswer(verb: try verb("parler"), tense: .indicatifPrésent(.firstSingular), answer: .wrong, at: date(1))
     practice.recordLookup(venir, source: .search, at: date(2))
 
     let offer = try #require(practice.cardOffer(at: date(5)))
@@ -161,7 +255,7 @@ struct PracticeRecordTests {
     #expect(offer.daysSinceActivity == 3)
     #expect(offer.wasLookedUp)
 
-    practice.recordAnswer(verb: venir, tense: .plusQueParfait(.firstSingular), isCorrect: false, at: date(6))
+    practice.recordAnswer(verb: venir, tense: .plusQueParfait(.firstSingular), answer: .wrong, at: date(6))
     let practiced = try #require(practice.cardOffer(at: date(8)))
     #expect(practiced.daysSinceActivity == 2)
     #expect(!practiced.wasLookedUp)
@@ -189,8 +283,8 @@ struct PracticeRecordTests {
 
   @Test func aPatternOrAPasséSimpleIsDueButNeverOnTheCard() throws {
     let practice = store()
-    practice.recordAnswer(verb: try verb("chanter"), tense: .participePassé, isCorrect: false, at: date(1))
-    practice.recordAnswer(verb: try verb("venir"), tense: .passéSimple(.firstPlural), isCorrect: false, at: date(1))
+    practice.recordAnswer(verb: try verb("chanter"), tense: .participePassé, answer: .wrong, at: date(1))
+    practice.recordAnswer(verb: try verb("venir"), tense: .passéSimple(.firstPlural), answer: .wrong, at: date(1))
 
     #expect(practice.dueItems(at: date(5)) == [.keyConjugation(verb: "venir", stem: .passéSimple), participePassé].sorted { $0.key < $1.key })
     #expect(practice.cardOffer(at: date(5)) == nil)

@@ -94,6 +94,9 @@ nonisolated struct PracticeRecord: Codable, Equatable, Sendable {
     var lastAnswered: Date?
     var lastAnswerWasRight: Bool?
     var lastLookedUp: Date?
+    /// A key conjugation's cell last answered wrong, as `Tense.cellKey` names it, which Review and
+    /// My Mistakes ask back: vous faites rather than il fait. Nil once that cell is answered right.
+    var missedCell: String?
 
     var lastActivity: Date? {
       [lastAnswered, lastLookedUp].compactMap { $0 }.max()
@@ -140,11 +143,50 @@ nonisolated struct PracticeRecord: Codable, Equatable, Sendable {
     entries[item.key]
   }
 
-  mutating func recordAnswer(_ item: PracticeItem, isCorrect: Bool, at date: Date, calendar: Calendar = .current) {
-    var entry = entries[item.key] ?? Entry(schedule: .new(at: date))
-    entry.schedule = entry.schedule.answered(correctly: isCorrect, at: date, calendar: calendar)
+  /// How a quiz's final answer was reached, which decides what it does to the record.
+  enum Answer: Sendable {
+    /// Right at the first attempt, other than as a re-ask.
+    case right
+    /// Right after a typing slip, which may raise the item but leaves a miss a miss (Josh,
+    /// 2026-11-27).
+    case repairedSlip
+    /// Right after a diagnosed error, such as suis allée after ai allé. The line named the error,
+    /// and often the answer with it, so the item starts over and enters My Mistakes, as a wrong
+    /// answer does (Josh, 2026-11-27).
+    case repairedDiagnosis
+    /// A re-ask answered right, at either attempt. The correction showed the answer a few
+    /// questions before, so it moves nothing.
+    case rightReask
+    case wrong
+  }
+
+  /// A quiz's answer, recorded as it is given, so that a quiz quit after six questions has still
+  /// practiced six. `cell` is the cell a key conjugation was asked in, which a miss remembers; a
+  /// pattern's cell is its own, so it passes none. A miss leaves My Mistakes only on a right first
+  /// answer, and where a cell is remembered, only on that cell (Josh, 2026-11-27 and 2026-11-28).
+  /// With `canRaise` false, for a cell that does not show what the key conjugation shows, such as
+  /// nous venions for vient, a right answer keeps the item's box, though a wrong one still sends
+  /// it back.
+  mutating func recordAnswer(_ item: PracticeItem, answer: Answer, at date: Date, cell: String? = nil, canRaise: Bool = true, calendar: Calendar = .current) {
+    let recorded = entries[item.key]
+    var entry = recorded ?? Entry(schedule: .start(at: date, calendar: calendar))
+    switch answer {
+    case .repairedDiagnosis, .wrong:
+      entry.schedule = .start(at: date, calendar: calendar)
+      entry.lastAnswerWasRight = false
+      entry.missedCell = cell
+    case .repairedSlip, .right:
+      if canRaise {
+        entry.schedule = (recorded?.schedule ?? .new(at: date)).answered(correctly: true, at: date, calendar: calendar)
+      }
+      if answer == .right, entry.missedCell == nil || entry.missedCell == cell {
+        entry.lastAnswerWasRight = true
+        entry.missedCell = nil
+      }
+    case .rightReask:
+      break
+    }
     entry.lastAnswered = date
-    entry.lastAnswerWasRight = isCorrect
     entries[item.key] = entry
   }
 
@@ -188,7 +230,7 @@ nonisolated struct PracticeRecord: Codable, Equatable, Sendable {
   }
 
   /// The items whose last answer was wrong, the most recently missed first. A lookup leaves a
-  /// mistake a mistake; only a right answer clears it.
+  /// mistake a mistake; only a right answer clears it, as `recordAnswer` says.
   func missedItems() -> [PracticeItem] {
     let missed: [(key: String, answered: Date)] = entries.compactMap { key, entry in
       guard entry.lastAnswerWasRight == false, let answered = entry.lastAnswered else {

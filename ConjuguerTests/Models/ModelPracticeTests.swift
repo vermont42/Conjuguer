@@ -25,7 +25,7 @@ struct ModelPracticeTests {
       let items = practice.items
       let count = rightCount?(practice) ?? (items.count + 1) / 2
       for item in items.prefix(count) {
-        record.recordAnswer(item, isCorrect: true, at: date)
+        record.recordAnswer(item, answer: .right, at: date)
       }
     }
     return record
@@ -151,7 +151,7 @@ struct ModelPracticeTests {
     #expect(venir.isKnown(in: record))
 
     let first = try #require(venir.items.first)
-    record.recordAnswer(first, isCorrect: false, at: date.addingTimeInterval(60))
+    record.recordAnswer(first, answer: .wrong, at: date.addingTimeInterval(60))
     #expect(!venir.isKnown(in: record))
 
     var lookedUp = PracticeRecord()
