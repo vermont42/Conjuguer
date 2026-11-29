@@ -30,7 +30,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 2 | Done | 2026-11-28 | `15257ce` | L15, L18, F2 (the stripping), F3, F8, F10, C4, G4 | None. Josh chose the new line on 2026-11-28 |
 | 3 | Done | 2026-11-28 | `c693a56` | F4, F7, F9, F11, F12, F13, F2 (the frame), S3 (elision), T9 (the genders) | D8, D9, D10. Josh chose the new lines on 2026-11-28 |
 | 4 | Done | 2026-11-28 | `cb61701` | L1, L2, F6 (the record), F19, T4 (the lookup test), T9 (L1, L2, the record's shape) | D1, D2, D6. Josh ruled on a missed cell on 2026-11-28 |
-| 5 | Awaiting Josh | 2026-11-28 | | L3, L4, L5, L17, P6, S3 (mastered) | D3, D4, D5. Josh reviews two lines |
+| 5 | Done | 2026-11-28 | `e7b30fa` | L3, L4, L5, L17, P6, S3 (mastered) | D3, D4, D5. Josh reviews two lines |
 | 6 | Not started | | | F1, F5, F17, F18, F20, L9, L16 | D12, D13, D23. Josh approves the weights |
 | 7 | Not started | | | F6 (the exercises), L11 | D7, D16 (d). Josh reviews the list of verbs |
 | 8 | Not started | | | L6, L7, L8, T2, F14, F15 | D11 (a) to (c), D14, D15, D16 (a), (b). Josh reviews the items |
