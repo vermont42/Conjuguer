@@ -2072,8 +2072,8 @@ review (2026-11-24).
 - **The English comes after the choice** (`ChoiceQuestionView.english(of:chosenIndex:)`; Josh,
   2026-11-27, D11), since about 27 items' English names the answer's tense ("I was working", "I'd
   like"), and an English speaker could otherwise answer by mapping English grammar onto the French.
-- **Drafts.** A debug build asks unreviewed items too, with the Draft label; 58 of the 66 are
-  reviewed, and the eight redrafted on 2026-11-28 await Josh.
+- **Drafts.** A debug build asks unreviewed items too, with the Draft label; all 66 are reviewed,
+  the eight redrafted on 2026-11-28 approved by Josh the same day.
 - **VoiceOver.** The question speaks the setting in French, its gloss, "Which fits here?", and the
   progress. Each sentence is one button, read as the sentence and its tense; once chosen, its value
   is "Your choice", "The right choice", or both. Focus moves to the reason, read as "Correct." and

@@ -955,7 +955,7 @@
       "fr": "Le roi se leva, traversa la cour et {est entré} dans la salle sans dire un mot."
     },
     "en": "The king rose, crossed the courtyard, and entered the hall without a word.",
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "ouvrir.passéSimple.1",
@@ -972,7 +972,7 @@
       "fr": "On frappa trois fois. La vieille femme {a ouvert} la porte avec prudence."
     },
     "en": "Someone knocked three times. The old woman opened the door cautiously.",
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "répondre.passéSimple.1",
@@ -989,7 +989,7 @@
       "fr": "La maîtresse lui demanda son nom. « Je ne sais pas », {a répondu} l’enfant."
     },
     "en": "The teacher asked for a name. \"I don't know,\" the child answered.",
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "rencontrer.passéComposé.1",
@@ -1059,7 +1059,7 @@
       "fr": "La neige tomba toute la nuit, et l’enfant {est né} au petit matin."
     },
     "en": "Snow fell all night, and the child was born at daybreak.",
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "prendre.passéSimple.1",
@@ -1076,7 +1076,7 @@
       "fr": "Les soldats attendirent la nuit, puis ils {ont pris} la ville sans combat."
     },
     "en": "The soldiers waited for nightfall, then took the town without a fight.",
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "devenir.passéSimple.1",
@@ -1094,7 +1094,7 @@
       "fr": "Le berger épousa la princesse et {est devenu} roi."
     },
     "en": "The shepherd married the princess and became king.",
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "vouloir.conditionnelPrésent.4",
@@ -1111,7 +1111,7 @@
       "fr": "Bonjour, je {veux} savoir pourquoi ma commande n’est pas encore arrivée."
     },
     "en": "Hello, I'd like to know why my order hasn't arrived yet.",
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "vouloir.conditionnelPrésent.5",
@@ -1128,6 +1128,6 @@
       "fr": "Excusez-nous, nous {voulons} changer de table, s’il vous plaît."
     },
     "en": "Excuse us, we'd like to change tables, please.",
-    "reviewed": false
+    "reviewed": true
   }
 ]

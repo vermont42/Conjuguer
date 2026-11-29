@@ -558,7 +558,7 @@ of naître, prendre, and devenir replace them; all six now open in the passé si
 épousa la princesse et {devint} roi"), so the passé composé breaks the narrative's own tense. The
 reason reads "A literary narrative told in the passé simple keeps to it: each event that follows
 takes the passé simple too." The `history` setting went, and `story` reads "Dans un récit
-littéraire" / "In a literary narrative". Drafts until Josh approves them.
+littéraire" / "In a literary narrative". Josh approved them on 2026-11-28.
 
 <a id="f15"></a>
 ### F15. Two choice items mark an ordinary polite request wrong (Run, Low)
@@ -574,8 +574,7 @@ since "je veux un café" is curt.
 **Fixed on `main` 2026-11-28, Phase 8:** the two items went, and two whose indicatif is a demand
 replace them: `vouloir.conditionnelPrésent.4` ("je {voudrais} / {veux} savoir pourquoi ma commande
 n’est pas encore arrivée") and `.5` ("nous {voudrions} / {voulons} changer de table"). All five
-polite requests are now vouloir's, since pouvoir's and savoir's indicatif is polite. Drafts until
-Josh approves them.
+polite requests are now vouloir's, since pouvoir's and savoir's indicatif is polite. Josh approved them on 2026-11-28.
 
 <a id="f16"></a>
 ### F16. Half of the subjonctif sentences can be answered with the indicatif (Run by a reviewer's script, Medium)
@@ -3349,7 +3348,8 @@ a choice question at Elementary; the widget beside the challenge.
   and the reason reads "A literary narrative told in the passé simple keeps to it: each event that
   follows takes the passé simple too." / "Un récit littéraire mené au passé simple s’y tient :
   chaque événement qui suit se dit aussi au passé simple." `scripts/choice_questions.py check`: 0
-  problems in 66 items. When Josh approves, `python3 scripts/choice_questions.py approve --all`.
+  problems in 66 items. Josh approved all eight on 2026-11-28 with
+  `python3 scripts/choice_questions.py approve --all`.
 - **Lines for Josh** besides the items and the reason: `DailyChallenge.taken` ("You have already
   taken the Intermediate challenge of November 28, 2026. Right on the first try: …" / "Vous avez
   déjà relevé le défi du 28 novembre 2026, niveau Intermédiaire. Du premier coup : …"),
