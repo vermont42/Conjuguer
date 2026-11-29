@@ -496,23 +496,6 @@
     "reviewed": true
   },
   {
-    "id": "pouvoir.conditionnelPrésent.1",
-    "verb": "pouvoir",
-    "person": "sp",
-    "setting": "request",
-    "reason": "politeRequest",
-    "right": {
-      "tense": "conditionnelPrésent",
-      "fr": "{Pourriez}-vous m’indiquer la gare, s’il vous plaît ?"
-    },
-    "other": {
-      "tense": "indicatifPrésent",
-      "fr": "{Pouvez}-vous m’indiquer la gare, s’il vous plaît ?"
-    },
-    "en": "Could you tell me the way to the station, please?",
-    "reviewed": true
-  },
-  {
     "id": "vouloir.conditionnelPrésent.2",
     "verb": "vouloir",
     "person": "fp",
@@ -527,23 +510,6 @@
       "fr": "Nous {voulons} deux billets pour Lyon, s’il vous plaît."
     },
     "en": "We'd like two tickets to Lyon, please.",
-    "reviewed": true
-  },
-  {
-    "id": "savoir.conditionnelPrésent.1",
-    "verb": "savoir",
-    "person": "sp",
-    "setting": "request",
-    "reason": "politeRequest",
-    "right": {
-      "tense": "conditionnelPrésent",
-      "fr": "{Sauriez}-vous où se trouve la poste ?"
-    },
-    "other": {
-      "tense": "indicatifPrésent",
-      "fr": "{Savez}-vous où se trouve la poste ?"
-    },
-    "en": "Would you happen to know where the post office is?",
     "reviewed": true
   },
   {
@@ -982,14 +948,14 @@
     "reason": "passéSimpleInWriting",
     "right": {
       "tense": "passéSimple",
-      "fr": "Le roi {entra} dans la salle sans dire un mot."
+      "fr": "Le roi se leva, traversa la cour et {entra} dans la salle sans dire un mot."
     },
     "other": {
       "tense": "passéComposé",
-      "fr": "Le roi {est entré} dans la salle sans dire un mot."
+      "fr": "Le roi se leva, traversa la cour et {est entré} dans la salle sans dire un mot."
     },
-    "en": "The king entered the hall without a word.",
-    "reviewed": true
+    "en": "The king rose, crossed the courtyard, and entered the hall without a word.",
+    "reviewed": false
   },
   {
     "id": "ouvrir.passéSimple.1",
@@ -999,14 +965,14 @@
     "reason": "passéSimpleInWriting",
     "right": {
       "tense": "passéSimple",
-      "fr": "La vieille femme {ouvrit} la porte avec prudence."
+      "fr": "On frappa trois fois. La vieille femme {ouvrit} la porte avec prudence."
     },
     "other": {
       "tense": "passéComposé",
-      "fr": "La vieille femme {a ouvert} la porte avec prudence."
+      "fr": "On frappa trois fois. La vieille femme {a ouvert} la porte avec prudence."
     },
-    "en": "The old woman opened the door cautiously.",
-    "reviewed": true
+    "en": "Someone knocked three times. The old woman opened the door cautiously.",
+    "reviewed": false
   },
   {
     "id": "répondre.passéSimple.1",
@@ -1016,67 +982,14 @@
     "reason": "passéSimpleInWriting",
     "right": {
       "tense": "passéSimple",
-      "fr": "« Je ne sais pas », {répondit} l’enfant."
+      "fr": "La maîtresse lui demanda son nom. « Je ne sais pas », {répondit} l’enfant."
     },
     "other": {
       "tense": "passéComposé",
-      "fr": "« Je ne sais pas », {a répondu} l’enfant."
+      "fr": "La maîtresse lui demanda son nom. « Je ne sais pas », {a répondu} l’enfant."
     },
-    "en": "\"I don't know,\" the child answered.",
-    "reviewed": true
-  },
-  {
-    "id": "naître.passéSimple.1",
-    "verb": "naître",
-    "person": "ts",
-    "gender": "m",
-    "setting": "history",
-    "reason": "passéSimpleInWriting",
-    "right": {
-      "tense": "passéSimple",
-      "fr": "Victor Hugo {naquit} à Besançon en 1802."
-    },
-    "other": {
-      "tense": "passéComposé",
-      "fr": "Victor Hugo {est né} à Besançon en 1802."
-    },
-    "en": "Victor Hugo was born in Besançon in 1802.",
-    "reviewed": true
-  },
-  {
-    "id": "prendre.passéSimple.1",
-    "verb": "prendre",
-    "person": "tp",
-    "setting": "history",
-    "reason": "passéSimpleInWriting",
-    "right": {
-      "tense": "passéSimple",
-      "fr": "Les révolutionnaires {prirent} la Bastille le 14 juillet 1789."
-    },
-    "other": {
-      "tense": "passéComposé",
-      "fr": "Les révolutionnaires {ont pris} la Bastille le 14 juillet 1789."
-    },
-    "en": "The revolutionaries took the Bastille on July 14, 1789.",
-    "reviewed": true
-  },
-  {
-    "id": "devenir.passéSimple.1",
-    "verb": "devenir",
-    "person": "ts",
-    "gender": "m",
-    "setting": "history",
-    "reason": "passéSimpleInWriting",
-    "right": {
-      "tense": "passéSimple",
-      "fr": "Napoléon {devint} empereur en 1804."
-    },
-    "other": {
-      "tense": "passéComposé",
-      "fr": "Napoléon {est devenu} empereur en 1804."
-    },
-    "en": "Napoleon became emperor in 1804.",
-    "reviewed": true
+    "en": "The teacher asked for a name. \"I don't know,\" the child answered.",
+    "reviewed": false
   },
   {
     "id": "rencontrer.passéComposé.1",
@@ -1129,5 +1042,92 @@
     },
     "en": "Guess what? We won the game!",
     "reviewed": true
+  },
+  {
+    "id": "naître.passéSimple.1",
+    "verb": "naître",
+    "person": "ts",
+    "gender": "m",
+    "setting": "story",
+    "reason": "passéSimpleInWriting",
+    "right": {
+      "tense": "passéSimple",
+      "fr": "La neige tomba toute la nuit, et l’enfant {naquit} au petit matin."
+    },
+    "other": {
+      "tense": "passéComposé",
+      "fr": "La neige tomba toute la nuit, et l’enfant {est né} au petit matin."
+    },
+    "en": "Snow fell all night, and the child was born at daybreak.",
+    "reviewed": false
+  },
+  {
+    "id": "prendre.passéSimple.1",
+    "verb": "prendre",
+    "person": "tp",
+    "setting": "story",
+    "reason": "passéSimpleInWriting",
+    "right": {
+      "tense": "passéSimple",
+      "fr": "Les soldats attendirent la nuit, puis ils {prirent} la ville sans combat."
+    },
+    "other": {
+      "tense": "passéComposé",
+      "fr": "Les soldats attendirent la nuit, puis ils {ont pris} la ville sans combat."
+    },
+    "en": "The soldiers waited for nightfall, then took the town without a fight.",
+    "reviewed": false
+  },
+  {
+    "id": "devenir.passéSimple.1",
+    "verb": "devenir",
+    "person": "ts",
+    "gender": "m",
+    "setting": "story",
+    "reason": "passéSimpleInWriting",
+    "right": {
+      "tense": "passéSimple",
+      "fr": "Le berger épousa la princesse et {devint} roi."
+    },
+    "other": {
+      "tense": "passéComposé",
+      "fr": "Le berger épousa la princesse et {est devenu} roi."
+    },
+    "en": "The shepherd married the princess and became king.",
+    "reviewed": false
+  },
+  {
+    "id": "vouloir.conditionnelPrésent.4",
+    "verb": "vouloir",
+    "person": "fs",
+    "setting": "request",
+    "reason": "politeRequest",
+    "right": {
+      "tense": "conditionnelPrésent",
+      "fr": "Bonjour, je {voudrais} savoir pourquoi ma commande n’est pas encore arrivée."
+    },
+    "other": {
+      "tense": "indicatifPrésent",
+      "fr": "Bonjour, je {veux} savoir pourquoi ma commande n’est pas encore arrivée."
+    },
+    "en": "Hello, I'd like to know why my order hasn't arrived yet.",
+    "reviewed": false
+  },
+  {
+    "id": "vouloir.conditionnelPrésent.5",
+    "verb": "vouloir",
+    "person": "fp",
+    "setting": "request",
+    "reason": "politeRequest",
+    "right": {
+      "tense": "conditionnelPrésent",
+      "fr": "Excusez-nous, nous {voudrions} changer de table, s’il vous plaît."
+    },
+    "other": {
+      "tense": "indicatifPrésent",
+      "fr": "Excusez-nous, nous {voulons} changer de table, s’il vous plaît."
+    },
+    "en": "Excuse us, we'd like to change tables, please.",
+    "reviewed": false
   }
 ]

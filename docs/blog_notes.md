@@ -7865,3 +7865,45 @@ day.
 Most of the work in the tests was undoing an assumption. About twenty tests took a step to be three
 questions long, and they now read each verb's own blanks. The suite runs 1,132 tests, all passing.
 With the old behavior put back behind the new names, the new and changed tests recorded 100 issues.
+
+## A Daily Challenge Taken Once, and a Choice Whose Answer the English Gave Away (2026-11-28)
+
+Phase 8 of the pedagogy fixes took up two features that looked finished and were not quite honest.
+
+The daily challenge promised five questions, the same for everyone, taken once. In practice a
+learner could start it, read the first answer in the correction, quit, and start again, since a quit
+kept nothing. Five rounds of that gave a perfect score, ready to share. Josh had chosen the cure the
+day before: a challenge is taken from its first answer. The simplest form of that turned out to be
+the sturdiest. Every answer now writes the result so far, with the unanswered questions counted
+wrong, so a quit has nothing left to do, and a crash leaves the challenge taken as surely as a quit
+does. Leaving the app quits it too, so that looking an answer up elsewhere costs the question.
+
+That write-as-you-go version had one trap, and the full test run found it before I did. To keep a
+second quiz from overwriting a challenge already taken, the first draft compared the result it
+wrote with the one the store returned. When the second quiz's first answer happened to be right, as
+the first quiz's had been, the two results were equal, and the quiz took the old result for its own.
+Ownership is now decided by whether anything was kept before the first answer.
+
+Links got the same scrutiny. A shared link could open any date, including tomorrow's challenge, which
+with the old quit made rehearsal easy. Now a link opens only yesterday's, today's, or tomorrow's,
+which covers the time zones a friend can be in. Rather than doing nothing for an older link, the app
+says why. A link to a challenge already taken shows its result. The link also carries a version, so
+that the app can say when a friend's questions may have come from another build. I made the version
+a hash of what the draw reads, the level's tenses and its band of verbs, plus a revision number for
+the draw's code, so that a change to the verb list moves it without anyone remembering to. Golden
+tests now pin each level's five questions for one day, which is what makes a change to the draw a
+decision rather than an accident.
+
+The quiz widget asked the challenge's first question and showed its answer after a miss. It now asks
+another conjugation of the same verb and keeps every challenge answer out of its options.
+
+The choice question had a quieter problem. Below the two French sentences sat the English of the
+right one, and English marks many of the contrasts the items teach: "I was working" is the
+imparfait, "I'd like" the conditionnel. The English now appears after the choice, beside the reason.
+Eight items changed with it. Three history-book items called "Victor Hugo est né en 1802" wrong,
+which is how French reference writing says it, so they went. The passé simple items now open in the
+passé simple ("Le berger épousa la princesse et devint roi"), which makes the passé composé a break
+in the story's own tense rather than a rule about all writing. Two polite requests marked
+"Pouvez-vous" and "Savez-vous" wrong, which are polite French, and two whose indicatif really is a
+demand replace them. Josh reviews all eight before they ship. The suite runs 1,142 tests, all
+passing.

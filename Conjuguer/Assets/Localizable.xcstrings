@@ -496,13 +496,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A written narrative, such as a tale, a novel, or a history book, tells its events in the passé simple."
+            "value" : "A literary narrative told in the passé simple keeps to it: each event that follows takes the passé simple too."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un récit écrit, conte, roman ou livre d’histoire, raconte ses événements au passé simple."
+            "value" : "Un récit littéraire mené au passé simple s’y tient : chaque événement qui suit se dit aussi au passé simple."
           }
         }
       }
@@ -986,6 +986,23 @@
         }
       }
     },
+    "DailyChallenge.closed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A link opens only yesterday’s, today’s, or tomorrow’s challenge, and this one is for %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un lien n’ouvre que le défi d’hier, d’aujourd’hui ou de demain, et celui-ci est du %@."
+          }
+        }
+      }
+    },
     "DailyChallenge.description" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1016,6 +1033,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Relevé aujourd’hui : %@"
+          }
+        }
+      }
+    },
+    "DailyChallenge.otherVersion" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This link comes from another version of Conjuguer, so its sender may have been asked other questions."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce lien vient d’une autre version de Conjuguer : la personne qui l’a envoyé a peut-être eu d’autres questions."
           }
         }
       }
@@ -1101,6 +1135,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lance le défi du jour, cinq questions à votre niveau"
+          }
+        }
+      }
+    },
+    "DailyChallenge.taken" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have already taken the %1$@ challenge of %2$@. %3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez déjà relevé le défi du %2$@, niveau %1$@. %3$@"
           }
         }
       }

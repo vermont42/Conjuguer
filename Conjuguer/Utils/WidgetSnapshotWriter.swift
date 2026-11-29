@@ -144,18 +144,36 @@ enum WidgetSnapshotWriter {
     }
   }
 
-  /// The quiz widget's question for a day: the first question of that day's challenge at the
-  /// level, so that the widget and the challenge agree.
+  /// The quiz widget's question for a day: another conjugation of the first verb of that day's
+  /// challenge at the level, so that the widget leads into the challenge but never shows, as an
+  /// option or after a miss, an answer the challenge then asks.
   @MainActor static func quizQuestion(on date: Date, level: QuizLevel, fallbackVerb verb: Verb) -> WidgetQuizQuestion {
     let key = DailyChallenge.Key(date: date, level: level)
-    let question = DailyChallenge.questions(for: key).first ?? QuizQuestion(verb: verb, tense: .indicatifPrésent(.thirdSingular))
-    return quizQuestion(for: question, key: key)
+    let challengeAnswers = DailyChallenge.answers(for: key)
+    let question = DailyChallenge.questions(for: key).lazy.compactMap { otherCell(of: $0, key: key, avoiding: challengeAnswers) }.first
+      ?? QuizQuestion(verb: verb, tense: .indicatifPrésent(.thirdSingular))
+    return quizQuestion(for: question, key: key, avoiding: challengeAnswers)
+  }
+
+  /// A cell the level asks of the question's verb, in another tense where the verb has one, whose
+  /// forms are none of the challenge's answers. Nil for a verb too defective to have one.
+  @MainActor static func otherCell(of question: QuizQuestion, key: DailyChallenge.Key, avoiding answers: Set<String>) -> QuizQuestion? {
+    let verb = question.verb
+    let asked = QuizTenseSlot(tense: question.tense)
+    let cells = key.level.slots.flatMap(\.cells).filter { cell in
+      cell != question.tense
+        && key.level.asks(cell, of: verb)
+        && !(conjugation(of: verb, in: cell).map(forms) ?? []).contains(where: answers.contains)
+    }
+    let otherTenses = cells.filter { QuizTenseSlot(tense: $0) != asked }
+    var generator = SeededRandomNumberGenerator(seed: WidgetQuizQuestion.stableSeed(for: "widget-\(key.seedText)"))
+    return (otherTenses.isEmpty ? cells : otherTenses).randomElement(using: &generator).map { QuizQuestion(verb: verb, tense: $0) }
   }
 
   /// The wrong answers are the verb's other cells at the key's level, chosen by a generator
   /// seeded with the question's ID: one of the same tense, one of the same person in another
-  /// tense, and one more of either.
-  @MainActor static func quizQuestion(for question: QuizQuestion, key: DailyChallenge.Key) -> WidgetQuizQuestion {
+  /// tense, and one more of either, none of them among `avoiding`.
+  @MainActor static func quizQuestion(for question: QuizQuestion, key: DailyChallenge.Key, avoiding excluded: Set<String> = []) -> WidgetQuizQuestion {
     let verb = question.verb
     let tense = question.tense
     let correctAnswer = conjugation(of: verb, in: tense) ?? "—"
@@ -166,9 +184,13 @@ enum WidgetSnapshotWriter {
       tenseDisplay: tense.titleCaseName,
       pronoun: tense.personNumber.map { compactPronoun($0, of: verb) },
       correctAnswer: correctAnswer,
-      wrongAnswers: wrongAnswers(for: question, correctAnswer: correctAnswer, slots: key.level.slots, using: &generator),
+      wrongAnswers: wrongAnswers(for: question, correctAnswer: correctAnswer, slots: key.level.slots, excluded: excluded, using: &generator),
       questionID: questionID
     )
+  }
+
+  private static func forms(_ conjugation: String) -> [String] {
+    conjugation.lowercased().components(separatedBy: Tense.alternateConjugationSeparator)
   }
 
   private static let wrongAnswerCount = 3
@@ -181,6 +203,7 @@ enum WidgetSnapshotWriter {
     for question: QuizQuestion,
     correctAnswer: String,
     slots levelSlots: [QuizTenseSlot],
+    excluded: Set<String>,
     using generator: inout SeededRandomNumberGenerator
   ) -> [String] {
     let verb = question.verb
@@ -200,7 +223,7 @@ enum WidgetSnapshotWriter {
 
     var answers: [String] = []
     func take(_ form: String?) {
-      guard let form, form != correctAnswer, !answers.contains(form), answers.count < wrongAnswerCount else {
+      guard let form, form != correctAnswer, !answers.contains(form), !forms(form).contains(where: excluded.contains), answers.count < wrongAnswerCount else {
         return
       }
       answers.append(form)

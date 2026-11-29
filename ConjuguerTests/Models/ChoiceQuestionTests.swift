@@ -185,6 +185,16 @@ struct ChoiceQuestionTests {
     #expect(rightIndexes == [0, 1])
   }
 
+  /// English marks many of the contrasts the items teach, so the card shows it only once a
+  /// sentence is chosen.
+  @Test func theCardShowsNoEnglishBeforeTheChoice() throws {
+    let item = try #require(ChoiceQuestions.all.first)
+    let choice = ChoicePrompt(question: item, rightIndex: 0)
+    #expect(ChoiceQuestionView.english(of: choice, chosenIndex: nil) == nil)
+    #expect(ChoiceQuestionView.english(of: choice, chosenIndex: 0) == item.english)
+    #expect(ChoiceQuestionView.english(of: choice, chosenIndex: 1) == item.english)
+  }
+
   @Test func theFixtureFindsEveryItemItNames() {
     let ids = Set(ChoiceQuestions.all.map(\.id))
     #expect(Quiz.choicesFixtureIDs.allSatisfy(ids.contains))

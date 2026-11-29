@@ -87,18 +87,20 @@ struct DeeplinkTests {
     #expect(router.dailySessionRequest == nil)
   }
 
-  /// A shared result's link asks for that day's challenge at that level, and the tab starts it
-  /// unless a quiz is under way or the challenge was taken.
+  /// A shared result's link asks for that day's challenge at that level, with the sender's
+  /// version, and the tab starts it unless a quiz is under way, the challenge was taken, or a link
+  /// may not open it.
   @Test func testChallengeDeeplinkRequestsThatChallenge() throws {
     let router = SceneRouter()
     let key = try #require(DailyChallenge.Key(day: "2026-11-24", level: .advanced))
-    let link = Deeplink.challenge(day: key.day, level: key.level, source: .challengeLink).url
-    #expect(link.absoluteString == "conjuguer://quiz/challenge?date=2026-11-24&level=advanced&source=challengeLink")
+    let link = Deeplink.challenge(day: key.day, level: key.level, version: "1a2b3c4d", source: .challengeLink).url
+    #expect(link.absoluteString == "conjuguer://quiz/challenge?date=2026-11-24&level=advanced&version=1a2b3c4d&source=challengeLink")
     router.selectedTab = .verbs
     router.handleURL(link)
 
     #expect(router.selectedTab == .quiz)
     #expect(router.challengeRequest?.key == key)
+    #expect(router.challengeRequest?.version == "1a2b3c4d")
     #expect(router.challengeRequest?.source == .challengeLink)
 
     router.handleURL(url("conjuguer://verb/parler"))
@@ -113,14 +115,15 @@ struct DeeplinkTests {
     #expect(router.selectedTab == .quiz)
   }
 
-  /// A link with no valid date asks for today's, and one with no known level asks at the
-  /// learner's.
-  @Test func testChallengeDeeplinkFallsBackOnABadDateOrLevel() {
+  /// A link whose date is not a date names no challenge and changes nothing, and one with no
+  /// known level asks at the learner's.
+  @Test func testChallengeDeeplinkRefusesABadDateAndFallsBackOnABadLevel() {
     Current.settings.quizLevel = .elementary
     let router = SceneRouter()
+    router.selectedTab = .verbs
     router.handleURL(url("conjuguer://quiz/challenge?date=2026-02-30&level=advanced&source=challengeLink"))
-    #expect(router.challengeRequest != nil)
-    #expect(router.challengeRequest?.key == nil)
+    #expect(router.challengeRequest == nil)
+    #expect(router.selectedTab == .verbs)
 
     router.handleURL(url("conjuguer://quiz/challenge?date=2026-11-24&level=expert&source=challengeLink"))
     #expect(router.challengeRequest?.key == DailyChallenge.Key(day: "2026-11-24", level: .elementary))
@@ -527,7 +530,7 @@ struct DeeplinkTests {
       .practiceSet(CustomQuiz(verbSet: .list(["parler", "haïr France"])), level: .beginner, source: .qrCode),
       .practiceSet(CustomQuiz(), level: nil),
       .dailySession(source: .reminder),
-      .challenge(day: "2026-11-24", level: .advanced, source: .challengeLink),
+      .challenge(day: "2026-11-24", level: .advanced, version: "1a2b3c4d", source: .challengeLink),
       .challenge(day: nil, level: nil, source: .challengeWidget),
       .startQuiz(source: .control),
       .startQuiz()

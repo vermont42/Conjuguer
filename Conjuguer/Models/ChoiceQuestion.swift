@@ -103,7 +103,6 @@ enum ChoiceSetting: String, CaseIterable {
   case conversation
   case request
   case story
-  case history
 
   var french: String {
     switch self {
@@ -112,9 +111,7 @@ enum ChoiceSetting: String, CaseIterable {
     case .request:
       return "Pour demander poliment"
     case .story:
-      return "Dans un récit écrit"
-    case .history:
-      return "Dans un livre d’histoire"
+      return "Dans un récit littéraire"
     }
   }
 
@@ -125,9 +122,7 @@ enum ChoiceSetting: String, CaseIterable {
     case .request:
       return "Asking politely"
     case .story:
-      return "In a written story"
-    case .history:
-      return "In a history book"
+      return "In a literary narrative"
     }
   }
 }

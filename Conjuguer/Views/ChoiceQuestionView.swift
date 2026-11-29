@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// A choice question's two sentences, each with its conjugation in bold and its tense named
-/// beneath, and, once one is chosen, the reason and Continue.
+/// beneath, and, once one is chosen, the reason, the right sentence's English, and Continue.
 struct ChoiceQuestionView: View {
   let choice: ChoicePrompt
   /// The chosen sentence, once the learner has chosen.
@@ -32,12 +32,6 @@ struct ChoiceQuestionView: View {
         optionButton(option, index: index)
       }
 
-      Text(verbatim: choice.question.english)
-        .translationLabel()
-        .fixedSize(horizontal: false, vertical: true)
-        .englishPronunciation()
-        .accessibilityIdentifier("choice_english")
-
       if let chosenIndex {
         Label(choice.question.reason?.line ?? "", systemImage: "lightbulb.fill")
           .font(bodyFont)
@@ -47,6 +41,14 @@ struct ChoiceQuestionView: View {
           .accessibilityLabel(spokenVerdict(isRight: chosenIndex == choice.rightIndex))
           .accessibilityFocused(reasonIsFocused)
           .accessibilityIdentifier("choice_reason")
+
+        if let english = Self.english(of: choice, chosenIndex: chosenIndex) {
+          Text(verbatim: english)
+            .translationLabel()
+            .fixedSize(horizontal: false, vertical: true)
+            .englishPronunciation()
+            .accessibilityIdentifier("choice_english")
+        }
 
         Button(action: onContinue) {
           Label(L.QuizView.continueAfterCorrection, systemImage: "arrow.right")
@@ -62,6 +64,12 @@ struct ChoiceQuestionView: View {
         .id(QuizCorrectionView.continueButtonID)
       }
     }
+  }
+
+  /// The right sentence's English, shown only once a sentence is chosen, since English marks many
+  /// of the contrasts the items teach ("I was working", "I'd like") and would give the answer away.
+  static func english(of choice: ChoicePrompt, chosenIndex: Int?) -> String? {
+    chosenIndex == nil ? nil : choice.question.english
   }
 
   private func optionButton(_ option: GapSentence, index: Int) -> some View {

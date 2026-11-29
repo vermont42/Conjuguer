@@ -39,9 +39,10 @@ enum Deeplink: Equatable {
   /// `conjuguer://quiz/daily?source=reminder`.
   case dailySession(source: AnalyticsSource = .deeplink)
 
-  /// `conjuguer://quiz/challenge?date=2026-11-24&level=elementary&source=challengeLink`. With no
-  /// date, as the quiz widget sends it, today's challenge.
-  case challenge(day: String?, level: QuizLevel?, source: AnalyticsSource = .deeplink)
+  /// `conjuguer://quiz/challenge?date=2026-11-24&level=elementary&version=1a2b3c4d&source=challengeLink`.
+  /// With no date, as the quiz widget sends it, today's challenge. The version is the sender's
+  /// `DailyChallenge.contentVersion(for:)`.
+  case challenge(day: String?, level: QuizLevel?, version: String? = nil, source: AnalyticsSource = .deeplink)
 
   /// `conjuguer://quiz/start`, and any other target of the quiz route.
   case startQuiz(source: AnalyticsSource = .deeplink)
@@ -97,7 +98,7 @@ enum Deeplink: Equatable {
       case Self.dailySessionTarget:
         self = .dailySession(source: source)
       case Self.challengeTarget:
-        self = .challenge(day: value(Self.dateName), level: level, source: source)
+        self = .challenge(day: value(Self.dateName), level: level, version: value(Self.versionName), source: source)
       default:
         self = .startQuiz(source: source)
       }
@@ -131,8 +132,12 @@ enum Deeplink: Equatable {
       return Self.url(host: Self.quizHost, target: Self.practiceSetTarget, items: (components.queryItems ?? []) + [Self.item(level), Self.item(source)])
     case .dailySession(let source):
       return Self.url(host: Self.quizHost, target: Self.dailySessionTarget, items: [Self.item(source)])
-    case let .challenge(day, level, source):
-      return Self.url(host: Self.quizHost, target: Self.challengeTarget, items: [day.map { URLQueryItem(name: Self.dateName, value: $0) }, Self.item(level), Self.item(source)])
+    case let .challenge(day, level, version, source):
+      return Self.url(
+        host: Self.quizHost,
+        target: Self.challengeTarget,
+        items: [day.map { URLQueryItem(name: Self.dateName, value: $0) }, Self.item(level), version.map { URLQueryItem(name: Self.versionName, value: $0) }, Self.item(source)]
+      )
     case .startQuiz(let source):
       return Self.url(host: Self.quizHost, target: Self.startQuizTarget, items: [Self.item(source)])
     }
@@ -184,4 +189,5 @@ enum Deeplink: Equatable {
   private static let searchTextName = "q"
   private static let dateName = "date"
   private static let levelName = "level"
+  private static let versionName = "version"
 }

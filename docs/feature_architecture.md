@@ -678,7 +678,7 @@ conjuguer://<route>[/<target>][?<item>=<value>&…]
 | `search` | None | `q`, the text; `source` | The verb list with its search field, any verb page closed. With text, the results show with the keyboard down; with none (or `q` empty), the field is cleared and focused for typing | No |
 | `model` | A model's identifier (`1-1`) | `source`, which a shared model sends as `sharedLink` and nothing reads yet | The model page as a sheet over the Models tab. An unknown model does nothing | Yes; `source` is unreleased |
 | `info` | A stable key (`futur_simple`), or a legacy position (`info/0`) | None | The article as a sheet over the Info tab. An unknown key or out-of-range position does nothing | Yes; keys are unreleased |
-| `quiz` | `set`, a practice set; `daily`, a daily session; `challenge`, a daily challenge; anything else (`OpenQuizIntent` sends `quiz/start`) | For `set`: the custom quiz's stored form (`tenses`, and `verbs` or `infinitives`), `level`, `source`. For `daily`: `source`. For `challenge`: `date` (`yyyy-MM-dd`), `level`, `source` | `set`: the practice set as a sheet over whatever tab is open, never starting a quiz (§ Practice Sets). `daily`: the Quiz tab, which starts a daily session (`SceneRouter.dailySessionRequest`) unless a quiz is in progress or showing its results (§ Daily Session). `challenge`: the Quiz tab, which starts that day's challenge at that level (`SceneRouter.challengeRequest`), or today's at the learner's level when the date is missing or not a date, unless a quiz is in progress or showing results or the challenge was taken (§ Daily Challenge). Anything else: the Quiz tab, starting the default quiz unless one is in progress, with the link's `source`, or `deeplink` | Yes; `set`, `daily`, and `challenge` are unreleased |
+| `quiz` | `set`, a practice set; `daily`, a daily session; `challenge`, a daily challenge; anything else (`OpenQuizIntent` sends `quiz/start`) | For `set`: the custom quiz's stored form (`tenses`, and `verbs` or `infinitives`), `level`, `source`. For `daily`: `source`. For `challenge`: `date` (`yyyy-MM-dd`), `level`, `version` (the sender's content version), `source` | `set`: the practice set as a sheet over whatever tab is open, never starting a quiz (§ Practice Sets). `daily`: the Quiz tab, which starts a daily session (`SceneRouter.dailySessionRequest`) unless a quiz is in progress or showing its results (§ Daily Session). `challenge`: the Quiz tab, which starts that day's challenge at that level (`SceneRouter.challengeRequest`), or today's at the learner's level when the date is missing, unless a quiz is in progress or showing results; a taken challenge shows its result, one not yesterday's, today's, or tomorrow's says so, and one from another `version` starts after a note (§ Daily Challenge). A date that is not a date changes nothing. Anything else: the Quiz tab, starting the default quiz unless one is in progress, with the link's `source`, or `deeplink` | Yes; `set`, `daily`, and `challenge` are unreleased |
 | `list` | A featured collection's key (`top100`, `etre`, `irregularFutur`, `pronominal`) | `source` | The collection's page as a sheet over the Models tab. An unknown key does nothing. A model's collection is reached by its `model/` link, not by `list/model-<id>` | No |
 
 A `match` is read as search reads a query (`MarkedConjugations(text:on:)`, through
@@ -730,7 +730,7 @@ conjuguer://list/etre?source=sharedLink                 → the Verbs Taking Êt
 conjuguer://quiz/set?tenses=imparfait&verbs=etre        → a practice set: the imparfait of the verbs taking être
 conjuguer://quiz/set?infinitives=parler,venir&level=beginner&source=qrCode → a practice set over two verbs at Beginner's tenses
 conjuguer://quiz/daily?source=reminder                  → the Quiz tab, starting a daily session
-conjuguer://quiz/challenge?date=2026-11-24&level=elementary&source=challengeLink → that day's challenge at Elementary
+conjuguer://quiz/challenge?date=2026-11-24&level=elementary&version=11211923&source=challengeLink → that day's challenge at Elementary
 conjuguer://quiz/challenge?source=challengeWidget       → today's challenge at the learner's level
 ```
 
@@ -2025,7 +2025,7 @@ review (2026-11-24).
 - **The content** is `choice_questions.json` (`ChoiceQuestion`, `ChoiceQuestions`): 66 items. Each
   has an id (`avoir.imparfait.2`, by the right sentence's tense), its verb's key, a `PersonNumber`
   raw value both sentences share, a `gender` where an être verb's agreement shows in either, a
-  `setting` (`ChoiceSetting`: conversation, a polite request, a written story, a history book,
+  `setting` (`ChoiceSetting`: conversation, a polite request, or a literary narrative,
   shown in French with its English gloss in the verb's place), a `reason` (`ChoiceReason`), the
   `right` and `other` sentences (each a `QuizTenseSlot` name and the French with the conjugation in
   braces), the English, and `reviewed`. Each sentence reads as a `GapSentence`, so Phrases à trous'
@@ -2039,8 +2039,13 @@ review (2026-11-24).
   after si with the présent; the conditionnel of a polite request. Intermediate (24): the subjonctif
   after necessity, a wish, an emotion, bien que, pour que, avant que, or sans que, and doubt; the
   indicatif after penser que, croire que, être sûr que, and espérer que; si with the
-  plus-que-parfait, not the conditionnel passé. Advanced (9): the passé simple in a written story
-  or a history book, the passé composé in speech.
+  plus-que-parfait, not the conditionnel passé. Advanced (9): the passé simple in a literary
+  narrative already told in it, the passé composé in speech. The six passé simple items were
+  narrowed on 2026-11-28 (F14): the three history-book items, whose passé composé is how French
+  reference writing states a birth or a date, went, and each of the six now opens in the passé
+  simple ("Le berger épousa la princesse et {devint} roi"), so that the passé composé breaks the
+  narrative's own tense. The two polite requests whose indicatif is polite French ("Pouvez-vous",
+  "Savez-vous", F15) gave way to two whose indicatif is a demand ("je veux savoir pourquoi").
 - **The machine check** (`ChoiceQuestionTests`) confirms that both sentences are the Conjugator's
   conjugations of their cells in the item's gender, that the quiz accepts the right one, that the
   two sentences differ only in their braces (and an elision before them: "Je {travaillais}",
@@ -2052,11 +2057,11 @@ review (2026-11-24).
   generator as a round without a choice would draw them; then the choice, the session's unasked
   items first, with the right sentence first or second at random (`ChoicePrompt`), placed anywhere
   but first, so that a round opens on a typed question with the keyboard up.
-- **The card.** The setting and its gloss, "Which fits here?" / "Laquelle convient ici ?", the two
-  sentences as buttons, each with its conjugation in bold blue and its tense named beneath, and the
-  English. A tap holds the card, right or wrong, since a choice of two can be a lucky guess and the
-  reason is the lesson: the right sentence ringed green with a check, a wrong choice ringed red with
-  a cross, the other dimmed, the reason beside a lightbulb, and Continue (Return on a hardware
+- **The card.** The setting and its gloss, "Which fits here?" / "Laquelle convient ici ?", and the
+  two sentences as buttons, each with its conjugation in bold blue and its tense named beneath. A
+  tap holds the card, right or wrong, since a choice of two can be a lucky guess and the reason is
+  the lesson: the right sentence ringed green with a check, a wrong choice ringed red with a cross,
+  the other dimmed, the reason beside a lightbulb, the right sentence's English, and Continue (Return on a hardware
   keyboard). The clock stops while it holds (`Quiz.heldChoice`, `isHeld`). After Continue the next
   question's field takes the keyboard.
 - **Scoring.** 10 points if right, none if wrong, with no second attempt and no re-ask, since either
@@ -2064,12 +2069,16 @@ review (2026-11-24).
   is not producing, so the practice record is untouched. The results row shows the right sentence,
   the chosen conjugation, and the right one.
 - **Signals.** None new: the choice is a question of a default round, whose signals are unchanged.
-- **Drafts.** A debug build asks unreviewed items too, with the Draft label; all 66 are reviewed.
+- **The English comes after the choice** (`ChoiceQuestionView.english(of:chosenIndex:)`; Josh,
+  2026-11-27, D11), since about 27 items' English names the answer's tense ("I was working", "I'd
+  like"), and an English speaker could otherwise answer by mapping English grammar onto the French.
+- **Drafts.** A debug build asks unreviewed items too, with the Draft label; 58 of the 66 are
+  reviewed, and the eight redrafted on 2026-11-28 await Josh.
 - **VoiceOver.** The question speaks the setting in French, its gloss, "Which fits here?", and the
   progress. Each sentence is one button, read as the sentence and its tense; once chosen, its value
   is "Your choice", "The right choice", or both. Focus moves to the reason, read as "Correct." and
-  the reason, or "Incorrect. The right choice:", the right sentence, and the reason. Magic Tap
-  continues.
+  the reason, or "Incorrect. The right choice:", the right sentence, and the reason, and the English
+  follows it. Magic Tap continues.
 - **The fixture.** `-CONJUGUER_QUIZ_FIXTURE choices`, used when the default quiz starts, asks ten
   items, the right sentence first and second by turns (`Quiz.choicesFixtureIDs`): si j'avais, ai vu,
   travaillais, voudrais, ira, fasses, viendras after j'espère, avais su, naquit, and est tombée.
@@ -2191,8 +2200,8 @@ Your Practice, with a calendar, or a flame once there is a streak.
 
 ### Daily Challenge
 
-Five questions a day at each level, the same on every device on the same date, taken once and
-shared as a short text. "Daily Challenge" in English, "Défi du jour" in French. The second row of
+Five questions a day at each level, the same on every device on the same date **within a
+version** (below), taken once from the first answer and shared as a short text. "Daily Challenge" in English, "Défi du jour" in French. The second row of
 From Your Practice, under the Daily Session, with crossed flags.
 
 - **The key** (`DailyChallenge.Key`, in `Models/DailyChallenge.swift`) is the day, `yyyy-MM-dd` in
@@ -2203,20 +2212,34 @@ From Your Practice, under the Daily Session, with crossed flags.
   tenses and band (`QuizDraw.questions`), five questions, drawn again with the same generator until
   no verb repeats, and then each question's person, all from SplitMix64 seeded by the key. Nothing
   on the device enters it: not the practice record (no due items), not My Verbs, not the quiz's
-  random source, and no choice question. **The same for everyone holds within a build and a verb
-  list**, since `QuizDraw` uses the standard library's `randomElement` and `shuffled`, and a change
-  to `verbs.xml` moves the bands; tests pin the seed and the draw's determinism rather than a list
-  of questions. The fixtures of `-CONJUGUER_QUIZ_FIXTURE` do not apply.
+  random source, and no choice question. **The same for everyone holds within a version** (Josh,
+  2026-11-27, D15 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md)), since `QuizDraw`
+  uses the standard library's `randomElement` and `shuffled`, and a change to `verbs.xml` moves
+  the bands. `DailyChallengeTests` pins, as a tripwire, the generator's first outputs for two
+  seeds, each level's five cells for 2026-11-24, each level's content version, and the widget's
+  options for one key, so that any change to the draw is made on purpose. The fixtures of
+  `-CONJUGUER_QUIZ_FIXTURE` do not apply.
+- **The content version** (`DailyChallenge.contentVersion(for:)`) is eight hex digits of the FNV-1a
+  hash of `DailyChallenge.drawRevision`, the level, its tenses, and its band's verbs in order. A
+  change to `verbs.xml` that moves a band changes it unaided; a change to the draw's code needs
+  `drawRevision` raised, which the golden test's failure prompts. The shared link carries it as
+  `version`.
 - **In the quiz** (`QuizScope.challenge(_:source:)`): at the key's level whatever the learner's, so
   that a friend's link asks the friend's questions. **No re-ask**, so that the results are the five
   questions the shared text reports; a wrong answer is still held for its correction, and a slip or
   a diagnosed error still earns one more try at half points. Answers move the practice record as in
-  any quiz. Never ranked, never continued, and no Live Activity. A quit challenge keeps nothing and
-  can be started again.
+  any quiz. Never ranked, never continued, and no Live Activity. **A challenge is taken from its
+  first answer** (Josh, 2026-11-27, D14): each answer keeps the result so far with the questions
+  not yet answered counted wrong (`Quiz.keepChallengeProgress`), so a quit, a crash, or the app's
+  end leaves it taken, and **leaving the app quits it** (`Quiz.appDidEnterBackground`, called when
+  the app's scene phase reaches the background), with `quizQuit` as a quit sends. A challenge quit
+  before its first answer is not taken.
 - **The result** (`DailyChallengeResult`): the key and an outcome per question (right, right on
   the second try, wrong), kept by `PracticeStore` as JSON under `dailyChallengeResults` in the App
-  Group's defaults, the last 12, on the device and never sent. A challenge is taken once: a second
-  finish of the same key keeps the first result. **Reset Practice keeps the results**, since each
+  Group's defaults, a week's (today's and the seven days before, `DailyChallengeResult.keptDays`),
+  on the device and never sent. A challenge is taken once: `PracticeStore.recordChallenge` replaces
+  only what the same quiz kept at its last answer, so a second quiz of the same key keeps the first
+  result. **Reset Practice keeps the results**, since each
   is a day's result rather than a record of what is known, and forgetting one would reopen its
   challenge.
 - **The hub's row** (`quiz_challenge_button`) starts today's challenge at the learner's level.
@@ -2234,7 +2257,7 @@ From Your Practice, under the Daily Session, with crossed flags.
   🟢🟠🔴🟢🟢  35 / 50
 
   Take this challenge in Conjuguer:
-  conjuguer://quiz/challenge?date=2026-11-24&level=elementary&source=challengeLink
+  conjuguer://quiz/challenge?date=2026-11-24&level=elementary&version=11211923&source=challengeLink
 
   Get Conjuguer on the App Store:
   https://apps.apple.com/app/conjuguer/id1588624373
@@ -2242,11 +2265,20 @@ From Your Practice, under the Daily Session, with crossed flags.
 
   In French: "Conjuguer · Défi du jour", "24 novembre 2026 · Élémentaire", "Relever ce défi dans
   Conjuguer :", and "Télécharger Conjuguer sur l’App Store :".
-- **Links.** `quiz/challenge` sets the window's `SceneRouter.challengeRequest`, which the Quiz tab starts on appearing
-  or on the request's change, unless a quiz is under way or showing results. A link to a challenge
-  already taken opens the hub, where the row shows its result.
-- **The widget.** The quiz widget's question for each day is the first question of that day's
-  challenge at the learner's level (§ Widgets), and a tap beside its answers opens the challenge.
+- **Links.** `quiz/challenge` sets the window's `SceneRouter.challengeRequest`, which the Quiz tab
+  takes up on appearing or on the request's change, unless a quiz is under way or showing results.
+  A date that is not a date names nothing, and the link changes nothing. Otherwise
+  `DailyChallengeRequest.outcome(today:level:practice:)` decides (Josh, 2026-11-27, D16): a
+  challenge already taken shows its result in an alert, whatever its date, with Share Result; one
+  that is not yesterday's, today's, or tomorrow's by the device's date says that a link opens only
+  those (`DailyChallenge.closed`); one whose `version` differs from this install's says that its
+  sender may have been asked other questions (`DailyChallenge.otherVersion`) and starts on Start;
+  and any other starts at once. A link without `version`, such as the widget's, counts as this
+  version's.
+- **The widget.** The quiz widget asks another cell of the first verb of that day's challenge at
+  the learner's level, in another tense where the level has one, and neither its answer nor its
+  options are any of the challenge's answers (D16), so that it never shows an answer the challenge
+  then asks (§ Widgets). A tap beside its answers opens the challenge.
 - **Signals.** The quiz signals with `source` `challenge`, `challengeLink`, or `challengeWidget`,
   and `questionCount`, always 5. `tapShareChallenge` carries `level` and never the result.
 - **VoiceOver.** The dots are read as a sentence ("Right on the first try: 3 of 5. On the second:
@@ -2374,9 +2406,10 @@ Verbs days the old bundle had planned from today on, since they were a plan rath
 widget showed. A missing or unreadable file is written afresh. The bundle encodes with sorted keys,
 so an unchanged one gives the same bytes, and then neither the write nor the reload happens. `isEligible` still requires an example sentence, which every verb has today.
 
-The quiz question is not about the day's verb: it is the first question of that day's daily
-challenge at the learner's level (`WidgetSnapshotWriter.quizQuestion(on:level:fallbackVerb:)`, §
-Daily Challenge), so the widget and the challenge agree. Its three wrong answers are the same
+The quiz question is not about the day's verb: it is another cell of the first verb of that day's
+daily challenge at the learner's level (`WidgetSnapshotWriter.quizQuestion(on:level:fallbackVerb:)`
+and `otherCell(of:key:avoiding:)`, § Daily Challenge), whose forms are none of the challenge's
+answers. Its three wrong answers, which avoid those answers too, are the same
 verb's other cells at that level, from a generator seeded with the question's ID: one of the same
 tense, one of the same person in another tense, and one more of either, before any filler. A
 finite question is offered no impératif or participle, which would stand out among its options.

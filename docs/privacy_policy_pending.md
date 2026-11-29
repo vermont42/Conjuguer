@@ -1218,3 +1218,29 @@ never sent, and Reset Practice forgets it. The practice-record paragraph does no
 record holds field by field, so it needs no change; Phase 14 of
 [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md), which reads the staged text whole, may
 decide otherwise.
+
+## The daily challenge, taken from its first answer (pedagogy fixes, Phase 8, 2026-11-28)
+
+No signal or parameter changes. A challenge is now kept from its first answer, the questions not
+yet answered counted wrong, and leaving the app during one quits it, so a challenge left that way
+now sends `quizQuit`, which the lifecycle bullet already names. Results are kept for a week rather
+than as the newest twelve. A shared result's link gains `version`, eight hexadecimal digits that
+hash the app's verb list and draw, so that the app can say when a friend's link comes from another
+version; it names neither the learner nor the result, and goes only where the learner sends it.
+The kept-results paragraph after the list changes to say so.
+
+### English
+
+The paragraph that begins "The app also keeps the results" becomes:
+
+```
+The app also keeps the results of the past week's daily challenges on your device, each from its first answer, so that each can be taken once and its result shared. They are never sent, and Reset Practice does not erase them. When you share a result, its text goes only where you send it; its link names the day, the level, and the version of the app's questions, and nothing about you.
+```
+
+### French
+
+Le paragraphe qui commence par « L'application conserve aussi sur votre appareil les résultats » devient :
+
+```
+L'application conserve aussi sur votre appareil les résultats des « Défis du jour » de la semaine écoulée, chacun dès sa première réponse, afin que chacun ne puisse être relevé qu'une fois et que son résultat puisse être partagé. Ils ne sont jamais envoyés, et « Réinitialiser le suivi » ne les efface pas. Lorsque vous partagez un résultat, son texte ne va que là où vous l'envoyez ; son lien indique le jour, le niveau et la version des questions de l'application, et rien qui vous concerne.
+```

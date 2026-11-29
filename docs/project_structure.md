@@ -484,6 +484,7 @@ plans/                              # What Claude wrote to get another session (
 ├── chanson_full_treatment.md       # Working prompt for the full-treatment Chanson de Roland edition; its conventions still apply
 ├── chanson_second_half.md          # Finishing the Chanson's second half (laisses CLII–CCXCI); complete
 ├── choice_questions.md             # The review sheet of the 66 choice questions, right sentence first, with each reason as the app words it
+├── choice_question_redrafts.md     # The review sheet of the eight choice questions Phase 8 of pedagogy_fixes.md redrafted (F14, F15), awaiting Josh
 ├── etymology_affixes [.json]       # Live data: the affix library, build-time cards for verb-forming affixes that the etymology writers read (never shipped)
 ├── etymology_tail.md               # Etymologies for the last 5,325 verbs, in waves; its ledger is the current record, and its "One wave" adds a verb
 ├── fix_and_add_verbs.md            # Fix seven misspelled infinitives and add fifteen missing common verbs

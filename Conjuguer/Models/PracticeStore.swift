@@ -18,9 +18,9 @@ final class PracticeStore {
   private(set) var speedRoundBest: Int?
   /// Kept on the device and sent only as a band.
   private(set) var dailyStreak = DailyStreak()
-  /// The challenges finished lately, the newest last, kept on the device and sent nowhere. Reset
-  /// Practice keeps them, since each is a day's result rather than a record of what is known, and
-  /// forgetting one would let its challenge be taken again.
+  /// The challenges taken in the last week, the newest last, kept on the device and sent nowhere.
+  /// Reset Practice keeps them, since each is a day's result rather than a record of what is known,
+  /// and forgetting one would let its challenge be taken again.
   private(set) var challengeResults: [DailyChallengeResult] = []
   /// When the review card was last dismissed before its reveal, which hides the card for the rest
   /// of that day. Kept beside the record rather than in it, since it leaves the items due.
@@ -190,14 +190,18 @@ final class PracticeStore {
     challengeResults.last { $0.key == key }
   }
 
-  /// A finished challenge, kept unless its key was finished before, since a challenge is taken
-  /// once. Returns the result the challenge keeps.
+  /// A challenge's result as it stands, which a challenge keeps from its first answer. It replaces
+  /// `previous`, what the same challenge kept at its last answer, and nothing else, since a
+  /// challenge is taken once. Results more than a week before `now` go. Returns the result the
+  /// challenge keeps.
   @discardableResult
-  func recordChallenge(_ result: DailyChallengeResult) -> DailyChallengeResult {
-    if let kept = challengeResult(for: result.key) {
+  func recordChallenge(_ result: DailyChallengeResult, replacing previous: DailyChallengeResult? = nil, now: Date = .now) -> DailyChallengeResult {
+    if let kept = challengeResult(for: result.key), kept != previous {
       return kept
     }
-    challengeResults = Array((challengeResults + [result]).suffix(DailyChallengeResult.keptCount))
+    let calendar = WidgetDateHelper.calendar
+    let oldest = calendar.date(byAdding: .day, value: -DailyChallengeResult.keptDays, to: calendar.startOfDay(for: now)) ?? now
+    challengeResults = challengeResults.filter { $0.key != result.key && $0.key.date >= oldest } + [result]
     getterSetter.setCodable(key: DailyChallengeResult.storageKey, value: challengeResults)
     return result
   }

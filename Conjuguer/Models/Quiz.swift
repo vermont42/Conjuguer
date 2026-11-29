@@ -51,6 +51,11 @@ class Quiz {
   private(set) var dailyStreakStatus: DailyStreak.Status?
   /// A finished challenge's result, which its results show and share. Nil for any other quiz.
   private(set) var challengeResult: DailyChallengeResult?
+  /// What this challenge kept at its last answer, which its next answer replaces.
+  private var keptChallenge: DailyChallengeResult?
+  /// Whether the challenge's first answer found it taken already, as by a quiz in another window,
+  /// so that this one leaves that result as it was.
+  private var challengeWasTakenBefore = false
 
   var speedRoundSecondsLeft: Int {
     max(SpeedRound.duration - elapsedTime, 0)
@@ -296,6 +301,21 @@ class Quiz {
 
   func quit() {
     Current.soundPlayer.play(Sound.randomSadTrombone)
+    end()
+  }
+
+  /// Leaving the app quits a challenge, which keeps what its first answer began, so that a learner
+  /// cannot look an answer up elsewhere and return to it. Any other quiz waits for the learner.
+  func appDidEnterBackground() {
+    guard quizState == .inProgress, scope.isChallenge else {
+      return
+    }
+    end()
+  }
+
+  /// A quit challenge needs nothing more: its result, the questions not yet answered counted wrong,
+  /// was kept at its last answer.
+  private func end() {
     var parameters = [
       ParameterKey.level.rawValue: level.rawValue,
       ParameterKey.duration.rawValue: durationBand,
@@ -405,6 +425,8 @@ class Quiz {
     isNewBest = false
     dailyStreakStatus = nil
     challengeResult = nil
+    keptChallenge = nil
+    challengeWasTakenBefore = false
     shouldShowResults = false
   }
 
@@ -1074,6 +1096,7 @@ class Quiz {
     let question = questions[currentQuestionIndex]
     score += result.points
     quizResults.append(result)
+    keepChallengeProgress()
     firstAttempt = nil
     firstAttemptDiagnosis = nil
     firstAttemptRecognition = nil
@@ -1176,12 +1199,29 @@ class Quiz {
       announceDailyStreak()
     }
     if let challenge = scope.challenge {
-      challengeResult = Current.practice.recordChallenge(DailyChallengeResult(key: challenge, results: quizResults))
+      challengeResult = keptChallenge ?? Current.practice.recordChallenge(DailyChallengeResult(key: challenge, results: quizResults), now: now())
       announceChallengeResult()
     }
     Current.analytics.signal(name: .quizCompletion, parameters: parameters)
     Current.practice.recordResult(LastQuizResult(quiz: self, date: now()))
     teardown()
+  }
+
+  /// A challenge is taken from its first answer: each answer keeps its result so far, with the
+  /// questions not yet answered counted wrong, so that a quit, a departure from the app, or a crash
+  /// leaves it taken.
+  private func keepChallengeProgress() {
+    guard let challenge = scope.challenge, !challengeWasTakenBefore else {
+      return
+    }
+    // Decided by what was kept before the first answer, not by comparing results, since this
+    // quiz's first result can equal the one kept.
+    if keptChallenge == nil, let taken = Current.practice.challengeResult(for: challenge) {
+      challengeWasTakenBefore = true
+      keptChallenge = taken
+      return
+    }
+    keptChallenge = Current.practice.recordChallenge(DailyChallengeResult(key: challenge, results: quizResults), replacing: keptChallenge, now: now())
   }
 
   private var currentLocaleString: String {

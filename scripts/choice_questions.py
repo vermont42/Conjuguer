@@ -69,8 +69,7 @@ TENSE_NAMES = {
 SETTINGS = {
     "conversation": "Dans une conversation",
     "request": "Pour demander poliment",
-    "story": "Dans un récit écrit",
-    "history": "Dans un livre d’histoire",
+    "story": "Dans un récit littéraire",
 }
 # The English of each reason as Localizable.xcstrings words it, and the level that first asks it.
 # Kept here by hand so that the sheet shows what the learner reads; if a reason is reworded in the
@@ -92,7 +91,7 @@ REASONS = {
     "certainty": ("intermediate", "Penser que, croire que, and être sûr que, when affirmative, take the indicatif."),
     "hope": ("intermediate", "Espérer que takes the indicatif, often the futur, unlike souhaiter que."),
     "siPlusQueParfait": ("intermediate", "After si, a hypothesis about the past takes the plus-que-parfait, never the conditionnel passé."),
-    "passéSimpleInWriting": ("advanced", "A written narrative, such as a tale, a novel, or a history book, tells its events in the passé simple."),
+    "passéSimpleInWriting": ("advanced", "A literary narrative told in the passé simple keeps to it: each event that follows takes the passé simple too."),
     "passéComposéInSpeech": ("advanced", "Speech no longer uses the passé simple; it tells what happened in the passé composé."),
 }
 LEVELS = ["elementary", "intermediate", "advanced"]

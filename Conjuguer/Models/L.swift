@@ -1644,6 +1644,18 @@ enum L {
       )
     }
 
+    static func taken(date: String, level: String, result: String) -> String {
+      String(localized: "DailyChallenge.taken", defaultValue: "You have already taken the \(level) challenge of \(date). \(result)")
+    }
+
+    static func closed(date: String) -> String {
+      String(localized: "DailyChallenge.closed", defaultValue: "A link opens only yesterday’s, today’s, or tomorrow’s challenge, and this one is for \(date).")
+    }
+
+    static var otherVersion: String {
+      String(localized: "DailyChallenge.otherVersion")
+    }
+
     static func shareText(date: String, level: String, tally: String, link: String, appStoreLink: String) -> String {
       String(
         localized: "DailyChallenge.shareText",

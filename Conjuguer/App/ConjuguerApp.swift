@@ -33,6 +33,9 @@ struct ConjuguerApp: App {
       if scenePhase == .active || scenePhase == .background {
         Current.rescheduleReminders()
       }
+      if scenePhase == .background {
+        Current.quiz.appDidEnterBackground()
+      }
       guard scenePhase == .active else {
         return
       }
@@ -42,7 +45,7 @@ struct ConjuguerApp: App {
     .onChange(of: Current.settings.pronounGender) {
       refreshWidgets()
     }
-    // The quiz widget asks the first question of the day's challenge at the learner's level.
+    // The quiz widget asks a conjugation of the first verb of the day's challenge at the learner's level.
     .onChange(of: Current.settings.quizLevel) {
       refreshWidgets()
     }

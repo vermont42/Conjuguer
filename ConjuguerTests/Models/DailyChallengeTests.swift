@@ -48,6 +48,46 @@ struct DailyChallengeTests {
     #expect(DailyChallenge.Key(day: text, level: .beginner) == nil)
   }
 
+  /// A link opens yesterday's, today's, or tomorrow's challenge by the device's date, and nothing
+  /// else, across a change of month.
+  @Test(arguments: [(-30, false), (-2, false), (-1, true), (0, true), (1, true), (2, false), (7, false)])
+  func aLinkOpensOnlyYesterdaysTodaysOrTomorrows(offset: Int, opens: Bool) {
+    let key = DailyChallenge.Key(date: day(offset), level: .elementary)
+    #expect(key.opensFromALink(on: day(0)) == opens)
+    let evening = WidgetDateHelper.calendar.date(byAdding: .hour, value: 11, to: day(0)) ?? day(0)
+    #expect(key.opensFromALink(on: evening) == opens)
+  }
+
+  /// The day after tomorrow's challenge and last month's start nothing, tomorrow's starts, and a
+  /// taken one shows its result whatever its date.
+  @Test func aRequestStartsOnlyAChallengeALinkMayOpenAndNotTakenYet() throws {
+    let practice = PracticeStore(getterSetter: GetterSetterFake())
+    func outcome(_ offset: Int?, version: String? = nil) -> DailyChallengeRequest.Outcome {
+      let key = offset.map { DailyChallenge.Key(date: day($0), level: .elementary) }
+      return DailyChallengeRequest(key: key, version: version, source: .challengeLink).outcome(today: day(0), level: .elementary, practice: practice)
+    }
+    let ownVersion = DailyChallenge.contentVersion(for: .elementary)
+    #expect(outcome(2) == .closed(DailyChallenge.Key(date: day(2), level: .elementary)))
+    #expect(outcome(-31) == .closed(DailyChallenge.Key(date: day(-31), level: .elementary)))
+    #expect(outcome(1) == .start(DailyChallenge.Key(date: day(1), level: .elementary), isFromAnotherVersion: false))
+    #expect(outcome(nil) == .start(DailyChallenge.Key(date: day(0), level: .elementary), isFromAnotherVersion: false))
+    #expect(outcome(0, version: ownVersion) == .start(DailyChallenge.Key(date: day(0), level: .elementary), isFromAnotherVersion: false))
+    #expect(outcome(0, version: "00000000") == .start(DailyChallenge.Key(date: day(0), level: .elementary), isFromAnotherVersion: true))
+
+    let taken = practice.recordChallenge(DailyChallengeResult(key: DailyChallenge.Key(date: day(-1), level: .elementary), outcomes: [.right]), now: day(0))
+    #expect(outcome(-1) == .taken(taken))
+    #expect(outcome(-1, version: "00000000") == .taken(taken))
+  }
+
+  @Test func theNotesNameTheChallenge() throws {
+    let key = try #require(approvedKey)
+    let result = DailyChallengeResult(key: key, outcomes: [.right, .secondTry, .wrong, .right, .right])
+    #expect(DailyChallengeNote(outcome: .taken(result), source: .challengeLink).message == "You have already taken the Elementary challenge of \(key.longDate()). \(result.spokenSummary)")
+    #expect(DailyChallengeNote(outcome: .closed(key), source: .challengeLink).message == "A link opens only yesterday’s, today’s, or tomorrow’s challenge, and this one is for \(key.longDate()).")
+    #expect(key.longDate(locale: Locale(identifier: "en_US")) == "November 24, 2026")
+    #expect(!DailyChallengeNote(outcome: .start(key, isFromAnotherVersion: true), source: .challengeLink).message.isEmpty)
+  }
+
   @Test(arguments: QuizLevel.allCases)
   func theSameKeyDrawsTheSameFive(_ level: QuizLevel) {
     let key = DailyChallenge.Key(date: day(0), level: level)
@@ -102,7 +142,7 @@ struct DailyChallengeTests {
       🟢🟠🔴🟢🟢  35 / 50
 
       Take this challenge in Conjuguer:
-      conjuguer://quiz/challenge?date=2026-11-24&level=elementary&source=challengeLink
+      conjuguer://quiz/challenge?date=2026-11-24&level=elementary&version=\(DailyChallenge.contentVersion(for: .elementary))&source=challengeLink
 
       Get Conjuguer on the App Store:
       https://apps.apple.com/app/conjuguer/id1588624373
@@ -114,26 +154,106 @@ struct DailyChallengeTests {
     #expect(result.shareText(locale: Locale(identifier: "fr_FR")).contains("24 novembre 2026"))
   }
 
-  /// The widget's question for a day is the first of that day's challenge, with three wrong
-  /// answers that are other conjugations of the same verb.
+  /// For forty days at each level, the widget asks another cell of the challenge's first verb,
+  /// and neither its answer nor its options are an answer the challenge asks.
   @Test(arguments: QuizLevel.allCases)
-  func theWidgetAsksTheChallengesFirstQuestion(_ level: QuizLevel) throws {
+  func theWidgetAsksAnotherCellOfTheChallengesFirstVerb(_ level: QuizLevel) throws {
     let fallback = try #require(Verb.verbs["parler"])
-    for offset in 0 ..< 10 {
+    for offset in 0 ..< 40 {
       let key = DailyChallenge.Key(date: day(offset), level: level)
       let first = try #require(DailyChallenge.questions(for: key).first)
+      let answers = DailyChallenge.answers(for: key)
       let widget = WidgetSnapshotWriter.quizQuestion(on: day(offset), level: level, fallbackVerb: fallback)
-      let answer = Conjugator.conjugatedString(infinitif: first.verb.infinitif, tense: first.tense, extraLetters: first.verb.extraLetters)
+      let cell = try #require(WidgetSnapshotWriter.otherCell(of: first, key: key, avoiding: answers))
 
+      #expect(cell.verb.id == first.verb.id)
+      #expect(cell.tense != first.tense)
+      #expect(level.asks(cell.tense, of: cell.verb))
       #expect(widget.infinitif == first.verb.infinitifWithPossibleExtraLetters)
-      #expect(widget.tenseDisplay == first.tense.titleCaseName)
-      #expect(widget.correctAnswer == answer)
+      #expect(widget.tenseDisplay == cell.tense.titleCaseName)
       #expect(widget.questionID == "\(key.day)-\(level.rawValue)-\(first.verb.dictionaryKey)")
+      let options = [widget.correctAnswer] + widget.wrongAnswers
+      #expect(options.flatMap { $0.lowercased().components(separatedBy: Tense.alternateConjugationSeparator) }.allSatisfy { !answers.contains($0) }, "\(key.day) \(level): \(options) shows one of \(answers)")
       #expect(widget.wrongAnswers.count == 3)
       #expect(Set(widget.wrongAnswers).count == 3)
       #expect(!widget.wrongAnswers.contains(widget.correctAnswer))
     }
   }
+
+  // A tripwire. These pin what every device draws. A change to `verbs.xml` that moves a band's edge, to how
+  // `QuizDraw` uses the generator, to SplitMix64, or to the standard library's random APIs fails
+  // them. Such a change gives every day another challenge and a link from an older version other
+  // questions, so make it on purpose: raise `DailyChallenge.drawRevision` if the code changed,
+  // then repin.
+
+  @Test func theGeneratorIsPinned() {
+    var zero = SeededRandomNumberGenerator(seed: 0)
+    #expect([zero.next(), zero.next(), zero.next()] == [16_294_208_416_658_607_535, 7_960_286_522_194_355_700, 487_617_019_471_545_679])
+    var approved = SeededRandomNumberGenerator(seed: 10_065_244_829_978_648_830)
+    #expect([approved.next(), approved.next(), approved.next()] == [16_964_908_784_141_000_478, 18_202_730_253_966_728_298, 6_347_583_229_022_516_294])
+  }
+
+  @Test(arguments: QuizLevel.allCases)
+  func theDrawIsPinned(_ level: QuizLevel) throws {
+    let key = try #require(DailyChallenge.Key(day: "2026-11-24", level: level))
+    let golden = try #require(Self.goldenDraws[level])
+    #expect(cells(DailyChallenge.draw(for: key)) == golden.cells)
+    #expect(DailyChallenge.contentVersion(for: level) == golden.version)
+  }
+
+  @Test func theWidgetsOptionsArePinned() throws {
+    let fallback = try #require(Verb.verbs["parler"])
+    let widget = WidgetSnapshotWriter.quizQuestion(on: day(0), level: .elementary, fallbackVerb: fallback)
+    #expect(widget.correctAnswer == Self.goldenWidget.correctAnswer)
+    #expect(widget.wrongAnswers == Self.goldenWidget.wrongAnswers)
+  }
+
+  private static let goldenDraws: [QuizLevel: (cells: [String], version: String)] = [
+    .beginner: (
+      [
+        "retrouver|impératif(Conjuguer.PersonNumber.secondPlural)",
+        "être|indicatifPrésent(Conjuguer.PersonNumber.thirdPlural)",
+        "rechercher|indicatifPrésent(Conjuguer.PersonNumber.thirdSingular)",
+        "avoir|impératif(Conjuguer.PersonNumber.firstPlural)",
+        "voir|indicatifPrésent(Conjuguer.PersonNumber.firstPlural)"
+      ],
+      "8b02f14c"
+    ),
+    .elementary: (
+      [
+        "accepter|conditionnelPrésent(Conjuguer.PersonNumber.thirdPlural)",
+        "bénéficier|conditionnelPrésent(Conjuguer.PersonNumber.firstSingular)",
+        "être|passéComposé(Conjuguer.PersonNumber.secondSingular)",
+        "vouloir|conditionnelPrésent(Conjuguer.PersonNumber.firstPlural)",
+        "devenir|indicatifPrésent(Conjuguer.PersonNumber.firstSingular)"
+      ],
+      "11211923"
+    ),
+    .intermediate: (
+      [
+        "contracter|futurSimple(Conjuguer.PersonNumber.secondPlural)",
+        "implanter|impératif(Conjuguer.PersonNumber.secondPlural)",
+        "savoir|passéComposé(Conjuguer.PersonNumber.thirdSingular)",
+        "vouloir|impératif(Conjuguer.PersonNumber.secondPlural)",
+        "consentir|futurSimple(Conjuguer.PersonNumber.secondSingular)"
+      ],
+      "6b385292"
+    ),
+    .advanced: (
+      [
+        "latiniser|conditionnelPrésent(Conjuguer.PersonNumber.thirdSingular)",
+        "céder|passéComposé(Conjuguer.PersonNumber.thirdSingular)",
+        "entretenir|futurSimple(Conjuguer.PersonNumber.thirdPlural)",
+        "devoir|participePassé",
+        "faire|passéSimple(Conjuguer.PersonNumber.firstPlural)"
+      ],
+      "fbf88cf9"
+    )
+  ]
+
+  /// The widget on 2026-11-24 at Elementary: accepter, whose conditionnel the challenge asks, in
+  /// the impératif.
+  private static let goldenWidget: (correctAnswer: String, wrongAnswers: [String]) = ("acceptez", ["acceptons", "accepteriez", "As accepté"])
 
   @Test func theSnapshotCarriesTheChallengesQuestion() throws {
     let verb = try #require(Verb.verbs["venir"])
@@ -168,13 +288,20 @@ extension QuizTests {
       DailyChallenge.Key(date: day(0), level: level)
     }
 
+    /// The uncached draw, under two settings and two records, so that a draw that came to read
+    /// either would fail here, and every quiz asks what the draw gives.
     @Test func everyQuizAsksTheSameFiveWhateverTheSeedTheLevelAndTheRecord() throws {
       let practice = Current.practice
+      let expected = cells(DailyChallenge.draw(for: key()))
       let parler = try #require(Verb.verbs["parler"])
-      practice.recordAnswer(verb: parler, tense: .imparfait(.firstPlural), answer: .wrong, at: day(-3))
-      let expected = cells(DailyChallenge.questions(for: key()))
-      for (seed, level) in [(UInt64(1), QuizLevel.beginner), (2, .advanced)] {
+      let être = try #require(Verb.verbs["être"])
+      for (seed, level, gender, verb) in [(UInt64(1), QuizLevel.beginner, PronounGender.masculine, parler), (2, .advanced, .feminine, être)] {
         Current.settings.quizLevel = level
+        Current.settings.pronounGender = gender
+        for offset in 1 ... 3 {
+          practice.recordAnswer(verb: verb, tense: .imparfait(.firstPlural), answer: .wrong, at: day(-offset))
+        }
+        #expect(cells(DailyChallenge.draw(for: key())) == expected)
         let quiz = Quiz(gameCenter: GameCenterSpy(), seed: seed, now: { day(0) })
         quiz.start(scope: .challenge(key()))
         #expect(cells(quiz.questions) == expected)
@@ -230,30 +357,97 @@ extension QuizTests {
       #expect(quiz.challengeResult?.score == 40)
     }
 
-    @Test func aQuitChallengeKeepsNothing() {
+    @Test func aChallengeQuitBeforeItsFirstAnswerIsNotTaken() {
       let practice = Current.practice
       let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 6, now: { day(0) })
       quiz.start(scope: .challenge(key()))
       quiz.quit()
       #expect(quiz.challengeResult == nil)
       #expect(practice.challengeResult(for: key()) == nil)
+      #expect(DailyChallengeRequest(key: key(), source: .challenge).outcome(today: day(0), level: .intermediate, practice: practice) == .start(key(), isFromAnotherVersion: false))
     }
 
-    @Test func theStoreKeepsTheLatestTwelveAcrossALaunchAndAReset() {
+    /// A challenge is taken from its first answer, so a quit after one keeps five outcomes, the
+    /// four unanswered wrong, and the challenge cannot be started again.
+    @Test func aChallengeQuitAfterOneAnswerIsTakenWithTheRestWrong() throws {
+      let practice = Current.practice
+      let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 6, now: { day(0) })
+      quiz.start(scope: .challenge(key()))
+      quiz.answerRightly(count: 1)
+      quiz.quit()
+
+      let kept = try #require(practice.challengeResult(for: key()))
+      #expect(kept.outcomes == [.right, .wrong, .wrong, .wrong, .wrong])
+      #expect(kept.score == 10)
+      #expect(DailyChallengeRequest(key: key(), source: .challenge).outcome(today: day(0), level: .intermediate, practice: practice) == .taken(kept))
+
+      let again = Quiz(gameCenter: GameCenterSpy(), seed: 7, now: { day(0) })
+      again.start(scope: .challenge(key()))
+      again.finishRightly()
+      #expect(again.challengeResult == kept)
+      #expect(practice.challengeResult(for: key()) == kept)
+    }
+
+    /// Each answer keeps the result so far, so that a crash leaves the challenge taken too.
+    @Test func theResultIsKeptAsItGoes() throws {
+      let practice = Current.practice
+      let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 8, now: { day(0) })
+      quiz.start(scope: .challenge(key()))
+      quiz.answerRightly(count: 1)
+      #expect(practice.challengeResult(for: key())?.outcomes == [.right, .wrong, .wrong, .wrong, .wrong])
+      quiz.miss()
+      quiz.answerRightly(count: 1)
+      #expect(practice.challengeResult(for: key())?.outcomes == [.right, .wrong, .right, .wrong, .wrong])
+      #expect(practice.challengeResults.count == 1)
+      quiz.finishRightly()
+      #expect(quiz.challengeResult?.outcomes == [.right, .wrong, .right, .right, .right])
+      #expect(practice.challengeResult(for: key()) == quiz.challengeResult)
+    }
+
+    /// Leaving the app quits a challenge, taken if it was answered, and leaves any other quiz be.
+    @Test func leavingTheAppQuitsAChallenge() throws {
+      let original = Current.analytics
+      let spy = AnalyticsSpy()
+      Current.analytics = spy
+      defer {
+        Current.analytics = original
+      }
+      let practice = Current.practice
+      let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 9, now: { day(0) })
+      quiz.start(scope: .challenge(key()))
+      quiz.answerRightly(count: 2)
+      quiz.appDidEnterBackground()
+      #expect(quiz.quizState == .notStarted)
+      #expect(!quiz.shouldShowResults)
+      #expect(practice.challengeResult(for: key())?.outcomes == [.right, .right, .wrong, .wrong, .wrong])
+      #expect(spy.signalNames.contains(.quizQuit))
+
+      let other = Quiz(gameCenter: GameCenterSpy(), seed: 10, now: { day(0) })
+      other.start(scope: .allVerbs)
+      other.answerRightly(count: 1)
+      other.appDidEnterBackground()
+      #expect(other.quizState == .inProgress)
+    }
+
+    /// A week of results is kept, all four levels' included, across a launch and a reset.
+    @Test func theStoreKeepsAWeekAcrossALaunchAndAReset() {
       let getterSetter = GetterSetterFake()
       let practice = PracticeStore(getterSetter: getterSetter)
-      for offset in 0 ..< 14 {
-        practice.recordChallenge(DailyChallengeResult(key: DailyChallenge.Key(date: day(offset), level: .beginner), outcomes: [.right]))
+      for offset in 0 ..< 12 {
+        for level in QuizLevel.allCases {
+          practice.recordChallenge(DailyChallengeResult(key: DailyChallenge.Key(date: day(offset), level: level), outcomes: [.right]), now: day(offset))
+        }
       }
-      #expect(practice.challengeResults.count == DailyChallengeResult.keptCount)
-      #expect(practice.challengeResults.first?.key == DailyChallenge.Key(date: day(2), level: .beginner))
-      #expect(practice.challengeResults.last?.key == DailyChallenge.Key(date: day(13), level: .beginner))
+      #expect(practice.challengeResults.count == (DailyChallengeResult.keptDays + 1) * QuizLevel.allCases.count)
+      #expect(practice.challengeResults.first?.key == DailyChallenge.Key(date: day(11 - DailyChallengeResult.keptDays), level: .beginner))
+      #expect(QuizLevel.allCases.allSatisfy { practice.challengeResult(for: DailyChallenge.Key(date: day(11), level: $0)) != nil })
+      #expect(practice.challengeResult(for: DailyChallenge.Key(date: day(11 - DailyChallengeResult.keptDays - 1), level: .beginner)) == nil)
 
       let relaunched = PracticeStore(getterSetter: getterSetter)
       #expect(relaunched.challengeResults == practice.challengeResults)
       relaunched.reset()
-      #expect(relaunched.challengeResults.count == DailyChallengeResult.keptCount)
-      #expect(PracticeStore(getterSetter: getterSetter).challengeResults.count == DailyChallengeResult.keptCount)
+      #expect(relaunched.challengeResults == practice.challengeResults)
+      #expect(PracticeStore(getterSetter: getterSetter).challengeResults == practice.challengeResults)
     }
 
     /// The signals name the challenge and its length, and sharing names only the level.

@@ -33,7 +33,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 5 | Done | 2026-11-28 | `e7b30fa` | L3, L4, L5, L17, P6, S3 (mastered) | D3, D4, D5. Josh reviews two lines |
 | 6 | Done | 2026-11-28 | `fd675b4` | F1, F5, F17, F18, F20, L9, L16, S3 (what a level asks), T5, L12 (the count's level) | D12, D13, D23. Josh approves the weights |
 | 7 | Done | 2026-11-28 | `8b80cdc` | F6 (the exercises), L11, I6 (the Mixed line, the "each" hints) | D7, D16 (d). Josh approved the list of verbs on 2026-11-28 and reviews five lines |
-| 8 | Not started | | | L6, L7, L8, T2, F14, F15 | D11 (a) to (c), D14, D15, D16 (a), (b). Josh reviews the items |
+| 8 | Awaiting Josh | 2026-11-28 | | L6, L7, L8, T2, F14, F15 | D11 (a) to (c), D14, D15, D16 (a), (b). Josh reviews eight items and three notes |
 | 9 | Not started | | | F16, F21, L19 | D11 (d). Josh reviews the redrafts |
 | 10 | Not started | | | L10, L12, L13, C5, C6, C7, T6 | D16 (c), D17. Josh reviews one line |
 | 11 | Not started | | | C1, S2, I2, C10 (the hub's) | None |
@@ -553,6 +553,13 @@ items. I read the six items and the reason in both languages.
 
 **Fix.** See [D11](#d11).
 
+**Fixed on `main` 2026-11-28, Phase 8:** the three history-book items went, and three story items
+of naître, prendre, and devenir replace them; all six now open in the passé simple ("Le berger
+épousa la princesse et {devint} roi"), so the passé composé breaks the narrative's own tense. The
+reason reads "A literary narrative told in the passé simple keeps to it: each event that follows
+takes the passé simple too." The `history` setting went, and `story` reads "Dans un récit
+littéraire" / "In a literary narrative". Drafts until Josh approves them.
+
 <a id="f15"></a>
 ### F15. Two choice items mark an ordinary polite request wrong (Run, Low)
 
@@ -563,6 +570,12 @@ and left these, and its note lists them for Josh to judge. The three vouloir ite
 since "je veux un café" is curt.
 
 **Fix.** See [D11](#d11).
+
+**Fixed on `main` 2026-11-28, Phase 8:** the two items went, and two whose indicatif is a demand
+replace them: `vouloir.conditionnelPrésent.4` ("je {voudrais} / {veux} savoir pourquoi ma commande
+n’est pas encore arrivée") and `.5` ("nous {voudrions} / {voulons} changer de table"). All five
+polite requests are now vouloir's, since pouvoir's and savoir's indicatif is polite. Drafts until
+Josh approves them.
 
 <a id="f16"></a>
 ### F16. Half of the subjonctif sentences can be answered with the indicatif (Run by a reviewer's script, Medium)
@@ -822,6 +835,9 @@ less often written into English than French's are.
 
 **Fix.** Show the English once `chosenIndex != nil`, beside the reason. See [D11](#d11).
 
+**Fixed on `main` 2026-11-28, Phase 8:** the English follows the reason once a sentence is chosen
+(`ChoiceQuestionView.english(of:chosenIndex:)`), and VoiceOver reaches it after the reason.
+
 <a id="l7"></a>
 ### L7. A quit challenge can be taken again with its answers seen (Read, Medium)
 
@@ -836,6 +852,11 @@ and can be started again" without saying what that allows. The shared result is 
 same short set for everyone that day", taken once.
 
 **Fix.** See [D14](#d14).
+
+**Fixed on `main` 2026-11-28, Phase 8:** each answer keeps the result so far with the rest counted
+wrong (`Quiz.keepChallengeProgress`), so a quit, a crash, or the app's end leaves the challenge
+taken, and leaving the app quits it (`Quiz.appDidEnterBackground`). One quit before its first
+answer is not taken.
 
 <a id="l8"></a>
 ### L8. Smaller holes in the daily challenge (Read for the first; Reviewer for the rest, Low)
@@ -858,6 +879,12 @@ same short set for everyone that day", taken once.
   its result was.
 
 **Fix.** See [D16](#d16). For the last, show the kept result.
+
+**Fixed on `main` 2026-11-28, Phase 8:** a link opens only yesterday's, today's, or tomorrow's
+challenge and says so of any other; results are kept for a week; the widget asks another cell of
+the challenge's first verb, with none of the challenge's answers among its options; and a link to
+a taken challenge shows its result in an alert with Share Result. A date that is not a date now
+changes nothing, where it used to fall back to today's.
 
 <a id="l9"></a>
 ### L9. A ranked round holds a coin flip and the learner's own due items (Read, Low)
@@ -1848,6 +1875,12 @@ wrong answers for one key, and the first outputs of `SeededRandomNumberGenerator
 Have the cache-bound test call the uncached `draw(for:)` under two settings and two records.
 See [D15](#d15) for whether a link must mean the same five questions across versions.
 
+**Fixed on `main` 2026-11-28, Phase 8:** `DailyChallengeTests` pins SplitMix64's first three
+outputs for seeds 0 and the approved key's, each level's five cells and content version for
+2026-11-24, and the widget's options for one key, under a tripwire comment. The cache-bound test
+calls the uncached `draw(for:)` under two levels, two genders, and two records. The link carries
+`version`, a hash of `DailyChallenge.drawRevision`, the level, its tenses, and its band.
+
 <a id="t3"></a>
 ### T3. Four single-seed tests would pass with their guarantee deleted (Reviewer, Medium)
 
@@ -2316,7 +2349,8 @@ pronominal : son pronom réfléchi ne peut pas être omis."
 
 Josh reviews every new or redrafted item before it ships, as he reviewed the originals.
 
-**Answered (Josh, 2026-11-27): all four.**
+**Answered (Josh, 2026-11-27): all four.** (a) to (c) built in Phase 8 on 2026-11-28, with eight
+items awaiting his review; (d) is Phase 9's.
 
 <a id="d12"></a>
 **D12. Should the auxiliary-only tenses be weighted as a class at Advanced?** ([F17](#f17))
@@ -2357,7 +2391,8 @@ mixes in up to three due items: the first round has none.
 - (b) It may be taken again after a quit, and a result reached that way cannot be shared.
 - (c) As now.
 
-**Answered (Josh, 2026-11-27): (a).**
+**Answered (Josh, 2026-11-27): (a).** Built in Phase 8 on 2026-11-28. Leaving the app means
+reaching the background, and a challenge left before its first answer is not taken.
 
 <a id="d15"></a>
 **D15. Must a challenge link mean the same five questions across versions of the app?**
@@ -2370,7 +2405,8 @@ mixes in up to three due items: the first round has none.
   leaves challenges alone.
 - (c) Yes, by putting the five questions in the link.
 
-**Answered (Josh, 2026-11-27): (a).**
+**Answered (Josh, 2026-11-27): (a).** Built in Phase 8 on 2026-11-28, with the version derived
+from what the draw reads rather than bumped by hand.
 
 <a id="d16"></a>
 **D16. Which of these smaller rulings?** ([L8](#l8), [L10](#l10), [L11](#l11))
@@ -2384,7 +2420,8 @@ mixes in up to three due items: the first round has none.
 - (d) In Name the Conjugation, the person counts as a right part only together with a right
   tense.
 
-**Answered (Josh, 2026-11-27): all four.** (d) was built in Phase 7 on 2026-11-28. (c) changes Phase 7's "re-asked before the results": a
+**Answered (Josh, 2026-11-27): all four.** (d) was built in Phase 7 on 2026-11-28, and (a) and (b)
+in Phase 8 the same day. (c) changes Phase 7's "re-asked before the results": a
 miss on question 9 or 10 waits for the record.
 
 <a id="d17"></a>
@@ -3272,6 +3309,83 @@ and the choice view shows no English before `chosenIndex`.
 a choice question at Elementary; the widget beside the challenge.
 
 **How it differed:**
+
+- **Taken from the first answer.** Each answer writes the result so far, the rest counted wrong
+  (`Quiz.keepChallengeProgress`), so a quit needs nothing more and a crash leaves the challenge
+  taken too. "Leaving the app" is read as Konjugieren's ruling words it: reaching the background,
+  at the app's scene phase (so a second iPad window or Control Center does not count), quits the
+  challenge (`Quiz.appDidEnterBackground`) and sends `quizQuit` as a quit does. A challenge left
+  before its first answer is quit untaken. `PracticeStore.recordChallenge(_:replacing:now:)`
+  replaces only what the same quiz kept, and the quiz decides it owns the challenge by whether a
+  result existed before its first answer. The first build compared results instead, and the full
+  run caught it: a second quiz whose first answer matched the kept result took it for its own and
+  overwrote it.
+- **A link's window, and its notes.** `DailyChallengeRequest.outcome(today:level:practice:)`
+  decides with an injected date. A taken challenge shows its result whatever its date, which
+  answers L8's last point. One outside yesterday, today, and tomorrow starts nothing and says why,
+  rather than doing nothing, since a friend's week-old link that opened the app on no change would
+  puzzle. One from another version starts after a note, with Start and Cancel. All three are one
+  alert on the Quiz tab (`DailyChallengeNote`). A date that is not a date now changes nothing; it
+  used to fall back to today's, and `DeeplinkTests` changed to say so. Share Result in the taken
+  note waits half a second for the alert to leave, a commented hack, since a controller being
+  dismissed cannot present the share sheet.
+- **The content version** is derived, not bumped by hand: eight hex digits of FNV-1a over
+  `DailyChallenge.drawRevision` (1), the level, its tenses, and its band's verbs in order. So a
+  change to `verbs.xml` that moves a band changes it unaided, and a change to the draw's code fails
+  the golden test, whose comment says to raise `drawRevision`. Elementary's is `11211923` today.
+- **The widget** asks another cell of the challenge's first verb, in another tense where the level
+  has one, and neither its answer nor its options are any of the five answers, compared lowercased
+  since the conjugator's capitals mark irregular letters. The test runs 40 days at each level.
+- **Golden values** were read with a probe suite, deleted before the final run, and pinned in
+  `DailyChallengeTests` under a tripwire comment. SplitMix64's first outputs were checked against a
+  Python reimplementation rather than read from the app.
+- **The items.** Josh reviews eight drafts, in
+  [`choice_question_redrafts.md`](choice_question_redrafts.md): the three reframed story items
+  (entrer, ouvrir, répondre), three new story items of the history items' verbs (naître, prendre,
+  devenir) so that their irregular passés simples stay, and two polite requests. Both are
+  vouloir's, so all five polite requests are now vouloir's: I found no pouvoir or savoir request
+  whose indicatif is plainly curt, and falloir's "il me faut" is direct rather than rude. The
+  `history` setting went, `story` became "Dans un récit littéraire" / "In a literary narrative",
+  and the reason reads "A literary narrative told in the passé simple keeps to it: each event that
+  follows takes the passé simple too." / "Un récit littéraire mené au passé simple s’y tient :
+  chaque événement qui suit se dit aussi au passé simple." `scripts/choice_questions.py check`: 0
+  problems in 66 items. When Josh approves, `python3 scripts/choice_questions.py approve --all`.
+- **Lines for Josh** besides the items and the reason: `DailyChallenge.taken` ("You have already
+  taken the Intermediate challenge of November 28, 2026. Right on the first try: …" / "Vous avez
+  déjà relevé le défi du 28 novembre 2026, niveau Intermédiaire. Du premier coup : …"),
+  `DailyChallenge.closed` ("A link opens only yesterday’s, today’s, or tomorrow’s challenge, and
+  this one is for November 30, 2026." / "Un lien n’ouvre que le défi d’hier, d’aujourd’hui ou de
+  demain, et celui-ci est du 30 novembre 2026."), and `DailyChallenge.otherVersion` ("This link
+  comes from another version of Conjuguer, so its sender may have been asked other questions." /
+  "Ce lien vient d’une autre version de Conjuguer : la personne qui l’a envoyé a peut-être eu
+  d’autres questions."). The French note at first swapped its date and level, because reordering
+  the English interpolation reordered the arguments; the simulator showed it, and a test now pins
+  the English whole.
+- **Tests.** Ten new `@Test`s: `aLinkOpensOnlyYesterdaysTodaysOrTomorrows` (7 cases),
+  `aRequestStartsOnlyAChallengeALinkMayOpenAndNotTakenYet`, `theNotesNameTheChallenge`,
+  `theGeneratorIsPinned`, `theDrawIsPinned` (4 levels), `theWidgetsOptionsArePinned`,
+  `theCardShowsNoEnglishBeforeTheChoice`, `aChallengeQuitAfterOneAnswerIsTakenWithTheRestWrong`,
+  `theResultIsKeptAsItGoes`, and `leavingTheAppQuitsAChallenge`. Rewritten: the widget's test
+  (`theWidgetAsksAnotherCellOfTheChallengesFirstVerb`, 40 days), the store's (a week across a
+  launch and a reset), the quit-before-an-answer test, the cache-bound test (the uncached draw
+  under two levels, genders, and records), the shared text's link, and two `DeeplinkTests`. With
+  the old behaviors put back behind the new names (no progress kept, leaving ignored, any date
+  opened, the English always shown, the widget asking the challenge's own question, no pruning, a
+  bad date falling back), the new and changed tests recorded 342 issues; `theDrawIsPinned` and
+  `theGeneratorIsPinned` pin values and passed, as they should. Final run: 1,142 tests in 103
+  suites, all passing. SwiftLint `--strict`: 0 violations. `check_docs.py`: 0 problems.
+- **Device.** iPhone 17, with both plists backed up. In English: today's Intermediate challenge
+  quit after one right answer left the hub reading "Done today: 10 / 50"; today's link showed the
+  taken note, whose Share Result copied the text with `version=6b385292`; a link for 30 November
+  showed the closed note; tomorrow's with `version=00000000` showed the other-version note, Start
+  began it, and sending the app home after one answer left it taken, which tomorrow's link then
+  showed. The choice fixture showed no English before the choice and the English after the reason,
+  and naître's new item under "Dans un récit littéraire". In French: the taken note (after the fix
+  above), cold-launched from a link too. The widget's snapshot for today asks "tu retournais"
+  while the challenge asks "nous retournerons". iPad Pro 11 in English: the other-version note,
+  then Cancel. Both devices' plists were put back with `defaults import`, extra keys deleted, and
+  both matched their backups; the iPad was shut down. Not heard with VoiceOver; read from the
+  accessibility tree, where the English follows the reason.
 
 ## Phase 9: The Sentences
 

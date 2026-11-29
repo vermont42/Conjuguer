@@ -34,6 +34,7 @@ struct QuizView: View {
   @State private var isShowingQRCode = false
   @State private var shareButtonFrame = CGRect.zero
   @State private var challengeRowFrame = CGRect.zero
+  @State private var challengeNote: DailyChallengeNote?
   private let feedbackSlotHeight: CGFloat = 36
 
   var body: some View {
@@ -118,6 +119,11 @@ struct QuizView: View {
     }
     .onChange(of: router.challengeRequest) {
       startRequestedChallenge()
+    }
+    .alert(L.DailyChallenge.title, isPresented: isShowingChallengeNote, presenting: challengeNote) { note in
+      challengeNoteActions(note)
+    } message: { note in
+      Text(note.message)
     }
     .sensoryFeedback(trigger: quiz.quizResults.count) { _, newCount in
       guard newCount > 0 else {
@@ -1158,7 +1164,8 @@ struct QuizView: View {
   }
 
   /// A shared link's or the quiz widget's challenge, unless a quiz is under way or showing its
-  /// results, or the challenge was taken already, which leaves the hub showing today's result.
+  /// results. A challenge taken already shows its result, one a link may not open says so, and one
+  /// from another version starts after a note that its questions may differ.
   private func startRequestedChallenge() {
     guard sheetScope == nil, let request = router.challengeRequest else {
       return
@@ -1168,12 +1175,49 @@ struct QuizView: View {
       return
     }
     navigationPath = NavigationPath()
-    let key = request.key ?? DailyChallenge.Key(date: .now, level: level)
-    guard world.practice.challengeResult(for: key) == nil else {
-      return
+    let outcome = request.outcome(today: .now, level: level, practice: world.practice)
+    if case let .start(key, isFromAnotherVersion) = outcome, !isFromAnotherVersion {
+      startChallenge(key, source: request.source)
+    } else {
+      challengeNote = DailyChallengeNote(outcome: outcome, source: request.source)
     }
-    start(scope: .challenge(key, source: request.source))
+  }
+
+  private func startChallenge(_ key: DailyChallenge.Key, source: AnalyticsSource) {
+    start(scope: .challenge(key, source: source))
     TryQuizTip().invalidate(reason: .actionPerformed)
+  }
+
+  private var isShowingChallengeNote: Binding<Bool> {
+    Binding {
+      challengeNote != nil
+    } set: { isShowing in
+      if !isShowing {
+        challengeNote = nil
+      }
+    }
+  }
+
+  @ViewBuilder private func challengeNoteActions(_ note: DailyChallengeNote) -> some View {
+    switch note.outcome {
+    case .start(let key, _):
+      Button(L.QuizView.start) {
+        startChallenge(key, source: note.source)
+      }
+      Button(role: .cancel) {}
+    case .taken(let result):
+      Button(L.DailyChallenge.share) {
+        // HACK: the share sheet must wait for the alert to finish leaving, since a controller
+        // that is being dismissed cannot present another.
+        Task { @MainActor in
+          try? await Task.sleep(for: .milliseconds(500))
+          result.share(anchorRect: challengeRowFrame)
+        }
+      }
+      Button(role: .close) {}
+    case .closed:
+      Button(role: .close) {}
+    }
   }
 
   private func quit() {

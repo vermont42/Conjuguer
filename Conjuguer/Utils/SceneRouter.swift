@@ -30,7 +30,7 @@ final class SceneRouter {
   // A `quiz/daily` link's session, which the Quiz tab starts unless a quiz is under way.
   var dailySessionRequest: DailySessionRequest?
   // A `quiz/challenge` link's challenge, from a shared result or the quiz widget, which the Quiz
-  // tab starts unless a quiz is under way or the challenge was taken.
+  // tab starts unless a quiz is under way, the challenge was taken, or a link may not open it.
   var challengeRequest: DailyChallengeRequest?
   var selectedTab: MainTab = .verbs
   var shouldNavigateToTutor = false
@@ -135,9 +135,13 @@ final class SceneRouter {
       return .sheet(.practiceSet(PracticeSetRequest(practiceSet: PracticeSet(linked: custom, level: level), source: source)))
     case .dailySession(let source):
       return .dailySession(DailySessionRequest(source: source))
-    case let .challenge(day, level, source):
-      let key = day.flatMap { DailyChallenge.Key(day: $0, level: level ?? world.settings.quizLevel) }
-      return .challenge(DailyChallengeRequest(key: key, source: source))
+    case let .challenge(day, level, version, source):
+      guard let day else {
+        return .challenge(DailyChallengeRequest(key: nil, source: source))
+      }
+      return DailyChallenge.Key(day: day, level: level ?? world.settings.quizLevel).map {
+        .challenge(DailyChallengeRequest(key: $0, version: version, source: source))
+      }
     case .startQuiz(let source):
       return .startQuiz(source: source)
     }
