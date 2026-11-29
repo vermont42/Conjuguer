@@ -16,9 +16,7 @@ import Foundation
 /// Due dates fall at the start of a day, so an item missed in the evening is due at the next
 /// midnight.
 nonisolated struct ReviewSchedule: Codable, Equatable, Sendable {
-  /// Days between reviews, box by box. The last box repeats. Konjugieren's pedagogy report
-  /// proposed these numbers and warned against agonizing over them, since the evidence singles
-  /// out none.
+  /// Days between reviews, box by box. The last box repeats.
   static let intervals = [1, 3, 7, 14, 30]
 
   let box: Int

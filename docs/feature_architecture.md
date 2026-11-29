@@ -508,6 +508,21 @@ saw one, so Decision 5 is checked by every quiz test rather than by a one-time a
 `AnalyticsPrivacyTests` drives a session of every `QuizScope.Kind` through it. A new key must name
 its values in `admits(_:)`, an exhaustive switch.
 
+**What TelemetryDeck adds** (Josh, 2026-11-27, D18 (c); pedagogy fixes, P7). The bands above are
+the app's own parameters. `AnalyticsReal` initializes TelemetryDeck with `Config(appID:)` and every
+default on, so the SDK (2.14.1) adds its `DefaultSignalPayload.parameters` to every signal: the
+app's version, the device's model, system, screen, orientation, and time zone, the language and
+region, the color scheme, seven accessibility settings, the hour and the calendar's day, week,
+month, and quarter, the install's kind (App Store, TestFlight, simulator, debug), and retention
+values that are exact, not banded (`totalSessionsCount`, `distinctDaysUsed`,
+`distinctDaysUsedLastMonth`, `averageSessionSeconds`, `previousSessionSeconds`, and
+`firstSessionDate`). It also sends `TelemetryDeck.Session.started` and
+`TelemetryDeck.Acquisition.newInstallDetected` itself. None is an answer, a score, or a verb, so
+Decision 5 is not touched, and Josh chose to name them in the policy rather than turn them off;
+the staged policy's last section does. The salt is left empty, so the device hashes
+`identifierForVendor` without salting it, and the staged text no longer says "salted". A version
+bump of the SDK should be read for new defaults and the staged paragraph checked against them.
+
 **Four sources that follow the record** (Josh, 2026-11-27, D18 (a)): `mistakes` and
 `quizCorrection` exist only after a wrong answer, `speedRound` once five items are mastered, and
 `modelMixed` once another model is known. Each is a surface, not an answer, names no verb, and
@@ -611,7 +626,7 @@ same.
 | `quickAction` | Yes | For `finishSearch` only: a search the Home Screen quick action opened |
 | `recent` | Yes | A recent verb in the empty focused search field |
 | `myVerbs` | Yes | A verb in My Verbs. For the quiz signals, a quiz over My Verbs |
-| `tab` | Yes | For `finishSearch` only: a search typed in the Verbs tab, Command-F included. For the quiz signals, a quiz begun from the Quiz tab; for `tapViewLeaderboard` and `tapViewAchievements`, the Quiz tab's buttons. For `viewCollection`, a collection opened in the Models tab |
+| `tab` | Yes | For `finishSearch`, a search typed in the Verbs tab, Command-F included. For the quiz signals, a quiz begun from the Quiz tab; for `tapViewLeaderboard` and `tapViewAchievements`, the Quiz tab's buttons. For `viewCollection`, a collection opened in the Models tab |
 | `verbPage` | Yes | The quiz signals only: Test Me on a verb page |
 | `reviewCard` | Yes | The review card, tapped after its conjugations are revealed |
 | `mastery` | No | A verb's row on the Mastery page (§ Mastery) |
@@ -1031,7 +1046,7 @@ sentences a speaker would use (§ Choice Questions).
 | `AnswerSpelling.swift` | Reads a typed answer before grading: case, spacing, the typographic apostrophe, and the pronouns of the asked person |
 | `AnswerDifference.swift`, `QuizCorrectionView.swift` | The held correction of a wrong answer (§ The Held Correction) |
 | `StandardVariants.swift` | Spellings the quiz accepts beside the conjugator's: the 1990 rectifications, a few doublets that dictionaries list, and passer's compound tenses with avoir |
-| `CyclingDeck.swift` | Deals a pool's elements in order and reshuffles when it runs out |
+| `CyclingDeck.swift` | Deals a pool's elements in order and starts over in the same order when it runs out; `Quiz` shuffles it once per session |
 | `Shared/PracticeRecord.swift`, `Shared/ReviewSchedule.swift` | The practice record: `PracticeItem`, what an answer exercises, and `PracticeRecord`, a box and a due date per item (§ The Practice Record) |
 | `PracticeItemMapping.swift`, `PracticeStore.swift`, `QuizDueItems.swift` | Which item a question exercises; `Current.practice`, which records answers and lookups and offers the review card; and the due items a default round mixes in |
 | `QuizHub.swift`, `QuizHubView.swift`, `QuizHubRows.swift` | The Quiz tab's practice hub (§ The Practice Hub): every row's content worked out at one date, the view that keeps that date, and the rows |
@@ -1278,8 +1293,9 @@ deletion, substitution, or swap of two adjacent letters, as in `VerbSearch.editD
 differs from it only in accents, cedillas, and diaereses, however many: `etes` for êtes, `ai
 prefere` for ai préféré. The answer is read as grading reads it, so a typed pronoun is dropped
 first, and it is compared with every spelling grading accepts. The right spelling must have four
-letters or more, spaces and apostrophes not counted, so `ete` for été is not a slip, and no
-compound answer falls under the limit.
+letters or more, spaces and apostrophes not counted, so `ete` for été is not a slip. A compound
+answer can fall under the limit: a eu, a vu, a lu, a su, a pu, a bu, and a dû have three letters,
+so none of them earns a slip, while ai vu has four.
 
 **No edit may touch the letters the conjugator writes in capitals** for the asked cell, since they
 are the irregularity the question asks: `prenent` for prenNent, `veus` for vEUX, and `a prit` for a
@@ -1653,7 +1669,10 @@ scanning beneath it; the screen stays awake while it shows.
 - **Signals.** `tapSharePracticeSet` (`method` `link` or `qrCode`, and `customChoice`),
   `viewPracticeSet` (`source`, and `outcome` `opened` or `invalid`), and `tapKeepPracticeSet`. The
   quiz signals of a set's quiz send `source` `sharedLink`, `qrCode`, or `deeplink`, `level` the
-  set's, and `customChoice`. None names a tense or a verb.
+  set's, and `customChoice`, and `quizStart` sends `collection` when the set's verbs are one of
+  the three featured collections the editor offers (`etre`, `irregularFutur`, `pronominal`) or a
+  model, which it names only as `model` (`QuizScope.namedCollection`). None names a tense or a
+  verb.
 
 ### The Practice Record
 
@@ -1698,8 +1717,9 @@ Challenge).
   cell of the stem sends the item back. Key: `key:venir:present`, `key:sortir exit:passe_simple`.
 
 Keys are permanent: changing one orphans every learner's schedule for its item. They name verbs by
-`Verb.dictionaryKey`, tenses by `Tense.articleKey`, and persons by `PersonNumber` raw value, so that
-the widget, which has no verb list, can read the record.
+`Verb.dictionaryKey`, tenses by `Tense.articleKey`, and persons by `PersonNumber` raw value, names
+that stay fixed when the verb list's order or a tense's display name changes. The widget does not
+read the record.
 
 **The ladder** is `ReviewSchedule`'s, 1, 3, 7, 14, and 30 days, the last repeating, with due dates
 at the start of a day. A wrong answer starts an item over. A right one moves it up only when it is
@@ -2441,7 +2461,8 @@ three-question quiz does not inflate the ten-question quiz's completion rate.
   background included, in `AnalyticsBand.quizDuration`'s bands: `0-3s` (exploring), `3-15s`,
   `15-40s`, `40s-2m`, and `2m+` (a struggle, or a session of several rounds).
 - **`quizCompletion`** is sent at each round's results, with `questionCount` the session's
-  questions so far (10, 20, …), so Ten More shows without a signal of its own and Ten More itself
+  questions so far: 10, 20, and so on, or fewer where a round's pool runs short; 15 to 20 a round
+  in Verb Essentials; and 5 for the challenge. So Ten More shows without a signal of its own and Ten More itself
   sends no `quizStart`.
 - **No counts where a length would say something** (`QuizScope.sendsQuestionCounts`). Review and
   My Mistakes send neither `questionCount` nor `lastQuestionIndex` (§ Review and My Mistakes), nor

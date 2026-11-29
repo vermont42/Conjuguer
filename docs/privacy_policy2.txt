@@ -107,8 +107,8 @@ TRADUCTION FRANÇAISE / FRENCH TRANSLATION
 
 POLITIQUE DE CONFIDENTIALITÉ DE CONJUGUER
 
-Date d'entrée en vigueur : 30 juin 2026
-Développeur : Josh Adams
+Date d'entrée en vigueur : 30 juin 2026
+Développeur : Josh Adams
 
 
 1. INTRODUCTION
@@ -118,7 +118,7 @@ Conjuguer est une application iOS pour apprendre la conjugaison des verbes fran�
 
 2. INFORMATIONS QUE NOUS COLLECTONS
 
-Conjuguer collecte des statistiques d'utilisation anonymisées afin d'améliorer l'application. Ces statistiques enregistrent :
+Conjuguer collecte des statistiques d'utilisation anonymisées afin d'améliorer l'application. Ces statistiques enregistrent :
 
 - Les écrans que vous consultez (verbes, modèles de verbes, quiz, articles d'information, paramètres et le tuteur)
 - Les événements du cycle de vie d'un quiz (démarrage, abandon ou achèvement d'un quiz)
@@ -139,7 +139,7 @@ Les statistiques anonymisées nous aident à comprendre quelles fonctionnalités
 
 Les statistiques sont traitées par TelemetryDeck, un fournisseur d'analyse axé sur la confidentialité et basé en Allemagne.
 
-TelemetryDeck utilise un processus de hachage en deux étapes pour garantir l'anonymat :
+TelemetryDeck utilise un processus de hachage en deux étapes pour garantir l'anonymat :
 
 - Sur votre appareil, tout identifiant est salé et haché avant de quitter l'application.
 - Sur les serveurs de TelemetryDeck, les données déjà hachées sont hachées une nouvelle fois.
@@ -148,13 +148,13 @@ Cela signifie que ni le développeur ni TelemetryDeck ne peuvent reconstituer le
 
 TelemetryDeck est conforme au RGPD, n'utilise pas de cookies tiers et chiffre toutes les données en transit avec SSL/TLS.
 
-Pour plus d'informations, consultez la page de confidentialité de TelemetryDeck :
+Pour plus d'informations, consultez la page de confidentialité de TelemetryDeck :
 https://telemetrydeck.com/privacy/
 
 
 5. CE QUE NOUS NE COLLECTONS PAS
 
-Conjuguer ne collecte pas :
+Conjuguer ne collecte pas :
 
 - De noms, d'adresses e-mail ou d'autres identifiants personnels
 - De données de localisation
@@ -169,19 +169,19 @@ Conjuguer ne collecte pas :
 
 Conjuguer s'intègre à Apple Game Center pour les classements des quiz. Lorsque vous soumettez un score, Game Center traite ces données conformément à la politique de confidentialité d'Apple. Le développeur n'a pas accès à votre identité Game Center ni à vos informations personnelles par le biais de cette intégration.
 
-La politique de confidentialité d'Apple est disponible à l'adresse suivante :
+La politique de confidentialité d'Apple est disponible à l'adresse suivante :
 https://www.apple.com/legal/privacy/
 
 
 7. SERVICES TIERS
 
-L'application utilise deux services tiers :
+L'application utilise deux services tiers :
 
 TelemetryDeck (statistiques anonymisées)
-Politique de confidentialité : https://telemetrydeck.com/privacy/
+Politique de confidentialité : https://telemetrydeck.com/privacy/
 
 Apple Game Center (classements)
-Politique de confidentialité : https://www.apple.com/legal/privacy/
+Politique de confidentialité : https://www.apple.com/legal/privacy/
 
 
 8. CONFIDENTIALITÉ DES ENFANTS
@@ -201,7 +201,7 @@ Si cette politique de confidentialité est modifiée, la version mise à jour se
 
 11. CONTACT
 
-Si vous avez des questions concernant cette politique de confidentialité, contactez :
+Si vous avez des questions concernant cette politique de confidentialité, contactez :
 
 Josh Adams
 vermontcoder@gmail.com

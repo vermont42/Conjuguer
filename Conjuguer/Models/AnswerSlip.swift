@@ -42,8 +42,9 @@ enum AnswerSlip {
   /// Whether a wrong answer to `tense` of `verb` is a slip that earns a second attempt. An answer
   /// that is itself another cell of the verb, as grading spells it, is never one, however near:
   /// parle for parlé is the présent, prit for prît is the passé simple, and connait for tu
-  /// connais is il's. A participle agreed the other way is another spelling of the asked cell,
-  /// so suis allé for suis allée is a slip.
+  /// connais is il's. A participle agreed the other way is another spelling of the asked cell, so
+  /// this calls suis allé for suis allée a slip, though in the quiz the agreement's diagnosis
+  /// comes first.
   static func isSlip(proposedAnswer: String, correctAnswers: String, verb: Verb, tense: Tense) -> Bool {
     let candidates = AnswerSpelling.candidates(for: proposedAnswer, tense: tense, verb: verb)
     let spellings = AnswerSpelling.acceptedSpellings(of: correctAnswers, verb: verb, tense: tense)

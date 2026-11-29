@@ -73,7 +73,7 @@ Conjuguer/
 │   ├── Conjugator.swift        # The conjugation engine: model lookup, stem alterations, simple and compound tenses; takes the pronoun gender explicitly (the app's defaulted overloads are in ConjugationLabels.swift)
 │   ├── ConjugatorError.swift   # Error enum for conjugation failures
 │   ├── ConjuguerTips.swift     # TipKit tips (try the quiz, explore models, choose a level, play game, scroll to the verb page's bottom)
-│   ├── CyclingDeck.swift       # Generic deck that deals elements in order and reshuffles on exhaustion
+│   ├── CyclingDeck.swift       # Generic deck that deals elements in order and wraps in the same order
 │   ├── DailyReminder.swift     # The Daily Reminder setting, DailyReminderPlan (a worded notification a day for 14 days, none on a day already done), and World.rescheduleReminders
 │   ├── DailyChallenge.swift    # The daily challenge: five questions a day per level, seeded by the date and level alone; its result, kept on the device, with the shared text; QuizScope.challenge; DailyChallengeRequest
 │   ├── DailySession.swift      # QuizScope.daily, ten questions at the level with due items first; DailySessionRequest; the streak's hub line, results line, and Another Session

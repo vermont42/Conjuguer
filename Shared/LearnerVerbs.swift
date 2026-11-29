@@ -16,7 +16,7 @@ import Foundation
 ///
 /// `firstOpened` says a verb was ever opened, which a collection counts as progress, and only
 /// Reset Practice forgets it. `lastOpened` puts a verb in Recent, and Clear and a swipe in My
-/// Verbs forget it, so that tidying the list costs no progress (Josh, 2026-11-25).
+/// Verbs forget it, so that tidying the list costs no progress.
 nonisolated struct LearnerVerbs: Codable, Equatable, Sendable {
   // A field added later must be optional. Synthesized decoding ignores a default value and
   // requires the key, so any other field would fail to decode every record an older build of the

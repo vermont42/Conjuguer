@@ -39,7 +39,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 11 | Done | 2026-11-29 | `78ae44b` | C1, S2, I2, C10 (the hub's) | None. Josh reviews one new string |
 | 12 | Done | 2026-11-29 | `476963e` | C2, C3, C9, L14, C10 (the link's), G1 (the sets' lines) | D19, D20, D21. Josh reviews three new strings |
 | 13 | Done | 2026-11-29 | `38cc0fc` | P1, P2, P3, P5, C10 (a link's source), P8 (Reset Practice) | D18 (a), (b), (d). Josh reviews two lines |
-| 14 | Not started | | | P4, P7, P8, G1, G2, G3 | D18 (c). Josh reads the staged text |
+| 14 | Awaiting Josh | 2026-11-29 | | P4, P7, P8, G1, G2, G3 | D18 (c). Josh reads the staged text |
 | 15 | Not started | | | I1, I3, I4, I5, I6 | D22. Josh reviews every line |
 | 16 | Not started | | | S1, S3, S4, C8, C10 (the rest) | None |
 | 17 | Not started | | | T3, T4, T5, T8, T9 | None |
@@ -1497,6 +1497,12 @@ model, which is sent as `model`, and for a list.
 **Fix.** Reword the bullet in both languages: one of the three fixed lists is named when it was
 chosen, and a model and a list of verbs never are.
 
+**Fixed on `main` 2026-11-29, Phase 14:** the lifecycle bullet, in the staged policy's new last
+section, names the collection "for the four featured ones and for a custom quiz or practice set
+whose verbs are the verbs taking être, the irregular futur stems, or the pronominal verbs", says a
+model is named only as a model and no other choice of verbs is named, and keeps "but not which
+tenses". `docs/feature_architecture.md` § Practice Sets now lists the set's `collection`.
+
 <a id="p5"></a>
 ### P5. Decision 5 is held by vigilance, not by construction (Read, Medium)
 
@@ -1558,6 +1564,15 @@ a streak's band while the SDK sends the exact count of days used.
 
 **Fix.** See [D18](#d18).
 
+**Fixed on `main` 2026-11-29, Phase 14** (D18 (c)): the staged policy's last section gains a
+paragraph naming the SDK's defaults in both languages, read from `DefaultSignalPayload.parameters`,
+`Signal+Helpers.swift`, and `SessionManager` at 2.14.1 (`ad4a03e`), the two signals it sends
+itself, and that the retention counts are exact. `docs/feature_architecture.md` § Analytics says
+what the SDK adds beside the app's bands. Reading the source also found that `Config(appID:)` leaves
+the salt empty, so section 4's "salted and hashed" on the device was untrue; the staged bullet now
+says "hashed". `docs/release.md` gains a check of App Store Connect's App Privacy answers and of a
+newer SDK's defaults.
+
 <a id="p8"></a>
 ### P8. Smaller points in the staged text (Reviewer, Low)
 
@@ -1584,6 +1599,14 @@ signed-in player, and `Settings.resetPracticeDescription` no longer says the rec
 sent": it says Game Center receives the achievements' progress and the leaderboard scores, and
 that a score already on a leaderboard stays. The staged section 6 paragraph says the same. The
 list of counts, the backups, and the French spaces are Phase 14's.
+
+**Fixed on `main` 2026-11-29, Phase 14:** the duration bullet's counts allow a round shorter than
+ten when its pool runs out (Test Me's 3 and a list's length are no longer sent since Phase 13); a
+new paragraph says the list of verbs, the practice record, and the challenges' results are in the
+device's backups; and the practice-record paragraph says the achievements' progress goes to Game
+Center rather than that the record "is never sent". The French of `privacy_policy_pending.md` and
+`privacy_policy2.txt` has U+202F throughout (208 and 11 plain spaces replaced, by a script that
+touched only the French), and the pending file's release-day step says how to check it.
 
 ## Interface Text and VoiceOver
 
@@ -1766,6 +1789,16 @@ for [T9](#t9)'s phase.
 capacity comments; and "from `World.handleURL`" and "`World` looks them up". The signals'
 missing `collection` waits for [P4](#p4)'s phase.
 
+**Phase 14 (2026-11-29)** found § Levels' cap and overload, § The Practice Record's slip line,
+§ Daily Challenge's headline, and the `Quiz.swift`, `KeyConjugations.swift`, and
+`FrenchLetterKeyRow.swift` comments already true, and corrected the rest but two: `CyclingDeck`'s
+line in § Quiz and in `docs/project_structure.md` (it wraps in the same order); § Practice Sets'
+`collection`; § The Practice Record's widget line (the keys are names that stay fixed, and the
+widget does not read the record); § One More Try's limit (a eu and six others fall under it);
+§ Analytics' SDK paragraph, the `tab` row, and the counts; `docs/game_center_setup.md`'s
+leaderboard line; and `AnswerSlip`'s "suis allé" comment. Left: § Speed Round's "across batches
+too", for [T9](#t9)'s Phase 17, and `docs/voiceover.md`'s correction, for [I1](#i1)'s Phase 15.
+
 <a id="g2"></a>
 ### G2. `docs/release.md` lacks the device checks the phases left undone (Reviewer, Low)
 
@@ -1779,6 +1812,9 @@ needs no release: a development build settles it.
 a delivered reminder tapped with the app killed and in the background; the hub left open across
 midnight ([C1](#c1)); a first launch from a set's link ([C3](#c3)); and a review of App Store
 Connect's App Privacy answers against the staged signals.
+
+**Fixed on `main` 2026-11-29, Phase 14:** `docs/release.md` items 15 to 19. Phase 11 had already
+added the midnight check as item 14.
 
 <a id="g3"></a>
 ### G3. Comments the port added that the plan's own rule forbids (Reviewer, Low)
@@ -1797,6 +1833,10 @@ and most state rationale and pass. The exceptions a reviewer found:
   the `current` and `pending` cases in `VerbEssentials.swift`, and `SpotlightIndex`.
 
 **Fix.** Delete or reword them.
+
+**Fixed on `main` 2026-11-29, Phase 14:** the two attributions, the test's phase narration, and
+the citation are gone, and so are the six doc comments named here. The dozen's other six were not
+named, and were not hunted.
 
 <a id="g4"></a>
 ### G4. `StandardVariants`' tables are keyed by strings that nothing checks (Reviewer, Low)
@@ -2591,7 +2631,7 @@ it. Built in Phase 10.
 **Answered (Josh, 2026-11-27): all four.** So the four sources stay, a record session sends one
 completion and no duration, the policy names the SDK's defaults, and Reset Practice resets the
 achievements too, which its alert must then say. (a), (b), and (d) built in Phase 13, 2026-11-29;
-(c) waits for Phase 14.
+(c) built in Phase 14, 2026-11-29.
 
 <a id="d19"></a>
 **D19. Which verbs does a set shared over a collection ask?** ([L14](#l14))
@@ -3995,6 +4035,135 @@ allow-list test. Every change is staged in both languages.
 **Tell Josh he could try:** reading the staged sections that changed.
 
 **How it differed:**
+
+- **One gathered section, not one more patch.** The staged text was thirty-two sections, many
+  replacing a passage an earlier one gave, so the lifecycle bullet existed in thirteen versions and
+  release day meant applying them in the right order. Phase 14 added a last section, "The staged
+  text as it will read", that gives every passage of the policy the sections change in its final
+  form, both languages, and the file's release-day step now applies that section alone. The earlier
+  sections stay as the record of why, and the step for a new signal now adds a dated section
+  before the last and brings the last up to date. The bullets of section 2 are in one order of
+  topic (screens, the quiz's five, the set's three, actions, the browse signals, then the Quiz tab's
+  later ones), where the patches' "after the last" had left it to whoever spliced them.
+- **P4.** The bullet names a collection "for the four featured ones and for a custom quiz or
+  practice set whose verbs are the verbs taking être, the irregular futur stems, or the pronominal
+  verbs", says a model is named only as a model and no other choice of verbs is named, and keeps
+  "but not which tenses". The editor's top 100 is a band (`QuizVerbSet.band(.top100)`), so it sends
+  no `collection`, which the bullet's wording allows.
+- **P8.** The counts now allow a round shorter than ten, since a short pool, such as a level's
+  Phrases à trous, makes one. "Reports only its first ten questions" became "reports nothing after
+  its first ten questions", true also of a first round shorter than ten. The backups have a
+  paragraph of their own covering the list of verbs, the practice record, and the challenges'
+  results, all in the App Group's defaults. The practice-record paragraph no longer says the record
+  "is never sent", since the achievements' progress goes to Game Center. Phase 5's review-card
+  dismissal date is not named: the paragraph does not list the record field by field, and the
+  backups paragraph covers it with the settings.
+- **A gap the table found.** `viewPracticeSet` sends `deeplink` for a set's link without a source,
+  and its bullet named only a shared link and a QR code. It now says "or another link".
+- **P7, and the salt.** The SDK's defaults are named from its source at 2.14.1, in one paragraph
+  after the list. Reading `SignalManager` found that `TelemetryDeck.Config(appID:)` leaves the salt
+  empty, so the shipped policy's "On your device, any identifiers are salted and hashed" is untrue
+  of the device's step; the staged bullet says "hashed". Setting a salt in `AnalyticsReal` would
+  make the old words true again, at the cost of every install's hashed identifier changing once,
+  so TelemetryDeck would count each install as new. Josh left it to the session's judgment on
+  2026-11-29, and the code stays unchanged: the servers salt and hash again, so "hashed" is true
+  and enough, and a one-time count of every install as new would spoil the history.
+- **The French spaces.** A script replaced every plain or no-break space before `:`, `;`, `!`, and
+  `?` and inside « » with U+202F, in the French sections only: 208 marks in the pending file (84 were
+  already right, as the review counted) and 11 in `privacy_policy2.txt`. It found none of either
+  kind outside the French. The release-day step says what to search for.
+- **G1.** Already true: § Levels' cap and overload (Phase 6), the slip line of § The Practice
+  Record (Phase 4), § Daily Challenge's headline (Phase 8), and the three comments. Corrected here:
+  `CyclingDeck` twice, § Practice Sets' `collection`, the widget line, § One More Try's limit,
+  § Analytics' SDK paragraph, its `tab` row, and its list of counts, the leaderboard line in
+  `docs/game_center_setup.md`, and `AnswerSlip`'s comment. Left for their phases: § Speed Round's
+  "across batches too" (T9, Phase 17) and `docs/voiceover.md`'s correction (I1, Phase 15).
+- **G3.** The ten comments named, deleted or, for the attributions and the citation, cut to their
+  rationale. The test's phase narration went whole, since the test's name says what it checks.
+- **G2.** `docs/release.md` items 15 to 19: the Camera and a set's code (which a development build
+  settles), the challenge on two devices, a delivered reminder tapped killed and in the background,
+  a first launch from a set's link and a set's link over the results, and App Store Connect's App
+  Privacy answers, with a newer SDK's defaults read first. Item 14, the midnight hub, was Phase 11's.
+- **Two more gaps, closed on Josh's word to use judgment (2026-11-29).** `MainTabView` has reported
+  itself through `viewAppeared` at each launch since 2021, and the screens bullet, shipped and
+  staged, did not name it (`privacyPolicy4.md` calls it "Launching the app"); E1 and F1 now begin
+  with "the app's tabs when it opens" and « les onglets de l'application à son ouverture ».
+  `quizAbandon` carries `level`, which the level bullet covered only as a quit; E3 and F3 now add
+  "or leave the app during one" and « ou quittez l'application pendant celui-ci ».
+- **Checks.** No behavior changed: the Swift edits are comments. Full run: 1,191 tests in 108 suites, all passing (one known issue, the trait's own test), as at Phase 13. SwiftLint
+  `--strict` on the nine changed Swift files: 0 violations. `check_docs.py`: 0 problems. Nothing a
+  learner sees changed, so no simulator check was made.
+
+**Each signal at HEAD beside its staged line** (the last section of
+`docs/privacy_policy_pending.md`; "E" and "F" number its bullets in list order, and "¶" names a
+paragraph after the list). Every one of the 26 `AnalyticsName` cases, 19 `ParameterKey` cases, and
+their values appears.
+
+| Signal | Keys: values at HEAD | English | French |
+|---|---|---|---|
+| `viewAppeared` | `viewName`: `VerbBrowseView` | E1 "verbs" | F1 « verbes » |
+| | `ModelBrowseView`, `ModelView` | E1 "verb models" | F1 « modèles de verbes » |
+| | `RelatedVerbListView` | E1 "lists of related verbs" | F1 « listes de verbes apparentés » |
+| | `VerbCollectionView` | E1 "collections of verbs" | F1 « collections de verbes » |
+| | `QuizView`, `QuizResultsView`, `CustomQuizEditor`, `ModelPracticeListView` | E1 "quiz" | F1 « quiz » |
+| | `MasteryView` | E1 "your mastery of conjugations" | F1 « votre maîtrise des conjugaisons » |
+| | `InfoBrowseView`, `InfoView` | E1 "info articles" | F1 « articles d'information » |
+| | `SettingsView` | E1 "settings" | F1 « paramètres » |
+| | `TutorView` | E1 "the tutor" | F1 « le tuteur » |
+| | `MainTabView` | E1 "the app's tabs when it opens" | F1 « les onglets de l'application à son ouverture » |
+| `viewAppeared` of `VerbView` | `viewName` `VerbView`; `source`: `browse`, `search`, `searchGuess`, `modelPage`, `infoLink`, `widget`, `control`, `shortcut`, `deeplink`, `resume`, `related`, `spotlight`, `lookup`, `recent`, `myVerbs`, `reviewCard`, `mastery`, `list`, `quizCorrection` | E1 "verbs"; E12 "How you reached a verb's page: for example …", whose examples name the kinds | F1; F12 « La façon dont vous avez atteint la page d'un verbe » |
+| `leaveVerbView` | `deepestSection`: `header`, `simple`, `compound`, `etymology`, `example`, `related`; `dwell`: `0-5s`, `5-15s`, `15-60s`, `60s+` | E13, the six sections and four times | F13, the same |
+| `finishSearch` | `source`: `tab`, `control`, `quickAction`, `lookup`, `deeplink`; `outcome`: `opened`, `abandoned`, `noResult`; `matchKind`: thirteen kinds; `queryLength`: `1-2`, `3-5`, `6-9`, `10+`; `resultCount`: `0`, `1`, `2-10`, `11+`; `resultPosition`: `1`, `2-5`, `6+`, `none` | E14, "where it began (the verb list, Control Center, a Home Screen quick action, a shortcut, or a link)", "whether you opened a verb", "the kind of match … (for example …)", and the three bands | F14, the same |
+| `quizStart` | `level`: `beginner`, `elementary`, `intermediate`, `advanced` | E3 | F3 |
+| | `source` (quiz values, below) | E2 | F2 |
+| | `collection`: `top100`, `etre`, `irregularFutur`, `pronominal`, `model` | E2 "which collection, for the four featured ones and for a custom quiz or practice set whose verbs are …", "named only as a model" | F2 « le nom de la collection, pour les quatre collections mises en avant et pour un quiz sur mesure … », « désigné seulement comme un modèle » |
+| | `customChoice`: `tenses`, `verbs`, `both` | E2 "whether it chose tenses, verbs, or both, but not which tenses" | F2 « s'il porte sur des temps, des verbes ou les deux, sans dire quels temps » |
+| `quizQuit` | `level`, `source` | E2 "quitting", E3 "quit" | F2 « abandon », F3 |
+| | `lastQuestionIndex`: digits, not for the scopes `sendsQuestionCounts` excludes | E4, with its exceptions | F4, the same |
+| | `duration`: `0-3s`, `3-15s`, `15-40s`, `40s-2m`, `2m+`, not for Review or My Mistakes | E5's five bands, "except for a review or practice of your mistakes" | F5, the same |
+| `quizCompletion` | `level`, `source`, `duration` as above | E2, E3, E5 | F2, F3, F5 |
+| | `questionCount`: digits, as `lastQuestionIndex` | E5 "(10, or 20 or more …, or fewer when a round runs out …; 15 to 20 … Verb Essentials; 5 in the daily challenge)", its exceptions, and "reports nothing after its first ten questions" | F5, the same |
+| | `streak`: `1`, `2-6`, `7-29`, `30+` | E2 "roughly how many days in a row … (1, 2 to 6, 7 to 29, or 30 or more)" | F2, the same |
+| `quizAbandon` | `level`, `source`, `lastQuestionIndex` | E2, E3 "or leave the app during one", E4 "or leave the app during it … reported the next time you open the app" | F2, F3 and F4 « ou quittez l'application pendant celui-ci » |
+| `gameCenterAuthSucceeded`, `gameCenterAuthFailed` | None | E9 "whether Game Center sign-in succeeded" | F9 « la réussite ou l'échec de la connexion à Game Center » |
+| `tapPlayGame` | None | E9 "opening the game" | F9 « l'ouverture du jeu » |
+| `tapShowOnboarding` | None | E9 "reshowing the onboarding" | F9 « le réaffichage de l'introduction » |
+| `tapTenseArticle` | None | E9 "opening a tense's article from a verb's page" | F9 « l'ouverture de l'article d'un temps » |
+| `tapShareVerb` | None | E9 "tapping the button that shares a verb's page" | F9 « un appui sur le bouton de partage de la page d'un verbe » |
+| `tapStarVerb` | `starred`: `true`, `false` | E9 "starring a verb or removing its star" | F9 « l'ajout ou le retrait de l'étoile d'un verbe » |
+| `viewReviewCard` | None | E10 | F10 |
+| `tapRevealReviewCard` | None | E9 "revealing the conjugations on a review card" | F9 « l'affichage des conjugaisons d'une carte de révision » |
+| `viewCollection` | `collection`: the four featured; `source`: `tab`, `sharedLink`, `deeplink` | E11 "which one, and whether you reached it from the Models tab or a link" | F11, the same |
+| `tapShareCollection` | `collection`: the four and `model` | E11 "with which collection (a model's collection is named only as a model)" | F11, the same |
+| `tapSharePracticeSet` | `method`: `link`, `qrCode`; `customChoice` | E6 | F6 |
+| `viewPracticeSet` | `source`: `sharedLink`, `qrCode`, `deeplink`; `outcome`: `opened`, `invalid` | E7 "a shared link, a QR code, or another link, and whether the app could read it" | F7, the same |
+| `tapKeepPracticeSet` | None | E8 | F8 |
+| `tapResetPractice` | None | E15 | F15 |
+| `tapViewLeaderboard` | `source`: `tab` | E16 "from the Quiz tab" | F16 « depuis l'onglet Quiz » |
+| `tapViewAchievements` | `source`: `tab` | E18 "from the Quiz tab" | F18, the same |
+| `tapDailyReminder` | `enabled`: `true`, `false`, `denied` | E17 "on or off …, and whether you allowed notifications" | F17, the same |
+| `tapShareChallenge` | `level` | E19 "and the challenge's level, but not the result" | F19 « avec le niveau du défi, mais pas le résultat » |
+
+The quiz signals' `source`, beside E2 and F2:
+
+| `source` | English | French |
+|---|---|---|
+| `tab` | "the Quiz tab, over every verb" | « l'onglet Quiz, sur tous les verbes » |
+| `myVerbs` | "over My Verbs" | « sur « Mes verbes » » |
+| `custom` | "over a custom choice" | « sur mesure » |
+| `review` | "as a review of what is due" | « en révision de ce qui est à revoir » |
+| `mistakes` | "as practice of your mistakes" | « pour revoir vos erreurs » |
+| `daily`, `reminder` | "as the daily session, and whether you began it from its reminder" | « en « Séance du jour », et si vous l'avez commencée depuis son rappel » |
+| `challenge`, `challengeLink`, `challengeWidget` | "as the daily challenge, and whether you opened it from a shared result or from the quiz widget" | « en « Défi du jour », et si vous l'avez ouvert depuis un résultat partagé ou depuis le widget du quiz » |
+| `verbEssentials`, `recognition`, `sentences`, `speedRound` | "the Verb Essentials, Name the Conjugation, Sentences, or Speed Round exercise" | « L'essentiel du verbe », « Identifier la forme verbale », « Phrases à trous », « Contre-la-montre » |
+| `verbPage` | "a verb's page" | « la page d'un verbe » |
+| `list` | "a collection" | « une collection » |
+| `sharedLink`, `qrCode` | "a practice set opened from a shared link or a QR code" | « une série d'exercices ouverte depuis un lien partagé ou un code QR » |
+| `modelAlone`, `modelMixed` | "the practice of a conjugation model, alone or mixed with models you know" | « l'exercice d'un modèle de conjugaison, seul ou mélangé aux modèles que vous connaissez » |
+| `deeplink` | "a link from outside the app, Control Center, or a shortcut" | « un lien venu de l'extérieur de l'application, le Centre de contrôle ou un raccourci » |
+
+The four sources that follow the record (`mistakes`, `quizCorrection`, `speedRound`, `modelMixed`)
+also have the second ¶ in each language. TelemetryDeck's own parameters and signals have the third.
 
 ## Phase 15: Interface Text and VoiceOver
 

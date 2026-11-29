@@ -10,7 +10,7 @@ import Foundation
 /// Name the Conjugation: the quiz shows a conjugation, such as fûmes, and the learner types its
 /// infinitive and chooses its tense and person. This is the direction a reader needs, and practice
 /// develops in the direction practiced. Recognizing fûmes is not evidence of producing it, so an
-/// answer moves nothing in the practice record (Josh, 2026-11-23).
+/// answer moves nothing in the practice record.
 extension QuizScope {
   static let recognition = QuizScope(verbs: nil, questionCount: Quiz.questionCount, source: .recognition, kind: .recognition)
 }
@@ -26,7 +26,6 @@ struct RecognitionCell: Hashable {
   }
 }
 
-/// The three parts of a recognition answer.
 enum RecognitionPart: CaseIterable {
   case infinitive
   case tense

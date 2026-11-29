@@ -8125,3 +8125,48 @@ never sent", since the achievements' percentages and the leaderboard scores do g
 A testing lesson: `--only-testing` with a suite's name skipped that suite's nested suites, so my
 first revert check looked as though two tests passed against the old code. They had not run. The
 full suite showed them failing, as they should.
+
+## The Staged Policy, Read Whole (2026-11-29)
+
+Phase 14 of the pedagogy fixes was the documents phase: the privacy text waiting for the 2027
+release, and the doc lines and comments the review had found untrue.
+
+The staged policy had grown by patches. Each phase that added a signal wrote a section saying
+"the bullet on quiz lifecycle events now reads", and by now that bullet existed in thirteen
+versions across thirty-two sections, each to be applied after the right earlier one. Release day
+would have meant replaying that history in order, in two languages, without a mistake. I read it
+all, applied it in my head, and wrote the result down as one last section: the whole of section
+2's list and the paragraphs after it, and the passages of sections 4, 6, and 7 that change, in
+their final form. Release day now applies that section alone. The earlier sections stay, because
+they say why each line reads as it does, which the final text cannot.
+
+Writing the final text was also the audit. Setting each signal in `Analytics.swift` beside its
+line turned up one gap the review had not: a practice set opened from a link with no source
+reports `deeplink`, and the bullet named only shared links and QR codes. The review's own finding
+was that the lifecycle bullet said a custom quiz names "tenses, verbs, or both, but not which",
+while a set over the verbs taking être sends exactly which. The bullet now says which three
+collections are named.
+
+Josh had chosen to name TelemetryDeck's default parameters in the policy rather than turn them
+off. So I read the SDK's source at the pinned version instead of its documentation. It adds a
+long list of device facts to every signal, and exact retention counts, such as the number of
+sessions and of distinct days used, which sits oddly beside the care the staged text takes to
+send a streak only in bands. None of it is an answer or a verb, so the rule that matters holds,
+but the policy should say it, and now it does. The source held a surprise too. The shipped policy
+says identifiers are "salted and hashed" on the device, but the app never sets a salt, and the SDK
+appends an empty string. The staged text now says "hashed". Setting a salt would make the old
+words true, but every install would get a new identifier and count as new once. I put the choice
+to Josh, who left it to my judgment, and I kept the code: the servers salt and hash again, so
+"hashed" is true and enough, and a one-time flood of new installs would spoil the history the
+analytics exist to keep. On the same word I closed two older gaps the table showed: the screens
+bullet now names the app's tabs as they open, which have reported themselves since 2021, and the
+level bullet now covers a quiz the app was left during.
+
+The French had two typographies: fewer than a third of the marks used the narrow no-break space Josh
+chose on 2026-11-23, and the rest plain spaces. A script fixed them in the French sections only,
+and counted none of either kind outside them. The release-day step now says how to check.
+
+The rest was small and mostly a matter of checking before fixing. Several of the review's G1
+lines were already true, corrected by the phases that fixed their findings, so the useful work
+was confirming which. Of what was left, the funniest was a claim that `CyclingDeck` "reshuffles
+when it runs out". It wraps around in the same order, and the quiz shuffles it once a session.

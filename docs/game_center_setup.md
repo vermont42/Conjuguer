@@ -65,7 +65,8 @@ of at most 120 characters:
 **What posts.** A default quiz over every verb posts the points of its first ten questions,
 second-attempt half points included and re-asks not, to the leaderboard of the level it was
 started at. Ten More posts nothing. A quiz over My Verbs, a collection, or one verb's page posts
-nothing. Closing a default quiz's results opens that level's board. See
+nothing. The Quiz tab's View Leaderboard, at the foot of the hub and shown while the player is
+signed in, opens the board of the learner's level. See
 [`feature_architecture.md`](feature_architecture.md#grading-and-scoring).
 
 **Ties.** Many players will tie at 100. Josh decided on 2026-11-23, as for Konjugieren, that

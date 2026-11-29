@@ -114,8 +114,6 @@ struct SceneRouterTests {
     #expect(later.routedSheet == nil, "The link is claimed once.")
   }
 
-  /// Before Phase 3, one closure and one host served every window: the second window's field
-  /// took the first's arrow keys, and either window's uninstall took them from both.
   @Test func eachWindowKeepsItsOwnArrowKeys() throws {
     let scene = try Self.scene()
     let first = Self.window(in: scene)

@@ -123,6 +123,32 @@ material for the release notes.
     challenge row should start today's. Try it once with the app in front at midnight and once
     with it in the background, since the first moves the hub's date on `NSCalendarDayChanged` and
     the second on the return to the app.
+15. **Scan a practice set's QR code with the Camera app** on a phone (Phase 10 of
+    [`plans/pedagogy_implementation.md`](../plans/pedagogy_implementation.md); finding G2 of
+    [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md)). Share a custom quiz as a QR code,
+    point another device's Camera at it, and check that the Camera offers to open Conjuguer and that
+    the set opens with `viewPracticeSet`'s `qrCode`. A development build settles this, so it need
+    not wait for the release. If the Camera does not offer a `conjuguer://` link, the code needs a
+    universal link, which the app does not have.
+16. **Take the same day's challenge on two devices** at the same level and build (Phase 24 of the
+    pedagogy plan). The five questions should match, persons included, and a result's link shared
+    from one should open the same challenge on the other. Try once with the devices in different
+    time zones on the same date, which share a challenge by date.
+17. **Tap a delivered daily reminder** (Phase 22 of the pedagogy plan), once with the app killed and
+    once with it in the background on another tab. Each tap should open the Quiz tab and start the
+    daily session, reported as `reminder`. In the simulator the notification was scheduled and its
+    link tried, but no delivered notification was tapped.
+18. **Launch the app for the first time from a practice set's link** (finding C3 of
+    [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md), Phase 12). On a device with the app
+    freshly installed, open a set's link before the app has ever run. The onboarding should show
+    first and the set should open over the tabs once it closes. Then, with the Quiz tab's results
+    showing, open a set's link: the set should wait until the results close.
+19. **Check App Store Connect's App Privacy answers** against the staged policy's last section in
+    [`privacy_policy_pending.md`](privacy_policy_pending.md). The answers predate the browse and
+    pedagogy work, and should cover TelemetryDeck's defaults too: usage data (sessions and days of
+    use) and device data, sent with a hashed device identifier and not linked to the person. If
+    TelemetryDeck's SDK has been updated since 2.14.1, read its `DefaultSignalPayload.parameters`
+    for new defaults first, and bring the staged paragraph about them up to date.
 
 ## On Release Day
 

@@ -204,7 +204,6 @@ struct QuizScope {
     }
   }
 
-  /// The collection of a collection's own quiz.
   var collection: VerbCollection? {
     if case .collection(let collection) = kind {
       return collection

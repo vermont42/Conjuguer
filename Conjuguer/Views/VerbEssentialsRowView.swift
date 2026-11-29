@@ -82,7 +82,6 @@ struct VerbEssentialsRowView: View {
   }
 }
 
-/// The tense a row asks, above its conjugation.
 struct VerbEssentialsRowLabel: View {
   let tense: Tense
 

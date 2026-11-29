@@ -145,11 +145,9 @@ extension Quiz {
     enum Content {
       /// Asked earlier in the step, and answered.
       case answered(QuizResult)
-      /// The question the answer field asks.
       case current
       /// A re-ask asks only the missed key conjugations, and shows the others as hints.
       case given(String)
-      /// Asked later in the step.
       case pending
     }
 
