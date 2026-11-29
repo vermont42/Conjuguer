@@ -94,7 +94,8 @@ material for the release notes.
 12. **Replace the four pattern achievements' pre-earned descriptions** in App Store Connect, in
     both localizations, since "a week or more away" and "si sa révision est dans 7 jours ou plus"
     state a rule the code never kept (finding L5 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md),
-    Phase 5). Josh approves the wording first. Drafts, each within the 120 characters allowed:
+    Phase 5). Josh approved these drafts as written on 2026-11-29. Each is within the 120
+    characters allowed:
     - "Master all 46 patterns that Beginner asks. A pattern is mastered after two right answers
       at least three days apart." (and 223 for Elementary, 368 for Intermediate, 895 for Advanced)
     - "Maîtrisez les 46 formes du niveau Débutant. Une forme est maîtrisée après deux réussites

@@ -46,7 +46,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 15 | Done | 2026-11-29 | `3835c39` | I1, I3, I4, I5, I6, T9 (the catalogs) | D22. Josh chose four answers on 2026-11-29 and reviews every line |
 | 16 | Done | 2026-11-29 | `2470e2a` | S1, S3, S4, C8, C10 (the rest) | None. Nothing for Josh to review on screen |
 | 17 | Done | 2026-11-29 | `ba275f2` | T3, T4, T5, T8, T9, S3 (the test loops), F5 (bruire) | None. Josh reviews bruire's compound tenses |
-| Closing | Done | 2026-11-29 | `23a960b` | The audit | None. Josh rules on four open choices |
+| Closing | Done | 2026-11-29 | `23a960b` | The audit | None. Josh kept four open choices on 2026-11-29 |
 
 ## Verdict
 
@@ -3356,7 +3356,8 @@ then look at Mastery; dismiss the review card and open Review.
   reaches the app through a URL. `Deeplink.verb` gained `opening`, written as `opening=lookup` and
   left out for a visit, so a widget's, Spotlight's, or a shared link opens as a visit, and an
   unknown value reads as one. `docs/feature_architecture.md` § Deeplinks lists it as unreleased.
-  The recents count as a visit, as in Konjugieren: Josh may want them counted as search.
+  The recents count as a visit, as in Konjugieren: Josh may want them counted as search. He kept
+  them as visits on 2026-11-29.
 - **A return is the tracker's own fact.** `VerbVisitTracker.begin()` asked `source == .resume` of a
   value it had just set. It now keeps `isReturn`, reports `resume` for it, and records nothing.
 - **The reveal** is `ReviewSchedule.revealed(at:calendar:)`, `max(box, min(box + 1, 1))`, on due
@@ -4021,7 +4022,7 @@ set on a scratch simulator.
 - **Sharing.** `PracticeSet(sharing:level:starredVerbs:)` is failable: nil when My Verbs has
   nothing starred, or when the shared set would have too little to ask. The hub then shows no
   Share. It says nothing about why, which seemed better than a line about stars under every
-  custom quiz; Josh may want one. A kept list is cut to 100 when shared too.
+  custom quiz; Josh may want one. He kept it silent on 2026-11-29. A kept list is cut to 100 when shared too.
 - **The QR code.** `carriedByQRCode` cuts a list to 30, and the QR view shows that set's summary
   ("Verb List · 30 verbs") with the note under it. Measured by a probe since deleted: the thirty
   longest infinitives by encoded length, with every tense, make a version-27 code (125 modules a
@@ -4481,7 +4482,7 @@ earlier phases left. **Depends on:** every earlier phase. **Decisions:** none.
   defective verb's askable cells found bruire's compound tenses, which F5's rule missed because
   bruire's group lists what it uses. The rule now applies to both kinds of group (F5's line). The
   group's own description leaves the participe passé out, and the conjugator wrote "il a bruit",
-  so the page and the quiz now agree with the description. Josh may rule otherwise. T9's Speed Round across batches
+  so the page and the quiz now agree with the description. Josh kept the ruling on 2026-11-29. T9's Speed Round across batches
   had a doc that said more than the draw did. The draw now takes the session's questions
   (`after: questions`) and meets the doc, rather than the doc being cut back.
 - **The time-zone test found the link's window is a day short at the edges.** The comment that
@@ -4543,7 +4544,8 @@ earlier phases left. **Depends on:** every earlier phase. **Decisions:** none.
   is done or in `docs/release.md` (items 12 to 21), but one: Phase 13's Reset Practice was tried
   only against `GameCenterSpy`, so whether `resetAchievements` clears a real player's progress, and
   whether it rises again, is new item 22. No deferral needed a `// TODO:`, and the Swift sources
-  hold none. Four choices the phases made are Josh's to overrule, and none blocks anything:
+  hold none. Four choices the phases made were Josh's to overrule, and none blocks anything. **Josh
+  kept all four as they are on 2026-11-29:**
   - **Phase 5:** a verb opened from the recent lookups counts as a visit, as in Konjugieren, not
     as a search.
   - **Phase 12:** when nothing in My Verbs is starred, the hub hides Share and says nothing about
@@ -4551,7 +4553,7 @@ earlier phases left. **Depends on:** every earlier phase. **Decisions:** none.
   - **Phase 17:** bruire has no compound tenses, since its group's description leaves out the
     participe passé, so the verb page strikes them through and the quiz does not ask them.
   - **`docs/release.md` item 12:** the four pattern achievements' new descriptions, drafted in both
-    languages, wait for his wording.
+    languages, stand as drafted.
 - **Phase 14's table agrees with `Analytics.swift` at HEAD.** The file is unchanged since Phase 14
   (`dd5d5b2`), and nothing since has added a `.signal(name:` site or a parameter. The 26
   `AnalyticsName` cases, the 19 `ParameterKey` cases, the 38 `AnalyticsSource` cases, and the 16
