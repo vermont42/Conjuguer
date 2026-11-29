@@ -31,7 +31,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 3 | Done | 2026-11-28 | `c693a56` | F4, F7, F9, F11, F12, F13, F2 (the frame), S3 (elision), T9 (the genders) | D8, D9, D10. Josh chose the new lines on 2026-11-28 |
 | 4 | Done | 2026-11-28 | `cb61701` | L1, L2, F6 (the record), F19, T4 (the lookup test), T9 (L1, L2, the record's shape) | D1, D2, D6. Josh ruled on a missed cell on 2026-11-28 |
 | 5 | Done | 2026-11-28 | `e7b30fa` | L3, L4, L5, L17, P6, S3 (mastered) | D3, D4, D5. Josh reviews two lines |
-| 6 | Awaiting Josh | 2026-11-28 | | F1, F5, F17, F18, F20, L9, L16, S3 (what a level asks), T5, L12 (the count's level) | D12, D13, D23. Josh approves the weights |
+| 6 | Done | 2026-11-28 | `fd675b4` | F1, F5, F17, F18, F20, L9, L16, S3 (what a level asks), T5, L12 (the count's level) | D12, D13, D23. Josh approves the weights |
 | 7 | Not started | | | F6 (the exercises), L11 | D7, D16 (d). Josh reviews the list of verbs |
 | 8 | Not started | | | L6, L7, L8, T2, F14, F15 | D11 (a) to (c), D14, D15, D16 (a), (b). Josh reviews the items |
 | 9 | Not started | | | F16, F21, L19 | D11 (d). Josh reviews the redrafts |
@@ -2305,7 +2305,7 @@ Josh reviews every new or redrafted item before it ships, as he reviewed the ori
 **Answered (Josh, 2026-11-27): (a).** The session proposes the weights and shows what an Advanced
 round then asks over many seeds, and Josh approves them before they ship.
 
-**Proposed, Phase 6 (2026-11-28), for Josh to approve:** the eight share a weight of 3 when more
+**Proposed, Phase 6 (2026-11-28), and committed by Josh the same day without a change:** the eight share a weight of 3 when more
 than three are asked, and every other weight is multiplied by their number, eight, so Advanced's
 weights total 200: présent and passé composé 24 each, a two 16, a participle 8, and each of the
 eight 3. Over 600 seeded Advanced rounds of nine, the eight went from 1,487 of 5,400 questions
