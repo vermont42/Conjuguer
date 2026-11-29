@@ -8,9 +8,10 @@
 import Foundation
 
 /// SplitMix64: the same seed gives the same sequence on every device and in every process. It
-/// draws every learner's verb of the day, the day's challenge, and the widget's quiz options, and
-/// it lets tests check what a random draw produces over many runs.
-struct SeededRandomNumberGenerator: RandomNumberGenerator {
+/// draws every learner's verb of the day, the day's challenge, and the widget's quiz options and
+/// their order on screen, and it lets tests check what a random draw produces over many runs.
+/// Shared, so that the app and the widget cannot come to draw differently.
+nonisolated struct SeededRandomNumberGenerator: RandomNumberGenerator {
   private var state: UInt64
 
   init(seed: UInt64) {

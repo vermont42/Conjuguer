@@ -155,6 +155,19 @@ struct QuizRecordSessionTests {
     #expect(questions.map(\.tense) == Array(patterns.dropFirst().prefix(Quiz.questionCount).map(\.tense)))
   }
 
+  @Test func aPatternNoVerbFitsIsNotAskable() throws {
+    let parler = try verb("parler")
+    let tense = Tense.indicatifPrésent(.firstSingular)
+    let fitted = PracticeItem.exercised(by: tense, of: parler)
+    let orphaned = PracticeItem.pattern(model: "9-99", tense: tense.articleKey, person: PersonNumber.firstSingular.rawValue, takesÊtre: false)
+    var generator = SeededRandomNumberGenerator(seed: 3)
+
+    #expect(fitted.isAskable)
+    #expect(orphaned.tense == tense)
+    #expect(!orphaned.isAskable)
+    #expect(QuizDraw.sessionQuestions(for: [orphaned], band: nil, excluded: [], limit: Quiz.questionCount, using: &generator).isEmpty)
+  }
+
   @Test func aRecordSessionIsNeverRankedAndMixesInNothing() {
     for session in QuizRecordSession.allCases {
       let scope = QuizScope.recordSession(session)

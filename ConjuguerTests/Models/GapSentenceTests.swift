@@ -273,7 +273,7 @@ struct GapSentenceTests {
 
   @Test func theFixtureFindsEverySentenceItNames() {
     let ids = Set(GapSentences.all.map(\.id))
-    #expect(Quiz.sentencesFixtureIDs.allSatisfy(ids.contains))
+    #expect(QuizFixture.sentenceIDs.allSatisfy(ids.contains))
   }
 
   @Test func theFirstRightAnswerOfEachVerbOffersItsExample() {

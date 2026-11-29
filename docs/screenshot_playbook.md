@@ -654,7 +654,7 @@ Tab-bar coordinates live in `tab_coords_for()`. iPhone uses the bottom pill tab 
 
 ### The quiz fixture
 
-Screens 5 and 8 rely on a DEBUG-only deterministic quiz. When launched with `-CONJUGUER_QUIZ_FIXTURE screenshot`, `Quiz.buildQuiz()` builds a fixed ten-question plan via `generateScreenshotFixture()` and writes the correct answers to `Documents/screenshot_fixture_answers.json` via `exportFixtureAnswers()` (both `#if DEBUG`, in [`Conjuguer/Models/Quiz.swift`](../Conjuguer/Models/Quiz.swift)). The driver reads that JSON (`read_fixture_answers_path`) and types the answers. Each exported `answer` is the first of any slash-separated alternates, which `ConjugationResult.score` scores as a total match — so screen 8 shows a high score with all-green per-question rows.
+Screens 5 and 8 rely on a DEBUG-only deterministic quiz. When launched with `-CONJUGUER_QUIZ_FIXTURE screenshot`, the default quiz's draw is replaced by a fixed ten-question plan, `QuizFixture.screenshotQuestions()`, and the correct answers are written to `Documents/screenshot_fixture_answers.json` by `QuizFixture.exportAnswers(_:)` (both `#if DEBUG`, in [`Conjuguer/Models/QuizFixture.swift`](../Conjuguer/Models/QuizFixture.swift)). The driver reads that JSON (`read_fixture_answers_path`) and types the answers. Each exported `answer` is the first of any slash-separated alternates, which `ConjugationResult.score` scores as a total match — so screen 8 shows a high score with all-green per-question rows.
 
 The answer field auto-focuses after **Start** and re-focuses after each submission (`QuizView.submitAnswer()` / `start()`), so the answer sweep is just paste + Return per question against `input_quiz_conjugation`.
 
@@ -674,7 +674,7 @@ The driver depends on these app-side touchpoints. Renaming any one silently brea
 | `OnboardingDisplay.onboardingEnabled` / `TipDisplay.tipsEnabled` / `TutorDisplay.tutorUnavailableRowEnabled` | operator flips all three to `false` pre-sweep; renaming any of them silently breaks the documented `sed` commands, which fail *quietly* (`sed` reports no error when a pattern matches nothing) | `Conjuguer/Utils/KillSwitches.swift` |
 | `quiz_start_button` identifier | quiz nav for screens 5 and 8 | `Conjuguer/Views/QuizView.swift` |
 | `input_quiz_conjugation` identifier | answer field for screens 5 and 8 | same file |
-| `Quiz.generateScreenshotFixture()` + `exportFixtureAnswers()` | DEBUG-gated ten-pair fixture; JSON written to `Documents/screenshot_fixture_answers.json` when launched with `-CONJUGUER_QUIZ_FIXTURE screenshot` | `Conjuguer/Models/Quiz.swift` |
+| `QuizFixture.screenshotQuestions()` + `exportAnswers(_:)` | DEBUG-gated ten-pair fixture; JSON written to `Documents/screenshot_fixture_answers.json` when launched with `-CONJUGUER_QUIZ_FIXTURE screenshot` | `Conjuguer/Models/QuizFixture.swift` |
 | `results_score` identifier | `verify_screen_loaded results_score` after the answer loop | `Conjuguer/Views/QuizResultsView.swift` |
 
 The `info_row_<stableKey>` keys are locale-independent ASCII (e.g. `indicatif_present`, `participe_passe`, `dedication`); `verb_row_<dictionaryKey>` carries French text (e.g. `verb_row_avoir`), and `model_row_<model id>` is ASCII (`model_row_5-26`, être's) — the driver passes them as UTF-8 and matches via `describe-ui` + `jq`, which handles non-ASCII fine.

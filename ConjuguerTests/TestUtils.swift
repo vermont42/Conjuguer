@@ -183,6 +183,16 @@ extension QuizQuestion {
   }
 }
 
+extension RecognitionQuestion {
+  /// The answer that names the prompt's first right cell.
+  @MainActor var rightAnswer: RecognitionAnswer {
+    guard let cell = cells.first, let verb = cell.verb, let slot = QuizTenseSlot(tense: cell.tense) else {
+      return RecognitionAnswer(infinitif: "", slot: .indicatifPrésent, personNumber: nil)
+    }
+    return RecognitionAnswer(infinitif: verb.infinitif, slot: slot, personNumber: cell.tense.personNumber)
+  }
+}
+
 extension Quiz {
   /// Chooses a choice question's right sentence, or its other when `rightly` is false, and
   /// continues past the reason, so that a test that types its answers can go on. Does nothing
@@ -195,7 +205,8 @@ extension Quiz {
     continueAfterCorrection()
   }
 
-  /// Answers the next `count` questions rightly, a choice question with its right sentence.
+  /// Answers the next `count` questions rightly, a choice question with its right sentence and a
+  /// recognition question with its first right cell.
   @MainActor func answerRightly(count: Int = 1) {
     for _ in 0 ..< count {
       guard quizState == .inProgress, let question = currentQuestion else {
@@ -203,6 +214,8 @@ extension Quiz {
       }
       if question.choice != nil {
         skipChoice()
+      } else if let recognition = question.recognition {
+        submitRecognition(recognition.rightAnswer)
       } else {
         process(proposedAnswer: question.rightAnswer)
       }
@@ -215,10 +228,17 @@ extension Quiz {
     }
   }
 
-  /// Answers the current question wrongly, typed or choice, and continues past the correction.
+  /// Answers the current question wrongly, typed, choice, or recognition, and continues past the
+  /// correction.
   @MainActor func miss() {
     skipChoice(rightly: false)
-    process(proposedAnswer: "x")
+    if let recognition = currentQuestion?.recognition {
+      let wrong = RecognitionAnswer(infinitif: "x", slot: recognition.rightAnswer.slot, personNumber: recognition.rightAnswer.personNumber)
+      submitRecognition(wrong)
+      submitRecognition(wrong)
+    } else {
+      process(proposedAnswer: "x")
+    }
     continueAfterCorrection()
   }
 

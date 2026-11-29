@@ -331,6 +331,6 @@ extension QuizQuestion {
     guard let verb = right.verb, let tense = right.tense, choice.question.otherSentence.tense != nil else {
       return nil
     }
-    self.init(verb: verb, tense: tense, choice: choice)
+    self.init(verb: verb, tense: tense, payload: .choice(choice))
   }
 }

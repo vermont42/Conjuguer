@@ -41,8 +41,8 @@ enum SpeedRound {
   /// eight that open the round whatever the record holds.
   static func items(from practice: PracticeStore) -> [PracticeItem] {
     #if DEBUG
-    if Quiz.fixtureName == "speedRound" {
-      return fixtureItems
+    if QuizFixture.current == .speedRound {
+      return QuizFixture.speedRoundItems
     }
     #endif
     return masteredItems(in: practice.record)
@@ -53,30 +53,12 @@ enum SpeedRound {
   /// round that opens always has them to ask.
   static func openingCount(at level: QuizLevel, in practice: PracticeStore) -> Int {
     #if DEBUG
-    if Quiz.fixtureName == "speedRound" {
-      return fixtureItems.count
+    if QuizFixture.current == .speedRound {
+      return QuizFixture.speedRoundItems.count
     }
     #endif
     return Mastery(level: level, record: practice.record).masteredItems.count
   }
-
-  #if DEBUG
-  // A pattern of each family, manger's spelling change, an être pattern, and four irregular verbs'
-  // key conjugations. The cells are listed in docs/feature_architecture.md § Speed Round.
-  static var fixtureItems: [PracticeItem] {
-    let plan: [(infinitif: String, tense: Tense)] = [
-      ("parler", .indicatifPrésent(.firstSingular)),
-      ("finir", .indicatifPrésent(.firstPlural)),
-      ("rendre", .imparfait(.thirdPlural)),
-      ("manger", .indicatifPrésent(.firstPlural)),
-      ("arriver", .passéComposé(.thirdSingular)),
-      ("venir", .indicatifPrésent(.thirdSingular)),
-      ("faire", .futurSimple(.thirdSingular)),
-      ("être", .indicatifPrésent(.thirdSingular))
-    ]
-    return plan.map { PracticeItem.exercised(by: $0.tense, of: Verb.verbForInfinitif($0.infinitif)) }
-  }
-  #endif
 }
 
 /// A Speed Round's missed question as the next one shows it: "venir · il vient".

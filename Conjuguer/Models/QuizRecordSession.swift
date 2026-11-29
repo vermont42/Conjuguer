@@ -49,12 +49,30 @@ enum QuizRecordSession: CaseIterable {
 }
 
 extension PracticeItem {
-  /// Whether Review or My Mistakes can ask the item: a pattern this version can read, or a key
-  /// conjugation of a verb still in the verb list, still learned verb by verb, and having a cell
-  /// of the stem, as `tense` says.
-  var isAskable: Bool {
-    tense != nil
+  /// Whether Review or My Mistakes can ask the item: a key conjugation of a verb still in the verb
+  /// list, still learned verb by verb, and having a cell of the stem, as `tense` says, or a
+  /// pattern this version can read that some verb still fits. A renumbered model, or a change to
+  /// which cells the conjugator marks, would leave a stored pattern that no verb fits, and its row
+  /// would count an item that starts nothing.
+  @MainActor var isAskable: Bool {
+    guard let tense else {
+      return false
+    }
+    guard case .pattern = self else {
+      return true
+    }
+    if let isFitted = Self.fittedPatterns[key] {
+      return isFitted
+    }
+    let verbs = QuizDraw.verbs(in: nil).filter { !QuizDraw.excludedEntries.contains($0.dictionaryKey) }
+    let isFitted = !QuizDraw.patternVerbs(for: self, tense: tense, from: verbs).isEmpty
+    Self.fittedPatterns[key] = isFitted
+    return isFitted
   }
+
+  /// Whether some verb fits each pattern asked about, kept, since the verb list does not change
+  /// while the app runs and a spelling change's verbs are conjugated to check.
+  @MainActor private static var fittedPatterns: [String: Bool] = [:]
 }
 
 extension QuizDraw {

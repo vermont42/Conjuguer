@@ -197,7 +197,7 @@ struct ChoiceQuestionTests {
 
   @Test func theFixtureFindsEveryItemItNames() {
     let ids = Set(ChoiceQuestions.all.map(\.id))
-    #expect(Quiz.choicesFixtureIDs.allSatisfy(ids.contains))
+    #expect(QuizFixture.choiceIDs.allSatisfy(ids.contains))
   }
 }
 

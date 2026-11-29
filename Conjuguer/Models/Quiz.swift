@@ -164,23 +164,10 @@ class Quiz {
       let asked = askedItemKeys
       return session.items(from: Current.practice, at: now()).contains { $0.isAskable && !asked.contains($0.key) }
     }
-    if asksListedVerbs {
+    if scope.asksListedVerbs {
       return scope.hasUnaskedCell(at: level, asked: questions)
     }
     return true
-  }
-
-  /// Whether the scope's verbs are a list, asked cell by cell, rather than a draw that reads the
-  /// verbs itself.
-  private var asksListedVerbs: Bool {
-    switch scope.kind {
-    case .myVerbs, .verbPage, .collection:
-      return true
-    case .custom, .practiceSet:
-      return scope.verbs != nil
-    case .allVerbs, .recordSession, .verbEssentials, .modelPractice, .recognition, .sentences, .speedRound, .daily, .challenge:
-      return false
-    }
   }
 
   /// The record's items this session has asked, which a Review or My Mistakes round skips.
@@ -480,6 +467,11 @@ class Quiz {
 
   /// A round's questions, a fixture's in DEBUG, which Ten More repeats.
   private func drawQuestions() -> [QuizQuestion] {
+    #if DEBUG
+    if let fixture = QuizFixture.questions(for: scope.kind) {
+      return fixture
+    }
+    #endif
     switch scope.kind {
     case .challenge(let key):
       return DailyChallenge.questions(for: key)
@@ -495,11 +487,6 @@ class Quiz {
     case .modelPractice(let session, _):
       return QuizDraw.modelPracticeQuestions(for: session, record: Current.practice.record, asked: questions, using: &generator)
     case .verbEssentials:
-      #if DEBUG
-      if Self.fixtureName == "essentials" {
-        return generateVerbEssentialsFixture()
-      }
-      #endif
       return QuizDraw.verbEssentialsSteps(
         verbs: scope.verbs ?? QuizDraw.verbs(in: scope.band(at: level)),
         count: QuizScope.verbEssentialsVerbCount,
@@ -521,16 +508,11 @@ class Quiz {
         using: &generator
       )
     case .allVerbs, .daily:
-      #if DEBUG
-      if let fixture = fixtureQuestions() {
-        return fixture
-      }
-      #endif
       return mixedQuestions()
     case .myVerbs, .verbPage, .collection:
       return listedQuestions()
     case .custom, .practiceSet:
-      return asksListedVerbs ? listedQuestions() : mixedQuestions()
+      return scope.asksListedVerbs ? listedQuestions() : mixedQuestions()
     }
   }
 
@@ -573,11 +555,6 @@ class Quiz {
   /// The default quiz's draw from the level's tenses and band, with no due items, so that the
   /// prompts are the conjugations the learner is asked to produce at the level.
   private func recognitionQuestions() -> [QuizQuestion] {
-    #if DEBUG
-    if Self.fixtureName == "recognition" {
-      return generateRecognitionFixture()
-    }
-    #endif
     let slots = scope.slots(at: level)
     return QuizDraw.questions(slots: slots, band: scope.band(at: level), count: scope.questionCount, asked: Set(questions.map(\.verb.id)), using: &generator)
       .map(question(of:))
@@ -585,12 +562,7 @@ class Quiz {
   }
 
   private func sentenceQuestions() -> [QuizQuestion] {
-    #if DEBUG
-    if Self.fixtureName == "sentences" {
-      return generateSentencesFixture()
-    }
-    #endif
-    return QuizDraw.sentences(
+    QuizDraw.sentences(
       from: GapSentences.askable(at: level),
       count: scope.questionCount,
       excluded: Set(questions.compactMap(\.sentence?.id)),
@@ -599,399 +571,44 @@ class Quiz {
     .compactMap(QuizQuestion.init(sentence:))
   }
 
-  #if DEBUG
-  /// The fixture that `-CONJUGUER_QUIZ_FIXTURE <name>` names at launch. It is read through the
-  /// world's defaults, so that the unit tests, whose defaults are a fake, never draw a fixture
-  /// that a session left in the simulator's.
-  static var fixtureName: String? {
-    Current.getterSetter.get(key: fixtureKey)
-  }
-
-  static let fixtureKey = "CONJUGUER_QUIZ_FIXTURE"
-
-  private func fixtureQuestions() -> [QuizQuestion]? {
-    // Screenshot driver hook: when launched with `-CONJUGUER_QUIZ_FIXTURE screenshot`,
-    // build a deterministic 30-question quiz and export the correct answers so the
-    // screenshot driver can type them. See docs/screenshot_playbook.md.
-    switch Self.fixtureName {
-    case "screenshot":
-      let fixture = generateScreenshotFixture()
-      exportFixtureAnswers(fixture)
-      return fixture
-    case "grading":
-      return generateGradingFixture()
-    case "frames":
-      return generateFramesFixture()
-    case "corrections":
-      return generateCorrectionsFixture()
-    case "slips":
-      return generateSlipsFixture()
-    case "levels":
-      return generateLevelsFixture()
-    case "diagnoses":
-      return generateDiagnosesFixture()
-    case "choices":
-      return generateChoicesFixture()
-    default:
-      return nil
-    }
-  }
-  #endif
-
-  /// The question of `tense` for `verb` in the next person from the deck, or in the next person
-  /// after it that the verb's defect group has: falloir is asked only in the third-person
+  /// The question of the drawn slot for its verb, in the next person from the deck, or in the next
+  /// person after it that the verb's defect group has: falloir is asked only in the third-person
   /// singular. `QuizDraw` never draws a verb without the whole tense, such as faillir in the
   /// impératif.
-  private func question(verb: Verb, tense: (PersonNumber) -> Tense) -> QuizQuestion {
-    let drawn = tense(.secondSingular).isImpératif ? impératifPersonNumber : personNumber
-    return question(verb: verb, tense: tense, drawn: drawn)
-  }
-
-  private func question(verb: Verb, tense: (PersonNumber) -> Tense, drawn: PersonNumber) -> QuizQuestion {
-    let persons = tense(.secondSingular).isImpératif ? PersonNumber.impératifPersonNumbers : PersonNumber.allCases
-    let start = persons.firstIndex(of: drawn) ?? 0
-    let rotated = persons[start...] + persons[..<start]
-    let personNumber = rotated.first { verb.canBeQuizzed(tense($0)) } ?? drawn
-    return QuizQuestion(verb: verb, tense: tense(personNumber))
-  }
-
   private func question(of drawn: QuizDrawnQuestion) -> QuizQuestion {
-    guard let constructor = drawn.slot.constructor else {
-      return QuizQuestion(verb: drawn.verb, tense: drawn.slot.cells.first ?? .participePassé)
+    let slot = drawn.slot
+    guard let constructor = slot.constructor else {
+      return QuizQuestion(verb: drawn.verb, tense: slot.cells.first ?? .participePassé)
     }
-    return question(verb: drawn.verb, tense: constructor)
-  }
-
-  #if DEBUG
-  // A fixed, locale-independent ten-question plan for App Store screenshots. The
-  // verbs are all common enough to exist in every build of verbs.xml, and the
-  // tenses are picked to look representative (présent, passé composé, imparfait,
-  // futur, conditionnel, impératif). See docs/screenshot_playbook.md.
-  private func generateScreenshotFixture() -> [QuizQuestion] {
-    let plan: [(infinitif: String, tense: Tense)] = [
-      ("parler", .indicatifPrésent(.firstSingular)),
-      ("avoir", .indicatifPrésent(.thirdSingular)),
-      ("être", .indicatifPrésent(.firstSingular)),
-      ("aller", .futurSimple(.thirdSingular)),
-      ("finir", .indicatifPrésent(.secondSingular)),
-      ("faire", .passéComposé(.firstSingular)),
-      ("prendre", .passéComposé(.thirdSingular)),
-      ("venir", .passéComposé(.thirdSingular)),
-      ("voir", .indicatifPrésent(.thirdSingular)),
-      ("manger", .imparfait(.firstPlural))
-    ]
-    return plan.map { spec in
-      QuizQuestion(verb: Verb.verbForInfinitif(spec.infinitif), tense: spec.tense)
-    }
-  }
-
-  // Seventeen questions whose right answers the grading accepts only since it reads pronouns and
-  // standard variants, unshuffled. The answers to type are in
-  // docs/feature_architecture.md § Grading and Scoring.
-  private func generateGradingFixture() -> [QuizQuestion] {
-    let plan: [(infinitif: String, tense: Tense)] = [
-      ("connaître", .indicatifPrésent(.thirdSingular)),
-      ("parler", .indicatifPrésent(.firstSingular)),
-      ("parler", .passéComposé(.firstSingular)),
-      ("aller", .passéComposé(.firstPlural)),
-      ("étiqueter", .indicatifPrésent(.firstSingular)),
-      ("céder", .futurSimple(.firstSingular)),
-      ("souvenir", .indicatifPrésent(.firstSingular)),
-      ("souvenir", .impératif(.secondSingular)),
-      ("être", .indicatifPrésent(.secondPlural)),
-      ("plaire", .indicatifPrésent(.thirdSingular)),
-      ("passer", .passéComposé(.firstSingular)),
-      ("parler", .subjonctifPrésent(.thirdSingular)),
-      ("aller", .passéComposé(.secondPlural)),
-      ("manœuvrer", .indicatifPrésent(.firstSingular)),
-      ("monter", .passéComposé(.firstSingular)),
-      ("aller", .participePassé),
-      ("complaire", .passéComposé(.thirdPlural))
-    ]
-    return plan.map { spec in
-      QuizQuestion(verb: Verb.verbForInfinitif(spec.infinitif), tense: spec.tense)
-    }
-  }
-
-  // One question for each kind of answer frame, unshuffled. The frames are
-  // listed in docs/feature_architecture.md § Quiz.
-  private func generateFramesFixture() -> [QuizQuestion] {
-    let plan: [(infinitif: String, tense: Tense)] = [
-      ("parler", .indicatifPrésent(.firstSingular)),
-      ("aimer", .indicatifPrésent(.firstSingular)),
-      ("haïr France", .indicatifPrésent(.firstSingular)),
-      ("parler", .indicatifPrésent(.thirdSingular)),
-      ("parler", .futurSimple(.thirdPlural)),
-      ("parler", .passéComposé(.firstSingular)),
-      ("aller", .passéComposé(.firstPlural)),
-      ("souvenir", .indicatifPrésent(.firstSingular)),
-      ("absenter", .indicatifPrésent(.firstSingular)),
-      ("souvenir", .passéComposé(.secondSingular)),
-      ("souvenir", .impératif(.secondSingular)),
-      ("finir", .impératif(.firstPlural)),
-      ("aller", .impératifPassé(.secondPlural)),
-      ("parler", .participePrésent),
-      ("venir", .participePassé)
-    ]
-    return plan.map { spec in
-      QuizQuestion(verb: Verb.verbForInfinitif(spec.infinitif), tense: spec.tense)
-    }
-  }
-
-  // Eight questions, unshuffled, each with a wrong answer to type that shows a kind of marking.
-  // The answers are listed in docs/feature_architecture.md § Quiz.
-  private func generateCorrectionsFixture() -> [QuizQuestion] {
-    let plan: [(infinitif: String, tense: Tense)] = [
-      ("parler", .passéComposé(.firstSingular)),
-      ("être", .indicatifPrésent(.secondPlural)),
-      ("finir", .indicatifPrésent(.firstPlural)),
-      ("aller", .futurSimple(.firstSingular)),
-      ("venir", .passéComposé(.thirdSingular)),
-      ("prendre", .indicatifPrésent(.thirdPlural)),
-      ("souvenir", .indicatifPrésent(.firstSingular)),
-      ("écrire", .imparfait(.secondSingular))
-    ]
-    return plan.map { spec in
-      QuizQuestion(verb: Verb.verbForInfinitif(spec.infinitif), tense: spec.tense)
-    }
-  }
-
-  // Twenty-one questions, unshuffled, each with an answer to type. The answers, and which of
-  // them earn one more try, are listed in docs/feature_architecture.md § Quiz.
-  private func generateSlipsFixture() -> [QuizQuestion] {
-    let plan: [(infinitif: String, tense: Tense)] = [
-      ("être", .indicatifPrésent(.secondPlural)),
-      ("acheter", .indicatifPrésent(.firstSingular)),
-      ("finir", .futurSimple(.firstPlural)),
-      ("placer", .passéSimple(.thirdSingular)),
-      ("parler", .passéComposé(.firstSingular)),
-      ("aller", .passéComposé(.firstSingular)),
-      ("prendre", .indicatifPrésent(.thirdPlural)),
-      ("parler", .participePassé),
-      ("prendre", .subjonctifImparfait(.thirdSingular)),
-      ("avoir", .subjonctifImparfait(.thirdSingular)),
-      ("venir", .indicatifPrésent(.thirdSingular)),
-      ("vouloir", .indicatifPrésent(.firstSingular)),
-      ("prendre", .passéComposé(.thirdSingular)),
-      ("finir", .passéComposé(.firstSingular)),
-      ("connaître", .indicatifPrésent(.secondSingular)),
-      ("dissoudre", .indicatifPrésent(.firstSingular)),
-      ("faire", .passéSimple(.firstPlural)),
-      ("connaître", .futurSimple(.thirdPlural)),
-      ("parler", .subjonctifPrésent(.firstSingular)),
-      ("aller", .impératif(.secondSingular)),
-      ("léguer", .futurSimple(.firstSingular))
-    ]
-    return plan.map { spec in
-      QuizQuestion(verb: Verb.verbForInfinitif(spec.infinitif), tense: spec.tense)
-    }
-  }
-
-  // One question in each tense that only Advanced asks, unshuffled. The answers are listed in
-  // docs/feature_architecture.md § Quiz.
-  private func generateLevelsFixture() -> [QuizQuestion] {
-    let plan: [(infinitif: String, tense: Tense)] = [
-      ("finir", .futurAntérieur(.firstPlural)),
-      ("venir", .subjonctifPassé(.secondSingular)),
-      ("prendre", .passéSimple(.thirdPlural)),
-      ("être", .subjonctifImparfait(.thirdSingular)),
-      ("partir", .subjonctifPlusQueParfait(.firstSingular)),
-      ("voir", .passéAntérieur(.thirdSingular)),
-      ("parler", .passéSurcomposé(.firstSingular)),
-      ("rentrer", .impératifPassé(.secondPlural))
-    ]
-    return plan.map { spec in
-      QuizQuestion(verb: Verb.verbForInfinitif(spec.infinitif), tense: spec.tense)
-    }
-  }
-
-  // One question for each class of diagnosis, unshuffled, each with a wrong answer to type. The
-  // answers are listed in docs/feature_architecture.md § Quiz.
-  private func generateDiagnosesFixture() -> [QuizQuestion] {
-    let plan: [(key: String, tense: Tense)] = [
-      ("aller", .passéComposé(.firstSingular)),
-      ("parler", .passéComposé(.firstSingular)),
-      ("venir", .passéComposé(.thirdSingular)),
-      ("souvenir", .passéComposé(.firstSingular)),
-      ("entrer", .passéComposé(.thirdSingular)),
-      ("partir", .passéComposé(.firstPlural)),
-      ("sortir exit", .indicatifPrésent(.thirdPlural)),
-      ("manger", .indicatifPrésent(.firstPlural)),
-      ("appeler", .indicatifPrésent(.firstSingular)),
-      ("venir", .futurSimple(.firstSingular)),
-      ("faire", .indicatifPrésent(.secondPlural)),
-      ("finir", .indicatifPrésent(.secondPlural)),
-      ("venir", .passéSimple(.thirdSingular)),
-      ("prendre", .participePassé),
-      ("finir", .indicatifPrésent(.thirdPlural)),
-      ("aimer", .indicatifPrésent(.firstSingular)),
-      ("parler", .indicatifPrésent(.firstSingular)),
-      ("haïr France", .indicatifPrésent(.firstSingular)),
-      ("souvenir", .indicatifPrésent(.firstSingular)),
-      ("complaire", .passéComposé(.thirdPlural))
-    ]
-    return plan.map { spec in
-      QuizQuestion(verb: Verb.verbForInfinitif(spec.key), tense: spec.tense)
-    }
-  }
-
-  // Five verbs for Verb Essentials, used only when it is started: venir (être, an irregular
-  // futur), se souvenir (pronominal), faire (an irregular futur), prendre, and aller (être, and a
-  // futur on another stem). The wrong answers worth typing are listed in
-  // docs/feature_architecture.md § Verb Essentials.
-  private func generateVerbEssentialsFixture() -> [QuizQuestion] {
-    ["venir", "souvenir", "faire", "prendre", "aller"].flatMap { infinitif in
-      QuizDraw.verbEssentialsStep(verb: Verb.verbForInfinitif(infinitif))
-    }
-  }
-
-  // Ten prompts for Name the Conjugation, used only once it is started, each offered every tense
-  // of Advanced, most with more than one right answer: fûmes (être alone), suis (être's je, or
-  // suivre's je, tu, and impératif), vis (vivre's or voir's), parle (five cells of parler), fait
-  // (the participe passé or the présent), est allée or est allé (the setting's gender), me
-  // souviens, souviens-toi, finissons (the présent or the impératif), and avions pris. The answers
-  // worth trying are listed in docs/feature_architecture.md § Name the Conjugation.
-  private func generateRecognitionFixture() -> [QuizQuestion] {
-    let plan: [(infinitif: String, tense: Tense)] = [
-      ("être", .passéSimple(.firstPlural)),
-      ("suivre", .indicatifPrésent(.firstSingular)),
-      ("vivre", .indicatifPrésent(.firstSingular)),
-      ("parler", .subjonctifPrésent(.thirdSingular)),
-      ("faire", .participePassé),
-      ("aller", .passéComposé(.thirdSingular)),
-      ("souvenir", .indicatifPrésent(.firstSingular)),
-      ("souvenir", .impératif(.secondSingular)),
-      ("finir", .indicatifPrésent(.firstPlural)),
-      ("prendre", .plusQueParfait(.firstPlural))
-    ]
-    return plan.map { spec in
-      QuizQuestion.recognizing(QuizQuestion(verb: Verb.verbForInfinitif(spec.infinitif), tense: spec.tense), slots: QuizLevel.advanced.slots)
-    }
-  }
-
-  // Phrases à trous, used only once it is started: one sentence for each kind of frame. The
-  // answers worth typing are listed in docs/feature_architecture.md § Phrases à trous.
-  private func generateSentencesFixture() -> [QuizQuestion] {
-    let ids = Self.sentencesFixtureIDs
-    let sentences = GapSentences.all.filter { ids.contains($0.id) }
-    return ids.compactMap { id in
-      sentences.first { $0.id == id }.flatMap(QuizQuestion.init(sentence:))
-    }
-  }
-
-  // A default round of ten choice questions, each of a different reason, used only once the
-  // default quiz starts, at whatever level is set, the right sentence first and second by turns.
-  // The items are listed in docs/feature_architecture.md § Choice Questions.
-  private func generateChoicesFixture() -> [QuizQuestion] {
-    let items = ChoiceQuestions.all
-    return Self.choicesFixtureIDs.enumerated().compactMap { index, id in
-      items.first { $0.id == id }.flatMap { QuizQuestion(choice: ChoicePrompt(question: $0, rightIndex: index % 2)) }
-    }
-  }
-
-  static let choicesFixtureIDs = [
-    "avoir.imparfait.2",
-    "voir.passéComposé.1",
-    "travailler.imparfait.1",
-    "vouloir.conditionnelPrésent.1",
-    "aller.futurSimple.1",
-    "faire.subjonctifPrésent.1",
-    "venir.futurSimple.2",
-    "savoir.plusQueParfait.1",
-    "naître.passéSimple.1",
-    "tomber.passéComposé.1"
-  ]
-
-  static let sentencesFixtureIDs = [
-    "venir.impératif.1",
-    "aller.passéComposé.1",
-    "avoir.passéComposé.1",
-    "aller.subjonctifPrésent.1",
-    "prendre.participePrésent.1",
-    "écouter.impératif.1",
-    "falloir.passéComposé.1",
-    "faire.passéSimple.1",
-    "venir.passéComposé.1",
-    "rester.passéComposé.1"
-  ]
-
-  // Write the correct answers for the fixture to Documents/screenshot_fixture_answers.json
-  // so the driver can read and type them. The exported answer is the first of any
-  // slash-separated alternates, which the quiz scores as a total match.
-  //
-  // Lowercased on the way out. Conjugator's mixed case is correct output, not a defect —
-  // uppercase marks irregular characters for red highlighting (see ConjugationText.swift) —
-  // but the answer field in a screenshot depicts what a *user* typed, and no human types
-  // "SUIS". Scoring is unaffected: ConjugationResult.grade lowercases both sides, and the
-  // app grades against its own in-memory value, never this file. Lowercasing must happen
-  // here rather than in the driver, because shell `tr '[:upper:]' '[:lower:]'` works on
-  // bytes and silently skips every accented capital.
-  private func exportFixtureAnswers(_ questions: [QuizQuestion]) {
-    let payload = questions.map { question -> [String: String] in
-      let conjugated = Conjugator.conjugatedString(infinitif: question.verb.infinitif, tense: question.tense, extraLetters: nil) ?? ""
-      let answer = conjugated.components(separatedBy: Tense.alternateConjugationSeparator).first ?? conjugated
-      return [
-        "infinitif": question.verb.infinitif,
-        "tense": "\(question.tense)",
-        "answer": answer.lowercased()
-      ]
-    }
-    guard
-      let data = try? JSONSerialization.data(withJSONObject: payload, options: .prettyPrinted),
-      let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
-    else {
-      return
-    }
-    try? data.write(to: docs.appendingPathComponent("screenshot_fixture_answers.json"))
-  }
-  #endif
-
-  private var personNumber: PersonNumber {
-    personNumbers.next()
-  }
-
-  private var impératifPersonNumber: PersonNumber {
-    impératifPersonNumbers.next()
+    let next = slot.isImpératif ? impératifPersonNumbers.next() : personNumbers.next()
+    let persons = slot.persons
+    let start = persons.firstIndex(of: next) ?? 0
+    let rotated = persons[start...] + persons[..<start]
+    let personNumber = rotated.first { drawn.verb.canBeQuizzed(constructor($0)) } ?? next
+    return QuizQuestion(verb: drawn.verb, tense: constructor(personNumber))
   }
 
   /// Grades a typed answer. An answer with nothing in it, as a hardware keyboard's repeated Return
   /// sends, is no answer and changes nothing.
   func process(proposedAnswer: String) {
-    if scope.isSpeedRound {
-      // An answer typed in the moment between a return to the app and the timer's next tick
-      // finds the minute over.
-      clockTicked()
-    }
-    guard
-      quizState == .inProgress,
-      !isHeld,
-      currentQuestionIndex < questions.count,
-      questions[currentQuestionIndex].choice == nil,
-      !AnswerSpelling.normalized(proposedAnswer).isEmpty
-    else {
+    guard !scope.isSpeedRound else {
+      processSpeedRoundAnswer(proposedAnswer)
       return
     }
-    let question = questions[currentQuestionIndex]
+    guard let question = typedQuestion(answering: proposedAnswer) else {
+      return
+    }
     let verb = question.verb
     let tense = question.tense
-    let pronounGender = question.pronounGender
-    let correctAnswers: String
-    if let answers = Conjugator.conjugatedString(infinitif: verb.infinitif, tense: tense, extraLetters: verb.extraLetters, pronounGender: pronounGender) {
-      correctAnswers = answers
-    } else {
-      // Unreachable with today's data; degrade to an empty correct answer (scored as
-      // incorrect) so the quiz still advances instead of crashing mid-run.
-      assertionFailure("Conjugation failed.")
-      correctAnswers = ""
-    }
+    let correctAnswers = Self.correctAnswers(to: question)
     let grade = ConjugationResult.grade(proposedAnswer: proposedAnswer, correctAnswers: correctAnswers, verb: verb, tense: tense)
     let isSecondAttempt = firstAttempt != nil
-    let diagnosis = grade.result == .noMatch && !scope.isSpeedRound
-      ? AnswerDiagnosis.diagnose(proposedAnswer: proposedAnswer, correctAnswers: correctAnswers, verb: verb, tense: tense, pronounGender: pronounGender)
+    let diagnosis = grade.result == .noMatch
+      ? AnswerDiagnosis.diagnose(proposedAnswer: proposedAnswer, correctAnswers: correctAnswers, verb: verb, tense: tense, pronounGender: question.pronounGender)
       : nil
     // A diagnosis is checked before a slip, since it says more: suis allé for suis allée is one
     // letter off, and the agreement is what to fix.
-    if grade.result == .noMatch, !isSecondAttempt, !scope.isSpeedRound,
+    if grade.result == .noMatch, !isSecondAttempt,
       diagnosis != nil || AnswerSlip.isSlip(proposedAnswer: proposedAnswer, correctAnswers: correctAnswers, verb: verb, tense: tense) {
       firstAttempt = proposedAnswer
       firstAttemptDiagnosis = diagnosis
@@ -1001,26 +618,8 @@ class Quiz {
     }
 
     let conjugationResult: ConjugationResult = grade.result == .totalMatch && isSecondAttempt ? .secondAttemptMatch : grade.result
-    if conjugationResult == .noMatch || currentQuestionIndex != questions.count - 1 {
-      Current.soundPlayer.play(conjugationResult.sound)
-    }
-    let result = QuizResult(
-      infinitif: verb.infinitifWithPossibleExtraLetters,
-      tense: tense,
-      conjugationResult: conjugationResult,
-      correctAnswer: correctAnswers,
-      actualAnswer: proposedAnswer,
-      shownSpelling: grade.shownSpelling,
-      firstAttempt: firstAttempt,
-      isReask: question.isReask,
-      pronounGender: pronounGender,
-      sentence: question.sentence?.completed,
-      verbKey: verb.dictionaryKey
-    )
-    if scope.isSpeedRound {
-      finishSpeedRoundAnswer(result)
-      return
-    }
+    playSound(for: conjugationResult)
+    let result = typedResult(of: question, answer: proposedAnswer, correctAnswers: correctAnswers, grade: grade, conjugationResult: conjugationResult)
     Current.practice.recordAnswer(
       verb: verb,
       tense: tense,
@@ -1038,6 +637,80 @@ class Quiz {
         diagnosis: diagnosis,
         willBeReasked: willBeReasked
       )
+    }
+  }
+
+  /// A Speed Round's answer never holds the round: no diagnosis, no second attempt, no correction,
+  /// no re-ask, and nothing recorded. A miss's right answer rides on the next question.
+  private func processSpeedRoundAnswer(_ proposedAnswer: String) {
+    // An answer typed in the moment between a return to the app and the timer's next tick finds
+    // the minute over.
+    clockTicked()
+    guard let question = typedQuestion(answering: proposedAnswer) else {
+      return
+    }
+    let correctAnswers = Self.correctAnswers(to: question)
+    let grade = ConjugationResult.grade(proposedAnswer: proposedAnswer, correctAnswers: correctAnswers, verb: question.verb, tense: question.tense)
+    playSound(for: grade.result)
+    let result = typedResult(of: question, answer: proposedAnswer, correctAnswers: correctAnswers, grade: grade, conjugationResult: grade.result)
+    score += result.points
+    quizResults.append(result)
+    speedRoundMiss = grade.result == .noMatch ? SpeedRoundMiss(question: question, correctAnswers: correctAnswers) : nil
+    advanceSpeedRound()
+  }
+
+  /// The question waiting for a typed answer: none while an answer is held, or when the answer has
+  /// nothing in it.
+  private func typedQuestion(answering proposedAnswer: String) -> QuizQuestion? {
+    guard
+      quizState == .inProgress,
+      !isHeld,
+      let question = currentQuestion,
+      question.isTyped,
+      !AnswerSpelling.normalized(proposedAnswer).isEmpty
+    else {
+      return nil
+    }
+    return question
+  }
+
+  private static func correctAnswers(to question: QuizQuestion) -> String {
+    let verb = question.verb
+    guard let answers = Conjugator.conjugatedString(infinitif: verb.infinitif, tense: question.tense, extraLetters: verb.extraLetters, pronounGender: question.pronounGender) else {
+      // Unreachable with today's data; degrade to an empty correct answer (scored as
+      // incorrect) so the quiz still advances instead of crashing mid-run.
+      assertionFailure("Conjugation failed.")
+      return ""
+    }
+    return answers
+  }
+
+  private func typedResult(
+    of question: QuizQuestion,
+    answer: String,
+    correctAnswers: String,
+    grade: AnswerGrade,
+    conjugationResult: ConjugationResult
+  ) -> QuizResult {
+    QuizResult(
+      infinitif: question.verb.infinitifWithPossibleExtraLetters,
+      tense: question.tense,
+      conjugationResult: conjugationResult,
+      correctAnswer: correctAnswers,
+      actualAnswer: answer,
+      shownSpelling: grade.shownSpelling,
+      firstAttempt: firstAttempt,
+      isReask: question.isReask,
+      pronounGender: question.pronounGender,
+      sentence: question.sentence?.completed,
+      verbKey: question.verb.dictionaryKey
+    )
+  }
+
+  /// A round's last right answer is left to the results' applause.
+  private func playSound(for result: ConjugationResult) {
+    if result == .noMatch || currentQuestionIndex != questions.count - 1 {
+      Current.soundPlayer.play(result.sound)
     }
   }
 
@@ -1081,9 +754,7 @@ class Quiz {
     }
 
     let conjugationResult: ConjugationResult = grade.isCorrect ? (isSecondAttempt ? .secondAttemptMatch : .totalMatch) : .noMatch
-    if conjugationResult == .noMatch || currentQuestionIndex != questions.count - 1 {
-      Current.soundPlayer.play(conjugationResult.sound)
-    }
+    playSound(for: conjugationResult)
     let result = QuizResult(
       infinitif: question.verb.infinitifWithPossibleExtraLetters,
       tense: question.tense,
@@ -1127,9 +798,7 @@ class Quiz {
     let question = questions[currentQuestionIndex]
     let right = choice.question.rightSentence
     let conjugationResult: ConjugationResult = index == choice.rightIndex ? .totalMatch : .noMatch
-    if conjugationResult == .noMatch || currentQuestionIndex != questions.count - 1 {
-      Current.soundPlayer.play(conjugationResult.sound)
-    }
+    playSound(for: conjugationResult)
     let result = QuizResult(
       infinitif: question.verb.infinitifWithPossibleExtraLetters,
       tense: question.tense,
@@ -1186,15 +855,6 @@ class Quiz {
     advance()
   }
 
-  /// A Speed Round's answer never holds the round: no second attempt, no correction, no re-ask,
-  /// and nothing recorded. A miss's right answer rides on the next question.
-  private func finishSpeedRoundAnswer(_ result: QuizResult) {
-    score += result.points
-    quizResults.append(result)
-    speedRoundMiss = result.conjugationResult == .noMatch ? SpeedRoundMiss(question: questions[currentQuestionIndex], correctAnswers: result.correctAnswer) : nil
-    advance()
-  }
-
   /// Time is up. The question on screen, unanswered, and the rest of the batch are dropped, so that
   /// the results list what was answered, and the right answers are measured against the best.
   private func finishSpeedRound() {
@@ -1227,21 +887,31 @@ class Quiz {
 
   private func advance() {
     currentQuestionIndex += 1
-    if scope.isSpeedRound, currentQuestionIndex >= questions.count - 1 {
+    if currentQuestionIndex == questions.count {
+      completeRound()
+    } else {
+      showCurrentQuestion()
+    }
+  }
+
+  /// A Speed Round draws its next batch as it reaches the last question of this one, so it ends
+  /// only when the draw finds nothing to ask.
+  private func advanceSpeedRound() {
+    currentQuestionIndex += 1
+    if currentQuestionIndex >= questions.count - 1 {
       questions += drawQuestions()
     }
-
     if currentQuestionIndex == questions.count {
-      if scope.isSpeedRound {
-        finishSpeedRound()
-      } else {
-        completeRound()
-      }
+      finishSpeedRound()
     } else {
-      announcePublishedProperties()
-      updateLiveActivity()
-      recordProgress()
+      showCurrentQuestion()
     }
+  }
+
+  private func showCurrentQuestion() {
+    announcePublishedProperties()
+    updateLiveActivity()
+    recordProgress()
   }
 
   /// Each round ends in its results and a `quizCompletion`, whose question count shows how far
@@ -1299,180 +969,6 @@ class Quiz {
     }
     keptChallenge = Current.practice.recordChallenge(DailyChallengeResult(key: challenge, results: quizResults), replacing: keptChallenge, now: now())
   }
-
-  private var currentLocaleString: String {
-    let currentRegion = Locale.current.region?.identifier ?? "none"
-    let currentLanguage = Locale.current.language.languageCode?.identifier ?? "none"
-    return currentLanguage == "fr" ? Utterer.frenchLocaleString : currentLanguage + "-" + currentRegion
-  }
-
-  /// The score and the right answers, spoken before the best, the streak, or the challenge's line,
-  /// which would mean little without them. A Speed Round's time-up line says its right answers.
-  private func announceScore() {
-    guard UIAccessibility.isVoiceOverRunning, !scope.isSpeedRound else {
-      return
-    }
-    Utterer.utter(Self.spokenScore(score: score, correctCount: correctCount, questionCount: sessionQuestionCount), localeString: currentLocaleString)
-  }
-
-  static func spokenScore(score: Int, correctCount: Int, questionCount: Int) -> String {
-    [L.QuizView.score(score), L.ResultsView.correct(correctCount, of: questionCount)].joined(separator: ", ")
-  }
-
-  private func announceDailyStreak() {
-    guard UIAccessibility.isVoiceOverRunning, let line = dailyStreakStatus?.resultsLine else {
-      return
-    }
-    Utterer.utter(line, localeString: currentLocaleString)
-  }
-
-  private func announceChallengeResult() {
-    guard UIAccessibility.isVoiceOverRunning, let challengeResult else {
-      return
-    }
-    Utterer.utter(challengeResult.spokenSummary, localeString: currentLocaleString)
-  }
-
-  private func announceRankedBest() {
-    guard UIAccessibility.isVoiceOverRunning else {
-      return
-    }
-    if isNewBest {
-      Utterer.utter(L.ResultsView.newBest, localeString: currentLocaleString)
-    } else if let previousBest {
-      Utterer.utter(L.ResultsView.best(previousBest), localeString: currentLocaleString)
-    }
-  }
-
-  private func announceSpeedRoundWarning() {
-    guard UIAccessibility.isVoiceOverRunning else {
-      return
-    }
-    Utterer.utter(L.SpeedRound.announceWarning, localeString: currentLocaleString)
-  }
-
-  private func announceSpeedRoundEnd() {
-    guard UIAccessibility.isVoiceOverRunning else {
-      return
-    }
-    var announcement = L.SpeedRound.announceTimeUp(correctCount)
-    if isNewBest {
-      announcement += " " + L.SpeedRound.newBest
-    } else if let previousBest {
-      announcement += " " + L.SpeedRound.best(previousBest)
-    }
-    Utterer.utter(announcement, localeString: currentLocaleString)
-  }
-
-  // The first attempt stays in the field for the learner to edit, and VoiceOver's focus with it.
-  private func announceSecondAttempt() {
-    guard UIAccessibility.isVoiceOverRunning else {
-      return
-    }
-    Utterer.utter(secondAttemptPrompt, localeString: currentLocaleString)
-  }
-
-  private func announcePublishedProperties() {
-    if UIAccessibility.isVoiceOverRunning {
-      let announcementDelay = 1.0
-      Task { @MainActor in
-        try? await Task.sleep(for: .seconds(announcementDelay))
-        let currentLocaleString = self.currentLocaleString
-        guard let question = currentQuestion else {
-          return
-        }
-        if let miss = speedRoundMiss {
-          Utterer.utter(L.SpeedRound.missedWithColon, localeString: currentLocaleString)
-          Utterer.utter(miss.answer.lowercased(), localeString: Utterer.frenchLocaleString)
-        }
-        if let shownSpelling = lastRoundResult?.shownSpelling {
-          Utterer.utter(L.QuizView.alsoSpelledWithColon, localeString: currentLocaleString)
-          Utterer.utter(shownSpelling.lowercased(), localeString: Utterer.frenchLocaleString)
-        }
-        // A step's later blanks name only their tense, since the verb is already on screen.
-        guard isFirstQuestionOfStep else {
-          Utterer.utter(L.QuizView.tenseWithColon, localeString: currentLocaleString)
-          Utterer.utter(question.tense.titleCaseName, localeString: Utterer.frenchLocaleString)
-          return
-        }
-        if question.isReask {
-          Utterer.utter(L.QuizView.askedAgain, localeString: currentLocaleString)
-        }
-        // A recognition question speaks its prompt alone, since the verb and the cell are what it
-        // asks for.
-        if let recognition = question.recognition {
-          Utterer.utter(L.Recognition.promptWithColon, localeString: currentLocaleString)
-          Utterer.utter(recognition.prompt.lowercased(), localeString: Utterer.frenchLocaleString)
-          announceProgress(localeString: currentLocaleString)
-          return
-        }
-        // A choice question speaks its setting and asks which sentence fits. Its two sentences are
-        // buttons, each read with its tense.
-        if let setting = question.choice?.question.setting {
-          Utterer.utter(setting.french, localeString: Utterer.frenchLocaleString)
-          Utterer.utter(setting.english, localeString: Utterer.englishLocaleString)
-          Utterer.utter(L.Choice.prompt, localeString: currentLocaleString)
-          announceProgress(localeString: currentLocaleString)
-          return
-        }
-        Utterer.utter(L.QuizView.verbWithColon, localeString: currentLocaleString)
-        Utterer.utter(question.verb.infinitif, localeString: Utterer.frenchLocaleString)
-        Utterer.utter(L.QuizView.translationWithColon, localeString: currentLocaleString)
-        Utterer.utter(question.verb.translation, localeString: Utterer.englishLocaleString)
-        // A sentence speaks itself in place of the pronoun, with the blank where the answer goes,
-        // and then its English.
-        if let sentence = question.sentence {
-          Utterer.utter(L.Sentences.sentenceWithColon, localeString: currentLocaleString)
-          Utterer.utter(question.answerFrame.spokenPrompt, localeString: Utterer.frenchLocaleString)
-          Utterer.utter(sentence.english, localeString: Utterer.englishLocaleString)
-        } else {
-          Utterer.utter(L.QuizView.pronounWithColon, localeString: currentLocaleString)
-          Utterer.utter(question.tense.pronoun(pronounGender: question.pronounGender), localeString: Utterer.frenchLocaleString)
-          if question.tense.isCompound {
-            Utterer.utter(question.tense.gender(pronounGender: question.pronounGender), localeString: currentLocaleString)
-          }
-        }
-        Utterer.utter(L.QuizView.tenseWithColon, localeString: currentLocaleString)
-        Utterer.utter(question.tense.titleCaseName, localeString: Utterer.frenchLocaleString)
-        announceProgress(localeString: currentLocaleString)
-      }
-    }
-  }
-
-  private func announceProgress(localeString: String) {
-    if scope.isSpeedRound {
-      Utterer.utter(L.SpeedRound.rightAnswers(correctCount), localeString: localeString)
-      Utterer.utter(L.SpeedRound.secondsLeft(speedRoundSecondsLeft), localeString: localeString)
-      return
-    }
-    Utterer.utter(L.QuizView.progressWithColon, localeString: localeString)
-    Utterer.utter(L.QuizView.progress(currentQuestionIndex + 1, of: questions.count), localeString: localeString)
-    Utterer.utter(L.QuizView.score(score), localeString: localeString)
-    if showsClock {
-      Utterer.utter(L.QuizView.elapsed(seconds: elapsedTime), localeString: localeString)
-    }
-  }
-}
-
-private extension Tense {
-  var isImpératif: Bool {
-    switch self {
-    case .impératif, .impératifPassé:
-      return true
-    default:
-      return false
-    }
-  }
-}
-
-struct QuizCorrection: Equatable {
-  /// For a recognition question, the typed infinitive against the nearest right one.
-  let difference: AnswerDifference
-  /// What was wrong with the final answer, which may differ from the first attempt's.
-  var diagnosis: AnswerDiagnosis?
-  var willBeReasked = false
-  var recognitionAnswer: RecognitionAnswer?
-  var recognitionGrade: RecognitionGrade?
 }
 
 private struct QuizRandomNumberGenerator: RandomNumberGenerator {
@@ -1484,9 +980,6 @@ private struct QuizRandomNumberGenerator: RandomNumberGenerator {
   }
 
   mutating func next() -> UInt64 {
-    if seeded != nil {
-      return seeded!.next()
-    }
-    return system.next()
+    seeded?.next() ?? system.next()
   }
 }

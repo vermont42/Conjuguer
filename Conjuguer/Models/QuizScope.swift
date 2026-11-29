@@ -36,8 +36,8 @@ struct QuizScope {
     case challenge(DailyChallenge.Key)
   }
 
-  /// Nil asks a quiz whose verbs `QuizDraw` mixes from a band: the learner's level's, or the one a
-  /// custom quiz chose.
+  /// The verbs a list asks, or a model's practice's own. Nil for a quiz whose verbs `QuizDraw`
+  /// mixes from a band: the learner's level's, or the one a custom quiz chose.
   let verbs: [Verb]?
 
   let questionCount: Int
@@ -306,6 +306,25 @@ struct QuizScope {
     challenge != nil
   }
 
+  /// Whether the scope's verbs are a list, asked cell by cell, rather than a draw that reads the
+  /// verbs itself: a band's, the record's, a model's, or the authored sentences'. A custom quiz or
+  /// practice set over every verb or a band mixes them as the default quiz does.
+  var asksListedVerbs: Bool {
+    switch kind {
+    case .myVerbs, .verbPage, .collection:
+      return true
+    case .custom(let custom), .practiceSet(let custom, _):
+      return custom.verbSet.map { !$0.mixesVerbs } ?? false
+    case .allVerbs, .recordSession, .verbEssentials, .modelPractice, .recognition, .sentences, .speedRound, .daily, .challenge:
+      return false
+    }
+  }
+
+  /// The verbs a list asks, nil for any other quiz.
+  private var listedVerbs: [Verb]? {
+    asksListedVerbs ? verbs : nil
+  }
+
   /// A practice set's own level wins over `level`, the learner's.
   func slots(at level: QuizLevel) -> [QuizTenseSlot] {
     let level = self.level ?? level
@@ -316,7 +335,7 @@ struct QuizScope {
   /// `level`, the learner's.
   func band(at level: QuizLevel) -> FrequencyBand? {
     let level = self.level ?? level
-    guard let verbSet = custom?.verbSet, verbSet.mixesVerbs else {
+    guard let verbSet = custom?.verbSet, !asksListedVerbs else {
       return level.band
     }
     return verbSet.band
@@ -342,10 +361,10 @@ struct QuizScope {
     QuizScope(verbs: [verb], questionCount: verbPageQuestionCount, source: .verbPage, kind: .verbPage)
   }
 
-  /// How many distinct cells a quiz over `verbs` can ask at `level`, counted up to `limit`. Nil
-  /// `verbs`, a mixed quiz, counts as `limit`.
+  /// How many distinct cells a quiz over a list can ask at `level`, counted up to `limit`. Any
+  /// other quiz counts as `limit`.
   func askableCellCount(at level: QuizLevel, limit: Int) -> Int {
-    guard let verbs else {
+    guard let verbs = listedVerbs else {
       return limit
     }
     return Self.cellCount(of: verbs, slots: slots(at: level), limit: limit)
@@ -371,7 +390,7 @@ struct QuizScope {
 
   /// Whether some cell of the scope's verbs at `level` is not among `asked`, which Ten More needs.
   func hasUnaskedCell(at level: QuizLevel, asked: [QuizQuestion]) -> Bool {
-    guard let verbs else {
+    guard let verbs = listedVerbs else {
       return true
     }
     let asked = Set(asked.map(AskedCell.init))
@@ -381,16 +400,16 @@ struct QuizScope {
     }
   }
 
-  /// The questions of a quiz over `verbs` at `level`, none a cell of `asked`, the session's
+  /// The questions of a quiz over a list at `level`, none a cell of `asked`, the session's
   /// questions so far. A round is as long as the unasked cells allow, so it may be shorter than
-  /// `questionCount`. Empty for a mixed quiz, which `Quiz` draws through `QuizDraw`, and for verbs
-  /// that have none of the cells the quiz asks.
+  /// `questionCount`. Empty for any other quiz, which `Quiz` draws itself, and for verbs that have
+  /// none of the cells the quiz asks.
   func questions(level: QuizLevel, asked: [QuizQuestion], using generator: inout some RandomNumberGenerator) -> [QuizQuestion] {
-    guard let verbs, !verbs.isEmpty else {
+    guard let verbs = listedVerbs, !verbs.isEmpty else {
       return []
     }
     let slots = slots(at: level)
-    if questionCount < Quiz.questionCount {
+    if isVerbPage {
       return Self.distinctCellQuestions(verbs: verbs, slots: slots, count: questionCount, using: &generator)
     }
     let deck = Self.deck(of: verbs, asked: Set(asked.map(\.verb.id)), band: prefersBandVerbs ? band(at: level) : nil, using: &generator)

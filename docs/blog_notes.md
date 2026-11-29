@@ -8216,3 +8216,60 @@ French. They now say so with `shouldTranslate: false`. Six were tense second nam
 blank on purpose. The real catches were "et 1 autres" and "1 secondes". The English said "1
 seconds" too, which nobody had noticed. Both now use plural variations, because French puts zero
 in the singular and a separate singular key chosen by `count == 1` would have missed that.
+
+## One Shape for a Quiz's Modes (2026-11-29)
+
+Phase 16 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md) was the one phase meant to
+change nothing a learner sees. `Quiz.swift` had grown to some 1,500 lines, and the review had
+named why it was hard to change safely. Every mode of the quiz ran through one typed path, which
+had to remember the Speed Round at seven places. A question carried three optional payloads, at
+most one of them set, and only some code checked which. And "is this a list of verbs?" was asked
+three different ways that happened to agree.
+
+The file is now about 990 lines, and they are the session. The DEBUG fixtures, about 300 lines of
+fixed questions for screenshots and simulator checks, went to `QuizFixture`. It is an enum of the
+fixture names and says which kind of quiz each one replaces the draw of, so the launch argument's
+key is written once and the draw checks for a fixture in one place. The VoiceOver announcements
+went to an extension in their own file. A question now has one `payload`: a typed conjugation, a
+recognition prompt, a sentence, or a choice. The three old optionals remain as read-only
+accessors, so no view had to change. The typed path accepts only a question whose payload is
+typed. That closed the review's hypothetical in which a recognition question sent there would
+have graded an infinitive as a conjugation and written the practice record. A new test sends one
+there and checks that nothing happens. Against the old guard, the same test recorded a result
+and an entry in the record.
+
+The Speed Round now leaves the typed path at its first line and takes a path of its own. That path
+shares the grading with the typed one but has no diagnosis, no second attempt, no correction, and
+its own way of advancing. The typed path no longer mentions the Speed Round at all, and that was
+the point. Three of this plan's earlier fixes (L1, L2, L15) each had to remember the Speed Round's
+exits.
+
+`SeededRandomNumberGenerator` moved to `Shared/`, and the widget's private copy of SplitMix64 is
+gone. Phase 24 of the pedagogy plan had already moved the FNV-1a seed there for the same reason,
+so that the app and the widget cannot come to draw differently.
+
+Two small data-safety fixes came along. A practice record that a build cannot decode used to be
+replaced by an empty one, and the next answer saved over it, so the learner's whole history would
+vanish without a word. The raw string is now copied to a second key before anything saves. A
+pattern that no verb fits any more, as a renumbered model would leave behind, no longer counts as
+askable. Without that, a row would show a count and a play button that started nothing.
+
+The review had suspected that writing the whole record after every answer would stutter. A probe
+measured it before anything changed. Encoding is nearly all of the cost, at about 8 µs an entry
+in a Debug build on a 2018 i9. Today's records of about 200 entries cost 2 ms, and a 2,000-entry
+record, near the ceiling of what can be stored, costs 17 ms. Coalescing the save to the end of the
+run loop would not have taken the work off the main thread, and saving only when the app leaves
+the foreground would lose answers to a crash. So nothing changed. The real fix, encoding off the
+main actor, waits until a device measurement asks for it, and `docs/release.md` now asks for that
+measurement.
+
+The review had said that no caller sends a recognition question to the typed path. One did: the
+shared test helper that answers any question rightly. For a Name the Conjugation question it typed
+the conjugation into `process`, which graded it as a typed answer and wrote the record. So the
+analytics test that runs "a session of every kind" had never answered its recognition session as
+a learner would. Once the guard held, the helper's answers did nothing, and its loop until the
+round ended ran forever. The first full run hung in that one test at 100% CPU for ten minutes
+before I looked. The helpers now route each kind of question to its own submit path.
+
+Besides the renamed fixture names and four new tests, that helper is the suite's only change,
+which keeps "changes no behavior" checkable.

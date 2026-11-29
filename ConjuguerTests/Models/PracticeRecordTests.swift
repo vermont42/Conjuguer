@@ -357,4 +357,32 @@ struct PracticeRecordTests {
     #expect(practice.isEmpty)
     #expect(store(getterSetter).isEmpty)
   }
+
+  @Test func aRecordThatCannotBeDecodedIsKeptAsideBeforeAnythingSaves() throws {
+    let getterSetter = GetterSetterFake()
+    let unreadable = #"{"entries": {"pattern|1-1|imparfait|ss|": {"schedule": {"box": "two"}}}}"#
+    getterSetter.set(key: PracticeRecord.storageKey, value: unreadable)
+    let practice = store(getterSetter)
+    #expect(practice.isEmpty)
+
+    practice.recordAnswer(verb: try verb("parler"), tense: .imparfait(.secondSingular), answer: .right, at: date(10))
+
+    #expect(getterSetter.get(key: PracticeStore.unreadableRecordKey) == unreadable)
+    #expect(getterSetter.get(key: PracticeRecord.storageKey) != unreadable)
+
+    getterSetter.set(key: PracticeRecord.storageKey, value: "not a record")
+    _ = store(getterSetter)
+    #expect(getterSetter.get(key: PracticeStore.unreadableRecordKey) == unreadable, "The older history stays aside.")
+
+    practice.reset()
+    #expect(getterSetter.get(key: PracticeStore.unreadableRecordKey) == nil)
+  }
+
+  @Test func aReadableRecordIsNotCopiedAside() throws {
+    let getterSetter = GetterSetterFake()
+    store(getterSetter).recordAnswer(verb: try verb("parler"), tense: .imparfait(.secondSingular), answer: .right, at: date(10))
+
+    #expect(!store(getterSetter).isEmpty)
+    #expect(getterSetter.get(key: PracticeStore.unreadableRecordKey) == nil)
+  }
 }

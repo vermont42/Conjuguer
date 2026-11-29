@@ -44,7 +44,7 @@ final class PracticeStore {
   init(getterSetter: GetterSetter, calendar: Calendar = .autoupdatingCurrent) {
     self.getterSetter = getterSetter
     self.calendar = calendar
-    record = getterSetter.get(key: PracticeRecord.storageKey).flatMap(PracticeRecord.init(json:)) ?? PracticeRecord()
+    record = Self.storedRecord(in: getterSetter)
     lastResult = getterSetter.get(key: LastQuizResult.storageKey).flatMap(LastQuizResult.init(json:))
     speedRoundBest = getterSetter.get(key: Self.speedRoundBestKey).flatMap { Int($0) }
     dailyStreak = getterSetter.getCodable(key: DailyStreak.storageKey) ?? DailyStreak()
@@ -54,6 +54,25 @@ final class PracticeStore {
 
   static let speedRoundBestKey = "speedRoundBest"
   static let cardDismissalKey = "reviewCardDismissal"
+  /// A stored record that this build could not decode, kept as it was written.
+  static let unreadableRecordKey = "practiceRecordUnreadable"
+
+  /// The stored record, or an empty one when there is none or it cannot be decoded. One that
+  /// cannot is copied aside first, since the next save overwrites it: a build that added a
+  /// required field, or one malformed entry, would otherwise erase the learner's whole history
+  /// with nothing kept. A copy already aside stays, since it holds the older history.
+  private static func storedRecord(in getterSetter: GetterSetter) -> PracticeRecord {
+    guard let json = getterSetter.get(key: PracticeRecord.storageKey) else {
+      return PracticeRecord()
+    }
+    if let record = PracticeRecord(json: json) {
+      return record
+    }
+    if getterSetter.get(key: unreadableRecordKey) == nil {
+      getterSetter.set(key: unreadableRecordKey, value: json)
+    }
+    return PracticeRecord()
+  }
 
   var isEmpty: Bool {
     record.isEmpty
@@ -219,10 +238,12 @@ final class PracticeStore {
   }
 
   /// Settings' Reset Practice, which forgets the last result, the Speed Round's best, the daily
-  /// streak, and the card's dismissal too, but keeps the challenges' results.
+  /// streak, the card's dismissal, and a record copied aside too, but keeps the challenges'
+  /// results.
   func reset() {
     record.reset()
     save()
+    getterSetter.remove(key: Self.unreadableRecordKey)
     lastResult = nil
     getterSetter.remove(key: LastQuizResult.storageKey)
     speedRoundBest = nil

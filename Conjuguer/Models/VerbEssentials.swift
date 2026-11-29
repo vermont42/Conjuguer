@@ -34,28 +34,26 @@ extension QuizScope {
   /// quiz's: Review, My Mistakes, Verb Essentials, a model's practice, Name the Conjugation,
   /// Phrases à trous, the Speed Round, the daily session, or the daily challenge.
   var sessionTitle: String? {
-    if isChallenge {
+    switch kind {
+    case .challenge:
       return L.DailyChallenge.title
-    }
-    if isDaily {
+    case .daily:
       return L.DailySession.title
-    }
-    if isSpeedRound {
+    case .speedRound:
       return L.SpeedRound.title
-    }
-    if isSentences {
+    case .sentences:
       return L.Sentences.title
-    }
-    if isRecognition {
+    case .recognition:
       return L.Recognition.title
-    }
-    if let modelPractice {
-      return modelPractice.title
-    }
-    if isVerbEssentials {
+    case .modelPractice(let session, _):
+      return session.title
+    case .verbEssentials:
       return L.VerbEssentials.title
+    case .recordSession(let session):
+      return session.title
+    case .allVerbs, .myVerbs, .verbPage, .collection, .custom, .practiceSet:
+      return nil
     }
-    return recordSession?.title
   }
 }
 

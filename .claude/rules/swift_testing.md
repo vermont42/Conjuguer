@@ -56,9 +56,11 @@ back. `TestWorld.scope { @MainActor in … }` runs a block as the trait runs a t
 `TestWorldTests` checks the trait itself.
 
 The answering helpers are in `TestUtils.swift`, written once: `QuizQuestion.rightAnswer` (the
-first spelling, in the question's own gender) and `Quiz.answerRightly(count:)`,
-`finishRightly()`, `miss()`, `finishWrongly()`, and `skipChoice(rightly:)`. Use them rather than
-writing a suite's own `correctAnswer(for:)`.
+first spelling, in the question's own gender), `RecognitionQuestion.rightAnswer` (its first right
+cell), and `Quiz.answerRightly(count:)`, `finishRightly()`, `miss()`, `finishWrongly()`, and
+`skipChoice(rightly:)`. Each answers a question by its own submit path: a choice by
+`submitChoice`, a recognition question by `submitRecognition`, and only a typed one by `process`,
+which ignores the others. Use them rather than writing a suite's own `correctAnswer(for:)`.
 
 Other shared static state (`SettingsTests`, the game suites) still relies on
 `@Suite(.serialized)`. There is no `setUp`; do per-test setup at the top of each `@Test`. Note a

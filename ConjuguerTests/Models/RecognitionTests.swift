@@ -276,6 +276,25 @@ extension QuizTests {
       }
     }
 
+    @Test func aTypedAnswerToARecognitionQuestionIsNotGraded() throws {
+      let quiz = makeQuiz()
+      defer {
+        quiz.quit()
+      }
+      let question = try #require(quiz.currentQuestion)
+      let conjugation = try #require(Conjugator.conjugatedString(infinitif: question.verb.infinitif, tense: question.tense, extraLetters: question.verb.extraLetters))
+
+      for answer in [question.verb.infinitif, conjugation, "zzz"] {
+        quiz.process(proposedAnswer: answer)
+      }
+
+      #expect(quiz.quizResults.isEmpty)
+      #expect(!quiz.isAwaitingSecondAttempt)
+      #expect(!quiz.isHeld)
+      #expect(quiz.currentQuestionIndex == 0)
+      #expect(Current.practice.record.entries.isEmpty)
+    }
+
     @Test func aRightAnswerScoresAndRecordsNothing() throws {
       let practice = Current.practice
       let original = Current.analytics

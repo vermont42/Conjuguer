@@ -392,8 +392,12 @@ extension QuizQuestion {
     if question.verb.isReflexive, case .impératifPassé(let personNumber) = tense {
       tense = .passéComposé(personNumber)
     }
-    var recognized = QuizQuestion(verb: question.verb, tense: tense, isReask: question.isReask, stepID: question.stepID)
-    recognized.recognition = RecognitionQuestion(verb: question.verb, tense: tense, slots: slots)
-    return recognized
+    return QuizQuestion(
+      verb: question.verb,
+      tense: tense,
+      payload: .recognition(RecognitionQuestion(verb: question.verb, tense: tense, slots: slots)),
+      isReask: question.isReask,
+      stepID: question.stepID
+    )
   }
 }

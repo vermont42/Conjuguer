@@ -237,6 +237,6 @@ extension QuizQuestion {
     guard let verb = sentence.verb, let tense = sentence.tense else {
       return nil
     }
-    self.init(verb: verb, tense: tense, sentence: sentence)
+    self.init(verb: verb, tense: tense, payload: .sentence(sentence))
   }
 }

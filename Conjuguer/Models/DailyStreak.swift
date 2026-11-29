@@ -15,6 +15,10 @@ import Foundation
 /// broken streak lowers later engagement unless it can be repaired (Silverman and Barasch 2023).
 /// The missed day does not count toward the length, which is the days practiced.
 nonisolated struct DailyStreak: Codable, Equatable, Sendable {
+  // A field added later must be optional. Synthesized decoding requires every other key, so a
+  // required field would fail to decode every streak written before it, and the streak would
+  // vanish.
+
   enum Status: Equatable, Sendable {
     /// Nothing finished yesterday or today, and nothing to repair.
     case none

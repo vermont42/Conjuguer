@@ -1029,14 +1029,15 @@ sentences a speaker would use (§ Choice Questions).
 
 | File | Purpose |
 |------|---------|
-| `Quiz.swift` | `@Observable` quiz state: building the questions, rounds and Ten More (`continueSession()`), re-asks, the timer, scoring, the second attempt a slip or a diagnosis earns (`firstAttempt`, `firstAttemptDiagnosis`), the held correction (`QuizCorrection`), the Live Activity, Game Center, the quiz signals, and VoiceOver announcements |
+| `Quiz.swift` | `@Observable` quiz session: building the questions, rounds and Ten More (`continueSession()`), re-asks, the timer, scoring, a submit path for each kind of answer (`process(proposedAnswer:)` for a typed one, which hands a Speed Round's to a path of its own that shares the grading, `submitRecognition(_:)`, `submitChoice(_:)`), the second attempt a slip or a diagnosis earns (`firstAttempt`, `firstAttemptDiagnosis`), the held correction, the Live Activity, Game Center, and the quiz signals |
+| `QuizAnnouncements.swift`, `QuizCorrection.swift`, `QuizFixture.swift` | `Quiz`'s VoiceOver announcements; the held correction (`QuizCorrection`); and, in DEBUG, the `-CONJUGUER_QUIZ_FIXTURE` fixtures (`QuizFixture`, whose `key` names the argument once) |
 | `QuizClock.swift` | The Quiz Clock setting, Hide or Show (§ Rounds, Re-asks, and the Clock) |
 | `QuizAbandonment.swift` | The quizzes in progress, kept so that the next launch can send `quizAbandon` for one the app was left during (§ Signals) |
 | `CustomQuiz.swift`, `CustomQuizView.swift` | The custom quiz: `CustomQuiz` (chosen tenses and a `QuizVerbSet`), its stored form, `QuizScope.custom(_:myVerbs:)`, and the editor and model list the Quiz tab pushes (§ The Custom Quiz) |
 | `QuizDraw.swift` | The verbs of a quiz whose verbs were not listed (the default quiz, or a custom quiz over a band): `QuizDraw`, which draws them from a band with a fixed share of irregular, core, and prefixed verbs; `QuizVerbPool`, a kind of verb a tense is asked of, read from the data; and `QuizVerbTraits`, where a model is irregular |
 | `QuizLevel.swift` | The four levels, chosen in Settings, and the tenses each asks; `QuizTenseSlot`, a tense as the quiz asks it, with its cells, its weight, and its pools |
 | `QuizScope.swift` | What a quiz asks about, its question count, its analytics source, and its `Kind`, over which ranking, Ten More, the Live Activity, and the draw switch; the questions of a quiz over chosen verbs, no cell twice in a session and a collection's band first; the three-cell floor; `Verb.hasCell(_:)`, `canBeQuizzed(_:)`, and `canBeQuizzed(at:)`; `QuizLevel.asks(_:of:)` |
-| `QuizQuestion.swift`, `QuizResult.swift`, `QuizState.swift` | A question (verb, tense, and the step it shares with others on one screen), an answered question, and the quiz's lifecycle |
+| `QuizQuestion.swift`, `QuizResult.swift`, `QuizState.swift` | A question (verb, tense, its one `Payload`, and the step it shares with others on one screen), an answered question, and the quiz's lifecycle |
 | `VerbEssentials.swift`, `VerbEssentialsRowView.swift` | Verb Essentials: its scope, its draw, the rows of a step, and where a missed blank returns (§ Verb Essentials) |
 | `ModelPractice.swift`, `ModelPracticeCard.swift`, `ModelPracticeListView.swift` | A model's practice: what it asks, when a model is known, the draws alone and mixed, the card on a model's page, and the hub's list of models (§ Model Practice) |
 | `ConjugationResult.swift` | Grades an answer as a total or no match (`ConjugationResult.grade`), with the conjugation to show beside a right answer spelled another standard way (`AnswerGrade`); a question's result is also `.secondAttemptMatch` when a slip's second attempt was right |
@@ -1212,7 +1213,7 @@ The answers, with the feminine default: `aurons fini`, `sois venue`, `prirent`, 
 partie`, `eut vu`, `ai eu parlé`, and `soyez rentrées`. A fixture's results show the level chosen
 in Settings.
 
-`Quiz.fixtureName` reads the argument through `Current.getterSetter`, which is the app's standard
+`QuizFixture.current` reads the argument through `Current.getterSetter`, which is the app's standard
 defaults in the simulator and on a device, and a `GetterSetterFake` under unit tests. A unit test
 therefore draws a fixture only when it sets one in that fake, never because a session left one in
 the simulator's defaults.
@@ -1750,7 +1751,13 @@ preferring the model's own verbs.
 
 **Where it lives.** `PracticeStore` (`Current.practice`) saves JSON under `practiceRecord` in the App
 Group's defaults, through the same `GetterSetterReal` as `LearnerVerbs`. **Every field added to
-`PracticeRecord.Entry` must be optional**, as for `LearnerVerbs`.
+`PracticeRecord.Entry`, `ReviewSchedule`, or `DailyStreak` must be optional**, as for
+`LearnerVerbs`. A stored record that a build cannot decode is copied, as written, to
+`practiceRecordUnreadable` before the empty record that replaces it is saved, so that nothing of
+the history is lost for good; a copy already there stays, and Reset Practice removes it. The whole
+record is encoded and written after each answer, lookup, reveal, and snooze. Measured on the
+simulator in Debug (2026-11-29), encoding takes about 2 ms for a record of 200 items and 17 ms at
+2,000, about the item space's ceiling, so the save is not coalesced.
 
 ### Review and My Mistakes
 
@@ -1766,7 +1773,9 @@ Quiz tab's briefing card (`QuizRecordSession`, `QuizScope.recordSession`).
   form. A
   pattern asks its cell of a verb from the level's band that shares the pattern
   (`QuizDraw.patternVerb`), or of any verb when the band has none, as it may not for a rare
-  spelling-change model. Neither is held to the level's tenses or band, so Review asks what the
+  spelling-change model. A pattern that no verb fits any more, as a renumbered model would leave,
+  is not askable (`PracticeItem.isAskable`), so no row counts it. Neither is held to the level's
+  tenses or band, so Review asks what the
   default round's due items leave out (a passé simple at Beginner, a rare verb looked up). A verb's
   due key conjugations sit together in the verb page's order, vient · est venu · viendra · vint,
   at the place of the first drawn.
@@ -2117,7 +2126,7 @@ A short authored sentence with its verb blanked, so that a conjugation is tied t
   question speaks the verb and gloss, then "Sentence:" and that prompt in French, and the English.
   The correction's spoken text ends with the completed sentence.
 - **The fixture.** `-CONJUGUER_QUIZ_FIXTURE sentences`, used once Phrases à trous starts, asks ten
-  sentences, one for each kind of frame (`Quiz.sentencesFixtureIDs`): viens (tu), sommes allées
+  sentences, one for each kind of frame (`QuizFixture.sentenceIDs`): viens (tu), sommes allées
   (fém.), ai eu after j', aille, prenant, écoute before a "!", a fallu, fit, êtes venues, and sommes
   restés. Answers worth trying: `sommes allés` for the second (the agreement diagnosis, then one
   more try) and `fait` for fit (the tense named, then the held correction with the sentence).
@@ -2193,7 +2202,7 @@ review (2026-11-24).
   in the interface's language. Focus moves to the reason, read as "Correct." or "Incorrect." and the
   reason, and the English follows it. Magic Tap continues. See `docs/voiceover.md`.
 - **The fixture.** `-CONJUGUER_QUIZ_FIXTURE choices`, used when the default quiz starts, asks ten
-  items, the right sentence first and second by turns (`Quiz.choicesFixtureIDs`): si j'avais, ai vu,
+  items, the right sentence first and second by turns (`QuizFixture.choiceIDs`): si j'avais, ai vu,
   travaillais, voudrais, ira, fasses, viendras after j'espère, avais su, naquit, and est tombée.
 - **Identifiers.** `choice_setting`, `choice_prompt`, `choice_option_0`, `choice_option_1`,
   `choice_english`, `choice_reason`, and Continue's `quiz_continue_button`.
@@ -2255,7 +2264,7 @@ A row at the foot of the hub's Exercises, with a bolt.
   Right answers: 12." with the best. The miss line, the count, and the time are each one element
   read in words.
 - **The fixture.** `-CONJUGUER_QUIZ_FIXTURE speedRound` opens the round whatever the record holds,
-  on eight items (`SpeedRound.fixtureItems`): parler's je présent, finir's nous présent, rendre's
+  on eight items (`QuizFixture.speedRoundItems`): parler's je présent, finir's nous présent, rendre's
   ils imparfait, manger's nous présent, arriver's il passé composé (an être pattern), and venir's
   présent, faire's futur, and être's présent key conjugations. A round on it still writes the
   device's best and last result.

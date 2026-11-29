@@ -41,7 +41,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 13 | Done | 2026-11-29 | `38cc0fc` | P1, P2, P3, P5, C10 (a link's source), P8 (Reset Practice) | D18 (a), (b), (d). Josh reviews two lines |
 | 14 | Done | 2026-11-29 | `dd5d5b2` | P4, P7, P8, G1, G2, G3 | D18 (c). Josh reads the staged text |
 | 15 | Done | 2026-11-29 | `3835c39` | I1, I3, I4, I5, I6, T9 (the catalogs) | D22. Josh chose four answers on 2026-11-29 and reviews every line |
-| 16 | Not started | | | S1, S3, S4, C8, C10 (the rest) | None |
+| 16 | Awaiting Josh | 2026-11-29 | | S1, S3, S4, C8, C10 (the rest) | None. Nothing for Josh to review on screen |
 | 17 | Not started | | | T3, T4, T5, T8, T9 | None |
 | Closing | Not started | | | The audit | None |
 
@@ -1300,6 +1300,11 @@ at the first answer, with nothing said and nothing kept ([T9](#t9) is the missin
 **Fix.** On a failure to decode, copy the raw string to a second key before anything saves, and
 put the "must be optional" note on `ReviewSchedule` and `DailyStreak`.
 
+**Fixed on `main` (2026-11-29, Phase 16).** `PracticeStore.init` copies a record it cannot decode,
+as written, to `practiceRecordUnreadable` before anything saves. A copy already there stays, since
+it holds the older history, and Reset Practice removes it. `ReviewSchedule` and `DailyStreak` carry
+the note. A streak that fails to decode is still replaced without a copy.
+
 <a id="c9"></a>
 ### C9. What a shared set does at its edges (Reviewer; the sizes Run by script, Low)
 
@@ -1377,6 +1382,10 @@ collection that no longer resolves is titled "Collection", and `TryQuizTip` reti
 
 **Phase 12 (2026-11-29) did the `quiz/start` link:** it starts no quiz while a round's results
 show, so the session's Ten More stays.
+
+**Phase 16 (2026-11-29) did the orphaned pattern:** `PracticeItem.isAskable` asks, for a pattern,
+whether some verb of the list still fits it (`QuizDraw.patternVerbs`), and keeps the answer by key.
+With this, every line of C10 is done.
 
 **Phase 13 (2026-11-29) did a link's source:** each route keeps only the sources of the surfaces
 that build its links (`Deeplink.verbSources` and its siblings), and any other value is `deeplink`.
@@ -1920,6 +1929,19 @@ What remains:
 payload enum in place of three optionals. Give the Speed Round its own submit path that shares
 grading with `process`. Change no behavior.
 
+**Fixed on `main` (2026-11-29, Phase 16).** `Quiz.swift` is 990 lines, the session alone. The
+fixtures are `QuizFixture` (`QuizFixture.swift`, DEBUG), which names the key once and says which
+kind of quiz each replaces the draw of. The announcements are an extension in
+`QuizAnnouncements.swift`, and `QuizCorrection` has a file of its own. `QuizQuestion.payload` is one
+of `.conjugation`, `.recognition`, `.sentence`, and `.choice`, with the three optionals kept as
+read-only accessors, and `process` grades only a question whose `isTyped` holds, so a recognition
+question sent to it changes nothing. `process` hands a Speed Round's answer at once to
+`processSpeedRoundAnswer`, which shares `correctAnswers(to:)` and `typedResult` and advances by
+`advanceSpeedRound()`, so the typed path has no Speed Round test left. `QuizScope.asksListedVerbs`
+says "mixed" by kind, and Test Me is `isVerbPage`. `sessionTitle` is a switch. The generator falls
+back with `seeded?.next() ?? system.next()`, `question(of:)` reads the slot's persons, and the
+private `Tense.isImpératif` is gone. The Live Activity's side effect had already gone in Phase 10.
+
 <a id="s2"></a>
 ### S2. `QuizView` is the question, the hub, and the hub's rows (Read, Medium)
 
@@ -1983,6 +2005,10 @@ choice questions, the Mastery page's layout, and the reminder's count (`QuizDraw
 approval, the conjugation dump, the command line). Both scripts' sheets and files came out byte for
 byte as before. `GapSentenceTests` and `ChoiceQuestionTests` still each write their own loop.
 
+**Phase 16 (2026-11-29) did SplitMix64:** `SeededRandomNumberGenerator` is in `Shared/`, and the
+widget's `SeededRNG` is gone. `GapSentenceTests` and `ChoiceQuestionTests` still each write their
+own loop, which Phase 17, the tests' phase, can share, since this phase changed no test.
+
 **Phase 10 (2026-11-29) did the days:** `WidgetDateHelper.daysBetween(_:and:in:)` counts days for
 the streak, the record (`PracticeRecord.daysBetween` is gone), and the verb of the day, and its
 `dateString(for:in:)` and `date(fromDateString:in:)` write and read the streak's keys.
@@ -1998,6 +2024,17 @@ records are tens of kilobytes. Not measured.
 
 **Fix.** Measure with a seeded 2,000-entry record first. If it shows, coalesce the save to the
 end of the run loop's turn or to the scene's leaving the foreground.
+
+**Measured, and left as it is (2026-11-29, Phase 16).** A probe (since deleted) built records of
+200, 500, and 2,000 entries and timed `record.json` and the defaults' write fifty times each, in
+the Debug build on the Conjuguer iPhone 17 simulator, on this Mac's 2018 i9. Encoding is most of
+it: medians of 1.7, 4.1, and 16.8 ms, with writes of 0.5, 0.6, and 1.2 ms. The 2,000-entry record
+is 278 KB. Today's records are some 200 entries, so a save costs about 2 ms. At the ceiling, which
+years of use would approach, it is one frame at 60 Hz in Debug. A Release build and a current
+iPhone are faster. Coalescing to the end of the run loop's turn would not take the work off the
+main actor, and saving only on leaving the foreground would lose answers to a crash, so the save
+is not coalesced. If a record ever grows that far, encode off the main actor. `docs/release.md`
+asks for the measure on a device.
 
 ## Tests
 
@@ -4288,6 +4325,45 @@ the orphaned pattern. **Depends on:** Phases 2, 4, and 10, which edit the same p
 **Tell Josh he could try:** a quiz of each kind, which should behave as before.
 
 **How it differed:**
+
+- **One caller did send a recognition question to `process`: a test helper.** S1 said no caller
+  did. `Quiz.answerRightly()` in `TestUtils.swift` typed a recognition question's conjugation
+  into `process`, which graded it as a typed answer and wrote the practice record, so
+  `AnalyticsPrivacyTests.aSessionOfEveryKindSendsOnlyAdmittedValues` had never answered its Name
+  the Conjugation session as a learner would. With the guard, nothing happened, and
+  `finishRightly()` looped forever: the first full run hung in that test at 100% CPU. The helpers
+  now answer a recognition question through `submitRecognition` (`RecognitionQuestion.rightAnswer`,
+  and a wrong infinitive twice for `miss()`). That is the one test change beyond the moved names,
+  and `.claude/rules/swift_testing.md` says how the helpers route each kind.
+- **The moved names** are `QuizFixture.key` and `.current` (for `Quiz.fixtureKey` and
+  `.fixtureName`), `QuizFixture.speedRoundItems` (for `SpeedRound.fixtureItems`, which moved too,
+  so that every fixture is in one file), and `QuizFixture.choiceIDs` and `.sentenceIDs`. The fixture
+  names became the enum's cases, so a mistyped name is a compile error rather than a fixture that
+  never applies.
+- **`QuizCorrection` left `Quiz.swift` too**, so that the file holds the session and its private
+  generator alone. `asksListedVerbs` moved from `Quiz` to `QuizScope`, where `askableCellCount`,
+  `hasUnaskedCell`, `questions`, and `band(at:)` now ask it. A model's practice has `verbs` but is
+  not a list, and none of those callers is ever given one, so the counts are unchanged.
+- **C8 keeps the older copy.** A second unreadable record does not replace the first copy, which
+  holds the longer history, and Reset Practice removes the copy, so the staged policy's "Reset
+  Practice in Settings erases it" stays true. A streak that fails to decode is still replaced
+  without a copy; it carries the note now.
+- **The orphaned pattern** is checked against every verb, less `QuizDraw.excludedEntries`, as
+  Review's fallback draws, and the answer is kept by item key.
+- **S4 was measured, not changed.** See its line: about 2 ms a save today and 17 ms at 2,000
+  entries in Debug on the simulator, so `docs/release.md` item 21 asks for the measure on a device.
+- **S3's test loops** in `GapSentenceTests` and `ChoiceQuestionTests` wait for Phase 17.
+- **New tests**, each seen failing against the old code first: an unreadable record copied aside
+  and a readable one not (`PracticeRecordTests`), a pattern no verb fits (`QuizRecordSessionTests`),
+  and a typed answer to a recognition question graded not at all (`RecognitionTests`).
+- **The simulator**, iPhone in English: `-CONJUGUER_QUIZ_FIXTURE corrections` started the default
+  quiz on its first question, and a wrong answer held its correction with the re-ask (1 / 9);
+  `recognition` opened Name the Conjugation on fûmes, and être, passé simple, nous scored 10;
+  `speedRound` opened the round, a right answer counted, and a miss rode on the next question
+  without holding. The fixtures were launch arguments, so no default was left. French and the
+  iPad were not tried, since nothing a learner reads or sees changed.
+- **The suite:** 1,202 tests in 109 suites, passing with the one known issue. Phase 15 left 1,198.
+  `swiftlint --strict` is clean on every changed Swift file, and `check_docs.py` reports 0 problems.
 
 ## Phase 17: Tests That Prove What They Claim
 

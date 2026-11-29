@@ -158,6 +158,12 @@ material for the release notes.
     way (connait). The split rests on Konjugieren's finding that one element is read in one
     language, and only the accessibility tree was read in the simulator. If a French element
     sounds English, `docs/voiceover.md` is wrong about this pattern, and the fix is elsewhere.
+21. **Time the practice record's save on a device** (finding S4 of
+    [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md), Phase 16). The simulator's Debug build
+    took a median of 17 ms to encode a 2,000-entry record and 2 ms for today's 200. Seed a record
+    of 2,000 entries, answer a few questions in a Release build on the oldest supported iPhone, and
+    watch the next question's animation in Instruments. If a save shows, encode the record off the
+    main actor rather than coalescing it.
 
 ## On Release Day
 

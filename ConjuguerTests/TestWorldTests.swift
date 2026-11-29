@@ -55,18 +55,18 @@ struct TestWorldTests {
 
   @Test func aFixtureLeftInTheSimulatorsDefaultsIsNeverDrawn() async throws {
     try await TestWorld.scope { @MainActor in
-      UserDefaults.standard.set("speedRound", forKey: Quiz.fixtureKey)
+      UserDefaults.standard.set("speedRound", forKey: QuizFixture.key)
       defer {
-        UserDefaults.standard.removeObject(forKey: Quiz.fixtureKey)
+        UserDefaults.standard.removeObject(forKey: QuizFixture.key)
       }
-      #expect(Quiz.fixtureName == nil)
+      #expect(QuizFixture.current == nil)
       #expect(SpeedRound.items(from: Current.practice).isEmpty)
 
-      Current.getterSetter.set(key: Quiz.fixtureKey, value: "speedRound")
+      Current.getterSetter.set(key: QuizFixture.key, value: "speedRound")
       defer {
-        Current.getterSetter.remove(key: Quiz.fixtureKey)
+        Current.getterSetter.remove(key: QuizFixture.key)
       }
-      #expect(SpeedRound.items(from: Current.practice) == SpeedRound.fixtureItems, "A test may still name one.")
+      #expect(SpeedRound.items(from: Current.practice) == QuizFixture.speedRoundItems, "A test may still name one.")
     }
   }
 

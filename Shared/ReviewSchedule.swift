@@ -16,6 +16,9 @@ import Foundation
 /// Due dates fall at the start of a day, so an item missed in the evening is due at the next
 /// midnight.
 nonisolated struct ReviewSchedule: Codable, Equatable, Sendable {
+  // A field added later must be optional, as on `PracticeRecord.Entry`, which holds this: a
+  // required one would fail to decode every record written before it.
+
   /// Days between reviews, box by box. The last box repeats.
   static let intervals = [1, 3, 7, 14, 30]
 
