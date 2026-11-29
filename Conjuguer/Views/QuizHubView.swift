@@ -213,7 +213,7 @@ struct QuizHubView: View {
   private func practiceSetShareMenu(_ practiceSet: PracticeSet) -> some View {
     Menu {
       Button {
-        practiceSet.signalShare(method: PracticeSet.linkMethod)
+        practiceSet.signalShare(method: .link)
         ShareSheet.present(
           text: practiceSet.shareText(levelFallback: level),
           title: L.PracticeSet.title,
@@ -227,7 +227,7 @@ struct QuizHubView: View {
       .accessibilityIdentifier("practice_set_share_link")
 
       Button {
-        practiceSet.signalShare(method: PracticeSet.qrCodeMethod)
+        practiceSet.signalShare(method: .qrCode)
         isShowingQRCode = true
       } label: {
         Label(L.PracticeSet.showQRCode, systemImage: "qrcode")
@@ -429,7 +429,7 @@ struct QuizHubView: View {
         if isSignedInToGameCenter {
           Button {
             world.gameCenter.showLeaderboard(level: level)
-            world.analytics.signal(name: .tapViewLeaderboard, parameters: [ParameterKey.source.rawValue: AnalyticsSource.tab.rawValue])
+            world.analytics.signal(name: .tapViewLeaderboard, parameters: [ParameterKey.source: AnalyticsSource.tab.rawValue])
           } label: {
             Label(L.QuizView.viewLeaderboard, systemImage: "trophy")
               .font(captionFont)
@@ -442,7 +442,7 @@ struct QuizHubView: View {
 
           Button {
             world.gameCenter.showAchievements()
-            world.analytics.signal(name: .tapViewAchievements, parameters: [ParameterKey.source.rawValue: AnalyticsSource.tab.rawValue])
+            world.analytics.signal(name: .tapViewAchievements, parameters: [ParameterKey.source: AnalyticsSource.tab.rawValue])
           } label: {
             Label(L.QuizView.viewAchievements, systemImage: "rosette")
               .font(captionFont)

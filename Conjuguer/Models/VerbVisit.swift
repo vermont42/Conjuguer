@@ -30,17 +30,17 @@ struct VerbVisit {
     deepestSection = max(deepestSection, section)
   }
 
-  var viewParameters: [String: String] {
+  var viewParameters: [ParameterKey: String] {
     [
-      ParameterKey.viewName.rawValue: Self.viewName,
-      ParameterKey.source.rawValue: source.rawValue
+      ParameterKey.viewName: Self.viewName,
+      ParameterKey.source: source.rawValue
     ]
   }
 
-  func leaveParameters(end: Date) -> [String: String] {
+  func leaveParameters(end: Date) -> [ParameterKey: String] {
     [
-      ParameterKey.deepestSection.rawValue: deepestSection.rawValue,
-      ParameterKey.dwell.rawValue: AnalyticsBand.dwell(end.timeIntervalSince(start))
+      ParameterKey.deepestSection: deepestSection.rawValue,
+      ParameterKey.dwell: AnalyticsBand.dwell(end.timeIntervalSince(start))
     ]
   }
 }

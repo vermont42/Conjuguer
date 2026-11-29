@@ -8083,3 +8083,45 @@ that part of it was left out.
 
 The new tests fail where they should. With each fix reverted at once, every link test, the level
 tests, the cap test, and the capacity test failed, and the older tests still passed.
+
+## Privacy by construction, and what a count can name (2026-11-29)
+
+Phase 13 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md) was the privacy phase, and its
+most interesting finding was arithmetic rather than code. Conjuguer never sends a verb. A model's
+collection goes out as the single word `model`, precisely because some models hold one verb and
+naming the model would name it. But the quiz sent how many questions a session asked, and a quiz
+over one verb asks as many questions as that verb has cells at the level. The review's probe found
+that a round of five at Beginner belongs to clore's model and no other, and that three, six, eleven,
+twelve, and twenty-four each named a verb at some level. The count undid the anonymity the model
+value had bought. A band would have moved the problem rather than solved it, so a quiz whose verbs
+are a list (a model's practice, a collection, My Verbs, Test Me, a custom quiz over chosen verbs)
+now sends no count at all. The counts only ever showed how far Ten More carried a session, which
+is a question about the default quiz.
+
+Review and My Mistakes had the same leak one level up. Their counts were already withheld,
+because a short session is exactly as long as the learner's missed items. But Ten More is offered
+only while missed items remain, and each round sent its own completion, so two completions meant
+more than ten mistakes. Josh had ruled that such a session sends one completion and no time. I
+went a little further than the ruling's words and dropped every later-round signal, quits and
+abandonments included, and the time from the first round's quit as well, since each says the same
+thing more loosely.
+
+The structural change is the one I like best. The analytics protocol took `[String: String]`, so
+nothing but a reviewer stood between a careless line and `parameters["verb"] = verb`. It now takes
+a dictionary keyed by `ParameterKey`, so an unknown key does not compile, and each key names its
+closed set of values: an enum's cases, a band's outputs, digits for the two counts. The test spy
+records any value outside its set, and the test trait every quiz suite already wears fails the
+test when it sees one. Decision 5 used to be checked once, by an audit. Now every quiz test
+checks it. A few loose strings became types on the way, and a screen's `viewName` is now a type
+passed to the modifier rather than a string that could hold anything.
+
+Two smaller things. A link's `source` used to be whatever the link said, so a hand-made
+`quiz/start?source=review` started a ranked quiz that reported itself as Review, with exactly the
+count the phase was hiding. Each route now accepts only the sources of the surfaces that build its
+links. And Reset Practice now resets the Game Center achievements, which were computed from the
+record it erases and had outlived it. Its description also stopped claiming that the record "is
+never sent", since the achievements' percentages and the leaderboard scores do go to Game Center.
+
+A testing lesson: `--only-testing` with a suite's name skipped that suite's nested suites, so my
+first revert check looked as though two tests passed against the old code. They had not run. The
+full suite showed them failing, as they should.

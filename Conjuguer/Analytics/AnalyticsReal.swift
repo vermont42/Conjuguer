@@ -34,7 +34,8 @@ nonisolated final class AnalyticsReal: Analytics, @unchecked Sendable {
     }
   }
 
-  func signal(name: AnalyticsName, parameters: [String: String]) {
+  func signal(name: AnalyticsName, parameters: [ParameterKey: String]) {
+    let parameters = Dictionary(uniqueKeysWithValues: parameters.map { ($0.key.rawValue, $0.value) })
     queue.async {
       guard self.isInitialized else {
         return

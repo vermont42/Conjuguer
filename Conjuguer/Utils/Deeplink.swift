@@ -44,8 +44,9 @@ enum Deeplink: Equatable {
   /// `DailyChallenge.contentVersion(for:)`.
   case challenge(day: String?, level: QuizLevel?, version: String? = nil, source: AnalyticsSource = .deeplink)
 
-  /// `conjuguer://quiz/start`, and any other target of the quiz route.
-  case startQuiz(source: AnalyticsSource = .deeplink)
+  /// `conjuguer://quiz/start`, and any other target of the quiz route. No surface names itself in
+  /// one, so its quiz reports `deeplink`.
+  case startQuiz
 
   /// A verb link's target: a `Verb.verbs` key, so that each entry of a doubled infinitive has its
   /// own (`ha%C3%AFr%20France`), or a draw.
@@ -66,13 +67,17 @@ enum Deeplink: Equatable {
     let value = { (name: String) in
       items.first { $0.name == name }?.value
     }
-    let source = value(Self.sourceName).flatMap(AnalyticsSource.init(rawValue:)) ?? .deeplink
+    // A value outside the route's own sources counts as `deeplink`, so that a hand-made link
+    // cannot make a default quiz report itself as Review, or a verb page as a quiz's correction.
+    let source = { (sources: Set<AnalyticsSource>) in
+      value(Self.sourceName).flatMap(AnalyticsSource.init(rawValue:)).flatMap { sources.contains($0) ? $0 : nil } ?? .deeplink
+    }
 
     if host == Self.searchHost {
       guard url.pathComponents.count <= 1 else {
         return nil
       }
-      self = .search(text: value(Self.searchTextName), source: source)
+      self = .search(text: value(Self.searchTextName), source: source(Self.searchSources))
       return
     }
 
@@ -83,24 +88,24 @@ enum Deeplink: Equatable {
     switch host {
     case Self.verbHost:
       let opening = value(Self.openingName).flatMap(VerbOpening.init(rawValue:)) ?? .visit
-      self = .verb(target == Self.randomTarget ? .random : .key(target), source: source, match: value(Self.matchName), opening: opening)
+      self = .verb(target == Self.randomTarget ? .random : .key(target), source: source(Self.verbSources), match: value(Self.matchName), opening: opening)
     case Self.modelHost:
-      self = .model(target, source: source)
+      self = .model(target, source: source(Self.collectionSources))
     case Self.listHost:
-      self = .list(target, source: source)
+      self = .list(target, source: source(Self.collectionSources))
     case Self.infoHost:
       self = .info(target)
     case Self.quizHost:
       let level = value(Self.levelName).flatMap(QuizLevel.init(rawValue:))
       switch target {
       case Self.practiceSetTarget:
-        self = .practiceSet(CustomQuiz(rawValue: components.percentEncodedQuery ?? "") ?? CustomQuiz(), level: level, source: source)
+        self = .practiceSet(CustomQuiz(rawValue: components.percentEncodedQuery ?? "") ?? CustomQuiz(), level: level, source: source(Self.practiceSetSources))
       case Self.dailySessionTarget:
-        self = .dailySession(source: source)
+        self = .dailySession(source: source(Self.dailySessionSources))
       case Self.challengeTarget:
-        self = .challenge(day: value(Self.dateName), level: level, version: value(Self.versionName), source: source)
+        self = .challenge(day: value(Self.dateName), level: level, version: value(Self.versionName), source: source(Self.challengeSources))
       default:
-        self = .startQuiz(source: source)
+        self = .startQuiz
       }
     default:
       return nil
@@ -138,8 +143,8 @@ enum Deeplink: Equatable {
         target: Self.challengeTarget,
         items: [day.map { URLQueryItem(name: Self.dateName, value: $0) }, Self.item(level), version.map { URLQueryItem(name: Self.versionName, value: $0) }, Self.item(source)]
       )
-    case .startQuiz(let source):
-      return Self.url(host: Self.quizHost, target: Self.startQuizTarget, items: [Self.item(source)])
+    case .startQuiz:
+      return Self.url(host: Self.quizHost, target: Self.startQuizTarget, items: [])
     }
   }
 
@@ -170,6 +175,16 @@ enum Deeplink: Equatable {
     // A scheme, a host, and a path that is empty or begins with a slash always make a URL.
     return components.url ?? URL(filePath: "/")
   }
+
+  /// The surfaces that build each route's links, besides `deeplink`. A surface that hands the
+  /// router a value rather than a URL (Spotlight, the quick action) is named too, so that its
+  /// link round-trips.
+  static let verbSources: Set<AnalyticsSource> = [.control, .lookup, .shortcut, .spotlight, .widget]
+  static let searchSources: Set<AnalyticsSource> = [.control, .lookup, .quickAction]
+  static let collectionSources: Set<AnalyticsSource> = [.sharedLink]
+  static let practiceSetSources: Set<AnalyticsSource> = [.qrCode, .sharedLink]
+  static let dailySessionSources: Set<AnalyticsSource> = [.reminder]
+  static let challengeSources: Set<AnalyticsSource> = [.challengeLink, .challengeWidget]
 
   private static let scheme = "conjuguer"
   private static let verbHost = "verb"

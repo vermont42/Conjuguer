@@ -65,8 +65,8 @@ struct DeeplinkTests {
     #expect(spy.signalParameters.first?[ParameterKey.source.rawValue] == "deeplink")
 
     Current.quiz.quit()
-    router.handleURL(url("conjuguer://quiz/start?source=control"))
-    #expect(spy.signalParameters.last?[ParameterKey.source.rawValue] == "control")
+    router.handleURL(url("conjuguer://quiz/start?source=review"))
+    #expect(spy.signalParameters.last?[ParameterKey.source.rawValue] == "deeplink", "No surface sends a source with quiz/start, and a ranked quiz must not report itself as Review.")
     Current.quiz.quit()
   }
 
@@ -309,7 +309,7 @@ struct DeeplinkTests {
   }
 
   @Test func testQueryItemsDoNotCountAsPathComponents() throws {
-    #expect(try link("conjuguer://quiz/start?source=widget") == .startQuiz(source: .widget))
+    #expect(try link("conjuguer://quiz/start?source=widget") == .startQuiz)
     #expect(Deeplink(url: url("conjuguer://verb?source=widget")) == nil)
   }
 
@@ -329,7 +329,7 @@ struct DeeplinkTests {
   @Test(arguments: [
     (WidgetDeeplink.challenge, Deeplink.challenge(day: nil, level: nil, source: .challengeWidget)),
     (.findVerb, .search(text: nil, source: .control)),
-    (.quiz, .startQuiz()),
+    (.quiz, .startQuiz),
     (.randomVerbFromControl, .verb(.random, source: .control)),
     (.randomVerbFromShortcut, .verb(.random, source: .shortcut)),
     (.verb("aller"), .verb(.key("aller"), source: .widget))
@@ -532,8 +532,7 @@ struct DeeplinkTests {
       .dailySession(source: .reminder),
       .challenge(day: "2026-11-24", level: .advanced, version: "1a2b3c4d", source: .challengeLink),
       .challenge(day: nil, level: nil, source: .challengeWidget),
-      .startQuiz(source: .control),
-      .startQuiz()
+      .startQuiz
     ]
     for link in links {
       #expect(Deeplink(url: link.url) == link, "\(link.url)")
@@ -563,6 +562,38 @@ struct DeeplinkTests {
       return "challenge"
     case .startQuiz:
       return "startQuiz"
+    }
+  }
+
+  /// A hand-made link cannot borrow another surface's source: `quiz/start?source=review` would
+  /// start a ranked quiz that reports itself as Review, with its question count (C10).
+  @Test func testEachRouteKeepsOnlyItsOwnSources() throws {
+    let routes: [(link: String, sources: Set<AnalyticsSource>)] = [
+      ("conjuguer://verb/aller", [.control, .lookup, .shortcut, .spotlight, .widget]),
+      ("conjuguer://search", [.control, .lookup, .quickAction]),
+      ("conjuguer://model/1-9", [.sharedLink]),
+      ("conjuguer://list/etre", [.sharedLink]),
+      ("conjuguer://quiz/set", [.qrCode, .sharedLink]),
+      ("conjuguer://quiz/daily", [.reminder]),
+      ("conjuguer://quiz/challenge", [.challengeLink, .challengeWidget]),
+      ("conjuguer://quiz/start", [])
+    ]
+    for (route, sources) in routes {
+      for source in AnalyticsSource.allCases {
+        let parsed = try link("\(route)?source=\(source.rawValue)")
+        #expect(self.source(of: parsed) == (sources.contains(source) ? source : .deeplink), "\(route) \(source)")
+      }
+    }
+  }
+
+  private func source(of link: Deeplink) -> AnalyticsSource? {
+    switch link {
+    case .verb(_, let source, _, _), .search(_, let source), .model(_, let source), .list(_, let source), .practiceSet(_, _, let source), .dailySession(let source), .challenge(_, _, _, let source):
+      return source
+    case .startQuiz:
+      return .deeplink
+    case .info:
+      return nil
     }
   }
 

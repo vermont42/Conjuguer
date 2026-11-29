@@ -218,14 +218,14 @@ class Quiz {
     recordProgress()
     Current.soundPlayer.play(Sound.randomGun)
     var startParameters = [
-      ParameterKey.level.rawValue: level.rawValue,
-      ParameterKey.source.rawValue: scope.source.rawValue
+      ParameterKey.level: level.rawValue,
+      ParameterKey.source: scope.source.rawValue
     ]
     if let collection = scope.namedCollection {
-      startParameters[ParameterKey.collection.rawValue] = collection.analyticsValue
+      startParameters[ParameterKey.collection] = collection.analyticsValue
     }
     if let custom = scope.custom {
-      startParameters[ParameterKey.customChoice.rawValue] = custom.choiceParameter
+      startParameters[ParameterKey.customChoice] = custom.choiceParameter
     }
     Current.analytics.signal(name: .quizStart, parameters: startParameters)
     startTimer()
@@ -330,8 +330,20 @@ class Quiz {
     max(questionReached - 1, 0)
   }
 
-  private var durationBand: String {
-    AnalyticsBand.quizDuration(now().timeIntervalSince(sessionStartDate))
+  /// What `quizQuit` and `quizCompletion` both carry.
+  private var sessionParameters: [ParameterKey: String] {
+    var parameters = [
+      ParameterKey.level: level.rawValue,
+      ParameterKey.source: scope.source.rawValue
+    ]
+    if scope.sendsDuration {
+      parameters[.duration] = AnalyticsBand.quizDuration(now().timeIntervalSince(sessionStartDate))
+    }
+    return parameters
+  }
+
+  private var signalsThisRound: Bool {
+    roundCount == 1 || scope.signalsLaterRounds
   }
 
   /// `playsSound` is false for a quiz whose sheet went without the learner's Quit.
@@ -354,15 +366,13 @@ class Quiz {
   /// A quit challenge needs nothing more: its result, the questions not yet answered counted wrong,
   /// was kept at its last answer.
   private func end() {
-    var parameters = [
-      ParameterKey.level.rawValue: level.rawValue,
-      ParameterKey.duration.rawValue: durationBand,
-      ParameterKey.source.rawValue: scope.source.rawValue
-    ]
-    if scope.sendsQuestionCounts {
-      parameters[ParameterKey.lastQuestionIndex.rawValue] = "\(lastQuestionIndex)"
+    if signalsThisRound {
+      var parameters = sessionParameters
+      if scope.sendsQuestionCounts {
+        parameters[.lastQuestionIndex] = "\(lastQuestionIndex)"
+      }
+      Current.analytics.signal(name: .quizQuit, parameters: parameters)
     }
-    Current.analytics.signal(name: .quizQuit, parameters: parameters)
     gameCenter.reportAchievements(in: Current.practice.record)
     teardown()
   }
@@ -385,6 +395,9 @@ class Quiz {
   }
 
   private func recordProgress() {
+    guard signalsThisRound else {
+      return
+    }
     QuizAbandonment.record(
       QuizAbandonment.Entry(level: level.rawValue, source: scope.source.rawValue, lastQuestionIndex: scope.sendsQuestionCounts ? lastQuestionIndex : nil),
       id: abandonmentID,
@@ -1232,7 +1245,8 @@ class Quiz {
   }
 
   /// Each round ends in its results and a `quizCompletion`, whose question count shows how far
-  /// Ten More carried the session. Only the first round ranks.
+  /// Ten More carried the session, a Review or My Mistakes session's first round alone excepted.
+  /// Only the first round ranks.
   private func completeRound() {
     announceScore()
     if roundCount == 1, scope.isRanked {
@@ -1246,19 +1260,15 @@ class Quiz {
     gameCenter.reportAchievements(in: Current.practice.record)
     shouldShowResults = true
     Current.soundPlayer.play(Sound.randomApplause)
-    var parameters = [
-      ParameterKey.level.rawValue: level.rawValue,
-      ParameterKey.duration.rawValue: durationBand,
-      ParameterKey.source.rawValue: scope.source.rawValue
-    ]
+    var parameters = sessionParameters
     if scope.sendsQuestionCounts {
-      parameters[ParameterKey.questionCount.rawValue] = "\(sessionQuestionCount)"
+      parameters[.questionCount] = "\(sessionQuestionCount)"
     }
     if scope.isDaily {
       // The day it began, so that a session begun before midnight counts for the day practiced.
       let status = Current.practice.recordDailySession(at: sessionStartDate)
       dailyStreakStatus = status
-      parameters[ParameterKey.streak.rawValue] = AnalyticsBand.streak(status.length)
+      parameters[.streak] = AnalyticsBand.streak(status.length)
       Current.rescheduleReminders(now: now())
       announceDailyStreak()
     }
@@ -1266,7 +1276,9 @@ class Quiz {
       challengeResult = keptChallenge ?? Current.practice.recordChallenge(DailyChallengeResult(key: challenge, results: quizResults), now: now())
       announceChallengeResult()
     }
-    Current.analytics.signal(name: .quizCompletion, parameters: parameters)
+    if signalsThisRound {
+      Current.analytics.signal(name: .quizCompletion, parameters: parameters)
+    }
     Current.practice.recordResult(LastQuizResult(quiz: self, date: now()))
     teardown()
   }

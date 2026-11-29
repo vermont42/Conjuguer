@@ -23,6 +23,15 @@ struct TestWorldTests {
     }
   }
 
+  /// Decision 5 is held by the trait, not by each test remembering to look.
+  @Test func aValueOutsideItsKeysSetFailsTheTest() async {
+    await withKnownIssue {
+      try await TestWorld.scope { @MainActor in
+        Current.analytics.signal(name: .quizStart, parameters: [.level: "expert", .source: "tab"])
+      }
+    }
+  }
+
   @Test func eachScopeStartsAtTheDefaultsAndPutsBackWhatItFound() async throws {
     try await TestWorld.scope { @MainActor in
       #expect(Current.settings.quizLevel == Settings.quizLevelDefault)

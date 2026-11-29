@@ -24,9 +24,9 @@ Conjuguer/
 ├── Secrets.example.xcconfig    # Template for the secrets config; copy to create the real one
 ├── Secrets.xcconfig            # TelemetryDeck app ID (gitignored; base configuration for the app target)
 ├── Analytics/
-│   ├── Analytics.swift         # Analytics protocol, AnalyticsName and ParameterKey, and every parameter value: AnalyticsSource, SearchOutcome, SearchMatchKind, VerbPageSection, and the bands (AnalyticsBand)
+│   ├── Analytics.swift         # Analytics protocol, AnalyticsName and ParameterKey, and every parameter value: AnalyticsSource, SearchOutcome, SearchMatchKind, VerbPageSection, PracticeSetOutcome, PracticeSetShareMethod, the bands (AnalyticsBand), and ParameterKey.admits, each key's closed set of values
 │   ├── AnalyticsReal.swift     # TelemetryDeck implementation; funnels calls onto a serial GCD queue because the SDK blocks with DispatchQueue.sync internally
-│   └── AnalyticsSpy.swift      # Test spy recording signals for assertions
+│   └── AnalyticsSpy.swift      # Test spy recording signals for assertions, and every value outside its key's closed set
 ├── App/
 │   ├── AppLauncher.swift       # Chooses TestApp vs ConjuguerApp based on the unit-test environment
 │   ├── ConjuguerApp.swift      # Main entry point: one SceneRoot per window, the launch work (verb-data load, reminders, widget refresh, Spotlight indexing), the app-wide phase changes, Tips.configure(), the Command-F menu
@@ -181,7 +181,7 @@ Conjuguer/
 │   ├── Fonts.swift             # Work Sans font constants scaled relative to text styles
 │   ├── GameCenter.swift        # Protocol for Game Center authentication, score and achievement reporting, and the leaderboard and achievement views
 │   ├── GameCenterReal.swift    # GKLocalPlayer authentication, leaderboard submission, achievement progress (held until Game Center's own is loaded, only what has risen), and the views
-│   ├── GameCenterSpy.swift     # Records scores, achievement reports, and what was shown, for tests and the simulator
+│   ├── GameCenterSpy.swift     # Records scores, achievement reports and resets, and what was shown, for tests and the simulator
 │   ├── GetterSetter.swift      # Protocol for key-value storage
 │   ├── GetterSetterCodable.swift  # Codable get/set convenience over the string-based protocol
 │   ├── GetterSetterFake.swift  # In-memory dictionary implementation for tests
@@ -330,11 +330,12 @@ ConjuguerTests/
 ├── LocalizationTests.swift     # Asserts format-style strings substitute their runtime values
 ├── SearchPromptTests.swift     # Which rung of the Verbs prompt ladder fits each width and text size, English and French
 ├── TestUtils.swift             # T.testConjugation shared assertion (threads #_sourceLocation), T.generateVerbModelTests, the quiz-answering helpers (QuizQuestion.rightAnswer, Quiz.answerRightly, finishRightly, miss, finishWrongly, skipChoice), and TestClock, a quiz's `now` moved by hand
-├── TestWorld.swift             # The .testWorld trait: each test of a suite that starts a quiz gets an empty practice record, its own analytics spy, and the default level and gender, restored afterward, and such tests take turns
-├── TestWorldTests.swift        # The trait itself: a quit at 1970 leaves the record it found empty, each scope starts at the defaults and restores, scopes take turns, and a fixture left in the simulator's defaults is never drawn
+├── TestWorld.swift             # The .testWorld trait: each test of a suite that starts a quiz gets an empty practice record, its own analytics spy, and the default level and gender, restored afterward, and such tests take turns; a test fails if its spy saw a value outside its key's closed set
+├── TestWorldTests.swift        # The trait itself: a quit at 1970 leaves the record it found empty, each scope starts at the defaults and restores, scopes take turns, and a fixture left in the simulator's defaults is never drawn, and a value outside its key's set fails the test
 └── Models/
     ├── AchievementTests.swift          # The achievements: each permanent ID, the points, the 50 irregular verbs and the pillars, the maison d'être's twenty items, an empty record, each level's patterns earning its own and the lower levels', one short, learning counting for nothing, all three key conjugations needed and the passé simple not, each step, nothing measured while signed out
     ├── AddedVerbsTests.swift           # Conjugations of the 13 verbs added and 6 misspellings renamed on 2026-08-28, plus dépourvoir's defect group 27
+    ├── AnalyticsPrivacyTests.swift     # What the quiz signals may carry: no count for a one-verb model at any level or a list of verbs, each key's closed set, and a session of every kind of quiz through the allow-list
     ├── AnswerDiagnosisTests.swift      # Each diagnosis for real verbs, answers that get no line, the English lines, and the prompted second attempt in a quiz
     ├── AnswerDifferenceTests.swift     # The letters marked for a wrong accent, a missing, extra, or swapped letter, and a red letter; the pronouns dropped and the nearest alternate shown
     ├── AnswerFrameTests.swift          # The frame for each kind of question, one blank in every cell, the frame's words typed with the answer still right, and the spoken prompt

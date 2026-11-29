@@ -151,7 +151,7 @@ struct QuizResultsView: View {
     .padding(.leading, Layout.doubleDefaultSpacing)
     .padding(.trailing, Layout.doubleDefaultSpacing)
     .padding(.top, Layout.tripleDefaultSpacing)
-    .recordsAppearance(as: "\(QuizResultsView.self)")
+    .recordsAppearance(as: QuizResultsView.self)
     .screenBackground()
   }
 

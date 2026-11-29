@@ -18,6 +18,7 @@ class GameCenterSpy: GameCenter {
   private(set) var shownLeaderboardLevels: [QuizLevel] = []
   private(set) var achievementReports: [[Achievement: Double]] = []
   private(set) var achievementsShowCount = 0
+  private(set) var achievementResetCount = 0
 
   init(isAuthenticated: Bool = false) {
     self.isAuthenticated = isAuthenticated
@@ -42,6 +43,10 @@ class GameCenterSpy: GameCenter {
 
   func reportAchievementProgress(_ percentComplete: [Achievement: Double]) {
     achievementReports.append(percentComplete)
+  }
+
+  func resetAchievements() {
+    achievementResetCount += 1
   }
 
   func showAchievements() {

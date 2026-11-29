@@ -66,21 +66,37 @@ struct QuizScope {
     }
   }
 
-  /// A Review or My Mistakes session shorter than ten is as long as the learner's due or missed
-  /// items, so its signals carry neither the questions asked nor the question reached: either
-  /// would tell how many answers were wrong. A mixed model practice's round is as long as the
-  /// known models allow, and which models are known comes from the learner's answers. A Speed
-  /// Round's length is how many questions the learner answered in a minute, which measures the
-  /// answers themselves.
+  /// Whether the quiz signals carry the questions asked and the question reached. A Review or My
+  /// Mistakes session shorter than ten is as long as the learner's due or missed items, and
+  /// either count would tell how many answers were wrong. A mixed model practice's round is as
+  /// long as the known models allow, and which models are known comes from the learner's answers.
+  /// A Speed Round's length is how many questions the learner answered in a minute. And a round
+  /// over a list of verbs (a model's practice, a collection, My Verbs, Test Me, or a custom quiz
+  /// or practice set over chosen verbs) is as long as those verbs' cells allow, so its length can
+  /// name a one-verb model, and so the verb: five questions at Beginner is clore's model alone
+  /// (P1, 2026-11-29).
   var sendsQuestionCounts: Bool {
     switch kind {
-    case .recordSession, .speedRound:
+    case .recordSession, .speedRound, .modelPractice, .collection, .myVerbs, .verbPage:
       return false
-    case .modelPractice(let session, _):
-      return session.mode != .mixed
-    case .allVerbs, .myVerbs, .verbPage, .collection, .custom, .practiceSet, .verbEssentials, .recognition, .sentences, .daily, .challenge:
+    case .custom, .practiceSet:
+      return verbs == nil
+    case .allVerbs, .verbEssentials, .recognition, .sentences, .daily, .challenge:
       return true
     }
+  }
+
+  /// Whether a round after the first sends `quizCompletion`, `quizQuit`, or `quizAbandon`. A
+  /// Review or My Mistakes session offers another round only while due or missed items remain, so
+  /// a second round's signal would say that more than ten were missed (Josh, 2026-11-27, D18).
+  var signalsLaterRounds: Bool {
+    recordSession == nil
+  }
+
+  /// A Review or My Mistakes session's time says roughly how long it was, and so how many items
+  /// were due or missed: "3-15s" is one or two, and "2m+" about ten (D18).
+  var sendsDuration: Bool {
+    recordSession == nil
   }
 
   /// Whether a round mixes in items the practice record says are due. The default quiz's first

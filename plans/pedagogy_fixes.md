@@ -38,7 +38,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 10 | Done | 2026-11-29 | `fc934de` | L10, L12, L13, C5, C6, C7, T6, S3 (days), C10 (the Live Activity's timer) | D16 (c), D17. Josh chose the clock on 2026-11-29 and reviews one line |
 | 11 | Done | 2026-11-29 | `78ae44b` | C1, S2, I2, C10 (the hub's) | None. Josh reviews one new string |
 | 12 | Done | 2026-11-29 | `476963e` | C2, C3, C9, L14, C10 (the link's), G1 (the sets' lines) | D19, D20, D21. Josh reviews three new strings |
-| 13 | Not started | | | P1, P2, P3, P5, C10 (a link's source) | D18 (a), (b), (d) |
+| 13 | Awaiting Josh | 2026-11-29 | | P1, P2, P3, P5, C10 (a link's source), P8 (Reset Practice) | D18 (a), (b), (d). Josh reviews two lines |
 | 14 | Not started | | | P4, P7, P8, G1, G2, G3 | D18 (c). Josh reads the staged text |
 | 15 | Not started | | | I1, I3, I4, I5, I6 | D22. Josh reviews every line |
 | 16 | Not started | | | S1, S3, S4, C8, C10 (the rest) | None |
@@ -1378,6 +1378,11 @@ collection that no longer resolves is titled "Collection", and `TryQuizTip` reti
 **Phase 12 (2026-11-29) did the `quiz/start` link:** it starts no quiz while a round's results
 show, so the session's Ten More stays.
 
+**Phase 13 (2026-11-29) did a link's source:** each route keeps only the sources of the surfaces
+that build its links (`Deeplink.verbSources` and its siblings), and any other value is `deeplink`.
+`quiz/start`, which no surface sends a source with, lost its `source` altogether, so
+`conjuguer://quiz/start?source=review` starts a default quiz that reports `deeplink`.
+
 ## Privacy
 
 **Decision 5 holds for what each signal carries.** A reviewer listed every call to
@@ -1426,6 +1431,12 @@ whose verbs are a list (`.collection`, `.myVerbs`, a custom quiz or practice set
 verbs, Test Me). Stage the change. Pin it with a test that no count is unique to a one-verb
 model at any level.
 
+**Fixed on `main` 2026-11-29, Phase 13:** no count at all, not a band. `QuizScope.sendsQuestionCounts`
+is false for a model's practice in either mode, a collection's quiz, My Verbs, Test Me, and a
+custom quiz or practice set whose verbs are a list; a custom quiz or set over tenses or a band
+still sends both counts. `AnalyticsPrivacyTests` quits and finishes every one-verb model's quiz at
+every level and finds neither count, nor one in the `QuizAbandonment` entry.
+
 <a id="p2"></a>
 ### P2. Four `source` values exist only after the record says something about accuracy (Read, Low)
 
@@ -1444,6 +1455,11 @@ Closing's "Decision 5 holds" rests on a ruling this repository does not have.
 **Fix.** See [D18](#d18). If they stay, record the ruling here and say plainly in the staged
 text that opening a verb from a quiz's correction follows a wrong answer.
 
+**Ruled 2026-11-27 (Josh, D18 (a)) and recorded on `main` 2026-11-29, Phase 13:** the four sources
+are surfaces, not accuracy, and stay. `docs/feature_architecture.md` § Analytics records the
+ruling, and the staged policy gains a paragraph saying what each implies, the correction's link
+following a wrong answer among them.
+
 <a id="p3"></a>
 ### P3. A second round of My Mistakes says that more than ten were missed (Read, Low)
 
@@ -1458,6 +1474,12 @@ record session, "3-15s" is one or two items and "2m+" about ten. The staged text
 withheld count's reason, which the round count undoes.
 
 **Fix.** See [D18](#d18).
+
+**Fixed on `main` 2026-11-29, Phase 13** (D18 (b)): a Review or My Mistakes session sends
+`quizCompletion` at its first round only, and nothing from a later round, neither completion nor
+quit nor a `QuizAbandonment` entry (`QuizScope.signalsLaterRounds`). None of its signals carries
+`duration` (`QuizScope.sendsDuration`), the quit's included, since a first round's quit time says
+the same thing more loosely.
 
 <a id="p4"></a>
 ### P4. The staged text says "but not which", and a featured collection is sent (Read, Low)
@@ -1490,6 +1512,14 @@ test lists the keys a signal may carry or the values a key may take. The two che
 outputs, or digits for the two counts. Then drive one session of every `QuizScope.Kind` through
 it in one test. Taking `[ParameterKey: String]` in the protocol would make the first half
 structural.
+
+**Fixed on `main` 2026-11-29, Phase 13:** both halves. `Analytics.signal(name:parameters:)` takes
+`[ParameterKey: String]`, so an unknown key does not compile. `ParameterKey.admits(_:)` is an
+exhaustive switch naming each key's closed set (enum cases, `AnalyticsBand.outputs(of:)`, digits
+for the counts, a type's name for `viewName`, which `.recordsAppearance(as:)` now takes as a
+type). `AnalyticsSpy` records every value outside its set, and the `.testWorld` trait fails any
+test whose spy saw one, so every quiz suite checks Decision 5. `AnalyticsPrivacyTests` drives a
+session of every `QuizScope.Kind`, with Ten More where offered, and a quit.
 
 <a id="p6"></a>
 ### P6. The analytics vocabulary decides what the app does (Read, Low)
@@ -1548,6 +1578,12 @@ a streak's band while the SDK sends the exact count of days used.
 **Fix.** Reword the first two in both languages ([D18](#d18) settles whether Reset Practice also
 resets the achievements). Normalize the French to U+202F in one pass, and add a release-day
 step to check it.
+
+**Phase 13 (2026-11-29) did Reset Practice:** it resets the Game Center achievements, for a
+signed-in player, and `Settings.resetPracticeDescription` no longer says the record "is never
+sent": it says Game Center receives the achievements' progress and the leaderboard scores, and
+that a score already on a leaderboard stays. The staged section 6 paragraph says the same. The
+list of counts, the backups, and the French spaces are Phase 14's.
 
 ## Interface Text and VoiceOver
 
@@ -2554,7 +2590,8 @@ it. Built in Phase 10.
 
 **Answered (Josh, 2026-11-27): all four.** So the four sources stay, a record session sends one
 completion and no duration, the policy names the SDK's defaults, and Reset Practice resets the
-achievements too, which its alert must then say.
+achievements too, which its alert must then say. (a), (b), and (d) built in Phase 13, 2026-11-29;
+(c) waits for Phase 14.
 
 <a id="d19"></a>
 **D19. Which verbs does a set shared over a collection ask?** ([L14](#l14))
@@ -3858,6 +3895,83 @@ allow-list test. Every change is staged in both languages.
 **Tell Josh he could try:** Reset Practice, and then Game Center's achievements.
 
 **How it differed:**
+
+- **No count, not a band, for a list.** P1 offered either. A band of a one-verb model's three or
+  five questions would still have been unique to it at some level, and the counts serve only to
+  show how far Ten More carried a session, which a list's sessions rarely reach. So a model's
+  practice in both modes, a collection's quiz, My Verbs, Test Me, and a custom quiz or practice set
+  whose verbs are a list send neither count. "A scope whose verbs are a list" became
+  `verbs == nil` for the custom quiz and the set, and an explicit case for the rest, so a custom
+  quiz over a featured collection (whose verbs are a list) sends none either.
+- **A record session: no duration on the quit too.** D18 (b) named the completion. A first-round
+  quit's band says roughly how many items were asked before it, so `sendsDuration` drops it from
+  every signal of Review and My Mistakes. A later round sends nothing at all: no completion, no
+  quit, and no abandonment entry, as Konjugieren's `signalsLaterRounds` does.
+- **The allow-list is structural and runs in every quiz test.** The protocol takes
+  `[ParameterKey: String]`, so "adding an unknown key anywhere" is now a compile error rather than
+  a test failure, which is the stronger form of the Done-when. The spy records values outside
+  `ParameterKey.admits(_:)`, and the `.testWorld` trait fails the test, so every suite that holds
+  the trait, which is every suite that starts a quiz, checks each value it causes. `TestWorldTests` pins that the trait
+  catches one (a known issue). Three loose strings became types along the way:
+  `PracticeSetOutcome` (`viewPracticeSet`'s "opened"/"invalid"), `PracticeSetShareMethod`
+  (`tapSharePracticeSet`'s "link"/"qrCode"), and `CustomQuiz.Choice`. A band's closed set is its
+  outputs over inputs past its edges (`AnalyticsBand.outputs(of:)`), so a band's strings are
+  written once. `viewName` admits a type's name, which `.recordsAppearance(as:)` now takes as a
+  type rather than a string. The producers that built `[String: String]` (`SearchReport`,
+  `VerbVisit`, `VerbCollection.viewParameters`, `VerbVisitTracker.Effect`) now build
+  `[ParameterKey: String]`; the spy still records the raw-keyed dictionary TelemetryDeck receives,
+  so the seventy existing assertions stand.
+- **A link's sources.** Each route names its own: `verb/` `widget`, `control`, `shortcut`,
+  `lookup`, `spotlight`; `search` `control`, `lookup`, `quickAction`; `model/` and `list/`
+  `sharedLink`; `quiz/set` `sharedLink`, `qrCode`; `quiz/daily` `reminder`; `quiz/challenge`
+  `challengeLink`, `challengeWidget`. Spotlight and the quick action hand the router a value, not a
+  URL, but are named so that their links round-trip. `quiz/start` carries none, and its case lost
+  its `source`, since no surface sends one. The two tests that sent `quiz/start?source=control` or
+  `?source=widget` now expect `deeplink`.
+- **Reset Practice and Game Center.** `GameCenter.resetAchievements()`: `GameCenterReal` calls
+  `GKAchievement.resetAchievements` only while signed in, since the next player to sign in may be
+  someone else, and clears its cache of what Game Center holds so that progress rises again.
+  Leaderboard scores cannot be withdrawn, and the text says so. A reset made signed out changes
+  nothing in Game Center; the text says "if you are signed in". The description's "is never sent"
+  was untrue (P8) and is gone. Not tried against a real Game Center account: the simulator runs
+  `GameCenterSpy`.
+- **New and changed strings, for Josh to review:**
+  - `Settings.resetPracticeDescription`, its last sentences: "It also forgets which verbs you have
+    opened, which the collections count as looked up, and resets your Game Center achievements if
+    you are signed in. The record stays on this device. Game Center receives only your
+    achievements’ progress and your leaderboard scores, and a score already on a leaderboard stays
+    there. Your starred and recent verbs stay." / "Il oublie aussi les verbes que vous avez
+    ouverts, que les collections comptent comme consultés, et réinitialise vos succès Game Center
+    si votre compte y est connecté. Ce suivi reste sur cet appareil. Game Center ne reçoit que la
+    progression de vos succès et vos scores de classement, et un score déjà au classement y
+    reste. Vos verbes favoris et récents restent."
+  - `Settings.resetPracticeConfirmMessage`, its first sentence: "… and the verbs each collection
+    counts as looked up will be forgotten, and your Game Center achievements will be reset if you
+    are signed in." / "… et les verbes que chaque collection compte comme consultés seront oubliés,
+    et vos succès Game Center seront réinitialisés si votre compte y est connecté."
+  The device's backups (P8) are left to Phase 14, which rewrites the practice record's paragraph.
+- **Staged.** A new section of `docs/privacy_policy_pending.md`, in both languages, with U+202F in
+  the French: the progress and duration bullets (the list of counts now complete: 10, 20 or more,
+  15 to 20 a round in Verb Essentials, 5 in the challenge), a paragraph on what the four sources
+  imply, and section 6's paragraph with the reset. Phase 14 reads it whole.
+- **Tests.** New `AnalyticsPrivacyTests` (5): every one-verb model's quiz at every level, quit and
+  finished, sends neither count; six list scopes send no count and a tenses-only custom quiz does;
+  the spy flags four bad values; each key admits what the app sends and rejects nine others; a
+  session of every one of the fourteen kinds passes the allow-list. In `QuizRecordSessionTests`, a
+  three-round My Mistakes over 24 missed items sends exactly `quizStart` and one `quizCompletion`,
+  without `duration`, and leaves no abandonment entry in its second round; in `DeeplinkTests`,
+  every route against every source; in `LearnerVerbsTests`, Reset Practice resets the
+  achievements; in `TestWorldTests`, the trait catches a bad value. `ModelPracticeTests`' two
+  expectations of a count for a model alone now expect none. With the scope rules, the source
+  filter, the reset, and `admits` each reverted, every new test failed and the older ones passed;
+  restored, all passed. `--only-testing ConjuguerTests/QuizRecordSessionTests` does not run its
+  nested suites, so the record-session and model-practice reverts were run in the full suite.
+  Full run: 1,191 tests in 108 suites, all passing (one known issue, the trait's own test).
+  SwiftLint `--strict`: 0 violations. `check_docs.py`: 0 problems.
+- **Device.** On the iPhone 17 in English and French, Settings' description and the Reset
+  Practice alert, cancelled each time so that the practice record stays; on the iPad Pro 11 in
+  English, the description, and the iPad was shut down. Signals are not visible on a device, so
+  the rest is the tests'.
 
 ## Phase 14: The Staged Policy and the Docs
 

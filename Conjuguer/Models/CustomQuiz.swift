@@ -31,15 +31,23 @@ struct CustomQuiz: Equatable {
   }
 
   /// What `quizStart` says the learner chose, without saying what.
+  enum Choice: String, CaseIterable {
+    case both
+    case tenses
+    case verbs
+  }
+
   var choiceParameter: String {
+    let choice: Choice
     switch (tenses.isEmpty, verbSet == nil) {
     case (false, false):
-      return "both"
+      choice = .both
     case (false, true):
-      return "tenses"
+      choice = .tenses
     case (true, _):
-      return "verbs"
+      choice = .verbs
     }
+    return choice.rawValue
   }
 
   /// Why a choice cannot be asked, which the line under a disabled Start says.

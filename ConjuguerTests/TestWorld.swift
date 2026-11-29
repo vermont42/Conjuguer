@@ -11,7 +11,8 @@ import Testing
 /// The trait of every suite whose tests start a quiz or change the quiz's settings. Each test, and
 /// each case of a parameterized one, gets an empty practice record, an analytics spy of its own,
 /// and the default quiz level and pronoun gender, and `Current` gets back what it held when the
-/// test ends. Nested suites inherit it.
+/// test ends. A test fails if its spy saw a value outside its key's closed set. Nested suites
+/// inherit it.
 struct TestWorld: SuiteTrait, TestTrait, TestScoping {
   let isRecursive = true
 
@@ -63,6 +64,9 @@ struct TestWorld: SuiteTrait, TestTrait, TestScoping {
     Current.settings.quizLevel = Settings.quizLevelDefault
     Current.settings.pronounGender = Settings.pronounGenderDefault
     try await body()
+    if let spy = Current.analytics as? AnalyticsSpy {
+      #expect(spy.inadmissibleValues.isEmpty, "Each value a signal carries comes from its key's closed set (ParameterKey.admits).")
+    }
   }
 }
 

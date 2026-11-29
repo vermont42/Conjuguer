@@ -43,11 +43,11 @@ enum QuizAbandonment {
     }
     for entry in entries.values {
       var parameters = [
-        ParameterKey.level.rawValue: entry.level,
-        ParameterKey.source.rawValue: entry.source
+        ParameterKey.level: entry.level,
+        ParameterKey.source: entry.source
       ]
       if let lastQuestionIndex = entry.lastQuestionIndex {
-        parameters[ParameterKey.lastQuestionIndex.rawValue] = "\(lastQuestionIndex)"
+        parameters[ParameterKey.lastQuestionIndex] = "\(lastQuestionIndex)"
       }
       analytics.signal(name: .quizAbandon, parameters: parameters)
     }

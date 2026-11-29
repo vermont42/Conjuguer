@@ -155,9 +155,10 @@ class World {
 }
 
 extension World {
-  /// Settings' Reset Practice: the practice record, the best scores, and which verbs were ever
-  /// opened, so that every collection's progress returns to nothing. Stars, Recent, and the daily
-  /// challenges' results stay.
+  /// Settings' Reset Practice: the practice record, the best scores, which verbs were ever opened,
+  /// so that every collection's progress returns to nothing, and the Game Center achievements that
+  /// the record earned (Josh, 2026-11-27, D18). Stars, Recent, the daily challenges' results, and
+  /// the scores already on a leaderboard stay.
   var hasPracticeToReset: Bool {
     practice.hasAnythingToReset || settings.hasBestScore || learnerVerbs.hasFirstOpens
   }
@@ -166,6 +167,7 @@ extension World {
     practice.reset()
     settings.resetBestScores()
     learnerVerbs.forgetFirstOpens()
+    gameCenter.resetAchievements()
     rescheduleReminders()
   }
 }

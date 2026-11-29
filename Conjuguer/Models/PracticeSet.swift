@@ -171,13 +171,10 @@ struct PracticeSet: Equatable {
     )
   }
 
-  static let linkMethod = "link"
-  static let qrCodeMethod = "qrCode"
-
-  func signalShare(method: String) {
+  func signalShare(method: PracticeSetShareMethod) {
     Current.analytics.signal(name: .tapSharePracticeSet, parameters: [
-      ParameterKey.customChoice.rawValue: custom.choiceParameter,
-      ParameterKey.method.rawValue: method
+      ParameterKey.customChoice: custom.choiceParameter,
+      ParameterKey.method: method.rawValue
     ])
   }
 }

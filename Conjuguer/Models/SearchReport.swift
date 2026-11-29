@@ -97,14 +97,14 @@ struct SearchReport: Equatable {
     )
   }
 
-  var parameters: [String: String] {
+  var parameters: [ParameterKey: String] {
     [
-      ParameterKey.source.rawValue: source.rawValue,
-      ParameterKey.outcome.rawValue: outcome.rawValue,
-      ParameterKey.queryLength.rawValue: AnalyticsBand.queryLength(queryLength),
-      ParameterKey.resultCount.rawValue: AnalyticsBand.resultCount(resultCount),
-      ParameterKey.matchKind.rawValue: matchKind.rawValue,
-      ParameterKey.resultPosition.rawValue: AnalyticsBand.resultPosition(resultPosition)
+      ParameterKey.source: source.rawValue,
+      ParameterKey.outcome: outcome.rawValue,
+      ParameterKey.queryLength: AnalyticsBand.queryLength(queryLength),
+      ParameterKey.resultCount: AnalyticsBand.resultCount(resultCount),
+      ParameterKey.matchKind: matchKind.rawValue,
+      ParameterKey.resultPosition: AnalyticsBand.resultPosition(resultPosition)
     ]
   }
 }

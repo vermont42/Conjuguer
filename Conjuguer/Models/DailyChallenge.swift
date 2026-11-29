@@ -265,7 +265,7 @@ struct DailyChallengeResult: Codable, Equatable {
 
   /// `tapShareChallenge` names the level, never the result, since no signal carries accuracy.
   func signalShare() {
-    Current.analytics.signal(name: .tapShareChallenge, parameters: [ParameterKey.level.rawValue: key.levelKey])
+    Current.analytics.signal(name: .tapShareChallenge, parameters: [ParameterKey.level: key.levelKey])
   }
 
   func share(anchorRect: CGRect?) {

@@ -397,7 +397,7 @@ private struct VerbStarButton: View {
     Button {
       let isNowStarred = world.learnerVerbs.toggleStar(verb)
       world.analytics.signal(name: .tapStarVerb, parameters: [
-        ParameterKey.starred.rawValue: "\(isNowStarred)"
+        ParameterKey.starred: "\(isNowStarred)"
       ])
     } label: {
       Label(isStarred ? L.VerbView.unstar : L.VerbView.star, systemImage: isStarred ? "star.fill" : "star")

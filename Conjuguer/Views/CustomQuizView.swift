@@ -44,7 +44,7 @@ struct CustomQuizEditor: View {
     .screenBackground()
     .navigationTitle(L.CustomQuiz.title)
     .navigationBarTitleDisplayMode(.inline)
-    .recordsAppearance(as: "\(CustomQuizEditor.self)")
+    .recordsAppearance(as: CustomQuizEditor.self)
   }
 
   private var tensesSection: some View {

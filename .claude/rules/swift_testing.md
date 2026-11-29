@@ -46,7 +46,9 @@ global `Current`: the practice record, the quiz level, the pronoun gender, and t
 double. Any suite that starts a `Quiz` or sets the level or gender takes `.testWorld`
 (`TestWorld.swift`), as in `@Suite(.serialized, .testWorld)`. Each test, and each case of a
 parameterized test, then gets an empty `PracticeStore`, its own `AnalyticsSpy`, and the default
-level and gender, and `Current` gets back what it held afterward. The trait is recursive, so
+level and gender, and `Current` gets back what it held afterward. The test fails if its spy
+recorded a value outside its key's closed set (`ParameterKey.admits(_:)`), so a new signal value
+must be named there. The trait is recursive, so
 the suites nested in `QuizTests` and `DeeplinkTests` inherit it. Tests that hold it take turns
 across suites. Do not swap `Current.practice` back by hand. A test that needs a seeded store,
 such as one with mastered items or a Paris calendar, installs it, and the trait puts the old one

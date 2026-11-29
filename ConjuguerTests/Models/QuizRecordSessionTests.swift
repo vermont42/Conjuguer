@@ -296,6 +296,40 @@ extension QuizTests {
       #expect(!quiz.canContinue)
     }
 
+    /// A second round is offered only while missed items remain, so any signal from one would say
+    /// that more than ten were missed, and a duration roughly how many (D18).
+    @Test func aThreeRoundMyMistakesSendsOneCompletionAndNoDuration() throws {
+      let practice = Current.practice
+      let spy = try #require(Current.analytics as? AnalyticsSpy)
+      let parler = try #require(Verb.verbs["parler"])
+      let tenses = PersonNumber.allCases.map(Tense.indicatifPrésent) + PersonNumber.allCases.map(Tense.imparfait)
+        + PersonNumber.allCases.map(Tense.futurSimple) + PersonNumber.allCases.map(Tense.conditionnelPrésent)
+      for (index, tense) in tenses.enumerated() {
+        practice.recordAnswer(verb: parler, tense: tense, answer: .wrong, at: daysAgo(Double(40 - index)))
+      }
+      try #require(practice.missedItems().count > 20)
+
+      let quiz = started(.mistakes)
+      try finish(quiz, correctly: true)
+      try #require(quiz.canContinue)
+      quiz.continueSession()
+      #expect(!QuizAbandonment.entries(getterSetter: Current.getterSetter).values.contains { $0.source == "mistakes" }, "An abandoned second round would say the same.")
+      try finish(quiz, correctly: true)
+      try #require(quiz.canContinue)
+      quiz.continueSession()
+      quiz.process(proposedAnswer: try #require(quiz.currentQuestion).rightAnswer)
+      quiz.quit()
+
+      #expect(spy.signalNames == [.quizStart, .quizCompletion])
+      #expect(spy.signalParameters[1][ParameterKey.duration.rawValue] == nil)
+      #expect(spy.signalParameters[1][ParameterKey.source.rawValue] == "mistakes")
+
+      let review = started(.review)
+      review.quit()
+      #expect(spy.signalNames.last == .quizQuit)
+      #expect(spy.signalParameters.last?[ParameterKey.duration.rawValue] == nil)
+    }
+
     @Test func aRecordSessionSendsNoCountsAndPostsNoScore() throws {
       let practice = Current.practice
       let spy = try #require(Current.analytics as? AnalyticsSpy)

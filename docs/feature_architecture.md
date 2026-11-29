@@ -493,8 +493,26 @@ screen reports itself with one signal, `viewAppeared`, whose `viewName` is the v
 (`.recordsAppearance(as:)` in `Modifiers.swift`); the verb page reports through its visit instead
 (below). **No signal may carry a verb or any typed text**, because the privacy policy says the app
 "does not record your quiz answers, the verbs you look up, or any text you type". Counts and
-durations go out in bands (`AnalyticsBand`), never as exact numbers. New signals and parameters
-wait for the release in [`privacy_policy_pending.md`](privacy_policy_pending.md).
+durations go out in bands (`AnalyticsBand`), except the quiz's `questionCount` and
+`lastQuestionIndex`, which only a quiz whose length says nothing about the answers or the verbs
+sends (§ Quiz, Signals). New signals and parameters wait for the release in
+[`privacy_policy_pending.md`](privacy_policy_pending.md).
+
+**The allow-list** (pedagogy fixes, Phase 13, 2026-11-29). `Analytics.signal(name:parameters:)`
+takes `[ParameterKey: String]`, so no call site can send a key the vocabulary does not name, and
+`ParameterKey.admits(_:)` gives each key its closed set of values: an enum's cases, a band's
+outputs (`AnalyticsBand.outputs(of:)`), digits for the two counts, and for `viewName` a type's
+name, which `.recordsAppearance(as:)` now takes as a type. `AnalyticsSpy` records every value
+outside its key's set in `inadmissibleValues`, and the `.testWorld` trait fails any test whose spy
+saw one, so Decision 5 is checked by every quiz test rather than by a one-time audit.
+`AnalyticsPrivacyTests` drives a session of every `QuizScope.Kind` through it. A new key must name
+its values in `admits(_:)`, an exhaustive switch.
+
+**Four sources that follow the record** (Josh, 2026-11-27, D18 (a)): `mistakes` and
+`quizCorrection` exist only after a wrong answer, `speedRound` once five items are mastered, and
+`modelMixed` once another model is known. Each is a surface, not an answer, names no verb, and
+stays; the staged policy says what each implies. Konjugieren ruled the same for its own four on
+2026-11-15 and 2026-11-27.
 
 ### Lookup signals
 
@@ -585,7 +603,7 @@ same.
 | `widget` | Yes | Any home-screen, lock-screen, or quiz widget (`WidgetDeeplink`, `?source=widget`) |
 | `control` | Yes | The Random Verb control in Control Center (`OpenRandomVerbControlIntent`); for `finishSearch`, the Find a Verb control |
 | `shortcut` | Yes | Open Random Verb run from the Shortcuts app or as its App Shortcut (`OpenRandomVerbIntent`) |
-| `deeplink` | Yes | A `conjuguer://` link with no `source` item, or one outside this vocabulary: a `verb/` link for the verb page, a `search` link for `finishSearch`, a `list/` link for `viewCollection`, a `quiz/` link for the quiz signals (the Quick Quiz control's and the Start Quiz shortcut's among them) |
+| `deeplink` | Yes | A `conjuguer://` link with no `source` item, or one its route does not carry (§ Deeplinks): a `verb/` link for the verb page, a `search` link for `finishSearch`, a `list/` link for `viewCollection`, a `quiz/` link for the quiz signals (the Quick Quiz control's and the Start Quiz shortcut's among them) |
 | `resume` | Yes | The same page appearing again (above) |
 | `related` | Yes | A verb on a verb page's Related Verbs card, or in its full list |
 | `spotlight` | Yes | A Spotlight result |
@@ -658,7 +676,14 @@ conjuguer://<route>[/<target>][?<item>=<value>&…]
   The `quiz` route reads it only for a practice set (`quiz/set`), a daily session (`quiz/daily`),
   and a daily challenge (`quiz/challenge`).
   It names the surface that built the link, from `AnalyticsSource`, because a widget or an intent
-  can hand the app nothing but a URL. A missing or unknown value counts as `deeplink`.
+  can hand the app nothing but a URL. Each route carries only the sources of the surfaces that
+  build its links (`Deeplink.verbSources` and its siblings): a `verb/` link `widget`, `control`,
+  `shortcut`, `lookup`, or `spotlight`; `search` `control`, `lookup`, or `quickAction`; `model/`
+  and `list/` `sharedLink`; `quiz/set` `sharedLink` or `qrCode`; `quiz/daily` `reminder`;
+  `quiz/challenge` `challengeLink` or `challengeWidget`; and `quiz/start` none. A missing value, an
+  unknown one, or one its route does not carry counts as `deeplink`, so that
+  `quiz/start?source=review` cannot start a ranked quiz that reports itself as Review (pedagogy
+  fixes, C10, 2026-11-29).
 - **One parser, one builder.** `Deeplink` is the grammar as an enum, one case per route. Its
   `init?(url:)` is the only parser and its `url` the only builder, which percent-encodes and leaves
   out a `source` of `deeplink`, so every route round-trips (`DeeplinkTests.testEveryRouteRoundTrips`).
@@ -678,7 +703,7 @@ conjuguer://<route>[/<target>][?<item>=<value>&…]
 | `search` | None | `q`, the text; `source` | The verb list with its search field, any verb page closed. With text, the results show with the keyboard down; with none (or `q` empty), the field is cleared and focused for typing | No |
 | `model` | A model's identifier (`1-1`) | `source`, which a shared model sends as `sharedLink` and nothing reads yet | The model page as a sheet over the Models tab. An unknown model does nothing | Yes; `source` is unreleased |
 | `info` | A stable key (`futur_simple`), or a legacy position (`info/0`) | None | The article as a sheet over the Info tab. An unknown key or out-of-range position does nothing | Yes; keys are unreleased |
-| `quiz` | `set`, a practice set; `daily`, a daily session; `challenge`, a daily challenge; anything else (`OpenQuizIntent` sends `quiz/start`) | For `set`: the custom quiz's stored form (`tenses`, and `verbs` or `infinitives`), `level`, `source`. For `daily`: `source`. For `challenge`: `date` (`yyyy-MM-dd`), `level`, `version` (the sender's content version), `source` | `set`: the practice set as a sheet over whatever tab is open, never starting a quiz (§ Practice Sets). `daily`: the Quiz tab, which starts a daily session (`SceneRouter.dailySessionRequest`) unless a quiz is in progress or showing its results (§ Daily Session). `challenge`: the Quiz tab, which starts that day's challenge at that level (`SceneRouter.challengeRequest`), or today's at the learner's level when the date is missing, unless a quiz is in progress or showing results; a taken challenge shows its result, one not yesterday's, today's, or tomorrow's says so, and one from another `version` starts after a note (§ Daily Challenge). A date that is not a date changes nothing. Anything else: the Quiz tab, starting the default quiz unless one is in progress or showing its results, with the link's `source`, or `deeplink` | Yes; `set`, `daily`, and `challenge` are unreleased |
+| `quiz` | `set`, a practice set; `daily`, a daily session; `challenge`, a daily challenge; anything else (`OpenQuizIntent` sends `quiz/start`) | For `set`: the custom quiz's stored form (`tenses`, and `verbs` or `infinitives`), `level`, `source`. For `daily`: `source`. For `challenge`: `date` (`yyyy-MM-dd`), `level`, `version` (the sender's content version), `source` | `set`: the practice set as a sheet over whatever tab is open, never starting a quiz (§ Practice Sets). `daily`: the Quiz tab, which starts a daily session (`SceneRouter.dailySessionRequest`) unless a quiz is in progress or showing its results (§ Daily Session). `challenge`: the Quiz tab, which starts that day's challenge at that level (`SceneRouter.challengeRequest`), or today's at the learner's level when the date is missing, unless a quiz is in progress or showing results; a taken challenge shows its result, one not yesterday's, today's, or tomorrow's says so, and one from another `version` starts after a note (§ Daily Challenge). A date that is not a date changes nothing. Anything else: the Quiz tab, starting the default quiz unless one is in progress or showing its results, with `source` `deeplink` | Yes; `set`, `daily`, and `challenge` are unreleased |
 | `list` | A featured collection's key (`top100`, `etre`, `irregularFutur`, `pronominal`) | `source` | The collection's page as a sheet over the Models tab. An unknown key does nothing. A model's collection is reached by its `model/` link, not by `list/model-<id>` | No |
 
 A `match` is read as search reads a query (`MarkedConjugations(text:on:)`, through
@@ -1481,7 +1506,7 @@ ranked (`isRanked`), what continues (`continues`), what starts a Live Activity
 (`startsLiveActivity`), whether a correction links to the verb's page (`showsVerbLink`), and which
 draw `Quiz` runs are exhaustive switches over the kind, so a new kind must answer each. The
 analytics `source` decides nothing. `Quiz.start(scope:)` defaults to `.allVerbs`, whose `source` is `tab`, which the Start
-button uses; the `quiz/` link uses `.allVerbs(source:)` with the link's `source`, or `deeplink`. A new kind of quiz adds a case and a constructor, as collections added `.collection(_:)` (§
+button uses; the `quiz/start` link uses `.allVerbs(source: .deeplink)`. A new kind of quiz adds a case and a constructor, as collections added `.collection(_:)` (§
 Collections). `QuizScopeTests` builds every scope the app can start and pins which is ranked, which
 starts a Live Activity, which prefers its band, and which hides the verb link.
 
@@ -1638,8 +1663,9 @@ trombone all the same. The Speed Round, Name the Conjugation, and a choice quest
 the record. Settings' Reset Practice (`button_settings_resetPractice`), shown while the record, the
 last quiz's result, the Speed Round's best, the daily streak, a level's best score, or the
 learner's first opens hold anything (`World.hasPracticeToReset`), erases all six behind a
-confirmation (`World.resetPractice()`), reschedules the daily reminder, and sends
-`tapResetPractice`. Forgetting the first opens returns every collection's progress to nothing
+confirmation (`World.resetPractice()`), resets the Game Center achievements
+(`GameCenter.resetAchievements()`, Josh, 2026-11-27, D18 (d)), reschedules the daily reminder, and
+sends `tapResetPractice`. Forgetting the first opens returns every collection's progress to nothing
 (§ The Learner's Verbs); stars and Recent stay, and so do the daily challenges' results (§ Daily
 Challenge).
 
@@ -1742,6 +1768,12 @@ Quiz tab's briefing card (`QuizRecordSession`, `QuizScope.recordSession`).
   missed items, so its length would count wrong answers. `quizCompletion` omits `questionCount`,
   and `quizQuit` and `quizAbandon` omit `lastQuestionIndex` (`QuizScope.sendsQuestionCounts`);
   `QuizAbandonment.Entry.lastQuestionIndex` is optional.
+- **The first round alone, and no time** (Josh, 2026-11-27, D18 (b)). Ten More is offered only
+  while due or missed items remain, so a second round's signal would say more than ten were
+  missed. A session sends `quizCompletion` at its first round and nothing from a later one: no
+  completion, no quit, and no `QuizAbandonment` entry (`QuizScope.signalsLaterRounds`). None of its
+  signals carries `duration` (`QuizScope.sendsDuration`), whose band said roughly how many items
+  there were.
 
 ### The Practice Hub
 
@@ -1941,8 +1973,9 @@ voir), each expanding onto the same card. The practice runs in a `QuizSheet` ove
   the results offer **Another Round** ("Encore une série"), since a round can be short, and name no
   level. Never ranked, no due items, no `ChangeLevelTip`, no Live Activity (it runs in a sheet).
 - **Signals.** `source` `modelAlone` or `modelMixed`, with `quizStart`'s `collection` `model`, as a
-  model's own quiz sends. A mixed session sends no counts (`QuizScope.sendsQuestionCounts`), since
-  its length depends on which models are known, which comes from the learner's answers.
+  model's own quiz sends. Neither mode sends counts (`QuizScope.sendsQuestionCounts`): a mixed
+  session's length depends on which models are known, which comes from the learner's answers, and
+  a round alone is as long as the model's verbs allow, so its count could name the model (P1).
 - **VoiceOver.** The card's heading is a header, Alone and Mixed have hints, a closed Mixed reads as
   dimmed with its reason after it, and a known model's row in the list reads "venir, (6-7), Known,
   48% Irregular". The quiz is Verb Essentials or an ordinary quiz and adds no state.
@@ -2387,7 +2420,9 @@ review card's reveal reports nothing, since it raises no item to the third box. 
 tenth of a second the first time, since it builds every level's pattern layout, and milliseconds
 after. `GameCenterReal` holds reports until `GKAchievement.loadAchievements` says what Game Center
 holds, then sends only what has risen, so a wrong answer's fall never reaches Game Center.
-`GameCenterSpy` records each report. No analytics signal reports an achievement. The IDs, names,
+Reset Practice resets them all through `GKAchievement.resetAchievements`, for a signed-in player
+only, since the next player to sign in may be someone else; a score already on a leaderboard
+stays. `GameCenterSpy` records each report and each reset. No analytics signal reports an achievement. The IDs, names,
 descriptions, artwork, and App Store Connect steps are in
 [`game_center_setup.md`](game_center_setup.md#the-achievements).
 
@@ -2408,8 +2443,14 @@ three-question quiz does not inflate the ten-question quiz's completion rate.
 - **`quizCompletion`** is sent at each round's results, with `questionCount` the session's
   questions so far (10, 20, …), so Ten More shows without a signal of its own and Ten More itself
   sends no `quizStart`.
-- **Review and My Mistakes** send neither `questionCount` nor `lastQuestionIndex` (§ Review and
-  My Mistakes), nor does a mixed model practice or the Speed Round (§ Speed Round).
+- **No counts where a length would say something** (`QuizScope.sendsQuestionCounts`). Review and
+  My Mistakes send neither `questionCount` nor `lastQuestionIndex` (§ Review and My Mistakes), nor
+  does the Speed Round (§ Speed Round), a model's practice in either mode (§ Model Practice), or a
+  quiz over a list of verbs: My Verbs, Test Me, a collection's quiz, and a custom quiz or practice
+  set over chosen verbs. A round over a list is as long as its verbs' cells allow, so its count can
+  name a one-verb model, and so the verb: five questions at Beginner is clore's model and no other
+  (pedagogy fixes, P1, 2026-11-29). Review and My Mistakes also send no `duration`, and nothing
+  after their first round (§ Review and My Mistakes).
 - **A daily session's `quizCompletion`** also carries `streak`, in `AnalyticsBand.streak`'s bands
   (§ Daily Session).
 - **`quizAbandon`** reports a quiz the app was left during. `QuizAbandonment` keeps one entry per

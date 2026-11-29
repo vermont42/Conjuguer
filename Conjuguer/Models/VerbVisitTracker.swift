@@ -19,7 +19,7 @@ import SwiftUI
 /// change must not rebuild the page.
 final class VerbVisitTracker {
   enum Effect: Equatable {
-    case signal(AnalyticsName, parameters: [String: String])
+    case signal(AnalyticsName, parameters: [ParameterKey: String])
     case recordOpen(VerbOpening)
   }
 

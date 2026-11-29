@@ -61,7 +61,7 @@ struct ModelPracticeListView: View {
     .screenBackground()
     .navigationTitle(L.ModelPractice.title)
     .navigationBarTitleDisplayMode(.inline)
-    .recordsAppearance(as: "\(ModelPracticeListView.self)")
+    .recordsAppearance(as: ModelPracticeListView.self)
   }
 }
 

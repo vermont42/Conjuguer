@@ -88,8 +88,8 @@ struct VerbCollectionTests {
   }
 
   @Test func aCollectionsPageSaysWhatToSend() {
-    #expect(VerbCollection.être.viewParameters(source: .sharedLink) == ["collection": "etre", "source": "sharedLink"])
-    #expect(VerbCollection.model("1-9").viewParameters(source: .list) == ["collection": "model", "source": "list"])
+    #expect(VerbCollection.être.viewParameters(source: .sharedLink) == [.collection: "etre", .source: "sharedLink"])
+    #expect(VerbCollection.model("1-9").viewParameters(source: .list) == [.collection: "model", .source: "list"])
   }
 
   @Test func aModelsCollectionIsTheModelsOwnList() throws {

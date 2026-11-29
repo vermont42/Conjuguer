@@ -105,6 +105,25 @@ class GameCenterReal: NSObject, GameCenter {
     }
   }
 
+  // Game Center cannot reset a player who is not signed in, and the next player to sign in may be
+  // someone else, so a reset made signed out changes nothing there.
+  func resetAchievements() {
+    guard isAuthenticated else {
+      return
+    }
+    pendingAchievements = [:]
+    GKAchievement.resetAchievements { [weak self] error in
+      let failure = error?.localizedDescription
+      Task { @MainActor in
+        if let failure {
+          Log.gameCenter.error("Could not reset achievements: \(failure, privacy: .public)")
+          return
+        }
+        self?.reportedAchievements = [:]
+      }
+    }
+  }
+
   func showAchievements() {
     guard isAuthenticated else {
       return

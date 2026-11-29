@@ -43,11 +43,11 @@ struct VerbVisitTrackerTests {
   }
 
   private func view(_ source: AnalyticsSource) -> VerbVisitTracker.Effect {
-    .signal(.viewAppeared, parameters: ["viewName": "VerbView", "source": source.rawValue])
+    .signal(.viewAppeared, parameters: [.viewName: "VerbView", .source: source.rawValue])
   }
 
   private func leave(_ section: VerbPageSection = .header, dwell: String = "0-5s") -> VerbVisitTracker.Effect {
-    .signal(.leaveVerbView, parameters: ["deepestSection": section.rawValue, "dwell": dwell])
+    .signal(.leaveVerbView, parameters: [.deepestSection: section.rawValue, .dwell: dwell])
   }
 
   @Test func theFirstVisitCarriesItsSourceAndRecordsTheOpen() {

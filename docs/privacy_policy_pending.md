@@ -1244,3 +1244,93 @@ Le paragraphe qui commence par « L'application conserve aussi sur votre apparei
 ```
 L'application conserve aussi sur votre appareil les résultats des « Défis du jour » de la semaine écoulée, chacun dès sa première réponse, afin que chacun ne puisse être relevé qu'une fois et que son résultat puisse être partagé. Ils ne sont jamais envoyés, et « Réinitialiser le suivi » ne les efface pas. Lorsque vous partagez un résultat, son texte ne va que là où vous l'envoyez ; son lien indique le jour, le niveau et la version des questions de l'application, et rien qui vous concerne.
 ```
+
+## What a quiz's counts say, and Reset Practice (pedagogy fixes, Phase 13, 2026-11-29)
+
+Phase 13 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md) withheld three things the
+staged text allowed, kept four `source` values, and made Reset Practice reach Game Center.
+
+**No question count for a list of verbs.** A round over a list of verbs is as long as those verbs'
+cells allow, so its count can name a model of one verb, and so the verb: five questions at
+Beginner is clore's model and no other (P1). `quizCompletion`'s `questionCount`, and `quizQuit`'s
+and `quizAbandon`'s question reached, are now left out for the practice of a conjugation model,
+alone as well as mixed, and for a quiz over a list of verbs: My Verbs, a verb's page (Test Me), a
+collection's quiz, and a custom quiz or practice set over chosen verbs. A custom quiz or practice
+set over tenses alone, or over a band of verbs, still sends them.
+
+**A review or practice of your mistakes reports its first round alone.** Ten More is offered there
+only while due or missed items remain, so a second round's completion would say more than ten
+were missed. Such a session now sends `quizCompletion` at its first round only, and nothing from
+a later round: no completion, no quit, and no `quizAbandon`. None of its signals carries
+`duration`, whose band said roughly how many items there were (Josh, 2026-11-27, D18 (b)).
+
+**Four sources stay** (Josh, 2026-11-27, D18 (a)): `mistakes` and `quizCorrection` exist only after
+a wrong answer, `speedRound` only once five conjugations are mastered, and `modelMixed` only once
+another model is known. Each is a place in the app, not an answer, and names no verb, but the
+policy now says plainly what each implies, in a new paragraph after the list.
+
+**A link's source.** A `conjuguer://` link now carries only the sources its route can carry
+(a `verb/` link `widget`, `control`, `shortcut`, `lookup`, or `spotlight`; `quiz/daily`
+`reminder`; and so on), and any other value counts as `deeplink`. `quiz/start` carries none. So
+`quiz/start?source=review` no longer starts a ranked quiz that reports itself as Review. The
+policy's words do not change; this narrows the Closing section's "A link that names a `source`
+sends that value instead".
+
+**Reset Practice resets the achievements** in Game Center, if the learner is signed in (D18 (d)).
+Section 6's paragraph says so. A score already on a leaderboard stays there.
+
+Apply this section after the section on the daily challenge, since it replaces the two bullets that
+section gives last, and after the section on personal bests, whose section 6 paragraph it
+replaces. Phase 14 reads the staged text whole and may fold these into it.
+
+### English
+
+The bullet on progress in a quiz now reads:
+
+```
+- How far you progressed in a quiz if you quit early or leave the app during it (the question number reached, reported the next time you open the app), except in a review, in practice of your mistakes, in the Speed Round, in the practice of a conjugation model, or in a quiz over a list of verbs (My Verbs, a verb's page, a collection, or a custom quiz or practice set over chosen verbs), whose length would reveal how your answers went or which verbs were asked
+```
+
+The bullet on how long a quiz lasted now reads:
+
+```
+- Roughly how long a quiz lasted when you complete or quit it (under 3 seconds, 3 to 15 seconds, 15 to 40 seconds, 40 seconds to 2 minutes, or longer), except for a review or practice of your mistakes, and how many questions it had reached when you complete it (10, or 20 or more if you asked for ten more; 15 to 20 a round in Verb Essentials; 5 in the daily challenge), except for a review, practice of your mistakes, the Speed Round, the practice of a conjugation model, or a quiz over a list of verbs; a review or practice of your mistakes reports only its first ten questions, so that asking for more says nothing about how many answers were wrong
+```
+
+A new paragraph, after the paragraph that follows the list:
+
+```
+Four of the places where a quiz or a verb's page can begin say a little about how your practice has gone, though never which verbs or which answers: practice of your mistakes exists only once an answer was wrong, a verb's page opened from a quiz's correction follows a wrong answer, the Speed Round opens once five conjugations are mastered, and a model's mixed practice opens once you know another model.
+```
+
+Section 6's paragraph now reads:
+
+```
+Conjuguer integrates with Apple Game Center for quiz leaderboards and achievements. When you submit a score, or while you are signed in to Game Center, Game Center handles that data according to Apple's privacy policy. The app reports to Game Center how far you have come toward each achievement, as a percentage worked out on your device from the practice record; the developer receives none of it. Reset Practice in Settings also resets your achievements in Game Center, if you are signed in; a score already on a leaderboard stays there. The developer does not have access to your Game Center identity or personal information through this integration.
+```
+
+### French
+
+Le point sur la progression dans un quiz devient :
+
+```
+- Votre progression dans un quiz si vous l'abandonnez prématurément ou quittez l'application pendant celui-ci (le numéro de la question atteinte, transmis à la prochaine ouverture de l'application), sauf en révision, pour revoir vos erreurs, au « Contre-la-montre », dans l'exercice d'un modèle de conjugaison ou dans un quiz sur une liste de verbes (« Mes verbes », la page d'un verbe, une collection, ou un quiz sur mesure ou une série d'exercices sur des verbes choisis), dont la longueur révélerait le résultat de vos réponses ou les verbes demandés
+```
+
+Le point sur la durée d'un quiz devient :
+
+```
+- La durée approximative d'un quiz lorsque vous le terminez ou l'abandonnez (moins de 3 secondes, de 3 à 15 secondes, de 15 à 40 secondes, de 40 secondes à 2 minutes, ou davantage), sauf en révision ou pour revoir vos erreurs, et le nombre de questions atteint lorsque vous le terminez (10, ou 20 et plus si vous avez demandé dix questions de plus ; de 15 à 20 par série dans « L'essentiel du verbe » ; 5 dans le « Défi du jour »), sauf en révision, pour revoir vos erreurs, au « Contre-la-montre », dans l'exercice d'un modèle de conjugaison ou dans un quiz sur une liste de verbes ; une révision ou une séance pour revoir vos erreurs ne signale que ses dix premières questions, afin qu'en demander davantage ne dise rien du nombre de réponses fausses
+```
+
+Un nouveau paragraphe, après celui qui suit la liste :
+
+```
+Quatre des points de départ d'un quiz ou de la page d'un verbe disent un peu comment se passent vos exercices, sans jamais dire quels verbes ni quelles réponses : l'exercice pour revoir vos erreurs n'existe qu'après une réponse fausse, la page d'un verbe ouverte depuis la correction d'une réponse au quiz suit une réponse fausse, le « Contre-la-montre » s'ouvre une fois cinq conjugaisons maîtrisées, et l'exercice d'un modèle mélangé s'ouvre une fois qu'un autre modèle vous est connu.
+```
+
+Le paragraphe de la section 6 devient :
+
+```
+Conjuguer s'intègre à Apple Game Center pour les classements et les succès des quiz. Lorsque vous soumettez un score, ou tant que vous êtes connecté à Game Center, Game Center traite ces données conformément à la politique de confidentialité d'Apple. L'application indique à Game Center où vous en êtes de chaque succès, sous la forme d'un pourcentage calculé sur votre appareil à partir du suivi des exercices ; le développeur n'en reçoit rien. « Réinitialiser le suivi », dans les Paramètres, réinitialise aussi vos succès dans Game Center si vous y êtes connecté ; un score déjà au classement y reste. Le développeur n'a pas accès à votre identité Game Center ni à vos informations personnelles par le biais de cette intégration.
+```

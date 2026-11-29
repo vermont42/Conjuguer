@@ -40,7 +40,7 @@ struct MainTabView: View {
     .sheet(item: $router.routedSheet) { sheet in
       routedPage(sheet.page)
     }
-    .recordsAppearance(as: "\(MainTabView.self)")
+    .recordsAppearance(as: MainTabView.self)
   }
 
   @ViewBuilder

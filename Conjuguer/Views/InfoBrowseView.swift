@@ -40,7 +40,7 @@ struct InfoBrowseView: View {
       }
     }
     .screenBackground()
-    .recordsAppearance(as: "\(InfoBrowseView.self)")
+    .recordsAppearance(as: InfoBrowseView.self)
     .onAppear { world.languageModelService.refreshAvailability() }
   }
 

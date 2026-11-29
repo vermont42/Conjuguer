@@ -45,7 +45,7 @@ struct VerbCollectionView: View {
       hasSignaledView = true
       world.analytics.signal(name: .viewCollection, parameters: collection.viewParameters(source: destination.source))
     }
-    .recordsAppearance(as: "\(VerbCollectionView.self)")
+    .recordsAppearance(as: VerbCollectionView.self)
   }
 }
 
@@ -100,7 +100,7 @@ struct VerbCollectionBar: View {
 
   private func share(from frame: CGRect?) {
     world.analytics.signal(name: .tapShareCollection, parameters: [
-      ParameterKey.collection.rawValue: collection.analyticsValue
+      ParameterKey.collection: collection.analyticsValue
     ])
     ShareSheet.present(
       text: collection.shareText(),

@@ -101,7 +101,7 @@ struct SearchReportTests {
 
   @Test func testTheReportCarriesTheSource() {
     let report = SearchReport.ended(query: "ven", matches: matches("ven"), source: .control)
-    #expect(report.parameters["source"] == "control")
+    #expect(report.parameters[.source] == "control")
   }
 
   @Test func testOpenedReportNamesTheOpenedResultsKind() throws {
@@ -109,12 +109,12 @@ struct SearchReportTests {
     #expect(report.outcome == .opened)
     #expect(report.matchKind == .exactInfinitive)
     #expect(report.parameters == [
-      "source": "tab",
-      "outcome": "opened",
-      "queryLength": "3-5",
-      "resultCount": AnalyticsBand.resultCount(matches("venir").count),
-      "matchKind": "exactInfinitive",
-      "resultPosition": "1"
+      .source: "tab",
+      .outcome: "opened",
+      .queryLength: "3-5",
+      .resultCount: AnalyticsBand.resultCount(matches("venir").count),
+      .matchKind: "exactInfinitive",
+      .resultPosition: "1"
     ])
   }
 
@@ -128,33 +128,33 @@ struct SearchReportTests {
 
   @Test func testOpeningALowerResultBandsItsPosition() {
     let report = SearchReport.opened(query: "ven", resultCount: 40, kind: .infinitivePrefix, position: 2)
-    #expect(report.parameters["resultCount"] == "11+")
-    #expect(report.parameters["resultPosition"] == "2-5")
+    #expect(report.parameters[.resultCount] == "11+")
+    #expect(report.parameters[.resultPosition] == "2-5")
   }
 
   @Test func testASearchWithResultsAndNoOpenIsAbandoned() {
     let report = SearchReport.ended(query: "ven", matches: matches("ven"))
     #expect(report.outcome == .abandoned)
     #expect(report.matchKind == .infinitivePrefix)
-    #expect(report.parameters["resultPosition"] == "none")
+    #expect(report.parameters[.resultPosition] == "none")
   }
 
   @Test func testASearchWithNoResultsIsNoResult() {
     let report = SearchReport.ended(query: "xyzzyq", matches: matches("xyzzyq"))
     #expect(report.outcome == .noResult)
     #expect(report.matchKind == SearchMatchKind.none)
-    #expect(report.parameters["resultCount"] == "0")
+    #expect(report.parameters[.resultCount] == "0")
   }
 
   @Test func testOpeningTheGuessIsAnOpenWithNoResults() {
     let report = SearchReport.openedGuess(query: "venier")
     #expect(report.parameters == [
-      "source": "tab",
-      "outcome": "opened",
-      "queryLength": "6-9",
-      "resultCount": "0",
-      "matchKind": "guess",
-      "resultPosition": "1"
+      .source: "tab",
+      .outcome: "opened",
+      .queryLength: "6-9",
+      .resultCount: "0",
+      .matchKind: "guess",
+      .resultPosition: "1"
     ])
   }
 
@@ -176,7 +176,7 @@ struct SearchReportTests {
       SearchReport.openedGuess(query: query)
     ]
     for report in reports {
-      #expect(Set(report.parameters.keys) == ["source", "outcome", "queryLength", "resultCount", "matchKind", "resultPosition"])
+      #expect(Set(report.parameters.keys.map(\.rawValue)) == ["source", "outcome", "queryLength", "resultCount", "matchKind", "resultPosition"])
       #expect(Set(report.parameters.values).isSubset(of: vocabulary))
     }
   }

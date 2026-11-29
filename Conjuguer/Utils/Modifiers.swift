@@ -84,8 +84,9 @@ extension View {
     modifier(ScreenBackground())
   }
 
-  func recordsAppearance(as name: String) -> some View {
-    modifier(RecordsAppearance(name: name))
+  /// `viewAppeared` names the screen by its type, so that `viewName` can carry nothing else.
+  func recordsAppearance(as type: any View.Type) -> some View {
+    modifier(RecordsAppearance(name: "\(type)"))
   }
 
   /// A long press, or a right-click on a Mac, offers to copy `text`. VoiceOver gets the same
@@ -133,7 +134,7 @@ private struct RecordsAppearance: ViewModifier {
   func body(content: Content) -> some View {
     content
       .onAppear {
-        world.analytics.signal(name: .viewAppeared, parameters: [ParameterKey.viewName.rawValue: name])
+        world.analytics.signal(name: .viewAppeared, parameters: [ParameterKey.viewName: name])
       }
   }
 }

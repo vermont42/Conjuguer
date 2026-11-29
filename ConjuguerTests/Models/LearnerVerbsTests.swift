@@ -430,6 +430,7 @@ struct LearnerVerbsTests {
 
     world.learnerVerbs.recordOpen(être, at: date(3))
     world.resetPractice()
+    #expect((world.gameCenter as? GameCenterSpy)?.achievementResetCount == 1, "The achievements the record earned go with it.")
 
     #expect(!world.hasPracticeToReset)
     #expect(!world.learnerVerbs.hasOpened(aller))

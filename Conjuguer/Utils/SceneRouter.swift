@@ -145,7 +145,7 @@ final class SceneRouter {
     case search(SearchRequest)
     case dailySession(DailySessionRequest)
     case challenge(DailyChallengeRequest)
-    case startQuiz(source: AnalyticsSource)
+    case startQuiz
 
     var tab: MainTab? {
       switch self {
@@ -191,8 +191,8 @@ final class SceneRouter {
       return DailyChallenge.Key(day: day, level: level ?? world.settings.quizLevel).map {
         .challenge(DailyChallengeRequest(key: $0, version: version, source: source))
       }
-    case .startQuiz(let source):
-      return .startQuiz(source: source)
+    case .startQuiz:
+      return .startQuiz
     }
   }
 
@@ -207,11 +207,11 @@ final class SceneRouter {
       dailySessionRequest = request
     case .challenge(let request):
       challengeRequest = request
-    case .startQuiz(let source):
+    case .startQuiz:
       // The quiz is one for the whole app, so a second window's link finds it under way, or its
       // results showing.
       if world.quiz.quizState != .inProgress, !world.quiz.shouldShowResults {
-        world.quiz.start(scope: .allVerbs(source: source))
+        world.quiz.start(scope: .allVerbs(source: .deeplink))
       }
     }
     if let tab = destination.tab {

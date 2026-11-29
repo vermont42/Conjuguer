@@ -38,8 +38,8 @@ struct PracticeSetView: View {
       }
       hasSignaledView = true
       world.analytics.signal(name: .viewPracticeSet, parameters: [
-        ParameterKey.outcome.rawValue: request.practiceSet == nil ? "invalid" : "opened",
-        ParameterKey.source.rawValue: request.source.rawValue
+        ParameterKey.outcome: (request.practiceSet == nil ? PracticeSetOutcome.invalid : .opened).rawValue,
+        ParameterKey.source: request.source.rawValue
       ])
     }
     .sheet(isPresented: $isQuizzing) {

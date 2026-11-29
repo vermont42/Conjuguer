@@ -101,7 +101,7 @@ struct QuizView: View {
         }
         return
       }
-      world.analytics.signal(name: .viewAppeared, parameters: [ParameterKey.viewName.rawValue: "\(QuizView.self)"])
+      world.analytics.signal(name: .viewAppeared, parameters: [ParameterKey.viewName: "\(QuizView.self)"])
       router.tabQuizDidAppear(quiz)
       startRequestedDailySession()
       startRequestedChallenge()

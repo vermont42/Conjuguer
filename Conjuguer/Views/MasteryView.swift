@@ -72,7 +72,7 @@ struct MasteryView: View {
     .screenBackground()
     .navigationTitle(L.Mastery.title)
     .navigationBarTitleDisplayMode(.inline)
-    .recordsAppearance(as: "\(MasteryView.self)")
+    .recordsAppearance(as: MasteryView.self)
   }
 
   private var legend: some View {

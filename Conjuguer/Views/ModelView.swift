@@ -68,7 +68,7 @@ struct ModelView: View {
     .sheet(isPresented: $isShowingIrregularitiesArticle) {
       ArticleSheet(info: Info.infos[Info.headingToIndex(heading: L.Info.irregularitiesHeading) ?? 0])
     }
-    .recordsAppearance(as: "\(ModelView.self)")
+    .recordsAppearance(as: ModelView.self)
   }
 
   private var headerCard: some View {

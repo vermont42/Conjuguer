@@ -77,7 +77,7 @@ struct VerbSearchModelTests {
     #expect(!search.isSearching)
     #expect(search.results.isEmpty)
     #expect(analytics.signalNames == [.finishSearch])
-    #expect(analytics.signalParameters == [SearchReport.ended(query: "ven", matches: matches("ven")).parameters])
+    #expect(analytics.signalParameters == [SearchReport.ended(query: "ven", matches: matches("ven")).parameters.sent])
   }
 
   @Test func backspacingToNothingReportsTheQueryPassedOver() {
@@ -85,7 +85,7 @@ struct VerbSearchModelTests {
     for text in ["v", "va", "vai", "vais", "vai", "va", "v", ""] {
       search.text = text
     }
-    #expect(analytics.signalParameters == [SearchReport.ended(query: "vais", matches: matches("vais")).parameters])
+    #expect(analytics.signalParameters == [SearchReport.ended(query: "vais", matches: matches("vais")).parameters.sent])
   }
 
   @Test func typingForwardAgainForgetsTheQueryPassedOver() {
@@ -93,7 +93,7 @@ struct VerbSearchModelTests {
     for text in ["vais", "va", "vat", ""] {
       search.text = text
     }
-    #expect(analytics.signalParameters == [SearchReport.ended(query: "vat", matches: matches("vat")).parameters])
+    #expect(analytics.signalParameters == [SearchReport.ended(query: "vat", matches: matches("vat")).parameters.sent])
   }
 
   @Test func aSearchBegunAfterAnOpenPassesOverOnlyItsOwnText() throws {
@@ -103,7 +103,7 @@ struct VerbSearchModelTests {
     for text in ["vai", "va", ""] {
       search.text = text
     }
-    #expect(analytics.signalParameters.dropFirst().first == SearchReport.ended(query: "vai", matches: matches("vai")).parameters)
+    #expect(analytics.signalParameters.dropFirst().first == SearchReport.ended(query: "vai", matches: matches("vai")).parameters.sent)
   }
 
   @Test func clearingAFailedSearchReportsNoResult() {
@@ -195,7 +195,7 @@ struct VerbSearchModelTests {
     #expect(destination.source == .search)
     #expect(destination.marks != nil)
     #expect(analytics.signalParameters == [
-      SearchReport.opened(query: "vais", resultCount: matches("vais").count, kind: result.match.kind, position: 0).parameters
+      SearchReport.opened(query: "vais", resultCount: matches("vais").count, kind: result.match.kind, position: 0).parameters.sent
     ])
   }
 
@@ -217,7 +217,7 @@ struct VerbSearchModelTests {
     #expect(destination.verb.infinitif == "finir")
     #expect(destination.source == .searchGuess)
     #expect(destination.marks != nil)
-    #expect(analytics.signalParameters == [SearchReport.openedGuess(query: "finnissons").parameters])
+    #expect(analytics.signalParameters == [SearchReport.openedGuess(query: "finnissons").parameters.sent])
   }
 
   @Test func editingClearsTheSelection() {
@@ -311,7 +311,7 @@ struct VerbSearchModelTests {
     let search = model()
     search.text = "ven"
     search.appLeftForeground()
-    #expect(analytics.signalParameters == [SearchReport.ended(query: "ven", matches: matches("ven")).parameters])
+    #expect(analytics.signalParameters == [SearchReport.ended(query: "ven", matches: matches("ven")).parameters.sent])
     search.appLeftForeground()
     #expect(analytics.signalNames.count == 1)
   }

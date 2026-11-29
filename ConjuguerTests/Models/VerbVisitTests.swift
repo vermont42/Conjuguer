@@ -16,7 +16,7 @@ struct VerbVisitTests {
   @Test func testAVisitBeginsAtTheHeader() {
     let visit = VerbVisit(source: .search, start: start)
     #expect(visit.deepestSection == .header)
-    #expect(visit.viewParameters == ["viewName": "VerbView", "source": "search"])
+    #expect(visit.viewParameters == [.viewName: "VerbView", .source: "search"])
   }
 
   @Test func testScrollingBackUpKeepsTheDeepestSection() {
@@ -36,8 +36,8 @@ struct VerbVisitTests {
     var visit = VerbVisit(source: .widget, start: start)
     visit.reach(.compound)
     #expect(visit.leaveParameters(end: start.addingTimeInterval(20)) == [
-      "deepestSection": "compound",
-      "dwell": "15-60s"
+      .deepestSection: "compound",
+      .dwell: "15-60s"
     ])
   }
 

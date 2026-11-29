@@ -67,6 +67,8 @@ enum VerbCollection: Hashable, Identifiable {
     return key
   }
 
+  static let analyticsValues = Set(featured.map(\.analyticsValue) + [modelAnalyticsValue])
+
   /// Any collection's `key`, a model's included.
   init?(key: String) {
     if let featured = Self(featuredKey: key) {
@@ -203,10 +205,10 @@ enum VerbCollection: Hashable, Identifiable {
 
   /// What a featured collection's page sends with `viewCollection`. A model's page reports itself
   /// through `viewAppeared` instead.
-  func viewParameters(source: AnalyticsSource) -> [String: String] {
+  func viewParameters(source: AnalyticsSource) -> [ParameterKey: String] {
     [
-      ParameterKey.collection.rawValue: analyticsValue,
-      ParameterKey.source.rawValue: source.rawValue
+      ParameterKey.collection: analyticsValue,
+      ParameterKey.source: source.rawValue
     ]
   }
 }

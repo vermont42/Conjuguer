@@ -166,7 +166,7 @@ struct TutorView: View {
         showingHint = false
       }
     }
-    .recordsAppearance(as: "\(TutorView.self)")
+    .recordsAppearance(as: TutorView.self)
   }
 
   private var sampleQueriesSheet: some View {

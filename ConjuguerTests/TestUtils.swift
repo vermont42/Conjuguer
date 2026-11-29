@@ -254,3 +254,10 @@ final class TestClock {
     }
   }
 }
+
+extension Dictionary where Key == ParameterKey, Value == String {
+  /// The parameters as `AnalyticsSpy` records them, keyed by raw value.
+  var sent: [String: String] {
+    [String: String](uniqueKeysWithValues: map { ($0.key.rawValue, $0.value) })
+  }
+}

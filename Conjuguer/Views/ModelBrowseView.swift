@@ -94,7 +94,7 @@ struct ModelBrowseView: View {
       updateSearchResults(store: store)
     }
     .sensoryFeedback(.selection, trigger: store.sort)
-    .recordsAppearance(as: "\(ModelBrowseView.self)")
+    .recordsAppearance(as: ModelBrowseView.self)
   }
 
   private var trimmedSearchText: String {

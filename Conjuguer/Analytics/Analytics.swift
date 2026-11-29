@@ -233,9 +233,85 @@ enum AnalyticsBand {
   }
 }
 
+/// What `viewPracticeSet` says of the link it opened.
+enum PracticeSetOutcome: String, CaseIterable {
+  case invalid
+  case opened
+}
+
+/// How `tapSharePracticeSet` shared the set.
+enum PracticeSetShareMethod: String, CaseIterable {
+  case link
+  case qrCode
+}
+
+extension ParameterKey {
+  /// Whether `value` is one this key may carry: a case of its enum, an output of its band, or for
+  /// the two counts, digits. Decision 5 forbids a signal to carry an answer, a score, a count of
+  /// right or wrong answers, or a verb, and a closed set per key holds that by construction rather
+  /// than by audit. `AnalyticsSpy` asks it of every value, and the test trait fails a test that
+  /// sent one outside it. A new key must name its values here.
+  func admits(_ value: String) -> Bool {
+    switch self {
+    case .viewName:
+      return value.first?.isUppercase == true && value.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber) }
+    case .lastQuestionIndex, .questionCount:
+      return !value.isEmpty && value.allSatisfy { $0.isASCII && $0.isNumber }
+    case .level:
+      return QuizLevel(rawValue: value) != nil
+    case .source:
+      return AnalyticsSource(rawValue: value) != nil
+    case .outcome:
+      return SearchOutcome(rawValue: value) != nil || PracticeSetOutcome(rawValue: value) != nil
+    case .matchKind:
+      return SearchMatchKind(rawValue: value) != nil
+    case .deepestSection:
+      return VerbPageSection(rawValue: value) != nil
+    case .collection:
+      return VerbCollection.analyticsValues.contains(value)
+    case .customChoice:
+      return CustomQuiz.Choice(rawValue: value) != nil
+    case .method:
+      return PracticeSetShareMethod(rawValue: value) != nil
+    case .starred:
+      return ["true", "false"].contains(value)
+    case .enabled:
+      return ["true", "false", SettingsView.deniedValue].contains(value)
+    case .duration, .queryLength, .resultCount, .resultPosition, .dwell, .streak:
+      return AnalyticsBand.outputs(of: self).contains(value)
+    }
+  }
+}
+
+extension AnalyticsBand {
+  /// Every value a band can return, found by feeding it inputs across and past its edges.
+  static func outputs(of key: ParameterKey) -> Set<String> {
+    let counts = Array(-1 ... 100)
+    let seconds = stride(from: -1.0, through: 600, by: 0.5)
+    switch key {
+    case .duration:
+      return Set(seconds.map(quizDuration))
+    case .queryLength:
+      return Set(counts.map(queryLength))
+    case .resultCount:
+      return Set(counts.map(resultCount))
+    case .resultPosition:
+      return Set(counts.map(resultPosition) + [resultPosition(nil)])
+    case .dwell:
+      return Set(seconds.map(dwell))
+    case .streak:
+      return Set(counts.map(streak))
+    case .viewName, .level, .lastQuestionIndex, .questionCount, .source, .outcome, .matchKind, .deepestSection, .starred, .collection, .customChoice, .method, .enabled:
+      return []
+    }
+  }
+}
+
+/// `parameters` is keyed by `ParameterKey`, so that no call site can send a key the vocabulary
+/// does not name.
 protocol Analytics {
   func initialize(appID: String)
-  func signal(name: AnalyticsName, parameters: [String: String])
+  func signal(name: AnalyticsName, parameters: [ParameterKey: String])
 }
 
 extension Analytics {

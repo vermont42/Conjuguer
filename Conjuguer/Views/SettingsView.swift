@@ -201,7 +201,7 @@ struct SettingsView: View {
       }
     }
     .padding(.top, Layout.tripleDefaultSpacing)
-    .recordsAppearance(as: "\(SettingsView.self)")
+    .recordsAppearance(as: SettingsView.self)
     .onAppear {
       isOnScreen = true
     }
@@ -295,7 +295,7 @@ struct SettingsView: View {
       world.settings.dailyReminder = .off
       areRemindersDenied = false
       world.rescheduleReminders()
-      world.analytics.signal(name: .tapDailyReminder, parameters: [ParameterKey.enabled.rawValue: "false"])
+      world.analytics.signal(name: .tapDailyReminder, parameters: [ParameterKey.enabled: "false"])
       return
     }
     Task {
@@ -303,7 +303,7 @@ struct SettingsView: View {
       world.settings.dailyReminder = isAllowed ? .on : .off
       areRemindersDenied = !isAllowed
       world.rescheduleReminders()
-      world.analytics.signal(name: .tapDailyReminder, parameters: [ParameterKey.enabled.rawValue: isAllowed ? "true" : Self.deniedValue])
+      world.analytics.signal(name: .tapDailyReminder, parameters: [ParameterKey.enabled: isAllowed ? "true" : Self.deniedValue])
     }
   }
 

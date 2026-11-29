@@ -15,6 +15,6 @@ struct RelatedVerbListView: View {
   var body: some View {
     VerbListPage(verbs: verbs, source: .related, identifierPrefix: "related_list")
       .navigationTitle(L.VerbView.builtOn(root))
-      .recordsAppearance(as: "\(RelatedVerbListView.self)")
+      .recordsAppearance(as: RelatedVerbListView.self)
   }
 }

@@ -292,7 +292,7 @@ struct ModelPracticeTests {
     #expect(!alone.isRanked)
     #expect(!alone.mixesDueItems(isFirstRound: false))
     #expect(!alone.asksByLevel)
-    #expect(alone.sendsQuestionCounts)
+    #expect(!alone.sendsQuestionCounts)
     #expect(alone.continues)
     #expect(!alone.startsLiveActivity)
     #expect(LastQuizResult.Kind(scope: alone) == .modelAlone)
@@ -396,7 +396,7 @@ extension QuizTests {
       #expect(spy.signalNames.first == .quizStart)
       #expect(start[ParameterKey.source.rawValue] == AnalyticsSource.modelAlone.rawValue)
       #expect(start[ParameterKey.collection.rawValue] == "model")
-      #expect(spy.signalParameters.last?[ParameterKey.questionCount.rawValue] == "20")
+      #expect(spy.signalParameters.last?[ParameterKey.questionCount.rawValue] == nil, "A model's round is as long as its verbs allow, so its length could name the model.")
 
       quiz.continueSession()
       #expect(quiz.questions.count == 40)

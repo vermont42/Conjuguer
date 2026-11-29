@@ -127,7 +127,7 @@ struct VerbBrowseView: View {
       openRequestedSearch()
     }
     .sensoryFeedback(.selection, trigger: listMode)
-    .recordsAppearance(as: "\(VerbBrowseView.self)")
+    .recordsAppearance(as: VerbBrowseView.self)
     .onAppear {
       world.reviewPrompter.promptableActionHappened()
       openRequestedSearch()

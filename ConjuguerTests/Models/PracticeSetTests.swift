@@ -362,7 +362,7 @@ extension QuizTests {
       defer {
         Current.analytics = original
       }
-      PracticeSet(custom: CustomQuiz(tenses: [.imparfait], verbSet: .model("1-9")), level: nil).signalShare(method: PracticeSet.qrCodeMethod)
+      PracticeSet(custom: CustomQuiz(tenses: [.imparfait], verbSet: .model("1-9")), level: nil).signalShare(method: .qrCode)
       #expect(spy.signalNames == [.tapSharePracticeSet])
       #expect(spy.signalParameters.first == [
         ParameterKey.customChoice.rawValue: "both",

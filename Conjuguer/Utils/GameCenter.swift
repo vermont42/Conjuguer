@@ -14,6 +14,8 @@ protocol GameCenter {
   func showLeaderboard(level: QuizLevel)
   /// Each achievement's progress, 0 to 100, as the practice record now stands.
   func reportAchievementProgress(_ percentComplete: [Achievement: Double])
+  /// Reset Practice's: every achievement back to nothing, for the signed-in player.
+  func resetAchievements()
   func showAchievements()
 }
 

@@ -41,7 +41,7 @@ struct InfoView: View {
       .padding(.leading, Layout.doubleDefaultSpacing)
       .padding(.trailing, Layout.doubleDefaultSpacing)
     }
-    .recordsAppearance(as: "\(InfoView.self)")
+    .recordsAppearance(as: InfoView.self)
     .screenBackground()
     .environment(\.openURL, OpenURLAction { url in
       guard let link = LinkTarget(url: url) else {
