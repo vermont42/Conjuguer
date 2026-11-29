@@ -1226,6 +1226,7 @@ class Quiz {
   /// Each round ends in its results and a `quizCompletion`, whose question count shows how far
   /// Ten More carried the session. Only the first round ranks.
   private func completeRound() {
+    announceScore()
     if roundCount == 1, scope.isRanked {
       let best = Current.settings.bestScore(at: level)
       previousBest = best > 0 ? best : nil
@@ -1283,6 +1284,19 @@ class Quiz {
     let currentRegion = Locale.current.region?.identifier ?? "none"
     let currentLanguage = Locale.current.language.languageCode?.identifier ?? "none"
     return currentLanguage == "fr" ? Utterer.frenchLocaleString : currentLanguage + "-" + currentRegion
+  }
+
+  /// The score and the right answers, spoken before the best, the streak, or the challenge's line,
+  /// which would mean little without them. A Speed Round's time-up line says its right answers.
+  private func announceScore() {
+    guard UIAccessibility.isVoiceOverRunning, !scope.isSpeedRound else {
+      return
+    }
+    Utterer.utter(Self.spokenScore(score: score, correctCount: correctCount, questionCount: sessionQuestionCount), localeString: currentLocaleString)
+  }
+
+  static func spokenScore(score: Int, correctCount: Int, questionCount: Int) -> String {
+    [L.QuizView.score(score), L.ResultsView.correct(correctCount, of: questionCount)].joined(separator: ", ")
   }
 
   private func announceDailyStreak() {

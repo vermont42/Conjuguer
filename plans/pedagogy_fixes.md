@@ -36,7 +36,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 8 | Done | 2026-11-28 | `c1a8520` | L6, L7, L8, T2, F14, F15 | D11 (a) to (c), D14, D15, D16 (a), (b). Josh reviews eight items and three notes |
 | 9 | Done | 2026-11-29 | `0a131e1` | F16, F21, L19, T9 (the content checks), S3 (the scripts) | D11 (d). Josh reviews the redrafts |
 | 10 | Done | 2026-11-29 | `fc934de` | L10, L12, L13, C5, C6, C7, T6, S3 (days), C10 (the Live Activity's timer) | D16 (c), D17. Josh chose the clock on 2026-11-29 and reviews one line |
-| 11 | Not started | | | C1, S2, I2, C10 (the hub's) | None |
+| 11 | Awaiting Josh | 2026-11-29 | | C1, S2, I2, C10 (the hub's) | None. Josh reviews one new string |
 | 12 | Not started | | | C2, C3, C9, L14, C10 (the link's) | D19, D20, D21 |
 | 13 | Not started | | | P1, P2, P3, P5, C10 (a link's source) | D18 (a), (b), (d) |
 | 14 | Not started | | | P4, P7, P8, G1, G2, G3 | D18 (c). Josh reads the staged text |
@@ -1347,6 +1347,10 @@ the source, let each route accept only the sources it can carry and fall back to
 activity with no start date and the time stopped at, which the widget shows frozen; the timer
 resumes from a start moved later by the time held. Time in the background now counts in the app
 too, so the jump back is gone. `correctCount` left the content state, since nothing showed it.
+
+**Phase 11 (2026-11-29) did the hub's three:** the My Verbs tile counts what its round asks, a
+collection that no longer resolves is titled "Collection", and `TryQuizTip` retires in
+`QuizView.start(scope:)`, which a sheet's quiz passes through too.
 
 ## Privacy
 
@@ -3637,6 +3641,64 @@ as it did on both devices.
 VoiceOver.
 
 **How it differed:**
+
+- **The shape.** `QuizHub` (new, `Conjuguer/Models/`) is a value built from a date, the level, the
+  practice store, My Verbs, and the custom quiz, and each row is a property or function of it:
+  `dailySession`, `challenge` (`.start(key)` or `.share(result)`), `recordSession(_:)`,
+  `masteryDetail`, `sentences`, `speedRound`, `lastQuiz` (its `daysAgo` counted in the store's
+  calendar), `questionCount(for:)`, `canStart(_:)`, `myVerbsNote`, and `customQuizNote`.
+  `TabQuizScope` moved there. `QuizHubView` keeps the date in `@State` and moves it on appearing,
+  on the scene becoming active, and on `NSCalendarDayChanged`. Due dates fall at midnight
+  (`ReviewSchedule`), so a date moved only then stays right all day, and a redraw from a changed
+  record still reads the hub's date rather than the clock. The challenge row's tap sets the date to
+  now and asks that hub, which is "the key computed when its row is tapped". The work each render
+  does is the same as before; what changed is that it is one value with tests, not view code.
+- **What stayed in `QuizView`.** "Holds the question alone" is nearly true: `QuizView.swift` went
+  from 1,615 lines to about 800, and besides the question and the results sheet it keeps the
+  picker's choice and the challenge row's frame (as bindings the hub takes, so that the choice
+  outlasts the quizzes it starts, since the hub's own state is rebuilt after each), Game Center's
+  sign-in, and the reminder's and links' requests with the challenge's note. The requests stay
+  because they arrive while a quiz may be under way, and the hub is not on screen then to drop
+  them. `QuizSheet` stays too.
+- **The rows** went to `QuizHubRows.swift` and became internal. `LastQuizResultRow` is gone: the
+  Last Quiz row is a `QuizHubRowContent` with a new `subject` line and a monospaced detail, so it no
+  longer repeats the layout. Its accessibility frame now spans the row, as every other row's does;
+  it looks the same.
+- **The blocker.** `CustomQuiz.blocker(at:myVerbs:)` returns `.nothingChosen`, `.noMyVerbs`,
+  `.noCells`, or `.tooFewCells`, and `Blocker.line` is the one place that words them.
+  `canBeAsked` is `blocker == nil`; `hasTooFewCells` is gone. The tab's note and the practice set's
+  sheet both read `line`.
+- **The tile** shows `askableCellCount(at:limit: 10)` of the picker's scope: 9 for aller alone at
+  Beginner, 0 for an empty My Verbs (beside the note that says why Start is disabled).
+- **The title** of a collection that no longer resolves is "Collection", a new key,
+  `VerbCollection.fallbackTitle`, the same word in French. **Josh reviews it.** The verb page's
+  fallback, the stored key itself, was left alone.
+- **The tip** retires in `QuizView.start(scope:)`, which a sheet's quiz also passes through, and
+  nowhere else.
+- **I2.** `Quiz.completeRound` speaks "Score: 80, Correct: 8 / 10" first, from existing strings,
+  before a best, a streak, or a challenge's line, for every round but the Speed Round's, whose
+  time-up line already says its right answers. Each mark in the results list reads right, right on
+  the second try, or wrong (`ConjugationResult.spokenName`, the strings Verb Essentials' rows
+  already spoke, which now use it too), combined with the verb: "mauvaise réponse, aller".
+- **Tests.** New `QuizHubRowTests` (12, at noon UTC on two days so that the challenge's key, read in
+  the device's zone, differs anywhere): the streak, the challenge started, shared, and at another
+  level, Review after the midnight that follows a miss, the last quiz's days, a Speed Round's last
+  quiz, the Speed Round's lock, the My Verbs tile, the custom note, the collection's title, the
+  marks' names, and the spoken score; nested in `QuizTests`, the tile against the round it starts.
+  `CustomQuizTests` asserts the blocker in place of `hasTooFewCells`, plus a test that each blocker
+  has its own line. Reverting the hub's date to `.now` in each row, the tile to 10, and the title to
+  Practice Set failed eight tests, each where expected, and they passed restored. Full run: 1,171
+  tests in 106 suites, all passing. SwiftLint `--strict`: 0 violations. `check_docs.py`: 0 problems.
+- **Midnight.** No session was open at midnight (the work ran at 08:30), so C1's confirmation waits
+  in `docs/release.md` item 14.
+- **Device.** Before any change, the hub was screenshot and its accessibility tree saved on the
+  iPhone 17 (top and three scrolls) and the iPad Pro 11 (top), both in English. After: every label
+  and identifier the same on both, and the pixels the same apart from the pulsing Start button,
+  the scroll indicator, one swipe that stopped at another offset, and the Last Quiz row's wider
+  accessibility frame. In French on the iPhone every row read as before, and the My Verbs tile read
+  10 for the simulator's 21 verbs. A Test Me on aller, answered wrongly, showed each result as
+  "mauvaise réponse, aller"; it wrote three misses to the iPhone's practice record and its last
+  result, which I did not restore. VoiceOver was not heard. The iPad was shut down.
 
 ## Phase 12: Links, Sheets, and Shared Sets
 

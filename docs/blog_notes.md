@@ -7991,3 +7991,47 @@ ones, and asks for background time to finish.
 Each fix was checked the same way: put the old behavior back, watch the new test fail, restore.
 Two tests had been reading the wall clock and could pass with their guarantee deleted, or fail
 across midnight. Both take a fixed time now. The suite runs 1,157 tests, all passing.
+
+## A Hub That Notices Midnight (2026-11-29)
+
+Phase 11 of the [pedagogy fixes](../plans/pedagogy_fixes.md) took the Quiz tab's hub out of
+`QuizView.swift`, which had grown to 1,615 lines holding the question, the hub, and nine types of
+row. The reason was a bug rather than tidiness. Every row that says something about today (the
+daily streak, the daily challenge, Review's count, the last quiz's "today") read the clock while
+the view's body ran, and nothing redrew the hub when the day changed. A learner who finished the
+session and the challenge in the evening and left the app on the Quiz tab would find, next
+morning, "Done for today" and yesterday's challenge score. A tap on the challenge row would share
+yesterday's result instead of starting today's challenge, because the button had captured
+yesterday's key when the row was drawn.
+
+Two reviewers found this by reading; nobody had seen it, since the simulator takes its clock from
+the Mac and a session rarely spans midnight. The fix is the shape the review suggested. A new
+`QuizHub` value computes every row from one date it is given, and `QuizHubView` keeps that date
+in its state, moving it when the hub appears, when the app comes back to the front, and when the
+system posts `NSCalendarDayChanged`. One detail made a date moved only at those moments enough:
+review items fall due at midnight, never in the middle of the day, so the hub's date can lag the
+clock by hours without any row being wrong. The challenge row's tap does not trust even that. It
+asks a hub built at the moment of the tap which challenge is today's.
+
+The model made the rows testable for the first time. The new tests build a practice store in the
+Paris calendar and ask the hub about two days in turn: a session finished on the first day reads
+"Done for today" then and "keeps it going" the next, a miss in the evening leaves Review empty
+until the following midnight, and a challenge taken on the first day is shared then and replaced
+by a fresh one the next. Pointing each row back at the clock failed eight of them. The real
+midnight check waits in `docs/release.md`, since this session ran in the morning.
+
+Smaller fixes rode along. The My Verbs tile said "10 Questions" when the list could ask fewer, as
+aller alone at Beginner asks nine. The "why is Start disabled" line was worked out twice, in the
+Quiz tab and on a shared practice set's page, in different orders; `CustomQuiz` now returns the
+reason and one property words it. A Last Quiz row whose collection had vanished was titled
+"Practice Set", which it never was, and is now titled "Collection". The Verbs tab's tip to try a
+quiz was retired at nine call sites but not when a teacher's practice set started a quiz, so a
+student who only used shared sets kept seeing it; it now retires in the one function every quiz
+passes through. And VoiceOver now hears the score before the best, the streak, or the challenge's
+line at the end of a round, and each mark in the results list says whether it was right, right on
+the second try, or wrong, where before a hollow check and a filled one sounded the same.
+
+The refactor was meant to change nothing a learner sees, and the check was mechanical. Before
+touching the code, I saved screenshots and the accessibility tree of the hub on both simulators.
+Afterward every label and identifier matched, and the pixels matched except for the Start button,
+which pulses, and one swipe that stopped at a different offset.

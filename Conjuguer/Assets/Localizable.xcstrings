@@ -9285,6 +9285,23 @@
         }
       }
     },
+    "VerbCollection.fallbackTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collection"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collection"
+          }
+        }
+      }
+    },
     "VerbCollection.heading" : {
       "extractionState" : "manual",
       "localizations" : {

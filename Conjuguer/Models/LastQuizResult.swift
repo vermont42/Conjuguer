@@ -111,7 +111,7 @@ struct LastQuizResult: Codable, Equatable {
     case .challenge:
       return L.DailyChallenge.title
     case .collection:
-      return subject.flatMap(VerbCollection.init(key:))?.title ?? L.PracticeSet.title
+      return subject.flatMap(VerbCollection.init(key:))?.title ?? L.VerbCollection.fallbackTitle
     case .custom:
       return L.CustomQuiz.title
     case .daily:

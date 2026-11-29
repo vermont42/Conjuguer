@@ -2063,6 +2063,10 @@ enum L {
       String(localized: "VerbCollection.heading")
     }
 
+    static var fallbackTitle: String {
+      String(localized: "VerbCollection.fallbackTitle")
+    }
+
     static var lookedUp: String {
       String(localized: "VerbCollection.lookedUp")
     }

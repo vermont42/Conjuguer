@@ -123,15 +123,13 @@ struct CustomQuizTests {
   }
 
   @Test func aChoiceWithNothingToAskCannotStart() throws {
-    #expect(!CustomQuiz().canBeAsked(at: .advanced, myVerbs: []))
-    #expect(!CustomQuiz(verbSet: .myVerbs).canBeAsked(at: .advanced, myVerbs: []))
+    #expect(CustomQuiz().blocker(at: .advanced, myVerbs: []) == .nothingChosen)
+    #expect(CustomQuiz(verbSet: .myVerbs).blocker(at: .advanced, myVerbs: []) == .noMyVerbs)
     #expect(CustomQuiz(verbSet: .myVerbs).canBeAsked(at: .advanced, myVerbs: [try verb("parler")]))
     let falloirModel = try verb("falloir").model
     let noImpératif = CustomQuiz(tenses: [.impératif], verbSet: .model(falloirModel))
-    #expect(!noImpératif.canBeAsked(at: .beginner, myVerbs: []))
-    #expect(!noImpératif.hasTooFewCells(at: .beginner, myVerbs: []))
-    #expect(CustomQuiz(tenses: [.passéSimple]).canBeAsked(at: .beginner, myVerbs: []))
-    #expect(!CustomQuiz(tenses: [.passéSimple]).hasTooFewCells(at: .beginner, myVerbs: []))
+    #expect(noImpératif.blocker(at: .beginner, myVerbs: []) == .noCells)
+    #expect(CustomQuiz(tenses: [.passéSimple]).blocker(at: .beginner, myVerbs: []) == nil)
   }
 
   // falloir has one cell a tense, "il faut", "il fallait", "il faudra": a list needs three, as a
@@ -139,13 +137,21 @@ struct CustomQuizTests {
   @Test func aListNeedsThreeCells() throws {
     let falloirModel = try verb("falloir").model
     let présent = CustomQuiz(tenses: [.indicatifPrésent], verbSet: .model(falloirModel))
-    #expect(!présent.canBeAsked(at: .beginner, myVerbs: []))
-    #expect(présent.hasTooFewCells(at: .beginner, myVerbs: []))
+    #expect(présent.blocker(at: .beginner, myVerbs: []) == .tooFewCells)
     let three = CustomQuiz(tenses: [.indicatifPrésent, .imparfait, .futurSimple], verbSet: .model(falloirModel))
+    #expect(three.blocker(at: .beginner, myVerbs: []) == nil)
     #expect(three.canBeAsked(at: .beginner, myVerbs: []))
-    #expect(!three.hasTooFewCells(at: .beginner, myVerbs: []))
     let set = PracticeSet(custom: présent, level: nil)
     #expect(!set.canBeAsked(levelFallback: .advanced))
+  }
+
+  // The tab's note and a practice set's page both word a blocker through its line, so each says
+  // the same thing for the same choice.
+  @Test func eachBlockerHasItsOwnLine() {
+    let lines = [CustomQuiz.Blocker.nothingChosen, .noMyVerbs, .noCells, .tooFewCells].map(\.line)
+    #expect(Set(lines).count == lines.count)
+    #expect(CustomQuiz.Blocker.tooFewCells.line == L.CustomQuiz.tooFewCells)
+    #expect(CustomQuiz.Blocker.noCells.line == L.CustomQuiz.nothingToAsk)
   }
 
   // Any tense may be chosen, above the learner's level or not.

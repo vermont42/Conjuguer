@@ -119,6 +119,7 @@ Conjuguer/
 │   ├── PracticeStore.swift     # @Observable Current.practice: records answers and lookups in the PracticeRecord, saves it to the App Group's defaults, offers the review card and says whether an offer still holds, keeps the last quiz's results and the Speed Round's best, and resets
 │   ├── PracticeSet.swift       # A custom quiz shared as a quiz/set link or QR code: reading and writing the link, the level carried only when needed, My Verbs as a list of 50, its scope, summary, share text, and PracticeSetRequest
 │   ├── QuizDueItems.swift      # Up to three due practice items mixed into a default round, within its level's tenses and band; QuizDraw.patternVerbs, the verbs that share a pattern
+│   ├── QuizHub.swift           # The Quiz tab's rows at one date: the streak, today's challenge to start or share, Review's and My Mistakes' lines, Mastery, the Speed Round's lock, the Last Quiz row, the My Verbs tile's count, the note under a disabled Start; TabQuizScope
 │   ├── QuizRecordSession.swift # Review and Practice My Mistakes: sessions drawn from the practice record beyond the level's tenses and band, a verb's key conjugations together, QuizScope.recordSession
 │   ├── QuizScope.swift         # What a quiz asks about, its count and source, and its Kind (every place a quiz starts), over which ranking, Ten More, the Live Activity, and the draw switch; the level's mix over chosen verbs (no cell twice, a collection's band first, the three-cell floor), Test Me's three tenses, Verb.hasCell, canBeQuizzed(at:)
 │   ├── QuizLevel.swift         # Setting enum: the four quiz levels (Beginner to Advanced) and the tenses each asks; QuizTenseSlot, a tense's cells, weight, and verb pools; each level's frequency band
@@ -259,9 +260,11 @@ Conjuguer/
     ├── OnboardingView.swift    # Multi-page welcome tour; auto-presented on first launch and re-showable from Settings
     ├── PracticeSetView.swift   # A shared practice set's sheet (its summary, verbs, Start, and Keep as My Custom Quiz, or Not Found) and the full-screen QR view
     ├── QuizCorrectionView.swift # A wrong answer held on its question: the two answers with their differing letters marked, links to the verb and its model, and Continue
+    ├── QuizHubRows.swift       # The hub's rows (QuizHubRow, QuizHubRowContent, the Last Quiz row among them) and its fact tiles
+    ├── QuizHubView.swift       # The Quiz tab before a quiz: the picker, its tiles and the custom quiz's summary and Share menu (a link or a QR code), From Your Practice, Exercises, the foot; keeps the hub's date, moved at a return to the app and at midnight
     ├── QuizResultsView.swift   # End-of-quiz sheet: score, correct and second-try counts, per-question results, leaderboard
     ├── QuizResultView.swift    # One row of the results sheet, with a slip's first attempt, a sentence's completed sentence, and the verb's example sentence behind a button
-    ├── QuizView.swift          # Quiz gameplay: prompt, answer field framed by its pronoun with the accent keys, progress, feedback and the app's spelling of a variant, the held correction and the pages it pushes; the All Verbs / My Verbs / Custom picker and the custom quiz's summary and its Share menu (a link or a QR code); QuizSheet, for Test Me on a verb page and a collection's quiz
+    ├── QuizView.swift          # Quiz gameplay: prompt, answer field framed by its pronoun with the accent keys, progress, feedback and the app's spelling of a variant, the held correction and the pages it pushes; the hub before a quiz, the reminder's and links' requests, and the challenge's note; QuizSheet, for Test Me on a verb page and a collection's quiz
     ├── RecognitionChoicesView.swift # Name the Conjugation's prompt and its tense and person chips
     ├── RelatedVerbListView.swift # Every verb built on one root, a VerbListPage
     ├── RelatedVerbsView.swift  # The verb page's Related Verbs card (built on the same root, same model)
@@ -384,6 +387,7 @@ ConjuguerTests/
     ├── PracticeRecordTests.swift       # The practice record: the ladder through answers, due order, lookups, the card's review and its dismissal for the day, choice, and caption, patterns and passé simple never on the card, a relaunch, a reset that stays
     ├── QuizAchievementTests.swift      # Nested in QuizTests: achievements reported at the results and at a quit and not while signed out, and the per-level bests (new, not beaten, beaten, per level, none after Ten More or an unranked session, none for 0, Reset forgetting them)
     ├── QuizHubTests.swift              # The Quiz tab's last result: its stored form, each scope's kind, titles, collection keys, the store and Reset; nested in QuizTests, a finished, continued, quit, record-session, verb-page, and collection quiz
+    ├── QuizHubRowTests.swift           # The hub's rows at one date and the next: the streak, the challenge started or shared, Review after midnight, the last quiz's days, the Speed Round's lock, the My Verbs tile, the custom note; nested in QuizTests, the tile against its round
     ├── QuizPracticeTests.swift         # Nested in QuizTests: answers kept on quit, every scope writing, due items within the level and band, at most three a round, none in a scoped quiz
     ├── QuizRecordSessionTests.swift    # Review and My Mistakes: missed items, days to the next due item, beyond the level, a pattern no band verb has, key conjugations together, exclusions and the limit; nested in QuizTests, rounds, Ten More, empty records, and signals without counts
     ├── RichTextTests.swift             # Rich-text markup parsing into blocks and segments

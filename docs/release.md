@@ -113,6 +113,16 @@ material for the release notes.
     Chinese and check that the reminder still arrives on the right day. Start a quiz with the clock
     shown, lock the device, and check that the Lock Screen's timer stops while a correction is held
     and does not jump back at the next answer.
+14. **Leave the Quiz tab open across a real midnight** (Phase 11 of
+    [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md), finding C1), which no session was
+    awake for. In the evening, finish the daily session and the daily challenge, and leave the app
+    on the Quiz tab, in front or sent home. After midnight, before touching anything, the Daily
+    Session row should say today's session keeps the streak going rather than "Done for today",
+    the challenge row should offer today's challenge (`quiz_challenge_button`, not
+    `quiz_challenge_share_button`), and Review should count what came due overnight. A tap on the
+    challenge row should start today's. Try it once with the app in front at midnight and once
+    with it in the background, since the first moves the hub's date on `NSCalendarDayChanged` and
+    the second on the return to the app.
 
 ## On Release Day
 

@@ -20,6 +20,7 @@ struct QuizResultView: View {
         Image(systemName: quizResult.conjugationResult.feedbackIconString)
           .font(.title2)
           .foregroundStyle(quizResult.conjugationResult.feedbackColor)
+          .accessibilityLabel(quizResult.conjugationResult.spokenName)
 
         if let prompt = quizResult.recognitionPrompt {
           Text(AttributedString(mixedCaseString: prompt))
@@ -29,6 +30,7 @@ struct QuizResultView: View {
             .subheadingLabel()
         }
       }
+      .accessibilityElement(children: .combine)
 
       if quizResult.recognitionPrompt == nil {
         Text(quizResult.tense.titleCaseName + quizResult.tense.pronounDecorator(pronounGender: quizResult.pronounGender ?? Current.settings.pronounGender))

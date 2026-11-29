@@ -66,6 +66,19 @@ enum ConjugationResult {
     }
   }
 
+  /// What VoiceOver reads for the mark, since a right second try's hollow check and a right first
+  /// try's filled one sound alike.
+  var spokenName: String {
+    switch self {
+    case .totalMatch:
+      return L.VerbEssentials.right
+    case .secondAttemptMatch:
+      return L.VerbEssentials.rightOnSecondTry
+    case .noMatch:
+      return L.VerbEssentials.wrong
+    }
+  }
+
   var feedbackColor: Color {
     switch self {
     case .totalMatch:

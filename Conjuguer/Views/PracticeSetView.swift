@@ -51,7 +51,7 @@ struct PracticeSetView: View {
 
   private func content(_ practiceSet: PracticeSet) -> some View {
     let level = practiceSet.level ?? world.settings.quizLevel
-    let canStart = practiceSet.canBeAsked(levelFallback: world.settings.quizLevel)
+    let blocker = practiceSet.custom.blocker(at: level, myVerbs: [])
 
     return ScrollView {
       VStack(spacing: Layout.doubleDefaultSpacing) {
@@ -80,8 +80,8 @@ struct PracticeSetView: View {
             verbChips(verbs)
           }
 
-          if !canStart {
-            Text(practiceSet.custom.hasTooFewCells(at: level, myVerbs: []) ? L.CustomQuiz.tooFewCells : L.CustomQuiz.nothingToAsk)
+          if let blocker {
+            Text(blocker.line)
               .smallLabel()
               .multilineTextAlignment(.center)
               .fixedSize(horizontal: false, vertical: true)
@@ -95,7 +95,7 @@ struct PracticeSetView: View {
           .lineLimit(1)
           .minimumScaleFactor(0.7)
           .funButton()
-          .disabled(!canStart)
+          .disabled(blocker != nil)
           .accessibilityHint(L.PracticeSet.startHint)
           .accessibilityIdentifier("practice_set_start_button")
         }

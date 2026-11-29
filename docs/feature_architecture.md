@@ -990,7 +990,8 @@ sentences a speaker would use (§ Choice Questions).
 | `CyclingDeck.swift` | Deals a pool's elements in order and reshuffles when it runs out |
 | `Shared/PracticeRecord.swift`, `Shared/ReviewSchedule.swift` | The practice record: `PracticeItem`, what an answer exercises, and `PracticeRecord`, a box and a due date per item (§ The Practice Record) |
 | `PracticeItemMapping.swift`, `PracticeStore.swift`, `QuizDueItems.swift` | Which item a question exercises; `Current.practice`, which records answers and lookups and offers the review card; and the due items a default round mixes in |
-| `QuizView.swift`, `QuizResultsView.swift`, `QuizResultView.swift` | The Quiz tab's practice hub (§ The Practice Hub), the quiz screen, and the results sheet |
+| `QuizHub.swift`, `QuizHubView.swift`, `QuizHubRows.swift` | The Quiz tab's practice hub (§ The Practice Hub): every row's content worked out at one date, the view that keeps that date, and the rows |
+| `QuizView.swift`, `QuizResultsView.swift`, `QuizResultView.swift` | The quiz screen, the requests that start a quiz in the tab, and the results sheet |
 | `LastQuizResult.swift` | The last quiz's results, which the hub shows (§ The Practice Hub) |
 | `Mastery.swift`, `MasteryView.swift` | What the practice record has mastered at the level: the regular families' patterns, the spelling-change models' own, and the band's irregular verbs (§ Mastery) |
 | `ChoiceQuestion.swift`, `ChoiceQuestionView.swift`, `choice_questions.json` | The choice question a default round asks from Elementary up: its items, settings, reasons, draw, and card (§ Choice Questions) |
@@ -1542,8 +1543,9 @@ order. Each tap is kept at once in `Settings.customQuiz`, which Settings does no
   list, and while a list has fewer than three cells of the chosen tenses, the floor a collection's
   quiz and My Verbs share (§ Quiz Scopes): `CustomQuiz.canBeAsked(at:myVerbs:)`. The line under the
   summary says which, telling none (falloir's model and the impératif, `CustomQuiz.nothingToAsk`)
-  from too few (falloir's model and the présent, "il faut" alone, `CustomQuiz.tooFewCells`,
-  `CustomQuiz.hasTooFewCells(at:myVerbs:)`). A practice set's sheet does the same above its Start.
+  from too few (falloir's model and the présent, "il faut" alone, `CustomQuiz.tooFewCells`).
+  `CustomQuiz.blocker(at:myVerbs:)` returns which, and `CustomQuiz.Blocker.line` words it, the one
+  place that does, so a practice set's sheet says the same above its Start.
 - **Never ranked.** `QuizScope.isRanked` holds only for `Kind.allVerbs`, so a custom quiz posts to no
   leaderboard, sets no best score, and donates nothing to `ChangeLevelTip`. It has Ten More and a
   Live Activity like any ten-question quiz in the tab. The DEBUG quiz fixtures apply only to the
@@ -1716,8 +1718,9 @@ and how the last quiz went. From the top:
 
 - **The briefing card**: the symbol, a line on what a session does (a correction for a wrong
   answer, a missed question back later), the scope picker, and for All Verbs and My Verbs three
-  tiles: "10 Questions", "2–3 Minutes", and the level. Custom shows its summary in place of the
-  tiles. Then Start.
+  tiles: "10 Questions", "2–3 Minutes", and the level. My Verbs' first tile counts what its round
+  asks, nine with aller alone at Beginner. Custom shows its summary in place of the tiles. Then
+  Start.
 - **The minutes** are a fixed estimate. No timing is kept to derive one, and showing the learner's
   own times would undo the hidden clock. VoiceOver reads "Two to three minutes".
 - **The level's tile is a menu** (`quiz_level_menu`) of the four levels, with a chevron to say so.
@@ -1744,12 +1747,25 @@ and how the last quiz went. From the top:
   `tapViewAchievements` with `source` `tab` (§ Personal Bests and Achievements). Competing is beside the point
   of practice, so nothing else opens the leaderboard: closing a quiz's results does not.
 
+**One date for every row.** `QuizHub` works out each row from one injected date: the streak's
+line, the challenge to start or share, Review's count or its next due day, My Mistakes' count, the
+Mastery line, the Speed Round's lock, the Last Quiz row's lines, the My Verbs tile, and the note
+under a disabled Start. `QuizHubView` keeps that date in its state and moves it when the hub
+appears, when the scene becomes active, and on `NSCalendarDayChanged`, so a hub left open
+overnight shows today's rows. Due dates fall at midnight, so a date moved only then is right all
+day. A tap on the challenge's row asks a hub of that moment which challenge is today's, so a row
+drawn before midnight neither shares yesterday's result nor starts yesterday's challenge.
+`QuizView` keeps only the quiz, the picker's choice (so that it outlasts the quizzes it starts),
+Game Center's sign-in, and the reminder's and links' requests. `TryQuizTip` retires in
+`QuizView.start(scope:)`, which every quiz of the tab and of a `QuizSheet` passes through.
+
 **The last result** (`LastQuizResult`) is written at each round's results, so after Ten More it is
 the session so far, by every scope, Test Me's three questions included. A quit quiz writes
 nothing, since its results were never shown. It keeps a kind (`allVerbs`, `myVerbs`, `verbPage`,
 `collection`, `custom`, `practiceSet`, `review`, `mistakes`, `verbEssentials`, `modelAlone`,
 `modelMixed`, `recognition`, `sentences`, `speedRound`, `daily`, `challenge`) and a verb's `dictionaryKey`, a collection's key, or a practiced model's id rather
-than a title, so that it reads in the current language. Review, My Mistakes, a model's practice,
+than a title, so that it reads in the current language. A collection whose key no longer
+resolves, such as a renumbered model's, is titled "Collection". Review, My Mistakes, a model's practice,
 and the Speed Round keep no level, and the Speed Round's row shows no score, since it counts right
 answers. `PracticeStore` keeps it as JSON under `lastQuizResult` in the App Group's
 defaults, beside the record, on the device and never sent; Reset Practice forgets it, and the
@@ -2319,7 +2335,10 @@ whether the score beat the best, and `Quiz.previousBest` and `Quiz.isNewBest` ho
 the results, for a Speed Round and for a ranked round alike. A score of 0 sets no best and shows no
 line beside a best of 0. Ten More's results show none, since they count more than the ten
 questions ranked, and nor does an unranked session. VoiceOver hears the line through `Utterer` at
-the results. Reset Practice forgets the bests (`Settings.resetBestScores()`) with the record, and
+the results, after the score and the right answers ("Score: 80, Correct: 8 / 10"), which every round
+but the Speed Round's announces first, before a best, a streak, or a challenge's line; the Speed
+Round's time-up line says its right answers. In the results list each mark reads as right, right
+on the second try, or wrong (`ConjugationResult.spokenName`), with the verb beside it. Reset Practice forgets the bests (`Settings.resetBestScores()`) with the record, and
 the Practice Record card shows while a best exists (`Settings.hasBestScore`).
 
 **Achievements.** Nine Game Center achievements for mastery milestones, never for volume of play

@@ -71,10 +71,7 @@ struct VerbEssentialsRowView: View {
     let lead = [row.question.tense.titleCaseName.lowercased(), prompt].joined(separator: ", ")
     switch row.content {
     case .answered(let result):
-      let state = result.conjugationResult == .noMatch
-        ? L.VerbEssentials.wrong
-        : result.conjugationResult == .secondAttemptMatch ? L.VerbEssentials.rightOnSecondTry : L.VerbEssentials.right
-      return [lead, Self.shown(result.correctAnswer).lowercased(), state].joined(separator: ", ")
+      return [lead, Self.shown(result.correctAnswer).lowercased(), result.conjugationResult.spokenName].joined(separator: ", ")
     case .given(let conjugation):
       return [lead, Self.shown(conjugation).lowercased()].joined(separator: ", ")
     case .pending:

@@ -42,30 +42,51 @@ struct CustomQuiz: Equatable {
     }
   }
 
-  /// Whether the choice has enough to ask: for a list, three cells of the chosen tenses, as a
+  /// Why a choice cannot be asked, which the line under a disabled Start says.
+  enum Blocker: Equatable {
+    case nothingChosen
+    case noMyVerbs
+    /// No verb of the list has a cell of the chosen tenses.
+    case noCells
+    /// The list has a cell of the chosen tenses, but fewer than three.
+    case tooFewCells
+
+    var line: String {
+      switch self {
+      case .nothingChosen:
+        return L.CustomQuiz.emptyDescription
+      case .noMyVerbs:
+        return L.QuizView.myVerbsEmpty
+      case .noCells:
+        return L.CustomQuiz.nothingToAsk
+      case .tooFewCells:
+        return L.CustomQuiz.tooFewCells
+      }
+    }
+  }
+
+  /// Nil when the choice has enough to ask: for a list, three cells of the chosen tenses, as a
   /// collection's quiz and My Verbs need. A list can lack them: falloir's model has no impératif
   /// and one présent, and My Verbs can empty after the choice was kept.
+  @MainActor func blocker(at level: QuizLevel, myVerbs: [Verb]) -> Blocker? {
+    if isEmpty {
+      return .nothingChosen
+    }
+    guard let verbs = verbSet?.listedVerbs(myVerbs: myVerbs) else {
+      return nil
+    }
+    if verbSet == .myVerbs, verbs.isEmpty {
+      return .noMyVerbs
+    }
+    let count = QuizScope.cellCount(of: verbs, slots: slots(at: level), limit: QuizScope.minimumCellCount)
+    if count == 0 {
+      return .noCells
+    }
+    return count < QuizScope.minimumCellCount ? .tooFewCells : nil
+  }
+
   @MainActor func canBeAsked(at level: QuizLevel, myVerbs: [Verb]) -> Bool {
-    guard let count = listedCellCount(at: level, myVerbs: myVerbs) else {
-      return !isEmpty
-    }
-    return count >= QuizScope.minimumCellCount
-  }
-
-  /// Whether a list that cannot be asked has some cell of the chosen tenses, only too few, which
-  /// the line under a disabled Start tells apart from none.
-  @MainActor func hasTooFewCells(at level: QuizLevel, myVerbs: [Verb]) -> Bool {
-    guard let count = listedCellCount(at: level, myVerbs: myVerbs) else {
-      return false
-    }
-    return count > 0 && count < QuizScope.minimumCellCount
-  }
-
-  /// The cells of the chosen tenses that a list has, counted up to three. Nil for a mixed set.
-  @MainActor private func listedCellCount(at level: QuizLevel, myVerbs: [Verb]) -> Int? {
-    verbSet?.listedVerbs(myVerbs: myVerbs).map {
-      QuizScope.cellCount(of: $0, slots: slots(at: level), limit: QuizScope.minimumCellCount)
-    }
+    blocker(at: level, myVerbs: myVerbs) == nil
   }
 
   static let tensesQueryName = "tenses"
