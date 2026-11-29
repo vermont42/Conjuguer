@@ -41,7 +41,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 13 | Done | 2026-11-29 | `38cc0fc` | P1, P2, P3, P5, C10 (a link's source), P8 (Reset Practice) | D18 (a), (b), (d). Josh reviews two lines |
 | 14 | Done | 2026-11-29 | `dd5d5b2` | P4, P7, P8, G1, G2, G3 | D18 (c). Josh reads the staged text |
 | 15 | Done | 2026-11-29 | `3835c39` | I1, I3, I4, I5, I6, T9 (the catalogs) | D22. Josh chose four answers on 2026-11-29 and reviews every line |
-| 16 | Awaiting Josh | 2026-11-29 | | S1, S3, S4, C8, C10 (the rest) | None. Nothing for Josh to review on screen |
+| 16 | Done | 2026-11-29 | `2470e2a` | S1, S3, S4, C8, C10 (the rest) | None. Nothing for Josh to review on screen |
 | 17 | Not started | | | T3, T4, T5, T8, T9 | None |
 | Closing | Not started | | | The audit | None |
 
