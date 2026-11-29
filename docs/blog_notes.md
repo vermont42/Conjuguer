@@ -7944,3 +7944,50 @@ review sheets came out byte for byte as before. Two new tests in `GapSentenceTes
 and the présent rule against the app's own Conjugator. On the device the difference is easy to see:
 typing "fermez" into "j'aimerais que vous ___ la fenêtre" now draws "That is the indicatif présent",
 where the old sentence's "fermes" was simply right. The suite runs 1,144 tests, all passing.
+
+## A Minute Is a Minute: Clocks, Calendars, and the Reminder (2026-11-29)
+
+Phase 10 of [the pedagogy fix plan](../plans/pedagogy_fixes.md) gathered every finding about time,
+and nearly all of them came down to the same mistake: counting something that stands in for time
+rather than time itself.
+
+The Speed Round's minute was sixty firings of a one-second `Timer`. A suspended app fires no timers,
+so a learner could leave mid-round, look a form up in a dictionary, and come back to the same
+seconds. Josh ruled on 2026-11-27 that the minute is a minute. Fixing it raised a second question.
+The Lock Screen's Live Activity timer is animated by the system from a start date and cannot pause,
+so it had always run through held corrections and time in the background, then jumped back at the
+next answer, when the app recomputed its start from the ticks it had counted. There were two ways
+to make the two clocks agree: let the in-app clock count time away, or freeze the Lock Screen
+whenever the app left. Josh chose the first on 2026-11-29. Now every quiz clock is a start date
+moved later by each pause, and the timer only reads it. A held correction and a round's results
+pause it; leaving the app does not. The Speed Round's deadline and the Live Activity's timer fell
+out of the same few lines. One detail mattered: the timer fires within a second of a return, but a
+learner could type in that second, so an answer in a Speed Round reads the clock before it counts.
+
+The calendars were the subtler bug. The daily streak keyed its days by year, month, and day in
+whatever calendar the device used, and read them back the same way. A reviewer's script found that
+the Chinese calendar loses `isLeapMonth` in that round trip, so every day of 2028's leap month read
+back a month early and the streak broke for a month. The widgets had already learned this lesson
+and kept a Gregorian calendar for exactly this reason. The streak's keys, the reminders' triggers,
+and the counting of days between two dates now all go through that one helper, which reads only
+the learner's time zone. The new test records a session on each day of 2028 in the Chinese
+calendar and expects the streak to grow by one every day. Against the old code it failed for the
+month of the leap.
+
+A daily session counted for the day it ended, so a learner who began at 23:56 and finished at 00:02
+lost the day they practiced. It counts for the day it began now. The reminder said "23 conjugations
+due" when its session asks ten; it caps at ten. On a repair day the notification led with "You
+missed yesterday", the hub's line, which reads differently when the learner did not ask for it. It
+now opens with the offer: "Two sessions today keep your 3-day streak going." The French version
+arrived as a real notification in the simulator during the check.
+
+Two smaller rulings landed too. A miss on question 9 or 10 is no longer asked again within the
+round. Its re-ask would come straight after the correction, or one question later, which is
+repetition rather than retrieval, and the practice record already makes it due. And reminder
+rescheduling, which could start twice within moments (a daily session ending, then the app going to
+the background), now runs one reschedule after another, adds new reminders before removing old
+ones, and asks for background time to finish.
+
+Each fix was checked the same way: put the old behavior back, watch the new test fail, restore.
+Two tests had been reading the wall clock and could pass with their guarantee deleted, or fail
+across midnight. Both take a fixed time now. The suite runs 1,157 tests, all passing.

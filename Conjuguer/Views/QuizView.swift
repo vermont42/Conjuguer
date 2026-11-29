@@ -1568,9 +1568,7 @@ private struct LastQuizResultRow: View {
   }
 
   private var relativeDay: String? {
-    guard let days = PracticeRecord.daysBetween(result.date, and: .now) else {
-      return nil
-    }
+    let days = WidgetDateHelper.daysBetween(result.date, and: .now, in: .autoupdatingCurrent)
     let formatter = RelativeDateTimeFormatter()
     formatter.dateTimeStyle = .named
     formatter.unitsStyle = .full

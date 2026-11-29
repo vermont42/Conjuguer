@@ -1194,12 +1194,13 @@ field keeps its identity, and the keyboard its focus, when the next question's w
 
 A right answer advances at once. A wrong one holds its question, after one more try if it was a
 slip (§ One More Try)
-(`Quiz.correction`): the clock stands still (`Quiz.clockTicked()`), `process(proposedAnswer:)`
+(`Quiz.correction`): the clock stands still, `process(proposedAnswer:)`
 ignores further answers, and `continueAfterCorrection()` moves on, to the results after the last
 question. Return continues, through the field, which keeps the learner's answer and the keyboard;
 the view refocuses the field when it holds, since Return resigns it, and again after Back from a
-linked page. The Live Activity's timer cannot pause, so its start date moves later by the time the
-clock stood still at each update. Quitting releases a held correction.
+linked page. The Live Activity's timer cannot pause, so a hold sends no start date and the time the
+clock stopped at, and the timer resumes from a start moved later by the time held. Quitting
+releases a held correction.
 
 `QuizCorrectionView` sits under the answer field, in a card with a red accent:
 Your Answer and Correct Answer, a row of links, and Continue, capped at 400 points and centered on
@@ -1337,7 +1338,10 @@ limit, except over chosen verbs, where it is offered only while a cell remains u
 (`QuizScope.continues`). In DEBUG, a fixture is asked again by Ten More.
 
 **A missed question is asked once more** (`QuizQuestion.isReask`), `Quiz.reaskGap` (3) questions
-later, or at the round's end, before the results, when fewer remain (`Quiz.reaskPosition`). A
+later, or at the round's end, before the results, when fewer remain (`Quiz.reaskPosition`). A miss
+in the round's last two questions is not asked again in the round (`Quiz.isReasked(missAt:in:)`,
+Josh, 2026-11-27, D16), since its re-ask would follow its correction at once or after one
+question; the record makes it due. A Verb Essentials blank keeps its step rule wherever it falls. A
 re-ask is not asked a third time, whatever its answer. The correction of a question that will
 return says "This question will come up again." / "Cette question reviendra.", and its re-ask shows
 an "Asked Again" / "Question reposée" capsule above the verb, as its row in the results does. A
@@ -1348,7 +1352,10 @@ lengthens it (1 / 11).
 
 **The clock** is the Quiz Clock setting (`QuizClock`, `Settings.quizClock`): Hide / Masquer by
 default, or Show / Afficher. Hidden, the quiz shows no time, nor do its results, its Live
-Activity, or VoiceOver's announcement; the clock still counts. The Live Activity starts with each
+Activity, or VoiceOver's announcement; the clock still counts. **The clock measures time**, not
+its timer's ticks (`Quiz.clockStartDate`, read at each tick through the injected `now`), so time
+away from the app counts; a held answer and a round's results stop it (Josh, 2026-11-29). The Live
+Activity starts with each
 round of a tab quiz; its content state carries the session's total, which re-asks and Ten More
 grow, and its start date and elapsed time are nil while the clock is hidden, when the Dynamic
 Island shows the level in their place. `ChangeLevelTip` is donated, and the level's leaderboard and
@@ -2117,6 +2124,9 @@ A row at the foot of the hub's Exercises, with a bolt.
   level, since a mastered item stays mastered when the level changes.
 - **Answering.** A right answer counts and moves on. A miss moves on at once with the clock
   running: no second attempt, even for a slip or a diagnosed error, no correction, no re-ask. The
+  minute is a minute (Josh, 2026-11-27, D17): time away from the app counts, so a learner who
+  leaves to look a form up returns to a round that is over, and an answer typed before the next tick
+  finds it so. The
   next question shows the missed one's verb and right answer, written out with its pronoun, in the
   feedback slot (`speed_round_miss`, `SpeedRoundMiss`): "venir · (tu) viens !".
 - **Nothing is recorded.** A miss does not send an item down the ladder, since speed errors are
@@ -2165,11 +2175,15 @@ Your Practice, with a calendar, or a flame once there is a streak.
   The `-CONJUGUER_QUIZ_FIXTURE` fixtures apply to it as to the default quiz.
 - **The streak** (`DailyStreak`), kept by `PracticeStore` as JSON under `dailyStreak` in the App
   Group's defaults, beside the practice record. It stores finished sessions per calendar day and
-  computes the streak from them. Its length is days practiced. **One missed day is repaired by two
+  computes the streak from them, keyed by Gregorian days in the learner's time zone
+  (`WidgetDateHelper`), whatever calendar the learner reads, since a Chinese calendar's keys
+  dropped the leap month. A session counts for the day it began, so one begun at 23:56 and finished
+  at 00:02 keeps the first day. Its length is days practiced. **One missed day is repaired by two
   sessions the day after**, and the bridged day does not count; one session on that day starts a
   run of its own and shows as a repair in progress, and if the day ends there, the old streak is
-  gone. Only the last two runs are kept. Days are counted in the calendar, so a 25-hour day is
-  one. Reset Practice forgets the streak.
+  gone. Only the last two runs are kept. Days are counted between midnights
+  (`WidgetDateHelper.daysBetween`, which the record and the verb of the day use too), so a 25-hour
+  day is one. Reset Practice forgets the streak.
 - **The hub's line** follows the status: the session's description; "Streak: 3 days. Today's
   session keeps it going." or "… Done for today."; "You missed yesterday. Two sessions today keep
   your 3-day streak."; "One more session today keeps your 3-day streak." The row always starts a
@@ -2184,13 +2198,18 @@ Your Practice, with a calendar, or a flame once there is a streak.
   (`button_settings_openNotificationSettings`), which also show while On if notifications were
   later turned off in the Settings app. `DailyReminderPlan` schedules **one notification a day for
   14 days** rather than one that repeats, so that each can say what that day will have due ("Your
-  daily session is ready, with 11 conjugations due for review.", counting the due items the
-  learner's level asks, `QuizDraw.asks(_:at:)`) or that its streak needs repair,
+  daily session is ready, with 10 conjugations due for review.", counting the due items the
+  learner's level asks, `QuizDraw.asks(_:at:)`, up to the ten a session asks) or that its streak
+  needs repair, opening with the offer ("Two sessions today keep your 3-day streak going.", "Deux
+  séances aujourd’hui, et votre série de 3 jours continue."), since it arrives unasked,
   and so that a day whose session is done gets none. `World.rescheduleReminders` replaces them when
   the setting or the time changes, a daily session finishes, practice is reset, the verbs finish
   loading, and the app becomes active or goes to the background; a learner away for two weeks stops
   being reminded. `ReminderScheduler` has `ReminderSchedulerReal` (the notification center) on the
-  device and the simulator, and `ReminderSchedulerSpy` under unit tests.
+  device and the simulator, and `ReminderSchedulerSpy` under unit tests. The real scheduler runs
+  each reschedule after the one before (`SerialTasks`), adds the new requests before removing the
+  stale ones, since a request replaces the pending one with its identifier, holds a background task
+  until it is done, and builds each trigger's components in the Gregorian calendar, naming it.
 - **Tapping a reminder** opens `conjuguer://quiz/daily?source=reminder`
   (`ReminderNotificationDelegate`, set in `AppDelegate`), which sets the targeted window's
   `SceneRouter.dailySessionRequest`;

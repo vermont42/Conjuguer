@@ -104,6 +104,15 @@ material for the release notes.
     and the paragraph above them that says the tables still hold the older wording. The Advanced
     description in App Store Connect says 901 patterns, and Advanced asks 895 since a pronominal
     verb's passé surcomposé left the quiz (Phase 6 of the same plan), so the draft's 895 replaces it.
+13. **Try the daily reminder and the Live Activity on a device**, which were tried only in the
+    simulator (Phase 10 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md), findings C5,
+    C7, and C10). Turn the reminder on, change its time twice quickly, and send the app to the
+    background at once: one notification should arrive at the second time, and none for a day
+    whose session is done. The reschedule on leaving the foreground holds a background task, which
+    the simulator does not suspend, so this is the first test of it. Set the device's calendar to
+    Chinese and check that the reminder still arrives on the right day. Start a quiz with the clock
+    shown, lock the device, and check that the Lock Screen's timer stops while a correction is held
+    and does not jump back at the next answer.
 
 ## On Release Day
 

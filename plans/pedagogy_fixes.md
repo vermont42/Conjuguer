@@ -35,7 +35,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 7 | Done | 2026-11-28 | `8b80cdc` | F6 (the exercises), L11, I6 (the Mixed line, the "each" hints) | D7, D16 (d). Josh approved the list of verbs on 2026-11-28 and reviews five lines |
 | 8 | Done | 2026-11-28 | `c1a8520` | L6, L7, L8, T2, F14, F15 | D11 (a) to (c), D14, D15, D16 (a), (b). Josh reviews eight items and three notes |
 | 9 | Done | 2026-11-29 | `0a131e1` | F16, F21, L19, T9 (the content checks), S3 (the scripts) | D11 (d). Josh reviews the redrafts |
-| 10 | Not started | | | L10, L12, L13, C5, C6, C7, T6 | D16 (c), D17. Josh reviews one line |
+| 10 | Awaiting Josh | 2026-11-29 | | L10, L12, L13, C5, C6, C7, T6, S3 (days), C10 (the Live Activity's timer) | D16 (c), D17. Josh chose the clock on 2026-11-29 and reviews one line |
 | 11 | Not started | | | C1, S2, I2, C10 (the hub's) | None |
 | 12 | Not started | | | C2, C3, C9, L14, C10 (the link's) | D19, D20, D21 |
 | 13 | Not started | | | P1, P2, P3, P5, C10 (a link's source) | D18 (a), (b), (d) |
@@ -924,6 +924,10 @@ results", and `aMissReturnsThreeQuestionsOnOrAtTheRoundsEnd` pins it, so this is
 
 **Fix.** See [D16](#d16).
 
+**Fixed on `main` 2026-11-29, Phase 10:** a question shown alone and missed with fewer than two of
+the round's first-asked questions after it is not asked again (`Quiz.isReasked(missAt:in:)`), so a
+miss on question 9 or 10 waits for the record. A Verb Essentials blank keeps its step rule.
+
 <a id="l11"></a>
 ### L11. In Name the Conjugation, a guessed person alone earns the second try (Reviewer, Low)
 
@@ -960,6 +964,12 @@ in both languages.
 **Phase 6 (2026-11-28) did the count's level:** the reminder counts the due items its level asks
 (`QuizDraw.asks(_:at:)`). The cap at a session's ten and the repair day's line wait for Phase 10.
 
+**Fixed on `main` 2026-11-29, Phase 10:** the count stops at the session's ten
+(`QuizScope.daily().dueItemLimit`), and a repair day with no session yet reads "Two sessions today
+keep your 3-day streak going." / "Deux séances aujourd’hui, et votre série de 3 jours continue."
+(`L.DailyReminder.bodyRepair`). A repair day with one session done keeps the hub's "One more
+session today keeps your 3-day streak.", which already opens with the offer.
+
 <a id="l13"></a>
 ### L13. The Speed Round's minute counts timer ticks (Read, Low)
 
@@ -971,6 +981,11 @@ Nothing states which is intended. Josh ruled for Konjugieren on 2026-11-27 that 
 minute.
 
 **Fix.** See [D17](#d17).
+
+**Fixed on `main` 2026-11-29, Phase 10:** every quiz's clock measures time from a start date moved
+later by each stop, read at each tick, so the Speed Round's minute runs on while the app is away and
+ends at the first tick back. An answer typed before that tick finds the round over. Josh chose on
+2026-11-29 that the ordinary quiz clock counts time away too.
 
 <a id="l14"></a>
 ### L14. A set shared over a collection asks each student's own band, so a class is not asked the same verbs (Read, Medium)
@@ -1212,6 +1227,13 @@ reminders probably match a date already past (Suspected).
 current time zone, as `WidgetDateHelper.calendar` does, and keep the learner's calendar for
 display.
 
+**Fixed on `main` 2026-11-29, Phase 10:** confirmed by a test first, which found the streak broken
+on each day of 2028's leap month (1 July 2028 is in it). `DailyStreak` writes and reads its keys
+through `WidgetDateHelper` in the Gregorian calendar of the given calendar's time zone, and
+`ReminderSchedulerReal.triggerComponents(for:timeZone:)` builds Gregorian components that name their
+calendar. The reminder plan now takes the practice store's calendar, so its days and the streak's
+agree.
+
 <a id="c6"></a>
 ### C6. A daily session that ends after midnight counts for the day it ends (Read, Low)
 
@@ -1223,6 +1245,9 @@ repair day the same timing puts the second session on the day after, and the rep
 
 **Fix.** Record the session on the day it began. That is this plan's default, as it was
 Konjugieren's.
+
+**Fixed on `main` 2026-11-29, Phase 10:** `Quiz.completeRound()` records the session at
+`sessionStartDate`, and the results show the streak as of that day.
 
 <a id="c7"></a>
 ### C7. Each reschedule of the reminders runs as its own unordered task (Suspected, Low)
@@ -1239,6 +1264,12 @@ activation. A unit test cannot reach `UNUserNotificationCenter`.
 **Fix.** Serialize the work, for example by awaiting the previous task or with an actor, replace
 by identifier and not by removing everything first, and wrap the background call in
 `beginBackgroundTask`.
+
+**Fixed on `main` 2026-11-29, Phase 10:** as suggested. Each reschedule waits for the one before
+(`SerialTasks`, a new file), adds the new requests first and then removes only the pending reminders
+they do not replace (`staleIdentifiers(pending:kept:)`), and holds a background task until done. The
+interleaving stays Suspected: what a test can reach, the order and the removal, is tested, and the
+background task waits for a device (`docs/release.md` item 13).
 
 <a id="c8"></a>
 ### C8. A record that fails to decode is replaced by an empty one at the next answer (Read, Low)
@@ -1311,6 +1342,11 @@ what a shared My Verbs carries.
 
 **Fix.** As each line implies. For the tip, invalidate once inside `QuizView.start(scope:)`. For
 the source, let each route accept only the sources it can carry and fall back to `deeplink`.
+
+**Phase 10 (2026-11-29) did the Live Activity's timer:** a hold stops the quiz clock and updates the
+activity with no start date and the time stopped at, which the widget shows frozen; the timer
+resumes from a start moved later by the time held. Time in the background now counts in the app
+too, so the jump back is gone. `correctCount` left the content state, since nothing showed it.
 
 ## Privacy
 
@@ -1807,6 +1843,10 @@ choice questions, the Mastery page's layout, and the reminder's count (`QuizDraw
 approval, the conjugation dump, the command line). Both scripts' sheets and files came out byte for
 byte as before. `GapSentenceTests` and `ChoiceQuestionTests` still each write their own loop.
 
+**Phase 10 (2026-11-29) did the days:** `WidgetDateHelper.daysBetween(_:and:in:)` counts days for
+the streak, the record (`PracticeRecord.daysBetween` is gone), and the verb of the day, and its
+`dateString(for:in:)` and `date(fromDateString:in:)` write and read the streak's keys.
+
 <a id="s4"></a>
 ### S4. The record is encoded and written whole after every answer (Suspected, Low)
 
@@ -2002,6 +2042,10 @@ at Beginner before [F18](#f18)'s fix.
 
 **Fix.** Inject a fixed `now` and a calendar, as the quit test and the pure
 `DailyReminderPlan` tests do.
+
+**Fixed on `main` 2026-11-29, Phase 10:** the completion test takes a `TestClock`, and the
+reschedule test finishes at 09:00 in Paris with a Paris store and the 18:00 default, so that deleting
+the done-day check now fails it (checked by doing so).
 
 <a id="t7"></a>
 ### T7. Shared state is restored unevenly, and six comments misstate what protects it (Reviewer, Low)
@@ -2448,7 +2492,7 @@ from what the draw reads rather than bumped by hand.
 
 **Answered (Josh, 2026-11-27): all four.** (d) was built in Phase 7 on 2026-11-28, and (a) and (b)
 in Phase 8 the same day. (c) changes Phase 7's "re-asked before the results": a
-miss on question 9 or 10 waits for the record.
+miss on question 9 or 10 waits for the record. (c) was built in Phase 10 on 2026-11-29.
 
 <a id="d17"></a>
 **D17. Does leaving the app pause the Speed Round?** ([L13](#l13))
@@ -2456,7 +2500,9 @@ miss on question 9 or 10 waits for the record.
 - (a) No. The minute is a minute, measured in time and not in ticks. **(Konjugieren)**
 - (b) Yes, on purpose: the round pauses when the app is not active, and says so.
 
-**Answered (Josh, 2026-11-27): (a).**
+**Answered (Josh, 2026-11-27): (a).** On 2026-11-29 Josh chose that every quiz clock measures
+time, not only the Speed Round's: time away counts, and a held answer and a round's results stop
+it. Built in Phase 10.
 
 <a id="d18"></a>
 **D18. Which privacy rulings?** ([P2](#p2), [P3](#p3), [P7](#p7), [P8](#p8))
@@ -3516,6 +3562,54 @@ question; and both formerly wall-clock tests pass at any hour.
 on, then its time changed twice quickly.
 
 **How it differed:**
+
+- **Every quiz clock measures time** (Josh, 2026-11-29, asked because C10's jump back had two
+  fixes). `Quiz.clockStartDate` moves later by each stop (`clockStopDate`), the timer only reads the
+  clock, and the Live Activity counts from the same start. A held answer and a round's results stop
+  the clock; time away from the app does not. So the Speed Round's deadline and the Live Activity's
+  timer are one mechanism. A Speed Round's `elapsedTime` stops at 60, and `process(proposedAnswer:)`
+  reads the clock first, so an answer typed on the return before the next tick finds the round over.
+- **The re-ask rule counts first-asked questions.** A miss is re-asked only when at least two of the
+  round's first-asked questions follow it (`Quiz.reaskMinimumFollowing`), so an earlier miss's
+  re-ask waiting at the end does not make room for question 9's. A Verb Essentials blank keeps its
+  step rule wherever it falls, since D16 (c) was written about a lone question.
+- **The Live Activity.** Held, the state has no start date and carries the time stopped at, which
+  the widget now shows for any state without a start date, not only a finished one. Holds update the
+  activity, so `QuizLiveActivityTests` counts one update per answer that holds. `correctCount` went.
+- **The days.** The one helper went into `WidgetDateHelper`, which already held the Gregorian
+  calendar, rather than a new type; it is now nonisolated and serves the app as much as the widgets,
+  so the name undersells it. Every function takes a calendar and reads only its time zone. The
+  streak's epoch is a fixed instant. `PracticeRecord.daysBetween` is gone, and `PracticeStore.calendar`
+  is no longer private, so that `World.rescheduleReminders` plans in the store's calendar.
+- **The repair line** replaces only "two sessions" days. A day with one repair session done, which
+  only today's reminder can be, keeps "One more session today keeps your 3-day streak.", which
+  already opens with the offer.
+- **C7** is fixed as suggested and stays Suspected, since the notification center is out of a test's
+  reach. `SerialTasks` (new, `Conjuguer/Utils/`) is tested for order, `staleIdentifiers` for what is
+  removed, and `triggerComponents` for a date in the Chinese leap month. The background task waits
+  for a device, in `docs/release.md` item 13 with the Live Activity's Lock Screen.
+- **Tests.** `TestClock` in `TestUtils.swift`. New: `timeAwayFromTheAppCounts`,
+  `timeAwayFromTheAppCountsTowardTheMinute` (started, left 90 s, over at the next tick),
+  `anAnswerAfterTheMinuteIsNotCounted`, `aMissInTheRoundsLastTwoQuestionsAddsNone` (questions 8, 9,
+  10), `aPendingReaskLeavesTheLastTwoQuestionsUnreasked`, `theLiveActivitysTimerStopsWhileACorrectionIsHeld`,
+  `aSessionCountsForTheDayItBegan` (23:56 to 00:02), `aStreakKeepsItsDaysInTheChineseCalendarThrough2028sLeapMonth`,
+  `aReminderCountsNoMoreThanItsSessionAsks`, `aRepairDaysReminderOpensWithTheOffer`, and the three in
+  `ReminderSchedulerTests`. Changed: the clock tests, the Speed Round suite, the lifecycle test, the
+  last-answer test, the Live Activity count test, and T6's two. Each fix was put back to the old
+  behavior one at a time and the tests run: every one failed (29 issues in the first run, 9 in the
+  second), then passed restored. Final run: 1,157 tests in 104 suites, all passing. SwiftLint
+  `--strict`: 0 violations. `check_docs.py`: 0 problems.
+- **Device.** iPhone 17 in English: a Speed Round answered once, left at the Home screen for 80
+  seconds, came back as its results; a default Intermediate round answered wrong throughout asked
+  17 questions, re-asking 7 of the 9 typed misses, none after questions 9 and 10. In French: the
+  hub's daily row with a seeded repair day, then a reminder two minutes ahead that arrived as "C’est
+  l’heure de conjuguer / Deux séances aujourd’hui, et votre série de 2 jours continue." through the
+  new scheduler. iPad Pro 11 in English: the same seed, but notifications had been refused on that
+  simulator, so the app turned the reminder Off with its red line, as it should; I did not reset its
+  privacy settings, and the English line is checked only by test. Both simulators' streak and
+  reminder settings were put back (the streak key removed, the reminder Off at 18:00), and the iPad
+  was shut down. The wrong-answer round and the Speed Round wrote to the iPhone's practice record
+  and last result, which I did not restore. No quiz fixture default was set.
 
 ## Phase 11: The Hub
 

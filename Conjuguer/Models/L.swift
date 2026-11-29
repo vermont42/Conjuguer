@@ -1701,6 +1701,15 @@ enum L {
       String(localized: "DailyReminder.body")
     }
 
+    static func bodyRepair(_ count: Int) -> String {
+      let formattedCount = count.formatted()
+      if count == 1 {
+        return String(localized: "DailyReminder.bodyRepairSingular", defaultValue: "Two sessions today keep your 1-day streak going.")
+      } else {
+        return String(localized: "DailyReminder.bodyRepairPlural", defaultValue: "Two sessions today keep your \(formattedCount)-day streak going.")
+      }
+    }
+
     static func bodyDue(_ count: Int) -> String {
       let formattedCount = count.formatted()
       if count == 1 {

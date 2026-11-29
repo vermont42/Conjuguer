@@ -46,7 +46,7 @@ surface (named-intent ops, annotation checks, iOS 26 control caveats).
 | `results_time` | "Time: 0:49" in `QuizResultsView` | Present only with the Quiz Clock set to Show. |
 | `results_level` | "Level: Intermediate" in `QuizResultsView` | Absent after Review and Practice My Mistakes, which ask by no level. |
 | `results_ten_more` | Ten More in `QuizResultsView` | Absent after Test Me's three questions. `tap_id.sh` works on the iPhone; on the iPad Pro 11 tap ≈ `419,616`. The quiz resumes with the keyboard up. |
-| `quiz_asked_again` | The "Asked Again" capsule above a re-asked question's verb | A missed question returns three questions later, or before the results. |
+| `quiz_asked_again` | The "Asked Again" capsule above a re-asked question's verb | A missed question returns three questions later, or before the results; a miss in the round's last two returns not at all. |
 | `quiz_correction_will_be_asked_again` | "This question will come up again." in a held correction | Absent from a re-ask's own correction. |
 | `quiz_correction` | The held correction's two answers, one element | Present while a wrong answer holds. Its label is the spoken correction ("Incorrect. Your Answer: …"). Launch with `-CONJUGUER_QUIZ_FIXTURE corrections` for eight kinds. |
 | `quiz_correction_verb`, `quiz_correction_model` | The correction's links | Push the verb's page (scrolled to the asked cell) or the model's page over the quiz. The verb link is absent in Test Me's sheet. Back is the pushed page's top-left button (≈ `37,83` on the iPhone 17 in the tab, ≈ `37,110` in a sheet; ≈ `31,54` on the iPad Pro 11). |
@@ -230,7 +230,8 @@ sends a link to the window in front. `axe key-combo --modifiers 227 --key 9` is 
 ## Completing a quiz
 
 A default quiz is a round of 10 questions, at the level chosen in Settings, and each miss adds a
-re-ask three questions on, or before the results, so a sweep of junk answers runs to 20. A right
+re-ask three questions on, or before the results, except a miss in the round's last two, so a
+sweep of junk answers runs to 18. A right
 answer advances at once; a wrong one holds its
 correction until Continue, which a second Return also triggers, so a sweep of junk answers sends
 Return twice per question. Loop until `results_score` appears rather than counting. A slip (one letter off, or only accents wrong, in an answer of four

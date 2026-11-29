@@ -250,6 +250,9 @@ extension QuizTests {
   @MainActor
   @Suite("A Speed Round in a quiz")
   struct SpeedRoundQuizTests {
+    /// The quiz's clock, since its minute is measured in time. Each test has its own.
+    private let clock = TestClock(.now)
+
     /// Installs a store whose record has mastered `items`.
     @discardableResult
     private func practice(mastering items: [PracticeItem]) throws -> PracticeStore {
@@ -264,7 +267,7 @@ extension QuizTests {
 
     private func started(gameCenter: GameCenter = GameCenterSpy()) -> Quiz {
       Current.settings.quizLevel = .elementary
-      let quiz = Quiz(gameCenter: gameCenter, seed: 21)
+      let quiz = Quiz(gameCenter: gameCenter, seed: 21, now: clock.now)
       quiz.start(scope: .speedRound)
       return quiz
     }
@@ -281,9 +284,7 @@ extension QuizTests {
     }
 
     private func tick(_ quiz: Quiz, seconds: Int) {
-      for _ in 0 ..< seconds {
-        quiz.clockTicked()
-      }
+      clock.tick(quiz, seconds: seconds)
     }
 
     @Test func tooFewMasteredStartsNothing() throws {
@@ -401,6 +402,36 @@ extension QuizTests {
       #expect(!quiz.isNewBest)
       #expect(quiz.previousBest == 3)
       #expect(practice.speedRoundBest == 3)
+    }
+
+    /// The minute is a minute: a learner who leaves for 90 seconds, as to look a form up, returns
+    /// to a round that is over (Josh, 2026-11-27, D17).
+    @Test func timeAwayFromTheAppCountsTowardTheMinute() throws {
+      let practice = try practice(mastering: try SpeedRoundTests.items())
+      let quiz = started()
+      quiz.process(proposedAnswer: try correctAnswer(quiz))
+      tick(quiz, seconds: 5)
+      clock.advance(by: 90)
+      #expect(quiz.quizState == .inProgress, "No timer fires while the app is suspended.")
+
+      tick(quiz, seconds: 1)
+      #expect(quiz.quizState == .notStarted)
+      #expect(quiz.shouldShowResults)
+      #expect(quiz.speedRoundSecondsLeft == 0)
+      #expect(quiz.elapsedTime == SpeedRound.duration)
+      #expect(practice.speedRoundBest == 1)
+    }
+
+    /// An answer typed on the return, before the timer's next tick, finds the minute over.
+    @Test func anAnswerAfterTheMinuteIsNotCounted() throws {
+      try practice(mastering: try SpeedRoundTests.items())
+      let quiz = started()
+      let answer = try correctAnswer(quiz)
+      clock.advance(by: Double(SpeedRound.duration) + 30)
+      quiz.process(proposedAnswer: answer)
+      #expect(quiz.quizState == .notStarted)
+      #expect(quiz.quizResults.isEmpty)
+      #expect(quiz.correctCount == 0)
     }
 
     @Test func aRoundPostsNoScoreAndSendsNoCounts() throws {

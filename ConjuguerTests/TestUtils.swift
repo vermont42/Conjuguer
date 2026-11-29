@@ -228,3 +228,29 @@ extension Quiz {
     }
   }
 }
+
+/// A clock a test moves by hand, for a quiz's `now`, since the quiz clock measures time.
+@MainActor
+final class TestClock {
+  private(set) var date: Date
+
+  init(_ date: Date = Date(timeIntervalSince1970: 1_800_000_000)) {
+    self.date = date
+  }
+
+  var now: () -> Date {
+    { self.date }
+  }
+
+  func advance(by seconds: TimeInterval) {
+    date += seconds
+  }
+
+  /// Moves the clock a second at a time, ticking `quiz` after each, as its timer would.
+  func tick(_ quiz: Quiz, seconds: Int) {
+    for _ in 0 ..< seconds {
+      advance(by: 1)
+      quiz.clockTicked()
+    }
+  }
+}

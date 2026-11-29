@@ -29,7 +29,7 @@ final class PracticeStore {
   // Autoupdating by default: a stored `Calendar.current` keeps the time zone of the moment it was
   // read, so a learner who flies across zones would see items fall due at the old midnight until
   // the app relaunched.
-  private let calendar: Calendar
+  let calendar: Calendar
 
   struct CardOffer: Equatable {
     let verb: Verb
@@ -117,7 +117,7 @@ final class PracticeStore {
   /// Whole days until Review next has an item to ask: 1 for tomorrow. Nil when nothing is
   /// scheduled.
   func daysUntilNextDue(at date: Date = .now) -> Int? {
-    record.nextDue(after: date).flatMap { PracticeRecord.daysBetween(date, and: $0, calendar: calendar) }
+    record.nextDue(after: date).map { WidgetDateHelper.daysBetween(date, and: $0, in: calendar) }
   }
 
   /// The irregular verb whose shown key conjugation is longest overdue, with each of its due key
@@ -139,7 +139,7 @@ final class PracticeStore {
     return CardOffer(
       verb: verb,
       items: items,
-      daysSinceActivity: latest?.lastActivity.flatMap { PracticeRecord.daysBetween($0, and: date, calendar: calendar) },
+      daysSinceActivity: latest?.lastActivity.map { WidgetDateHelper.daysBetween($0, and: date, in: calendar) },
       wasLookedUp: latest?.wasLastLookedUp ?? true
     )
   }

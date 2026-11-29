@@ -93,9 +93,13 @@ class Quiz {
   private let gameCenter: GameCenter
   private var generator: QuizRandomNumberGenerator
   private var liveActivity: LiveActivity?
-  // The instant the timer started, handed to the Live Activity so its Lock Screen /
-  // Dynamic Island timer animates via the OS rather than a per-answer frozen String.
-  private var liveActivityStartDate = Date.now
+  /// The instant the clock counts from, moved later by the time it stood still, so that the clock
+  /// measures time rather than timer ticks: a Speed Round's minute runs on while the app is away
+  /// (Josh, 2026-11-27, D17), and every quiz's clock does too (Josh, 2026-11-29). The Live
+  /// Activity's timer counts from it.
+  private var clockStartDate = Date.now
+  /// When the clock stopped, for a held answer or a round's results. Nil while it runs.
+  private var clockStopDate: Date?
   private var sessionStartDate = Date.now
   private let now: () -> Date
   /// Names this quiz's entry in `QuizAbandonment`, since a quiz in a sheet can run beside the Quiz
@@ -201,6 +205,8 @@ class Quiz {
     }
     roundCount = 1
     sessionStartDate = now()
+    clockStartDate = sessionStartDate
+    clockStopDate = nil
     quizState = .inProgress
     announcePublishedProperties()
     startLiveActivity()
@@ -243,6 +249,7 @@ class Quiz {
     previousBest = nil
     isNewBest = false
     quizState = .inProgress
+    startClock()
     announcePublishedProperties()
     startLiveActivity()
     recordProgress()
@@ -266,22 +273,45 @@ class Quiz {
     )
   }
 
-  /// One second of the clock, called by the timer, and by tests, which do not wait a minute. A
-  /// Speed Round ends when its minute is up.
+  /// Reads the clock, called by the timer each second, and by tests. A Speed Round ends when its
+  /// minute is up, which a learner returning from elsewhere finds at the first tick.
   func clockTicked() {
-    guard !isHeld else {
+    guard clockStopDate == nil, quizState == .inProgress else {
       return
     }
-    elapsedTime += 1
-    guard scope.isSpeedRound, quizState == .inProgress else {
+    let secondsLeftBefore = speedRoundSecondsLeft
+    readClock()
+    guard scope.isSpeedRound else {
       return
     }
-    if speedRoundSecondsLeft == SpeedRound.warningSecondsLeft {
+    if secondsLeftBefore > SpeedRound.warningSecondsLeft, (1 ... SpeedRound.warningSecondsLeft).contains(speedRoundSecondsLeft) {
       announceSpeedRoundWarning()
     }
     if speedRoundSecondsLeft == 0 {
       finishSpeedRound()
     }
+  }
+
+  private func readClock() {
+    let seconds = max(Int(now().timeIntervalSince(clockStartDate)), 0)
+    elapsedTime = scope.isSpeedRound ? min(seconds, SpeedRound.duration) : seconds
+  }
+
+  /// Stops the clock at the time it reads now, for a held answer or a round's end.
+  private func stopClock() {
+    guard clockStopDate == nil else {
+      return
+    }
+    readClock()
+    clockStopDate = now()
+  }
+
+  private func startClock() {
+    guard let clockStopDate else {
+      return
+    }
+    clockStartDate += now().timeIntervalSince(clockStopDate)
+    self.clockStopDate = nil
   }
 
   /// The question reached, counted from one, re-asks not counted, which `quizQuit` and
@@ -334,6 +364,7 @@ class Quiz {
   // sad-trombone quit sound over the completion applause.
   private func teardown() {
     timer?.invalidate()
+    stopClock()
     quizState = .notStarted
     correction = nil
     firstAttempt = nil
@@ -379,18 +410,14 @@ class Quiz {
     self.liveActivity = nil
   }
 
+  /// The Lock Screen's timer cannot pause, so while the clock stands still the activity shows
+  /// the time it stopped at instead.
   private func liveActivityState(isFinished: Bool) -> QuizActivityAttributes.ContentState {
-    if !isFinished {
-      // The Lock Screen's timer counts from its start date and cannot pause, so after a held
-      // correction the start date moves later by the time the clock stood still.
-      liveActivityStartDate = Date.now.addingTimeInterval(-Double(elapsedTime))
-    }
-    return QuizActivityAttributes.ContentState(
+    QuizActivityAttributes.ContentState(
       currentQuestion: isFinished ? min(currentQuestionIndex, questions.count) : min(currentQuestionIndex + 1, questions.count),
       totalQuestions: questions.count,
       score: score,
-      correctCount: correctCount,
-      startDate: showsClock ? liveActivityStartDate : nil,
+      startDate: showsClock && !isFinished && clockStopDate == nil ? clockStartDate : nil,
       elapsedTime: elapsedTimeString,
       isFinished: isFinished
     )
@@ -909,6 +936,11 @@ class Quiz {
   /// Grades a typed answer. An answer with nothing in it, as a hardware keyboard's repeated Return
   /// sends, is no answer and changes nothing.
   func process(proposedAnswer: String) {
+    if scope.isSpeedRound {
+      // An answer typed in the moment between a return to the app and the timer's next tick
+      // finds the minute over.
+      clockTicked()
+    }
     guard
       quizState == .inProgress,
       !isHeld,
@@ -1090,6 +1122,13 @@ class Quiz {
     score += result.points
     quizResults.append(result)
     heldChoice = index
+    holdClock()
+  }
+
+  /// A held answer stops the clock while its correction or reason is read.
+  private func holdClock() {
+    stopClock()
+    updateLiveActivity()
   }
 
   private func finish(_ result: QuizResult, correction makeCorrection: (_ willBeReasked: Bool) -> QuizCorrection) {
@@ -1107,12 +1146,13 @@ class Quiz {
     // A re-ask is not asked a third time, whatever its answer, so that one stubborn question
     // cannot fill a round. A challenge asks none, so that its results are the five questions its
     // shared text reports.
-    let willBeReasked = !question.isReask && !scope.isChallenge
+    let willBeReasked = !question.isReask && !scope.isChallenge && Self.isReasked(missAt: currentQuestionIndex, in: questions)
     if willBeReasked {
       let placement = Self.reaskPlacement(of: currentQuestionIndex, in: questions)
       questions.insert(question.reasked(stepID: placement.stepID), at: placement.position)
     }
     correction = makeCorrection(willBeReasked)
+    holdClock()
   }
 
   func continueAfterCorrection() {
@@ -1121,6 +1161,7 @@ class Quiz {
     }
     correction = nil
     heldChoice = nil
+    startClock()
     advance()
   }
 
@@ -1148,6 +1189,19 @@ class Quiz {
   /// before the results, when fewer remain.
   static func reaskPosition(after index: Int, in count: Int) -> Int {
     min(index + 1 + reaskGap, count)
+  }
+
+  /// How many of the round's questions must follow a miss for it to be asked again in the round.
+  static let reaskMinimumFollowing = 2
+
+  /// A question shown alone and missed in the round's last two waits for the record, which makes
+  /// it due, since its re-ask would follow its correction at once or after one question (Josh,
+  /// 2026-11-27, D16). A Verb Essentials blank returns in a step of its own wherever it falls.
+  static func isReasked(missAt index: Int, in questions: [QuizQuestion]) -> Bool {
+    guard questions[index].stepID == nil else {
+      return true
+    }
+    return questions.dropFirst(index + 1).count { !$0.isReask } >= reaskMinimumFollowing
   }
 
   private func advance() {
@@ -1192,7 +1246,8 @@ class Quiz {
       parameters[ParameterKey.questionCount.rawValue] = "\(sessionQuestionCount)"
     }
     if scope.isDaily {
-      let status = Current.practice.recordDailySession(at: now())
+      // The day it began, so that a session begun before midnight counts for the day practiced.
+      let status = Current.practice.recordDailySession(at: sessionStartDate)
       dailyStreakStatus = status
       parameters[ParameterKey.streak.rawValue] = AnalyticsBand.streak(status.length)
       Current.rescheduleReminders(now: now())

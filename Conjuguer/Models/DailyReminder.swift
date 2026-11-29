@@ -42,7 +42,8 @@ enum DailyReminderPlan {
 
   /// The reminders from `now` on, at `minutes` after midnight of each day, as the record and the
   /// streak would stand then were nothing more practiced. Today's is left out once its time has
-  /// passed or its session is done.
+  /// passed or its session is done. A day's count is what its session would ask: the due items its
+  /// level asks, up to the session's limit.
   static func reminders(record: PracticeRecord, streak: DailyStreak, level: QuizLevel, minutes: Int, now: Date, calendar: Calendar = .current) -> [ScheduledReminder] {
     let today = calendar.startOfDay(for: now)
     return (0 ..< dayCount).compactMap { offset in
@@ -61,14 +62,16 @@ enum DailyReminderPlan {
         identifier: identifierPrefix + DailyStreak.dayKey(date, calendar: calendar),
         date: date,
         title: L.DailyReminder.title,
-        body: body(status: status, dueCount: record.dueItems(at: date).count { QuizDraw.asks($0, at: level) })
+        body: body(status: status, dueCount: min(record.dueItems(at: date).count { QuizDraw.asks($0, at: level) }, QuizScope.daily().dueItemLimit))
       )
     }
   }
 
+  /// A repair day's reminder opens with the offer, not with the day missed, since it arrives
+  /// unasked.
   private static func body(status: DailyStreak.Status, dueCount: Int) -> String {
-    if case .repairable = status {
-      return status.hubDetail
+    if case let .repairable(length, sessionsToday) = status {
+      return sessionsToday == 0 ? L.DailyReminder.bodyRepair(length) : L.DailySession.repairOne(length)
     }
     return dueCount > 0 ? L.DailyReminder.bodyDue(dueCount) : L.DailyReminder.body
   }
@@ -87,6 +90,13 @@ extension World {
     guard !Verb.verbs.isEmpty else {
       return
     }
-    reminderScheduler.schedule(DailyReminderPlan.reminders(record: practice.record, streak: practice.dailyStreak, level: settings.quizLevel, minutes: settings.dailyReminderMinutes, now: now))
+    reminderScheduler.schedule(DailyReminderPlan.reminders(
+      record: practice.record,
+      streak: practice.dailyStreak,
+      level: settings.quizLevel,
+      minutes: settings.dailyReminderMinutes,
+      now: now,
+      calendar: practice.calendar
+    ))
   }
 }

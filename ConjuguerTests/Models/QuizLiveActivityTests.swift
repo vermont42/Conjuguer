@@ -33,6 +33,7 @@ struct QuizLiveActivityTests {
     #expect(liveActivities.activeIDs == activeBefore)
   }
 
+  /// A held answer updates the activity too, to stop its timer.
   @Test func eachAnswerButTheLastUpdatesTheActivityAndTheLastEndsIt() throws {
     let liveActivities = try spy()
     let quiz = Quiz(gameCenter: GameCenterSpy())
@@ -47,9 +48,11 @@ struct QuizLiveActivityTests {
       quiz.continueAfterCorrection()
     }
 
-    let choiceCount = quiz.questions.filter { $0.choice != nil }.count
-    #expect(quiz.questions.count == 2 * Quiz.questionCount - choiceCount, "Each typed miss is asked again.")
-    #expect(liveActivities.updateCount == updatesBefore + quiz.questions.count - 1)
+    let firstAsked = quiz.questions.filter { !$0.isReask }
+    let reasked = firstAsked.dropLast(Quiz.reaskMinimumFollowing).filter { $0.choice == nil }.count
+    #expect(quiz.reaskCount == reasked, "Each typed miss before the last two is asked again.")
+    #expect(quiz.questions.count == Quiz.questionCount + reasked)
+    #expect(liveActivities.updateCount == updatesBefore + quiz.quizResults.count + quiz.questions.count - 1)
     #expect(liveActivities.endCount == endsBefore + 1)
     #expect(liveActivities.activeIDs.count == activeCount - 1)
   }

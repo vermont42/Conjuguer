@@ -14,9 +14,9 @@ import Testing
 struct QuizTests {
   // A seeded quiz is deterministic, so a test can read the built questions, conjugate each
   // itself, and feed the correct answer back.
-  private func makeDeterministicQuiz(level: QuizLevel = .elementary) -> Quiz {
+  private func makeDeterministicQuiz(level: QuizLevel = .elementary, clock: TestClock = TestClock()) -> Quiz {
     Current.settings.quizLevel = level
-    let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 1)
+    let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 1, now: clock.now)
     quiz.start()
     return quiz
   }
@@ -31,11 +31,14 @@ struct QuizTests {
 
     quiz.finishWrongly()
 
-    // Every miss is asked again but the round's choice question.
-    #expect(quiz.quizResults.count == 19)
+    // Every miss is asked again but the round's choice question and the last two questions, so
+    // seven or eight, as the choice falls.
+    let reasked = quiz.questions.filter { !$0.isReask }.dropLast(Quiz.reaskMinimumFollowing).filter { $0.choice == nil }.count
+    #expect([7, 8].contains(reasked))
+    #expect(quiz.quizResults.count == 10 + reasked)
     #expect(quiz.sessionQuestionCount == 10)
-    #expect(quiz.reaskCount == 9)
-    #expect(quiz.currentQuestionIndex == 19)
+    #expect(quiz.reaskCount == reasked)
+    #expect(quiz.currentQuestionIndex == 10 + reasked)
     #expect(quiz.shouldShowResults)
     #expect(quiz.quizState == .notStarted)
   }
@@ -210,10 +213,11 @@ struct QuizTests {
   }
 
   @Test func theClockRunsDuringASecondAttempt() throws {
-    let quiz = makeDeterministicQuiz()
+    let clock = TestClock()
+    let quiz = makeDeterministicQuiz(clock: clock)
     let (slip, _) = try reachASlip(quiz)
     quiz.process(proposedAnswer: slip)
-    quiz.clockTicked()
+    clock.tick(quiz, seconds: 1)
     #expect(quiz.elapsedTime == 1)
     quiz.quit()
     #expect(!quiz.isAwaitingSecondAttempt)
@@ -253,21 +257,35 @@ struct QuizTests {
   }
 
   @Test func theClockStandsStillWhileACorrectionIsHeld() {
-    let quiz = makeDeterministicQuiz()
-    quiz.clockTicked()
+    let clock = TestClock()
+    let quiz = makeDeterministicQuiz(clock: clock)
+    clock.tick(quiz, seconds: 1)
     #expect(quiz.elapsedTime == 1)
 
     quiz.process(proposedAnswer: "x")
-    quiz.clockTicked()
-    quiz.clockTicked()
+    clock.tick(quiz, seconds: 2)
+    clock.advance(by: 30)
     #expect(quiz.elapsedTime == 1)
 
     quiz.continueAfterCorrection()
-    quiz.clockTicked()
+    clock.tick(quiz, seconds: 1)
     #expect(quiz.elapsedTime == 2)
     quiz.quit()
   }
 
+  /// The clock measures time, not its timer's ticks, which a suspended app does not fire (Josh,
+  /// 2026-11-29).
+  @Test func timeAwayFromTheAppCounts() {
+    let clock = TestClock()
+    let quiz = makeDeterministicQuiz(clock: clock)
+    clock.tick(quiz, seconds: 2)
+    clock.advance(by: 90)
+    clock.tick(quiz, seconds: 1)
+    #expect(quiz.elapsedTime == 93)
+    quiz.quit()
+  }
+
+  /// A miss on the last question is not asked again in the round (Josh, 2026-11-27, D16).
   @Test func aWrongLastAnswerShowsItsCorrectionBeforeTheResults() throws {
     let quiz = makeDeterministicQuiz()
     for question in quiz.questions.dropLast() {
@@ -282,13 +300,11 @@ struct QuizTests {
     #expect(quiz.quizState == .inProgress)
     #expect(!quiz.shouldShowResults)
 
+    #expect(quiz.correction?.willBeReasked == false)
     quiz.continueAfterCorrection()
-    #expect(quiz.currentQuestion?.isReask == true, "A miss on the last question is asked again before the results.")
-    #expect(!quiz.shouldShowResults)
-    quiz.finishRightly()
     #expect(quiz.shouldShowResults)
     #expect(quiz.quizState == .notStarted)
-    #expect(quiz.quizResults.count == 11)
+    #expect(quiz.quizResults.count == 10)
   }
 
   @Test func quittingReleasesAHeldCorrection() {

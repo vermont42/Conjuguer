@@ -205,9 +205,11 @@ extension QuizTests {
   @MainActor
   @Suite("Choice questions in the quiz")
   struct ChoiceSessionTests {
+    private let clock = TestClock()
+
     private func makeQuiz(level: QuizLevel = .elementary, scope: QuizScope = .allVerbs, seed: UInt64 = 3) -> Quiz {
       Current.settings.quizLevel = level
-      let quiz = Quiz(gameCenter: GameCenterSpy(), seed: seed)
+      let quiz = Quiz(gameCenter: GameCenterSpy(), seed: seed, now: clock.now)
       quiz.start(scope: scope)
       return quiz
     }
@@ -273,7 +275,7 @@ extension QuizTests {
       #expect(result.actualAnswer == result.correctAnswer)
 
       let elapsed = quiz.elapsedTime
-      quiz.clockTicked()
+      clock.tick(quiz, seconds: 3)
       #expect(quiz.elapsedTime == elapsed, "The clock stops while the reason is read.")
       quiz.submitChoice(1 - choice.rightIndex)
       #expect(quiz.heldChoice == choice.rightIndex, "A held choice takes no second answer.")

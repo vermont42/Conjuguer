@@ -252,7 +252,7 @@ struct PracticeRecordTests {
 
   @Test(arguments: [(10, 23, 0), (11, 0, 1), (13, 7, 3)])
   func daysBetweenCountsCalendarDays(day: Int, hour: Int, expected: Int) {
-    #expect(PracticeRecord.daysBetween(date(10, hour: 22), and: date(day, hour: hour), calendar: calendar) == expected)
+    #expect(WidgetDateHelper.daysBetween(date(10, hour: 22), and: date(day, hour: hour), in: calendar) == expected)
   }
 
   @Test func everyAnswerUpdatesItsItemAndSurvivesARelaunch() throws {

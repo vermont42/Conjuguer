@@ -1224,6 +1224,40 @@
         }
       }
     },
+    "DailyReminder.bodyRepairPlural" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two sessions today keep your %@-day streak going."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux séances aujourd’hui, et votre série de %@ jours continue."
+          }
+        }
+      }
+    },
+    "DailyReminder.bodyRepairSingular" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two sessions today keep your 1-day streak going."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux séances aujourd’hui, et votre série d’un jour continue."
+          }
+        }
+      }
+    },
     "DailyReminder.denied" : {
       "extractionState" : "manual",
       "localizations" : {

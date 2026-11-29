@@ -81,8 +81,10 @@ enum VerbDraw {
   /// Days from 1 January 2025 to the date's day, counted between dates rather than instants, so
   /// that a learner who has changed time zones still gets one number per day of their calendar.
   static func dayNumber(of date: Date, calendar: Calendar = WidgetDateHelper.calendar) -> Int {
-    let day = calendar.dateComponents([.year, .month, .day], from: date)
-    return calendar.dateComponents([.day], from: DateComponents(year: 2025, month: 1, day: 1), to: day).day ?? 0
+    guard let reference = WidgetDateHelper.date(fromDateString: "2025-01-01", in: calendar) else {
+      return 0
+    }
+    return WidgetDateHelper.daysBetween(reference, and: date, in: calendar)
   }
 
   // `Int.random(in:using:)` would serve, but its use of the generator is not documented, so a

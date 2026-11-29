@@ -105,21 +105,22 @@ private struct QuizLockScreenView: View {
 
 private extension QuizActivityAttributes.ContentState {
   var showsTime: Bool {
-    startDate != nil
+    startDate != nil || elapsedTime != nil
   }
 }
 
-// While the quiz is in progress the OS animates the elapsed time from `startDate`
-// (`Text(_, style: .timer)`); once finished, the frozen final time is shown so the
-// timer does not keep counting past completion. Nothing shows while the quiz clock is hidden.
+// While the quiz clock runs the OS animates the elapsed time from `startDate`
+// (`Text(_, style: .timer)`); while it stands still, for a held correction or once the quiz is
+// finished, the time it stopped at is shown, since the OS's timer cannot pause. Nothing shows
+// while the quiz clock is hidden.
 private struct QuizElapsedText: View {
   let state: QuizActivityAttributes.ContentState
 
   var body: some View {
-    if state.isFinished, let elapsedTime = state.elapsedTime {
-      Text(verbatim: elapsedTime)
-    } else if let startDate = state.startDate {
+    if let startDate = state.startDate {
       Text(startDate, style: .timer)
+    } else if let elapsedTime = state.elapsedTime {
+      Text(verbatim: elapsedTime)
     }
   }
 }

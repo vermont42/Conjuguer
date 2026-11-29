@@ -36,7 +36,7 @@ nonisolated struct DailyStreak: Codable, Equatable, Sendable {
   static let storageKey = "dailyStreak"
   static let repairSessionCount = 2
 
-  /// Keyed `2026-11-24`, in the learner's calendar.
+  /// Keyed `2026-11-24`, Gregorian in the learner's time zone.
   private(set) var sessions: [String: Int] = [:]
 
   init() {}
@@ -114,25 +114,18 @@ nonisolated struct DailyStreak: Codable, Equatable, Sendable {
     sessions = sessions.filter { (Self.dayNumber(key: $0.key, calendar: calendar) ?? .min) >= firstKept }
   }
 
+  /// Gregorian in `calendar`'s time zone, whatever calendar the learner reads.
   static func dayKey(_ date: Date, calendar: Calendar = .current) -> String {
-    let components = calendar.dateComponents([.year, .month, .day], from: date)
-    return String(format: "%04d-%02d-%02d", components.year ?? 0, components.month ?? 0, components.day ?? 0)
+    WidgetDateHelper.dateString(for: date, in: calendar)
   }
 
-  /// Counted in the calendar's days, not in hours, so that a day of 23 or 25 hours is one day.
   private static func dayNumber(_ date: Date, calendar: Calendar) -> Int {
-    calendar.dateComponents([.day], from: epoch(calendar), to: calendar.startOfDay(for: date)).day ?? 0
+    WidgetDateHelper.daysBetween(epoch, and: date, in: calendar)
   }
 
   private static func dayNumber(key: String, calendar: Calendar) -> Int? {
-    let parts = key.split(separator: "-").compactMap { Int($0) }
-    guard parts.count == 3, let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else {
-      return nil
-    }
-    return dayNumber(date, calendar: calendar)
+    WidgetDateHelper.date(fromDateString: key, in: calendar).map { dayNumber($0, calendar: calendar) }
   }
 
-  private static func epoch(_ calendar: Calendar) -> Date {
-    calendar.date(from: DateComponents(year: 2000, month: 1, day: 1)) ?? Date(timeIntervalSince1970: 946_684_800)
-  }
+  private static let epoch = Date(timeIntervalSince1970: 946_684_800)
 }

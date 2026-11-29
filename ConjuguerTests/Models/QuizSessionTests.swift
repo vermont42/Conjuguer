@@ -40,6 +40,40 @@ struct QuizSessionTests {
     #expect(Quiz.reaskPosition(after: index, in: count) == position)
   }
 
+  /// A miss on question 9 or 10 waits for the record, which makes it due, rather than returning
+  /// straight after its correction (Josh, 2026-11-27, D16). One on question 8 returns at the end.
+  @Test(arguments: [(missed: 7, reasked: true), (missed: 8, reasked: false), (missed: 9, reasked: false)])
+  func aMissInTheRoundsLastTwoQuestionsAddsNone(missed: Int, reasked: Bool) throws {
+    let quiz = makeQuiz(level: .beginner)
+    try #require(quiz.questions.allSatisfy { $0.choice == nil })
+    quiz.answerRightly(count: missed)
+    quiz.process(proposedAnswer: "x")
+    #expect(quiz.correction?.willBeReasked == reasked)
+    #expect(quiz.questions.count == Quiz.questionCount + (reasked ? 1 : 0))
+    quiz.continueAfterCorrection()
+    quiz.finishRightly()
+    #expect(quiz.shouldShowResults)
+    #expect(quiz.reaskCount == (reasked ? 1 : 0))
+  }
+
+  /// An earlier miss's re-ask waiting at the round's end does not make room for a miss on the
+  /// last two questions.
+  @Test func aPendingReaskLeavesTheLastTwoQuestionsUnreasked() throws {
+    let quiz = makeQuiz(level: .beginner)
+    try #require(quiz.questions.allSatisfy { $0.choice == nil })
+    quiz.answerRightly(count: 6)
+    quiz.process(proposedAnswer: "x")
+    #expect(quiz.correction?.willBeReasked == true)
+    quiz.continueAfterCorrection()
+    quiz.answerRightly(count: 2)
+    try #require(quiz.currentQuestionIndex == 9)
+    try #require(quiz.currentQuestion?.isReask == false)
+    quiz.process(proposedAnswer: "x")
+    #expect(quiz.correction?.willBeReasked == false)
+    #expect(quiz.questions.count == Quiz.questionCount + 1)
+    quiz.quit()
+  }
+
   @Test func aMissedQuestionReturnsOnceThreeQuestionsLater() throws {
     let quiz = makeQuiz()
     let missed = try #require(quiz.currentQuestion)
@@ -125,12 +159,15 @@ struct QuizSessionTests {
     #expect(Current.settings.bestScore(at: .elementary) == 100, "Ten More's points are not a best score.")
   }
 
+  /// The time the results were read is left out.
   @Test func tenMoreKeepsTheClock() {
-    let quiz = makeQuiz()
-    quiz.clockTicked()
+    let clock = TestClock()
+    let quiz = makeQuiz(now: clock.now)
+    clock.tick(quiz, seconds: 1)
     quiz.finishRightly()
+    clock.advance(by: 45)
     quiz.continueSession()
-    quiz.clockTicked()
+    clock.tick(quiz, seconds: 1)
     #expect(quiz.elapsedTime == 2)
     quiz.quit()
   }
@@ -170,8 +207,9 @@ struct QuizSessionTests {
   }
 
   @Test func eachRoundsCompletionSendsItsQuestionCountAndNoScore() {
+    let clock = TestClock()
     withSpy { spy in
-      let quiz = makeQuiz()
+      let quiz = makeQuiz(now: clock.now)
       quiz.miss()
       quiz.finishRightly()
       quiz.continueSession()
@@ -275,7 +313,7 @@ struct QuizSessionTests {
     defer {
       Current.settings.quizClock = original
     }
-    let quiz = makeQuiz()
+    let quiz = makeQuiz(now: TestClock().now)
     let state = try #require(liveActivities.lastState)
     #expect((state.startDate != nil) == (clock == .show))
     #expect(state.totalQuestions == Quiz.questionCount)
@@ -285,5 +323,33 @@ struct QuizSessionTests {
     #expect(quiz.showsClock == (clock == .show))
     quiz.quit()
     #expect((liveActivities.lastState?.elapsedTime != nil) == (clock == .show))
+  }
+
+  /// The Lock Screen's timer cannot pause, so a held correction sends the time it stopped at, and
+  /// the timer resumes from a start moved later by the time held.
+  @Test func theLiveActivitysTimerStopsWhileACorrectionIsHeld() throws {
+    let liveActivities = try #require(Current.liveActivities as? LiveActivitiesSpy)
+    let original = Current.settings.quizClock
+    Current.settings.quizClock = .show
+    defer {
+      Current.settings.quizClock = original
+    }
+    let clock = TestClock()
+    let quiz = makeQuiz(now: clock.now)
+    let start = try #require(liveActivities.lastState?.startDate)
+    #expect(start == clock.date)
+    clock.tick(quiz, seconds: 5)
+
+    quiz.process(proposedAnswer: "x")
+    let held = try #require(liveActivities.lastState)
+    #expect(held.startDate == nil)
+    #expect(held.elapsedTime == 5.timeString)
+    #expect(!held.isFinished)
+
+    clock.advance(by: 20)
+    quiz.continueAfterCorrection()
+    let resumed = try #require(liveActivities.lastState)
+    #expect(resumed.startDate == start.addingTimeInterval(20))
+    quiz.quit()
   }
 }

@@ -176,7 +176,7 @@ struct DailySessionTests {
     #expect(reminders.count == DailyReminderPlan.dayCount - 1)
     #expect(reminders.map(\.identifier).first == "dailyReminder.2026-11-03")
     #expect(reminders[0].body == L.DailyReminder.body)
-    #expect(reminders[1].body == L.DailySession.repairTwo(1))
+    #expect(reminders[1].body == L.DailyReminder.bodyRepair(1))
     #expect(reminders[2].body == L.DailyReminder.body)
   }
 
@@ -193,6 +193,49 @@ struct DailySessionTests {
 
     #expect(reminders[0].body == L.DailyReminder.bodyDue(2))
     #expect(reminders[3].body == L.DailyReminder.bodyDue(3))
+  }
+
+  /// A repair day's reminder opens with the offer, not with the day missed (L12).
+  @Test func aRepairDaysReminderOpensWithTheOffer() {
+    let reminders = DailyReminderPlan.reminders(record: PracticeRecord(), streak: streak(sessionsOn: [-3, -2]), level: .elementary, minutes: 18 * 60, now: day(0, hour: 9), calendar: paris)
+
+    #expect(reminders[0].body == L.DailyReminder.bodyRepair(2))
+    #expect(reminders[0].body != L.DailySession.repairTwo(2))
+  }
+
+  /// A session asks at most ten, so the reminder says ten of the twelve due.
+  @Test func aReminderCountsNoMoreThanItsSessionAsks() throws {
+    let parler = try #require(Verb.verbs["parler"])
+    var record = PracticeRecord()
+    let tenses = PersonNumber.allCases.map(Tense.indicatifPrésent) + PersonNumber.allCases.map(Tense.imparfait)
+    for tense in tenses {
+      record.recordAnswer(.exercised(by: tense, of: parler), answer: .wrong, at: day(-1), calendar: paris)
+    }
+    #expect(record.dueItems(at: day(0, hour: 18)).count == 12)
+    let reminders = DailyReminderPlan.reminders(record: record, streak: DailyStreak(), level: .elementary, minutes: 18 * 60, now: day(0, hour: 9), calendar: paris)
+
+    #expect(reminders[0].body == L.DailyReminder.bodyDue(Quiz.questionCount))
+  }
+
+  /// Keys written in the Chinese calendar dropped `isLeapMonth`, so each day of 2028's leap month
+  /// was read back a month early and the streak broke (C5). The keys are Gregorian now.
+  @Test func aStreakKeepsItsDaysInTheChineseCalendarThrough2028sLeapMonth() throws {
+    var chinese = Calendar(identifier: .chinese)
+    chinese.timeZone = paris.timeZone
+    let start = try #require(paris.date(from: DateComponents(year: 2028, month: 1, day: 1, hour: 12)))
+    var streak = DailyStreak()
+    var broken: [String] = []
+    for offset in 0 ..< 366 {
+      let date = try #require(paris.date(byAdding: .day, value: offset, to: start))
+      streak.recordSession(at: date, calendar: chinese)
+      if streak.status(at: date, calendar: chinese) != .active(length: offset + 1, isDoneToday: true) {
+        broken.append(DailyStreak.dayKey(date, calendar: paris))
+      }
+    }
+    #expect(broken.isEmpty, "\(broken.count) days: \(broken.prefix(3))")
+    let leapMonthDay = try #require(paris.date(from: DateComponents(year: 2028, month: 7, day: 1, hour: 12)))
+    #expect(chinese.dateComponents([.month], from: leapMonthDay).isLeapMonth == true)
+    #expect(DailyStreak.dayKey(leapMonthDay, calendar: chinese) == "2028-07-01")
   }
 
   @Test func aReminderCountsOnlyWhatItsLevelAsks() throws {
@@ -326,6 +369,23 @@ extension QuizTests {
       #expect(completion[ParameterKey.questionCount.rawValue] == "10")
     }
 
+    /// Begun at 23:56 and finished at 00:02, a session counts for the day it began (C6).
+    @Test func aSessionCountsForTheDayItBegan() throws {
+      let practice = parisPractice()
+      Current.settings.quizLevel = .elementary
+      let clock = TestClock(day(0, hour: 23).addingTimeInterval(56 * 60))
+      let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 8, now: clock.now)
+      quiz.start(scope: .daily())
+      quiz.answerRightly(count: Quiz.questionCount - 1)
+      clock.advance(by: 6 * 60)
+      #expect(paris.component(.day, from: clock.date) == 3)
+      quiz.finishRightly()
+
+      #expect(quiz.shouldShowResults)
+      #expect(practice.streakStatus(at: day(0, hour: 23)) == .active(length: 1, isDoneToday: true))
+      #expect(practice.streakStatus(at: day(1)) == .active(length: 1, isDoneToday: false))
+    }
+
     @Test func aQuitSessionDoesNotCount() throws {
       let practice = parisPractice()
       let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 8, now: { day(0) })
@@ -356,19 +416,23 @@ extension QuizTests {
       #expect(practice.streakStatus(at: day(4)) == .active(length: 3, isDoneToday: false))
     }
 
-    /// On the real clock and calendar, which the plan reads.
+    /// At 09:00 in Paris, before the 18:00 reminder, so that only the done day leaves today's out.
     @Test func finishingReschedulesTheReminderWhileItIsOn() throws {
+      parisPractice()
+      let minutes = Current.settings.dailyReminderMinutes
       defer {
         Current.settings.dailyReminder = .off
+        Current.settings.dailyReminderMinutes = minutes
       }
       let reminders = try #require(Current.reminderScheduler as? ReminderSchedulerSpy)
+      Current.settings.dailyReminderMinutes = DailyReminderPlan.defaultMinutes
       Current.settings.dailyReminder = .on
       let before = reminders.schedules.count
-      try finishDailySession(at: .now)
+      try finishDailySession(at: day(0, hour: 9))
 
       #expect(reminders.schedules.count == before + 1)
-      #expect(!reminders.scheduled.isEmpty)
-      #expect(!reminders.scheduled.contains { $0.identifier == DailyReminderPlan.identifierPrefix + DailyStreak.dayKey(.now) })
+      #expect(reminders.scheduled.count == DailyReminderPlan.dayCount - 1)
+      #expect(reminders.scheduled.first?.identifier == DailyReminderPlan.identifierPrefix + "2026-11-03")
 
       Current.settings.dailyReminder = .off
       Current.rescheduleReminders()
