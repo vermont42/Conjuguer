@@ -33,7 +33,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 5 | Done | 2026-11-28 | `e7b30fa` | L3, L4, L5, L17, P6, S3 (mastered) | D3, D4, D5. Josh reviews two lines |
 | 6 | Done | 2026-11-28 | `fd675b4` | F1, F5, F17, F18, F20, L9, L16, S3 (what a level asks), T5, L12 (the count's level) | D12, D13, D23. Josh approves the weights |
 | 7 | Done | 2026-11-28 | `8b80cdc` | F6 (the exercises), L11, I6 (the Mixed line, the "each" hints) | D7, D16 (d). Josh approved the list of verbs on 2026-11-28 and reviews five lines |
-| 8 | Awaiting Josh | 2026-11-28 | | L6, L7, L8, T2, F14, F15 | D11 (a) to (c), D14, D15, D16 (a), (b). Josh reviews eight items and three notes |
+| 8 | Done | 2026-11-28 | `c1a8520` | L6, L7, L8, T2, F14, F15 | D11 (a) to (c), D14, D15, D16 (a), (b). Josh reviews eight items and three notes |
 | 9 | Not started | | | F16, F21, L19 | D11 (d). Josh reviews the redrafts |
 | 10 | Not started | | | L10, L12, L13, C5, C6, C7, T6 | D16 (c), D17. Josh reviews one line |
 | 11 | Not started | | | C1, S2, I2, C10 (the hub's) | None |
