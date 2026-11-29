@@ -42,13 +42,13 @@
     "reason": "completedEvent",
     "right": {
       "tense": "passéComposé",
-      "fr": "Samedi dernier, mes cousines {sont parties} en vacances."
+      "fr": "Samedi dernier, mes cousines {sont parties} en vacances, et elles rentrent demain."
     },
     "other": {
       "tense": "imparfait",
-      "fr": "Samedi dernier, mes cousines {partaient} en vacances."
+      "fr": "Samedi dernier, mes cousines {partaient} en vacances, et elles rentrent demain."
     },
-    "en": "Last Saturday my cousins left on vacation.",
+    "en": "Last Saturday my cousins left on vacation, and they're coming back tomorrow.",
     "reviewed": true
   },
   {
@@ -180,13 +180,13 @@
     "reason": "pastHabit",
     "right": {
       "tense": "imparfait",
-      "fr": "Chaque été, nous {allions} chez nos grands-parents."
+      "fr": "Quand nous étions petits, nous {allions} chez nos grands-parents chaque été."
     },
     "other": {
       "tense": "passéComposé",
-      "fr": "Chaque été, nous {sommes allés} chez nos grands-parents."
+      "fr": "Quand nous étions petits, nous {sommes allés} chez nos grands-parents chaque été."
     },
-    "en": "Every summer we went to our grandparents' place.",
+    "en": "When we were little, we went to our grandparents' place every summer.",
     "reviewed": true
   },
   {

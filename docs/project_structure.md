@@ -465,9 +465,10 @@ docs/                               # Claude's output that informs: research, re
 └── wwdc2026_*.txt                  # Three verbatim WWDC 2026 session transcripts (Apple copyrighted, gitignored)
 
 scripts/
+├── authored_content.py         # What gap_sentences.py and choice_questions.py share: the file round trip, typesetting, ids, approval, the conjugation dump, the command line
 ├── choice_questions.py         # Merges drafted choice questions into choice_questions.json, pre-checks them, writes a review sheet, and approves them
 ├── count_tenses.py             # Counts each tense in corpus/originals from the map tool's cells; see docs/tense_frequency.md
-├── gap_sentences.py            # Merges drafted Phrases à trous into gap_sentences.json, pre-checks them, writes a review sheet, and approves them
+├── gap_sentences.py            # Merges drafted Phrases à trous into gap_sentences.json, pre-checks them (person, gender, elision, a subjonctif that is also the présent), writes a review sheet, and approves them
 ├── prep_screenshot_sim.sh      # Prepares a simulator for a screenshot sweep (status bar, language, region)
 ├── take_screenshots.sh         # Drives ios-build-verify + axe/simctl through the App Store screenshot set; see docs/screenshot_playbook.md
 ├── verify_store_media.sh       # Validates exported screenshots/previews against App Store Connect's requirements
@@ -505,6 +506,7 @@ plans/                              # What Claude wrote to get another session (
 ├── screenshot.md                   # Screenshot capture spec: Josh's nine views, devices, languages, App Store slots, alpha channels
 ├── screenshot_driver_fixes.md      # Port six screenshot-driver fixes from Konjugieren, fix a seventh
 ├── search_prompt_truncation.md     # Shorten the Verbs tab's search prompt only where it would truncate (375-point iPhone at XXXL), ported from Konjugieren's fix, plus the quiz's Level tile and the tense headings' second names. Done 2026-11-28
+├── sentence_redrafts.md            # The review sheet of the 43 Phrases à trous sentences and two choice items Phase 9 of pedagogy_fixes.md redrafted (F16, F21, L19), each beside what it replaced
 ├── sweep_comments.md               # Sweep low-value comments down to CLAUDE.md's comment policy
 ├── tutor_row_killswitch.md         # The tutor-row kill switch for screenshots; implemented, kept as rationale
 ├── verb_browse_fixes.md            # Fix what docs/verb_browse_review.md found, in thirteen phases and a closing, with Josh's decisions of 2026-11-25

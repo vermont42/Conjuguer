@@ -353,9 +353,9 @@
     "id": "dire.passéSimple.1",
     "verb": "dire",
     "tense": "passéSimple",
-    "person": "ts",
-    "fr": "Le roi {dit} : « Je reviendrai au printemps. »",
-    "en": "The king said, \"I will return in the spring.\"",
+    "person": "tp",
+    "fr": "Les deux frères {dirent} adieu à leur mère et partirent.",
+    "en": "The two brothers said goodbye to their mother and left.",
     "reviewed": true
   },
   {
@@ -613,9 +613,9 @@
     "id": "donner.subjonctifPrésent.1",
     "verb": "donner",
     "tense": "subjonctifPrésent",
-    "person": "ts",
-    "fr": "Je voudrais que ta mère te {donne} ce livre.",
-    "en": "I would like your mother to give you this book.",
+    "person": "fp",
+    "fr": "Il faut que nous {donnions} à manger au chat avant de partir.",
+    "en": "We have to feed the cat before we leave.",
     "reviewed": true
   },
   {
@@ -685,9 +685,9 @@
     "id": "vouloir.passéComposé.1",
     "verb": "vouloir",
     "tense": "passéComposé",
-    "person": "ts",
-    "fr": "Elle {a voulu} acheter la robe rouge.",
-    "en": "She wanted to buy the red dress.",
+    "person": "fs",
+    "fr": "Hier, j’{ai voulu} t’appeler, mais mon téléphone ne marchait pas.",
+    "en": "Yesterday I tried to call you, but my phone wasn't working.",
     "reviewed": true
   },
   {
@@ -749,9 +749,9 @@
     "id": "passer.subjonctifPrésent.1",
     "verb": "passer",
     "tense": "subjonctifPrésent",
-    "person": "ss",
-    "fr": "Il faut que tu {passes} par la banque.",
-    "en": "You have to stop by the bank.",
+    "person": "sp",
+    "fr": "Ça me ferait plaisir que vous {passiez} me voir demain.",
+    "en": "I'd love it if you came by to see me tomorrow.",
     "reviewed": true
   },
   {
@@ -930,9 +930,9 @@
     "id": "rendre.subjonctifPrésent.1",
     "verb": "rendre",
     "tense": "subjonctifPrésent",
-    "person": "tp",
-    "fr": "Le prof veut que les élèves {rendent} leurs devoirs lundi.",
-    "en": "The teacher wants the students to hand in their homework on Monday.",
+    "person": "fs",
+    "fr": "Il faut que je {rende} ce livre à la bibliothèque avant samedi.",
+    "en": "I have to take this book back to the library before Saturday.",
     "reviewed": true
   },
   {
@@ -1019,12 +1019,12 @@
     "reviewed": true
   },
   {
-    "id": "concerner.subjonctifPrésent.1",
+    "id": "concerner.conditionnelPassé.1",
     "verb": "concerner",
-    "tense": "subjonctifPrésent",
+    "tense": "conditionnelPassé",
     "person": "ts",
-    "fr": "Bien que cela ne nous {concerne} pas, nous écoutons.",
-    "en": "Although it doesn't concern us, we are listening.",
+    "fr": "Si cette règle avait été votée, elle {aurait concerné} tous les élèves.",
+    "en": "If this rule had been passed, it would have affected every student.",
     "reviewed": true
   },
   {
@@ -1619,7 +1619,7 @@
     "tense": "indicatifPrésent",
     "person": "fs",
     "fr": "Je vous {assure} que tout va bien.",
-    "en": "I assure you that everything is fine.",
+    "en": "Everything is fine, I promise you.",
     "reviewed": true
   },
   {
@@ -1635,9 +1635,9 @@
     "id": "assurer.subjonctifPrésent.1",
     "verb": "assurer",
     "tense": "subjonctifPrésent",
-    "person": "ss",
-    "fr": "Il faut que tu {assures} la sécurité des enfants.",
-    "en": "You have to ensure the children's safety.",
+    "person": "sp",
+    "fr": "Pendant la sortie, il faut que vous {assuriez} la sécurité des enfants.",
+    "en": "During the outing, you have to keep the children safe.",
     "reviewed": true
   },
   {
@@ -1770,9 +1770,9 @@
     "id": "souhaiter.subjonctifPrésent.1",
     "verb": "souhaiter",
     "tense": "subjonctifPrésent",
-    "person": "ss",
-    "fr": "Maman veut que tu {souhaites} bon anniversaire à ton cousin.",
-    "en": "Mom wants you to wish your cousin a happy birthday.",
+    "person": "fp",
+    "fr": "Il est temps que nous {souhaitions} bonne nuit à nos invités.",
+    "en": "It's time for us to say good night to our guests.",
     "reviewed": true
   },
   {
@@ -1851,9 +1851,9 @@
     "id": "constituer.subjonctifPrésent.1",
     "verb": "constituer",
     "tense": "subjonctifPrésent",
-    "person": "tp",
-    "fr": "Il faut que ces élèves {constituent} une équipe.",
-    "en": "These students have to form a team.",
+    "person": "sp",
+    "fr": "Le professeur demande que vous {constituiez} des groupes de quatre.",
+    "en": "The teacher is asking you to form groups of four.",
     "reviewed": true
   },
   {
@@ -2230,9 +2230,9 @@
     "id": "sembler.conditionnelPrésent.1",
     "verb": "sembler",
     "tense": "conditionnelPrésent",
-    "person": "ts",
-    "fr": "Vu d’avion, le village {semblerait} minuscule.",
-    "en": "Seen from a plane, the village would look tiny.",
+    "person": "ss",
+    "fr": "Si tu dormais davantage, tu {semblerais} plus en forme.",
+    "en": "If you slept more, you would seem more rested.",
     "reviewed": true
   },
   {
@@ -2473,9 +2473,9 @@
     "id": "lier.subjonctifPrésent.1",
     "verb": "lier",
     "tense": "subjonctifPrésent",
-    "person": "ss",
-    "fr": "Il faut que tu {lies} les deux cordes ensemble.",
-    "en": "You have to tie the two ropes together.",
+    "person": "fp",
+    "fr": "Le guide a exigé que nous {liions} solidement les deux cordes.",
+    "en": "The guide insisted that we tie the two ropes together securely.",
     "reviewed": true
   },
   {
@@ -2610,9 +2610,9 @@
     "id": "situer.futurSimple.1",
     "verb": "situer",
     "tense": "futurSimple",
-    "person": "fp",
-    "fr": "Demain, nous {situerons} cette histoire dans son époque.",
-    "en": "Tomorrow we will place this story in its time period.",
+    "person": "sp",
+    "fr": "Au prochain cours, vous {situerez} chaque événement sur une frise chronologique.",
+    "en": "In the next class, you will place each event on a timeline.",
     "reviewed": true
   },
   {
@@ -2691,9 +2691,9 @@
     "id": "apporter.subjonctifPrésent.1",
     "verb": "apporter",
     "tense": "subjonctifPrésent",
-    "person": "ts",
-    "fr": "Je veux qu’elle {apporte} du pain pour le dîner.",
-    "en": "I want her to bring bread for dinner.",
+    "person": "sp",
+    "fr": "Pour le dîner, il faudrait que vous {apportiez} du pain.",
+    "en": "For dinner, you should bring some bread.",
     "reviewed": true
   },
   {
@@ -2962,9 +2962,9 @@
     "id": "changer.subjonctifPrésent.1",
     "verb": "changer",
     "tense": "subjonctifPrésent",
-    "person": "tp",
-    "fr": "Bien que les temps {changent}, les traditions restent.",
-    "en": "Although times change, traditions remain.",
+    "person": "fp",
+    "fr": "Je propose que nous {changions} de place pour mieux voir.",
+    "en": "I suggest we switch seats so we can see better.",
     "reviewed": true
   },
   {
@@ -3097,9 +3097,9 @@
     "id": "disposer.subjonctifPrésent.1",
     "verb": "disposer",
     "tense": "subjonctifPrésent",
-    "person": "fs",
-    "fr": "Il faut que je {dispose} de plus de temps.",
-    "en": "I need to have more time available.",
+    "person": "sp",
+    "fr": "Pour que vous {disposiez} de plus de temps, nous avons repoussé la date.",
+    "en": "So that you have more time, we have pushed back the date.",
     "reviewed": true
   },
   {
@@ -3259,9 +3259,9 @@
     "id": "fixer.subjonctifPrésent.1",
     "verb": "fixer",
     "tense": "subjonctifPrésent",
-    "person": "ts",
-    "fr": "Je veux que le directeur {fixe} un rendez-vous.",
-    "en": "I want the director to set an appointment.",
+    "person": "fp",
+    "fr": "Il est urgent que nous {fixions} une date pour la réunion.",
+    "en": "We urgently need to set a date for the meeting.",
     "reviewed": true
   },
   {
@@ -3584,9 +3584,9 @@
     "id": "préparer.subjonctifPrésent.1",
     "verb": "préparer",
     "tense": "subjonctifPrésent",
-    "person": "tp",
-    "fr": "Il faut que les enfants {préparent} leurs sacs.",
-    "en": "The children need to get their bags ready.",
+    "person": "sp",
+    "fr": "Je préfère que vous {prépariez} vos sacs dès ce soir.",
+    "en": "I'd rather you pack your bags tonight.",
     "reviewed": true
   },
   {
@@ -3674,9 +3674,9 @@
     "id": "éviter.subjonctifPrésent.1",
     "verb": "éviter",
     "tense": "subjonctifPrésent",
-    "person": "ss",
-    "fr": "Il faut que tu {évites} le sucre le soir.",
-    "en": "You need to avoid sugar in the evening.",
+    "person": "fp",
+    "fr": "Il vaut mieux que nous {évitions} l’autoroute à cette heure-ci.",
+    "en": "We'd better stay off the highway at this time of day.",
     "reviewed": true
   },
   {
@@ -3819,9 +3819,9 @@
     "id": "préciser.subjonctifPrésent.1",
     "verb": "préciser",
     "tense": "subjonctifPrésent",
-    "person": "ts",
-    "fr": "Il faut que le professeur {précise} la date de l’examen.",
-    "en": "The teacher has to specify the date of the exam.",
+    "person": "sp",
+    "fr": "Les élèves aimeraient que vous {précisiez} la date de l’examen.",
+    "en": "The students would like you to give the exact date of the exam.",
     "reviewed": true
   },
   {
@@ -3928,9 +3928,9 @@
     "id": "limiter.subjonctifPrésent.1",
     "verb": "limiter",
     "tense": "subjonctifPrésent",
-    "person": "tp",
-    "fr": "Il faut que les élèves {limitent} leur temps d’écran.",
-    "en": "Students have to limit their screen time.",
+    "person": "fp",
+    "fr": "Le médecin souhaite que nous {limitions} notre temps d’écran.",
+    "en": "The doctor wants us to cut down on our screen time.",
     "reviewed": true
   },
   {
@@ -4198,9 +4198,9 @@
     "id": "rédiger.subjonctifPrésent.1",
     "verb": "rédiger",
     "tense": "subjonctifPrésent",
-    "person": "tp",
-    "fr": "Le prof veut que les élèves {rédigent} un court texte.",
-    "en": "The teacher wants the students to write a short text.",
+    "person": "sp",
+    "fr": "Le professeur veut que vous {rédigiez} un court texte pour lundi.",
+    "en": "The teacher wants you to write a short text for Monday.",
     "reviewed": true
   },
   {
@@ -4306,9 +4306,9 @@
     "id": "inviter.subjonctifPrésent.1",
     "verb": "inviter",
     "tense": "subjonctifPrésent",
-    "person": "fs",
-    "fr": "Il faut que j’{invite} Marc à la fête.",
-    "en": "I have to invite Marc to the party.",
+    "person": "fp",
+    "fr": "Ce serait dommage que nous n’{invitions} pas Marc à la fête.",
+    "en": "It would be a shame if we didn't ask Marc to the party.",
     "reviewed": true
   },
   {
@@ -4414,9 +4414,9 @@
     "id": "garder.subjonctifPrésent.1",
     "verb": "garder",
     "tense": "subjonctifPrésent",
-    "person": "ss",
-    "fr": "Il faut que tu {gardes} ton calme.",
-    "en": "You need to keep your cool.",
+    "person": "sp",
+    "fr": "Quoi qu’il arrive, il faut que vous {gardiez} votre calme.",
+    "en": "Whatever happens, you need to stay calm.",
     "reviewed": true
   },
   {
@@ -4522,9 +4522,9 @@
     "id": "améliorer.subjonctifPrésent.1",
     "verb": "améliorer",
     "tense": "subjonctifPrésent",
-    "person": "tp",
-    "fr": "Il faut que les joueurs {améliorent} leur jeu d’équipe.",
-    "en": "The players need to improve their teamwork.",
+    "person": "fp",
+    "fr": "L’entraîneur veut que nous {améliorions} notre jeu d’équipe d’ici samedi.",
+    "en": "The coach wants us to improve our teamwork by Saturday.",
     "reviewed": true
   },
   {
@@ -4594,9 +4594,9 @@
     "id": "exercer.imparfait.1",
     "verb": "exercer",
     "tense": "imparfait",
-    "person": "fp",
-    "fr": "Chaque matin, nous {exercions} nos doigts au piano.",
-    "en": "Every morning we exercised our fingers at the piano.",
+    "person": "fs",
+    "fr": "Quand j’habitais à Lyon, j’{exerçais} la médecine dans un petit cabinet.",
+    "en": "When I lived in Lyon, I practiced medicine in a small office.",
     "reviewed": true
   },
   {
@@ -4793,9 +4793,9 @@
     "id": "citer.subjonctifPrésent.1",
     "verb": "citer",
     "tense": "subjonctifPrésent",
-    "person": "ts",
-    "fr": "Il faut que le professeur {cite} ses sources.",
-    "en": "The teacher has to cite his sources.",
+    "person": "sp",
+    "fr": "Le professeur exige que vous {citiez} vos sources.",
+    "en": "The teacher insists that you list your sources.",
     "reviewed": true
   },
   {
@@ -4866,9 +4866,9 @@
     "id": "tenter.subjonctifPrésent.1",
     "verb": "tenter",
     "tense": "subjonctifPrésent",
-    "person": "ss",
-    "fr": "Il vaut mieux que tu {tentes} ta chance.",
-    "en": "You had better try your luck.",
+    "person": "fp",
+    "fr": "Il vaut mieux que nous {tentions} notre chance maintenant.",
+    "en": "We had better try our luck now.",
     "reviewed": true
   },
   {
@@ -5010,9 +5010,9 @@
     "id": "contribuer.subjonctifPrésent.1",
     "verb": "contribuer",
     "tense": "subjonctifPrésent",
-    "person": "ts",
-    "fr": "Il faut que chacun {contribue} au ménage.",
-    "en": "Everyone needs to help with the housework.",
+    "person": "fp",
+    "fr": "Il est normal que nous {contribuions} tous au ménage.",
+    "en": "It's only fair that we all help with the housework.",
     "reviewed": true
   },
   {
@@ -5298,9 +5298,9 @@
     "id": "confirmer.subjonctifPrésent.1",
     "verb": "confirmer",
     "tense": "subjonctifPrésent",
-    "person": "fs",
-    "fr": "Il faut que je {confirme} la réservation aujourd’hui.",
-    "en": "I have to confirm the reservation today.",
+    "person": "sp",
+    "fr": "Il faut que vous {confirmiez} la réservation avant vendredi.",
+    "en": "You need to confirm the booking before Friday.",
     "reviewed": true
   },
   {
@@ -5352,9 +5352,9 @@
     "id": "entraîner.subjonctifPrésent.1",
     "verb": "entraîner",
     "tense": "subjonctifPrésent",
-    "person": "ts",
-    "fr": "Je veux que mon frère t’{entraîne} au tennis.",
-    "en": "I want my brother to train you in tennis.",
+    "person": "sp",
+    "fr": "Je voudrais que vous m’{entraîniez} pour le marathon.",
+    "en": "I'd like you to coach me for the marathon.",
     "reviewed": true
   },
   {
@@ -5569,9 +5569,9 @@
     "id": "impliquer.subjonctifPrésent.1",
     "verb": "impliquer",
     "tense": "subjonctifPrésent",
-    "person": "ts",
-    "fr": "Je ne veux pas que ce travail {implique} trop de risques.",
-    "en": "I don't want this job to involve too many risks.",
+    "person": "sp",
+    "fr": "Je souhaite que vous {impliquiez} les parents dans ce projet.",
+    "en": "I want you to get the parents involved in this project.",
     "reviewed": true
   },
   {
@@ -5638,12 +5638,12 @@
     "reviewed": true
   },
   {
-    "id": "fonctionner.subjonctifPrésent.1",
+    "id": "fonctionner.conditionnelPrésent.1",
     "verb": "fonctionner",
-    "tense": "subjonctifPrésent",
+    "tense": "conditionnelPrésent",
     "person": "ts",
-    "fr": "Je ne crois pas que cette montre {fonctionne} encore.",
-    "en": "I don't think this watch still works.",
+    "fr": "Si tu changeais la pile, ta montre {fonctionnerait} encore.",
+    "en": "If you changed the battery, your watch would still work.",
     "reviewed": true
   },
   {
@@ -5765,9 +5765,9 @@
     "id": "affirmer.subjonctifPrésent.1",
     "verb": "affirmer",
     "tense": "subjonctifPrésent",
-    "person": "ts",
-    "fr": "Bien qu’elle {affirme} le contraire, je ne la crois pas.",
-    "en": "Although she claims the opposite, I don't believe her.",
+    "person": "sp",
+    "fr": "Bien que vous {affirmiez} le contraire, je ne vous crois pas.",
+    "en": "Even though you claim otherwise, I don't believe you.",
     "reviewed": true
   },
   {
@@ -5855,9 +5855,9 @@
     "id": "diffuser.futurSimple.1",
     "verb": "diffuser",
     "tense": "futurSimple",
-    "person": "sp",
-    "fr": "Vous {diffuserez} l’émission demain à vingt heures.",
-    "en": "You will broadcast the show tomorrow at eight p.m.",
+    "person": "fp",
+    "fr": "Demain soir, nous {diffuserons} le concert en direct sur notre site.",
+    "en": "Tomorrow night we will stream the concert live on our website.",
     "reviewed": true
   },
   {
@@ -5873,9 +5873,9 @@
     "id": "juger.subjonctifPrésent.1",
     "verb": "juger",
     "tense": "subjonctifPrésent",
-    "person": "ss",
-    "fr": "Je veux que tu {juges} par toi-même.",
-    "en": "I want you to judge for yourself.",
+    "person": "fp",
+    "fr": "Avant que nous {jugions} ce film, regardons-le jusqu’au bout.",
+    "en": "Before we pass judgment on this movie, let's watch it to the end.",
     "reviewed": true
   },
   {
@@ -6017,9 +6017,9 @@
     "id": "fermer.subjonctifPrésent.1",
     "verb": "fermer",
     "tense": "subjonctifPrésent",
-    "person": "ts",
-    "fr": "Je voudrais que le magasin {ferme} plus tard.",
-    "en": "I wish the store would close later.",
+    "person": "sp",
+    "fr": "Il fait froid : j’aimerais que vous {fermiez} la fenêtre.",
+    "en": "It's cold; I'd like you to shut the window.",
     "reviewed": true
   },
   {
@@ -6143,9 +6143,9 @@
     "id": "quitter.subjonctifPrésent.1",
     "verb": "quitter",
     "tense": "subjonctifPrésent",
-    "person": "fs",
-    "fr": "Ma mère m’appelle toujours avant que je {quitte} la maison.",
-    "en": "My mother always calls me before I leave the house.",
+    "person": "fp",
+    "fr": "Il faut que nous {quittions} la maison avant huit heures.",
+    "en": "We have to leave the house before eight.",
     "reviewed": true
   },
   {
@@ -6215,9 +6215,9 @@
     "id": "empêcher.subjonctifPrésent.1",
     "verb": "empêcher",
     "tense": "subjonctifPrésent",
-    "person": "ts",
-    "fr": "Je ferme la fenêtre pour que le bruit ne t’{empêche} pas de dormir.",
-    "en": "I'm closing the window so the noise won't keep you from sleeping.",
+    "person": "fp",
+    "fr": "Comment voulez-vous que nous {empêchions} le chien d’aboyer ?",
+    "en": "How do you expect us to stop the dog from barking?",
     "reviewed": true
   },
   {
@@ -6269,9 +6269,9 @@
     "id": "évaluer.subjonctifPrésent.1",
     "verb": "évaluer",
     "tense": "subjonctifPrésent",
-    "person": "tp",
-    "fr": "Il faut que les élèves {évaluent} leurs propres progrès.",
-    "en": "The students need to assess their own progress.",
+    "person": "sp",
+    "fr": "Le professeur aimerait que vous {évaluiez} vos propres progrès.",
+    "en": "The teacher would like you to assess your own progress.",
     "reviewed": true
   },
   {
@@ -6406,7 +6406,7 @@
     "tense": "indicatifPrésent",
     "person": "fs",
     "fr": "J’{imagine} que tu es fatigué après ce voyage.",
-    "en": "I imagine you're tired after this trip.",
+    "en": "I suppose you're tired after this trip.",
     "reviewed": true
   },
   {
@@ -6613,9 +6613,9 @@
     "id": "mourir.subjonctifPrésent.1",
     "verb": "mourir",
     "tense": "subjonctifPrésent",
-    "person": "tp",
-    "fr": "Arrose les plantes avant qu’elles {meurent}.",
-    "en": "Water the plants before they die.",
+    "person": "ss",
+    "fr": "Prends un pull : je ne veux pas que tu {meures} de froid.",
+    "en": "Take a sweater; I don't want you to freeze to death.",
     "reviewed": true
   },
   {
@@ -6721,9 +6721,9 @@
     "id": "mentionner.subjonctifPrésent.1",
     "verb": "mentionner",
     "tense": "subjonctifPrésent",
-    "person": "ts",
-    "fr": "Bien qu’elle ne le {mentionne} pas, elle est inquiète.",
-    "en": "Although she doesn't mention it, she is worried.",
+    "person": "sp",
+    "fr": "Il est important que vous {mentionniez} vos allergies au serveur.",
+    "en": "It's important that you tell the waiter about your allergies.",
     "reviewed": true
   },
   {

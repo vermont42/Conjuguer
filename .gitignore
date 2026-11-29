@@ -95,3 +95,6 @@ frequency/*
 !frequency/*.py
 !frequency/verb_counts.json
 !frequency/editorial_counts.json
+
+# Python bytecode, written when scripts/gap_sentences.py or choice_questions.py imports authored_content.py
+__pycache__/

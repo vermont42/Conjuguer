@@ -1970,9 +1970,14 @@ A short authored sentence with its verb blanked, so that a conjugation is tied t
 - **The machine check** (`GapSentenceTests`) confirms that every pair of braces holds the
   Conjugator's conjugation of its cell in the sentence's gender, that the quiz accepts it, that a
   sentence whose answer would vary with the learner's gender setting fixes a gender, that every
-  sentence is asked at some level, and that the top 300 have their counts. The person against the
-  subject, which the Conjugator cannot see when two cells share a form, is the script's `check`,
-  by the subject pronoun before the braces.
+  sentence is asked at some level, that the top 300 have their counts, that the word before the
+  braces elides as French does (j'{ai}, je {suis}), and that no subjonctif présent or passé simple
+  is also the indicatif présent of its person, which a learner who knows only the présent could
+  type. The script's `check` adds what the Conjugator cannot see: a subject pronoun before the
+  braces against the person (a noun subject it does not see), a `gender` against the nearest word
+  before the braces that shows one, and an English that holds the blank itself. It says so when it
+  skipped its form checks for want of `corpus/working/conjugations.json`. What the two content
+  scripts share is in `scripts/authored_content.py`.
 - **One blank.** The braces hold the whole conjugation, auxiliary and participle together, and no
   pronoun, so no negation, adverb, or inversion splits a compound tense: "Ce matin, j'{ai fini}",
   never "je n'ai pas fini". A simple tense may stand in a negation ("Je ne {peux} pas").

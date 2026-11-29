@@ -34,7 +34,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 6 | Done | 2026-11-28 | `fd675b4` | F1, F5, F17, F18, F20, L9, L16, S3 (what a level asks), T5, L12 (the count's level) | D12, D13, D23. Josh approves the weights |
 | 7 | Done | 2026-11-28 | `8b80cdc` | F6 (the exercises), L11, I6 (the Mixed line, the "each" hints) | D7, D16 (d). Josh approved the list of verbs on 2026-11-28 and reviews five lines |
 | 8 | Done | 2026-11-28 | `c1a8520` | L6, L7, L8, T2, F14, F15 | D11 (a) to (c), D14, D15, D16 (a), (b). Josh reviews eight items and three notes |
-| 9 | Not started | | | F16, F21, L19 | D11 (d). Josh reviews the redrafts |
+| 9 | Awaiting Josh | 2026-11-29 | | F16, F21, L19, T9 (the content checks), S3 (the scripts) | D11 (d). Josh reviews the redrafts |
 | 10 | Not started | | | L10, L12, L13, C5, C6, C7, T6 | D16 (c), D17. Josh reviews one line |
 | 11 | Not started | | | C1, S2, I2, C10 (the hub's) | None |
 | 12 | Not started | | | C2, C3, C9, L14, C10 (the link's) | D19, D20, D21 |
@@ -591,6 +591,12 @@ apart. `dire.passéSimple.1` ("Le roi {dit} : …") is the same in kind.
 **Fix.** See [D11](#d11). Either way, `scripts/gap_sentences.py check` should warn when a
 subjonctif blank equals the indicatif of its person.
 
+**Fixed on `main` 2026-11-29, Phase 9.** The 35 are redrafted: 31 first-group verbs moved to nous or
+vous, rendre to je and mourir to tu, and concerner and fonctionner, whose subject is naturally a
+thing, changed tense (a conditionnel passé and a conditionnel présent). `dire.passéSimple.1` asks
+"dirent". The script and `GapSentenceTests.noSubjonctifOrPasséSimpleIsAlsoThePrésent` both catch a
+new one. The 20 that equal the imparfait stay, as D11 (d) left them.
+
 <a id="f17"></a>
 ### F17. At Advanced, the tenses whose only new part is the auxiliary are more than a quarter of a round (Read, Medium)
 
@@ -693,6 +699,11 @@ compound, participle, and passé simple sentences:
 
 **Fix.** Redraft the five sentences, and give `aller.imparfait.1` a bounding cue such as "quand
 j’étais petit". Josh reviews the redrafts, as he reviewed the originals.
+
+**Fixed on `main` 2026-11-29, Phase 9**, in [`sentence_redrafts.md`](sentence_redrafts.md): the five
+redrafted, `aller.imparfait.1` given "Quand nous étions petits", and `partir.passéComposé.1` given
+"et elles rentrent demain", which the finding did not ask for, so that "partaient" cannot set a
+scene. Josh approved them on 2026-11-29.
 
 ## What the Learner Is Taught
 
@@ -1092,6 +1103,11 @@ and aligns with `AnswerSpelling.acceptedSpellings`.
   présent. Recorded so that a next batch leans the other way.
 
 **Fix.** Redraft the four with [F16](#f16)'s and [F21](#f21)'s.
+
+**Fixed on `main` 2026-11-29, Phase 9.** inviter's and citer's went with F16's redrafts; assurer's
+and imaginer's keep their French and say "I promise you" and "I suppose". The script's `check` now
+reports an English that holds the blank. The distribution is unchanged in kind: the redrafts are
+mostly nous and vous.
 
 ## Correctness
 
@@ -1616,7 +1632,8 @@ In `docs/feature_architecture.md`:
   which then lists quiz signals; and "the session's questions so far (10, 20, …)", where the
   code also sends 3, 5, 15, 30, and a short list's length.
 - § Phrases à trous: the script checks "the person against the subject". It checks a pronoun
-  subject only ([T9](#t9)).
+  subject only ([T9](#t9)). **Fixed on `main` 2026-11-29, Phase 9:** the section now says what the
+  script and the test each check.
 
 Elsewhere:
 
@@ -1784,6 +1801,11 @@ Mastery page. The rest waits for the phases named.
 band, and `Verb.canBeQuizzed(_:)`), which the due draw, `GapSentence.isAskable(at:)` and so the
 choice questions, the Mastery page's layout, and the reminder's count (`QuizDraw.asks(_:at:)`) call.
 `Verb.canBeQuizzed(at:)` keeps its own question, Test Me's, which has no band.
+
+**Phase 9 (2026-11-29) did the content scripts:** `scripts/authored_content.py` holds what
+`gap_sentences.py` and `choice_questions.py` both wrote (the file round trip, typesetting, ids,
+approval, the conjugation dump, the command line). Both scripts' sheets and files came out byte for
+byte as before. `GapSentenceTests` and `ChoiceQuestionTests` still each write their own loop.
 
 <a id="s4"></a>
 ### S4. The record is encoded and written whole after every answer (Suspected, Low)
@@ -2056,7 +2078,11 @@ Phase 13 did for its own.
   the sentence's subject, and prints "0 problems" without checking forms when
   `corpus/working/conjugations.json` is absent. A reviewer's script over all 750 sentences and 66
   items found no such error today. `docs/feature_architecture.md` § Phrases à trous says the
-  script checks "the person against the subject".
+  script checks "the person against the subject". **Fixed on `main` 2026-11-29, Phase 9:**
+  the script compares a gender key with the nearest word before the braces that shows one, checks
+  elision against `verbs.xml`'s aspirated h, no longer takes an object nous or vous for a subject
+  (five false reports, there since Phase 18), and says when it skipped its form checks.
+  `GapSentenceTests.theWordBeforeTheBlankElidesAsFrenchDoes` holds the elision too.
 - **The Speed Round across batches.** `QuizDraw.speedRoundQuestions` keeps `lastVerbByItem`
   within one call, so a pattern can be asked of the same verb at the end of one batch and the
   start of the next. `aPatternAsksAnotherVerbOfTheBandEachTime` draws one batch.
@@ -2349,7 +2375,8 @@ pronominal : son pronom réfléchi ne peut pas être omis."
 Josh reviews every new or redrafted item before it ships, as he reviewed the originals.
 
 **Answered (Josh, 2026-11-27): all four.** (a) to (c) built in Phase 8 on 2026-11-28, with eight
-items awaiting his review; (d) is Phase 9's.
+items awaiting his review; (d) is Phase 9's. (d) built in Phase 9 on 2026-11-29, with 43 sentences and two
+choice items in [`sentence_redrafts.md`](sentence_redrafts.md), which he approved the same day.
 
 <a id="d12"></a>
 **D12. Should the auxiliary-only tenses be weighted as a class at Advanced?** ([F17](#f17))
@@ -3408,6 +3435,57 @@ sentences unchanged or explained, and Josh has approved the redrafts.
 **Tell Josh he could try:** Phrases à trous at Intermediate, and the review sheet of redrafts.
 
 **How it differed:**
+
+- **The redrafts.** I drafted them myself rather than with Sonnet subagents: 45 items was a short
+  enough list to write and read in one pass. All are in [`sentence_redrafts.md`](sentence_redrafts.md),
+  each beside what it replaced, and all are drafts (`reviewed: false`), so a debug build asks them
+  marked Draft and a release build skips them until Josh approves. The count is unchanged at 750. Josh approved all 45 on
+  2026-11-29 with `approve --all` in both scripts.
+- **A person tells the moods apart only outside the first group's singular.** No je, tu, il, or
+  ils form of a first-group verb has a subjonctif présent that differs from its présent, so 31 of
+  the 35 moved to nous or vous, which "lean away from the third person" asked for anyway. rendre
+  (je rende) and mourir (tu meures) keep a singular. concerner and fonctionner take a thing for a
+  subject, and a nous or vous subject read badly, so each changed tense within its group of the
+  brief: concerner, a top-25 verb, to a conditionnel passé ("Si cette règle avait été votée, elle
+  {aurait concerné} tous les élèves"), and fonctionner to a conditionnel présent. Their ids changed
+  with their tense, and nothing referred to the old ones. The subjonctif sentences fall from 71 to 69.
+  Triggers vary now: il faut que is 6 of the 33, against about half before.
+- **The nous and vous redrafts equal the imparfait**, as the 20 older ones do. D11 (d) names the
+  indicatif présent only, so the check does too.
+- **The English.** "Lean away from the présent" I read as L19's note on the distribution, so the
+  two présent sentences whose English spelled the blank (assurer, imaginer) kept their French and
+  their tense and changed only the English. The script now reports an English that holds the blank
+  as a whole word; that rule finds exactly L19's four in the old file.
+- **F21's choice items.** `partir.passéComposé.1` got a cue too ("et elles rentrent demain"),
+  though the finding suggested one only for `aller.imparfait.1`, since the same reviewer called its
+  "partaient" acceptable in some readings.
+- **The check reported five problems before this phase**, all false: an object nous or vous after
+  a noun subject ("ce magasin vous {garantirait}") was taken for the subject. A nous or vous now
+  counts as the subject only at the head of its clause or after que, quand, si, or the like. With
+  that, the old file's report was exactly the 35, dire's passé simple, and L19's four.
+- **The gender check is a word list.** Determiners and pronouns count in the blank's clause, names
+  and nouns anywhere before it, so "Le soir, nous {sommes allées}" is not read as masculine. A new
+  subject the lists lack goes unchecked; the script's comment says to add it. It agrees with all 19
+  gendered sentences.
+- **One shared module, not two loops.** `scripts/authored_content.py`. Both scripts' `review --all`
+  sheets and an `approve --all` round trip were byte-identical to the old scripts'. Running a script
+  now writes `scripts/__pycache__/`, so `.gitignore` gained `__pycache__/`.
+- **Tests.** Two new `@Test`s in `GapSentenceTests`:
+  `theWordBeforeTheBlankElidesAsFrenchDoes` (over the file, and on five fixtures: je {ai fini},
+  j'{suis allé}, ne {aimes}, je {hache}, je {hésite}) and `noSubjonctifOrPasséSimpleIsAlsoThePrésent`
+  (over the file, and on four fixtures). Against the old `gap_sentences.json` the second recorded
+  36 issues, the 35 and dire. The first passes on the old file, which had no elision error, and its
+  fixtures are what show it can fail. Final run: 1,144 tests in 103 suites, all passing. SwiftLint
+  `--strict`: 0 violations. `check_docs.py`: 0 problems. `gap_sentences.py check`: 0 problems in 750
+  sentences; `choice_questions.py check`: 0 problems in 66 items.
+- **Device.** With `sentencesFixtureIDs` and the first two `choicesFixtureIDs` pointed at redrafts for
+  the check, then put back. iPhone 17 in English: Phrases à trous showed empêcher's draft with the
+  Draft label, and "fermez" for "que vous {fermiez}" drew "That is the indicatif présent. Try once
+  more.", which the old "que tu {fermes}" frame could not; the round's ten redrafts took their
+  answers. In French: the choice fixture's aller and partir items with their reasons and English,
+  and a held correction completing "Il fait froid : j'aimerais que vous fermiez la fenêtre." iPad
+  Pro 11 in English: the same fermez diagnosis, on one line; the iPad was shut down. These runs
+  added answers to both devices' practice records, which I did not back up or restore.
 
 ## Phase 10: Clocks, Calendars, and the Reminder
 

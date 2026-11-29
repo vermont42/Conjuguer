@@ -74,6 +74,78 @@ struct GapSentenceTests {
     }
   }
 
+  /// The word before the blank elides as French does: j’{ai}, je {suis}, n’{aimes}. The grader takes
+  /// the frame as written, so a "je {ai fini}" would teach the frame wrong.
+  private static func elisionProblem(_ sentence: GapSentence) -> String? {
+    guard let parts = sentence.parts, let verb = sentence.verb else {
+      return nil
+    }
+    let elides = PersonNumber.elides(before: parts.answer, hasAspiratedH: verb.hasAspiratedH)
+    let last = parts.before.split(separator: " ").last.map { $0.lowercased() } ?? ""
+    if parts.before.hasSuffix("’") && !elides {
+      return "\(last){\(parts.answer)} elides before a word that takes no elision"
+    }
+    let eliding = ["je", "me", "te", "se", "le", "la", "ne", "que", "de"]
+    if parts.before.hasSuffix(" ") && eliding.contains(last) && elides {
+      return "\(last) {\(parts.answer)} should elide"
+    }
+    return nil
+  }
+
+  /// A subjonctif présent or passé simple that is also the indicatif présent of its person can be
+  /// answered by a learner who knows only the présent, so the sentence ties nothing to its trigger.
+  private func présentProblem(_ sentence: GapSentence) -> String? {
+    guard let verb = sentence.verb, let tense = sentence.tense else {
+      return nil
+    }
+    let personNumber: PersonNumber
+    switch tense {
+    case .subjonctifPrésent(let person), .passéSimple(let person):
+      personNumber = person
+    default:
+      return nil
+    }
+    let présent = conjugation(sentence, verb: verb, tense: .indicatifPrésent(personNumber), gender: .masculine)
+    guard présent.contains(sentence.answer.lowercased()) else {
+      return nil
+    }
+    return "{\(sentence.answer)} is also the indicatif présent"
+  }
+
+  @Test func theWordBeforeTheBlankElidesAsFrenchDoes() throws {
+    for sentence in GapSentences.all {
+      let problem = Self.elisionProblem(sentence)
+      #expect(problem == nil, "\(sentence.id): \(problem ?? "")")
+    }
+    let unelided = try Self.sentence(#"{"id": "a", "verb": "finir", "tense": "passéComposé", "person": "fs", "fr": "Ce matin, je {ai fini} mon travail.", "en": "x", "reviewed": true}"#)
+    let elided = try Self.sentence(#"{"id": "b", "verb": "aller", "tense": "passéComposé", "person": "fs", "gender": "m", "fr": "Hier, j’{suis allé} au marché.", "en": "x", "reviewed": true}"#)
+    let ne = try Self.sentence(#"{"id": "c", "verb": "aimer", "tense": "indicatifPrésent", "person": "ss", "fr": "Tu ne {aimes} pas le café.", "en": "x", "reviewed": true}"#)
+    let aspirated = try Self.sentence(#"{"id": "d", "verb": "hacher", "tense": "indicatifPrésent", "person": "fs", "fr": "Je {hache} les oignons.", "en": "x", "reviewed": true}"#)
+    let mute = try Self.sentence(#"{"id": "e", "verb": "hésiter", "tense": "indicatifPrésent", "person": "fs", "fr": "Je {hésite} encore.", "en": "x", "reviewed": true}"#)
+
+    #expect(Self.elisionProblem(unelided) == "je {ai fini} should elide")
+    #expect(Self.elisionProblem(elided) == "j’{suis allé} elides before a word that takes no elision")
+    #expect(Self.elisionProblem(ne) == "ne {aimes} should elide")
+    #expect(Self.elisionProblem(aspirated) == nil)
+    #expect(Self.elisionProblem(mute) == "je {hésite} should elide")
+  }
+
+  @Test func noSubjonctifOrPasséSimpleIsAlsoThePrésent() throws {
+    for sentence in GapSentences.all {
+      let problem = présentProblem(sentence)
+      #expect(problem == nil, "\(sentence.id): \(problem ?? "")")
+    }
+    let tu = try Self.sentence(#"{"id": "a", "verb": "passer", "tense": "subjonctifPrésent", "person": "ss", "fr": "Il faut que tu {passes} par la banque.", "en": "x", "reviewed": true}"#)
+    let nous = try Self.sentence(#"{"id": "b", "verb": "passer", "tense": "subjonctifPrésent", "person": "fp", "fr": "Il faut que nous {passions} par la banque.", "en": "x", "reviewed": true}"#)
+    let dit = try Self.sentence(#"{"id": "c", "verb": "dire", "tense": "passéSimple", "person": "ts", "fr": "Le roi {dit} adieu.", "en": "x", "reviewed": true}"#)
+    let dirent = try Self.sentence(#"{"id": "d", "verb": "dire", "tense": "passéSimple", "person": "tp", "fr": "Les rois {dirent} adieu.", "en": "x", "reviewed": true}"#)
+
+    #expect(présentProblem(tu) != nil)
+    #expect(présentProblem(nous) == nil)
+    #expect(présentProblem(dit) != nil)
+    #expect(présentProblem(dirent) == nil)
+  }
+
   @Test func everySentenceIsAskedAtSomeLevel() {
     for sentence in GapSentences.all {
       #expect(QuizLevel.allCases.contains { sentence.isAskable(at: $0) }, "\(sentence.id) is asked at no level")

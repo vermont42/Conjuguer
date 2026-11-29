@@ -7907,3 +7907,40 @@ in the story's own tense rather than a rule about all writing. Two polite reques
 "Pouvez-vous" and "Savez-vous" wrong, which are polite French, and two whose indicatif really is a
 demand replace them. Josh reviews all eight before they ship. The suite runs 1,142 tests, all
 passing.
+
+## A Subjonctif You Can Answer Without Knowing It (2026-11-29)
+
+Phase 9 of [`pedagogy_fixes.md`](../plans/pedagogy_fixes.md) went back to the Phrases à trous
+sentences. The review had found that 35 of the 71 subjonctif sentences could be answered by a
+learner who knows only the présent: "Il faut que tu {passes} par la banque" takes "passes", which is
+also what "tu passes" is. The trigger, il faut que, was decoration. The drafting brief had asked for
+a trigger and never for a form that needs it.
+
+The fix turned on a fact of French that the brief, which Claude wrote, had not reckoned with.
+For a first-group verb, no singular person and not the third plural has a subjonctif présent that
+differs from its présent. Only nous and vous do (passions, passiez). Most of the 35 were
+first-group verbs, so 31 of them now ask nous or vous, which also answers the review's note that the
+sentences lean too hard on the third person. rendre and mourir kept a singular, since "que je rende"
+and "que tu meures" are their own forms. Two verbs, concerner and fonctionner, naturally take a thing
+for their subject, and "que nous fonctionnions" sounded like a management memo, so their sentences
+moved to a conditionnel instead. The triggers vary now too: il faut que went from about half of the
+35 to 6 of 33. "Le roi {dit}", a passé simple that is also the présent, became "Les deux frères
+{dirent} adieu". Five unidiomatic sentences, two choice items that needed a bounding cue, and two
+whose English contained the answer were redrafted alongside. All 45 wait for Josh in
+[`sentence_redrafts.md`](../plans/sentence_redrafts.md), each beside what it replaced.
+
+The checker changed more than the content. `scripts/gap_sentences.py check` now warns when a
+subjonctif or passé simple blank is also the présent, checks the elision before the blank, compares a
+gender key with the nearest word before the blank that shows one, and catches an English that holds
+the blank. Running it first showed something nobody had noticed: it had been reporting five
+problems since the sentences were written, all false. "Ce magasin vous {garantirait}" read as a
+vous subject. A nous or vous now counts as the subject only at the head of its clause. With that
+fixed, the old file's report was exactly the review's findings and nothing else, which is the best
+evidence a check is measuring what it claims.
+
+The two content scripts, for these sentences and for the choice questions, had grown from one copy
+and drifted only in their data, so what they share moved to `scripts/authored_content.py`. Their
+review sheets came out byte for byte as before. Two new tests in `GapSentenceTests` hold the elision
+and the présent rule against the app's own Conjugator. On the device the difference is easy to see:
+typing "fermez" into "j'aimerais que vous ___ la fenêtre" now draws "That is the indicatif présent",
+where the old sentence's "fermes" was simply right. The suite runs 1,144 tests, all passing.
