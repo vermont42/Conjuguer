@@ -37,17 +37,31 @@ final class SceneRouter {
   // Set by a search link, Command-F, the control, or the quick action, and cleared by
   // VerbBrowseView once it has shown the field.
   var searchRequest: SearchRequest?
-  // A link that arrived before VerbData finished loading (the cold-launch race; see handle(_:)).
-  // SceneRoot replays it, in this window, via drainPendingDeeplink() once the data is ready.
+  // A link that arrived while this window could not show it: before VerbData finished loading
+  // (the cold-launch race), under the onboarding, or while a quiz would be lost to it (see
+  // handle(_:)). drainPendingDeeplink() replays it in this window once nothing holds it. A later
+  // link replaces it.
   @ObservationIgnored var pendingDeeplink: Deeplink?
   /// The window this router serves, once SceneRoot has seen it. VerbSearchArrowKeys installs
   /// there, and a link that names a scene finds its router by it.
   @ObservationIgnored private(set) weak var window: UIWindow?
 
   @ObservationIgnored private let world: World
+  @ObservationIgnored private let showsOnboarding: @MainActor () -> Bool
+  /// The quizzes of this window's sheets, Test Me's, a collection's, a model's, and a practice
+  /// set's, while their sheets show.
+  @ObservationIgnored private var sheetQuizzes: [WeakQuiz] = []
+  /// The Quiz tab's quiz, once the tab has shown, whose results a page opened over the tabs would
+  /// close.
+  @ObservationIgnored private weak var tabQuiz: Quiz?
 
-  init(world: World = Current) {
+  private struct WeakQuiz {
+    weak var quiz: Quiz?
+  }
+
+  init(world: World = Current, showsOnboarding: @escaping @MainActor () -> Bool = { false }) {
     self.world = world
+    self.showsOnboarding = showsOnboarding
   }
 
   /// The grammar is in docs/feature_architecture.md § Deeplinks. A URL that is not a link of the
@@ -59,35 +73,70 @@ final class SceneRouter {
   }
 
   /// Shows what the link names, with every other routed page closed and every pending request
-  /// dropped, and selects its tab. A link that names nothing that exists changes nothing.
+  /// dropped, and selects its tab. A link that names nothing that exists changes nothing. Every
+  /// entry point (a URL, an intent, the quick action, Spotlight) arrives here, so each waits as a
+  /// link does.
   func handle(_ link: Deeplink) {
     // On cold launch a widget's URL can arrive via onOpenURL before VerbData finishes its
-    // off-main-actor parse, so every lookup would fail. Stash the link and let SceneRoot replay
-    // it via drainPendingDeeplink() once the data is loaded. Every entry point (an intent, the
-    // quick action, Spotlight) arrives here, so each inherits this.
-    guard !Verb.verbs.isEmpty else {
+    // off-main-actor parse, so every lookup would fail. A sheet presented under the onboarding's
+    // cover may never show, and closing a sheet's quiz would end it unasked (Josh, 2026-11-27,
+    // D21: the link waits for the quiz).
+    guard !Verb.verbs.isEmpty, !showsOnboarding(), !isQuizUnderWayInSheet else {
       pendingDeeplink = link
       return
     }
     guard let destination = resolve(link) else {
       return
     }
+    // A page presented over the tabs closes the Quiz tab's results, and Ten More with them.
+    if case .sheet = destination, tabQuiz?.shouldShowResults == true {
+      pendingDeeplink = link
+      return
+    }
     show(destination)
   }
 
   /// Shows the verb list, with any verb page closed, and its search field. Nil `text` keeps
-  /// whatever the field holds, as Command-F does; empty text clears it for typing.
+  /// whatever the field holds, as Command-F does; empty text clears it for typing. Command-F
+  /// during a sheet's quiz does nothing, since the field it asks for is behind the quiz.
   func openSearch(text: String?, source: AnalyticsSource) {
+    guard !isQuizUnderWayInSheet else {
+      return
+    }
     show(.search(SearchRequest(text: text, source: source)))
   }
 
-  /// Replays a link deferred during cold-launch loading. A no-op when none is pending.
+  /// Replays a link that waited, if nothing holds it still. A no-op when none is pending.
   func drainPendingDeeplink() {
     guard let link = pendingDeeplink else {
       return
     }
     pendingDeeplink = nil
     handle(link)
+  }
+
+  var isQuizUnderWayInSheet: Bool {
+    sheetQuizzes.contains { $0.quiz?.isUnderWay == true }
+  }
+
+  func sheetQuizDidAppear(_ quiz: Quiz) {
+    sheetQuizzes.removeAll { $0.quiz == nil || $0.quiz === quiz }
+    sheetQuizzes.append(WeakQuiz(quiz: quiz))
+  }
+
+  /// A sheet's quiz whose sheet went while a question waited ends as Quit ends it, so that it
+  /// sends `quizQuit`, leaves no entry for `quizAbandon`, and stops its clock. Then a link that
+  /// waited for it opens.
+  func sheetQuizDidDisappear(_ quiz: Quiz) {
+    if quiz.quizState == .inProgress {
+      quiz.quit(playsSound: false)
+    }
+    sheetQuizzes.removeAll { $0.quiz == nil || $0.quiz === quiz }
+    drainPendingDeeplink()
+  }
+
+  func tabQuizDidAppear(_ quiz: Quiz) {
+    tabQuiz = quiz
   }
 
   /// What a link opens, looked up. Nil when it names nothing that exists.
@@ -159,8 +208,9 @@ final class SceneRouter {
     case .challenge(let request):
       challengeRequest = request
     case .startQuiz(let source):
-      // The quiz is one for the whole app, so a second window's link finds it under way.
-      if world.quiz.quizState != .inProgress {
+      // The quiz is one for the whole app, so a second window's link finds it under way, or its
+      // results showing.
+      if world.quiz.quizState != .inProgress, !world.quiz.shouldShowResults {
         world.quiz.start(scope: .allVerbs(source: source))
       }
     }

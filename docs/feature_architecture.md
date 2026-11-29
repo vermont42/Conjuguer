@@ -678,7 +678,7 @@ conjuguer://<route>[/<target>][?<item>=<value>&…]
 | `search` | None | `q`, the text; `source` | The verb list with its search field, any verb page closed. With text, the results show with the keyboard down; with none (or `q` empty), the field is cleared and focused for typing | No |
 | `model` | A model's identifier (`1-1`) | `source`, which a shared model sends as `sharedLink` and nothing reads yet | The model page as a sheet over the Models tab. An unknown model does nothing | Yes; `source` is unreleased |
 | `info` | A stable key (`futur_simple`), or a legacy position (`info/0`) | None | The article as a sheet over the Info tab. An unknown key or out-of-range position does nothing | Yes; keys are unreleased |
-| `quiz` | `set`, a practice set; `daily`, a daily session; `challenge`, a daily challenge; anything else (`OpenQuizIntent` sends `quiz/start`) | For `set`: the custom quiz's stored form (`tenses`, and `verbs` or `infinitives`), `level`, `source`. For `daily`: `source`. For `challenge`: `date` (`yyyy-MM-dd`), `level`, `version` (the sender's content version), `source` | `set`: the practice set as a sheet over whatever tab is open, never starting a quiz (§ Practice Sets). `daily`: the Quiz tab, which starts a daily session (`SceneRouter.dailySessionRequest`) unless a quiz is in progress or showing its results (§ Daily Session). `challenge`: the Quiz tab, which starts that day's challenge at that level (`SceneRouter.challengeRequest`), or today's at the learner's level when the date is missing, unless a quiz is in progress or showing results; a taken challenge shows its result, one not yesterday's, today's, or tomorrow's says so, and one from another `version` starts after a note (§ Daily Challenge). A date that is not a date changes nothing. Anything else: the Quiz tab, starting the default quiz unless one is in progress, with the link's `source`, or `deeplink` | Yes; `set`, `daily`, and `challenge` are unreleased |
+| `quiz` | `set`, a practice set; `daily`, a daily session; `challenge`, a daily challenge; anything else (`OpenQuizIntent` sends `quiz/start`) | For `set`: the custom quiz's stored form (`tenses`, and `verbs` or `infinitives`), `level`, `source`. For `daily`: `source`. For `challenge`: `date` (`yyyy-MM-dd`), `level`, `version` (the sender's content version), `source` | `set`: the practice set as a sheet over whatever tab is open, never starting a quiz (§ Practice Sets). `daily`: the Quiz tab, which starts a daily session (`SceneRouter.dailySessionRequest`) unless a quiz is in progress or showing its results (§ Daily Session). `challenge`: the Quiz tab, which starts that day's challenge at that level (`SceneRouter.challengeRequest`), or today's at the learner's level when the date is missing, unless a quiz is in progress or showing results; a taken challenge shows its result, one not yesterday's, today's, or tomorrow's says so, and one from another `version` starts after a note (§ Daily Challenge). A date that is not a date changes nothing. Anything else: the Quiz tab, starting the default quiz unless one is in progress or showing its results, with the link's `source`, or `deeplink` | Yes; `set`, `daily`, and `challenge` are unreleased |
 | `list` | A featured collection's key (`top100`, `etre`, `irregularFutur`, `pronominal`) | `source` | The collection's page as a sheet over the Models tab. An unknown key does nothing. A model's collection is reached by its `model/` link, not by `list/model-<id>` | No |
 
 A `match` is read as search reads a query (`MarkedConjugations(text:on:)`, through
@@ -691,7 +691,7 @@ does ([Reverse Lookup](#reverse-lookup)). Look Up a Verb sends the row's own spe
 | File | Purpose |
 |------|---------|
 | `Deeplink.swift` | The grammar: one case per route, holding its targets as keys (`VerbTarget` is a key or `random`) and its query items as values. `init?(url:)` and `url` |
-| `SceneRouter.swift` | One window's routing: its tab, its routed sheet, and its search, daily-session, and challenge requests. `SceneRoot` owns one per window, so a link, a tab switch, or Command-F in one window leaves the others as they were; the services, settings, and stores stay in `World`, which every window shares. `handleURL(_:)` parses a URL and hands it to `handle(_:)`, which resolves the link to a `Destination` (a page for the routed sheet, or a request) first. Only when it resolves does it clear `routedSheet`, `searchRequest`, `dailySessionRequest`, and `challengeRequest`, assign the destination, and select its tab, so a link naming nothing closes nothing and drops nothing pending. `openSearch(text:source:)` shows a search destination, the same path the search route takes, and Command-F uses it too (`text` nil keeps the field's text). `deliver(_:to:)` routes a link that arrives outside any window: to the named scene's router, or with no scene to the active window's (the key window's when several are active), holding it until that router exists or a window becomes active |
+| `SceneRouter.swift` | One window's routing: its tab, its routed sheet, and its search, daily-session, and challenge requests. `SceneRoot` owns one per window, so a link, a tab switch, or Command-F in one window leaves the others as they were; the services, settings, and stores stay in `World`, which every window shares. `handleURL(_:)` parses a URL and hands it to `handle(_:)`, which resolves the link to a `Destination` (a page for the routed sheet, or a request) first. Only when it resolves does it clear `routedSheet`, `searchRequest`, `dailySessionRequest`, and `challengeRequest`, assign the destination, and select its tab, so a link naming nothing closes nothing and drops nothing pending. `openSearch(text:source:)` shows a search destination, the same path the search route takes, and Command-F uses it too (`text` nil keeps the field's text). A link that cannot show yet waits in `pendingDeeplink` (below). `deliver(_:to:)` routes a link that arrives outside any window: to the named scene's router, or with no scene to the active window's (the key window's when several are active), holding it until that router exists or a window becomes active |
 | `SceneRoot.swift` | One window's content. Owns its `SceneRouter`, tells it its window, publishes it as the focused scene value, and receives the window's links: `.onOpenURL`; a Spotlight result through `.onContinueUserActivity(CSSearchableItemActionType)`, turned into a `verb/` link with `source` `spotlight`; and on each activation of the window, a link that a control's or a shortcut's intent left in the shared defaults (`WidgetConstants.pendingDeeplinkKey`), which the first window to become active takes and removes |
 | `Info.swift` | `Info.info(deeplinkTarget:)` resolves a stable key or a legacy position |
 | `MatchedConjugation.swift` | `MarkedConjugations(text:on:)` reads a `match` item |
@@ -714,6 +714,25 @@ Up a Verb's result (which names no window, so it waits for one to become active 
 `search` route waits too, so that its request reaches a verb list that has its verbs. An App Intent
 that needs the verbs before any window exists awaits `VerbData.ensureLoaded()`, which parses once
 however many callers ask.
+
+**Links that wait.** `pendingDeeplink` holds a link, the latest one, for as long as showing it
+would lose something, and `drainPendingDeeplink()` replays it once nothing holds it:
+
+- **Under the onboarding.** A sheet asked for while the onboarding's cover shows may never appear,
+  and a student's first contact is often a teacher's code scanned to install the app and scanned
+  again to open it. `SceneRouter` asks `SceneRoot.showsOnboarding`, and the cover's `onDismiss`
+  drains.
+- **During a sheet's quiz** (Josh, 2026-11-27, D21). `QuizSheet` tells its window's router when it
+  appears and disappears. While any such quiz is under way (`Quiz.isUnderWay`: a question waits or
+  its results show), every link waits, as a `quiz/start` link is ignored while the tab's quiz runs,
+  and Command-F does nothing. The sheet's disappearance drains. A sheet that goes some other way
+  while a question waits quits its quiz quietly (`SceneRouter.sheetQuizDidDisappear(_:)`), so that
+  `quizQuit` is sent, the `QuizAbandonment` entry cleared, and the clock stopped.
+- **Over the Quiz tab's results**, a link that opens a page over the tabs. Presenting
+  `routedSheet` from the `TabView` closes the results sheet beneath it, Ten More with it (tried on
+  the iPhone 17 on 2026-11-29), so the link waits until the results close, whose `onDismiss`
+  drains. A request (`quiz/daily`, `quiz/challenge`) does not wait: the tab drops it and the
+  learner returns to the results, as before.
 
 ### Examples
 
@@ -1567,29 +1586,42 @@ Show QR Code covers the screen with the link's code, made on the device (`QRCode
 medium error correction), dark on white in either appearance, with the summary and a line on
 scanning beneath it; the screen stays awake while it shows.
 
-- **Opening a set** (`World.practiceSet`, a `PracticeSetRequest`) shows `PracticeSetView` as a
+- **Opening a set** (`SceneRouter`, a `PracticeSetRequest`) shows `PracticeSetView` as a
   page-sized sheet over whatever tab is open, never starting a quiz unasked. It shows the summary,
   a list's verbs as chips (twelve, then "and N more"), Start, which runs the quiz in a `QuizSheet`
   over the set, and Keep as My Custom Quiz, which replaces the learner's custom quiz only when
-  tapped. A later link replaces the sheet. Start is disabled, with the custom quiz's "nothing to
-  ask" line, when no verb of a list has a chosen tense.
-- **The level travels only while a part is left to it**, so everyone who opens a set is asked the
-  same tenses and verbs whatever their own level. `QuizScope.level` makes the set's level win over
-  the learner's in `slots(at:)`, `band(at:)`, and `Quiz.level`, without touching the setting. A
-  kept set, like any custom quiz, uses the learner's level.
-- **My Verbs travels as its verbs**, the first 50, in `infinitives=` (`QuizVerbSet.list`, each a
-  `Verb.verbs` key, so `ha%C3%AFr%20France` names one entry of haïr). Fifty of the longest
-  infinitives, with every tense, still fit a code, where a hundred overflow it: each é takes nine
-  bytes percent-encoded. The editor lists a kept list only while it is the choice, since nothing in
-  the editor can build one. A stored list keeps keys it cannot check, since settings load before
-  the verbs are parsed; a link, resolved only once they are (`PracticeSet(linked:level:)`), drops
-  unknown verbs.
+  tapped. A later link replaces the sheet, but not while a sheet's quiz is under way: the link waits
+  until that quiz is quit or its results close (§ Deeplinks). Start is disabled, with the custom
+  quiz's "nothing to ask" line, when no verb of a list has a chosen tense.
+- **The level travels while a part is left to it, and with a collection**, so everyone who opens a
+  set is asked the same tenses and verbs whatever their own level. A collection's quiz asks the
+  level's band first (`QuizScope.prefersBandVerbs`), so a set over the verbs taking être carries the
+  sharer's level, and a Beginner and an Advanced student are asked the same band (Josh, 2026-11-27,
+  D19). `QuizScope.level` makes the set's level win over the learner's in `slots(at:)`,
+  `band(at:)`, and `Quiz.level`, without touching the setting. A kept set, like any custom quiz,
+  uses the learner's level.
+- **My Verbs travels as its starred verbs**, the newest first, in `infinitives=` (`QuizVerbSet.list`,
+  each a `Verb.verbs` key, so `ha%C3%AFr%20France` names one entry of haïr). The recent verbs stay
+  behind, since a teacher's own lookups are not the class's (Josh, 2026-11-27, D20). With nothing
+  starred, or with too little to ask in the starred verbs, Share does not show
+  (`PracticeSet(sharing:level:starredVerbs:)` is nil). A link carries up to 100 verbs
+  (`maximumListCount`) and a QR code the first 30 (`maximumQRCodeListCount`): each é or ï takes six
+  bytes percent-encoded, the thirty longest infinitives with every tense make a version-27 code,
+  fifty make version 33, and a hundred fit no code. When a list is longer than its code carries,
+  the QR view says so under the summary (`practice_set_qr_note`), and the summary is the code's.
+  The editor lists a kept list only while it is the choice, since nothing in the editor can build
+  one. A stored list keeps keys it cannot check, since settings load before the verbs are parsed;
+  a link, resolved only once they are (`PracticeSet(linked:level:)`), drops unknown verbs and keeps
+  the first 100 of the rest.
 - **The length does not travel.** Every set is ten questions, then Ten More, as Josh decided for
   Konjugieren; a length can be added to the link later without breaking it.
 - **Invalid links.** A `quiz/set` link that names no tense or verb set this version knows shows
   "Practice Set Not Found" with a line that the link may be cut short or need a newer app. Unknown
   tenses, verb sets, verbs, a model that names nothing, and an unknown level are dropped and the
-  rest kept. A link naming `verbs=myVerbs` drops that part, since it would ask the opener's own.
+  rest kept. A set that lost some of a list's verbs, or the whole list or its model, says so above
+  Start (`PracticeSet.leftOut`, `practice_set_left_out`), since it would otherwise open as a set
+  whose verbs the level chooses. A link naming `verbs=myVerbs` drops that part, since it would ask
+  the opener's own.
 - **Unranked, in a sheet.** A set's quiz has `custom`, so it posts nothing and sets no best score,
   and like a collection's quiz it starts no Live Activity (`QuizScope.Kind.practiceSet`), since a tap
   on the activity would open the Quiz tab instead.

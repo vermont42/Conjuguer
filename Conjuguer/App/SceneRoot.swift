@@ -12,7 +12,7 @@ import SwiftUI
 /// result, a quick action, or the widget's stashed link opens appears in this window alone.
 struct SceneRoot: View {
   let verbData: VerbData
-  @State private var router = SceneRouter()
+  @State private var router = SceneRouter { SceneRoot.showsOnboarding }
   @Environment(\.scenePhase) private var scenePhase
 
   var body: some View {
@@ -24,14 +24,19 @@ struct SceneRoot: View {
         MainTabView()
           .environment(Current)
           .environment(router)
-          .fullScreenCover(isPresented: Binding(
-            get: { OnboardingDisplay.onboardingEnabled && !Current.settings.hasSeenOnboarding },
-            set: { newValue in
-              if !newValue {
-                Current.settings.hasSeenOnboarding = true
+          .fullScreenCover(
+            isPresented: Binding(
+              get: { Self.showsOnboarding },
+              set: { newValue in
+                if !newValue {
+                  Current.settings.hasSeenOnboarding = true
+                }
               }
-            }
-          )) {
+            ),
+            // A link that arrived under the onboarding, as a teacher's code scanned to install
+            // the app and scanned again to open it, waited for it.
+            onDismiss: router.drainPendingDeeplink
+          ) {
             OnboardingView()
               .environment(router)
           }
@@ -41,7 +46,8 @@ struct SceneRoot: View {
     .focusedSceneValue(\.sceneRouter, router)
     .task {
       await verbData.load()
-      // Replay any link that arrived (via onOpenURL) before the data was ready.
+      // Replay any link that arrived (via onOpenURL) before the data was ready, unless the
+      // onboarding holds it.
       router.drainPendingDeeplink()
 #if DEBUG
       // Verification hook: `-CONJUGUER_SECOND_WINDOW YES` opens a second window, which the
@@ -65,6 +71,10 @@ struct SceneRoot: View {
       router.claimUnaddressedLink()
       drainPendingWidgetDeeplink()
     }
+  }
+
+  static var showsOnboarding: Bool {
+    OnboardingDisplay.onboardingEnabled && !Current.settings.hasSeenOnboarding
   }
 
   /// The control and the shortcuts stash their link in the App Group, since they run outside the

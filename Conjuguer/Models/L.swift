@@ -2223,6 +2223,18 @@ enum L {
       String(localized: "PracticeSet.moreVerbs", defaultValue: "and \(count) more")
     }
 
+    static var someVerbsLeftOut: String {
+      String(localized: "PracticeSet.someVerbsLeftOut")
+    }
+
+    static var verbsLeftOut: String {
+      String(localized: "PracticeSet.verbsLeftOut")
+    }
+
+    static func qrCodeCarries(_ carried: Int, of total: Int) -> String {
+      String(localized: "PracticeSet.qrCodeCarries", defaultValue: "This code carries the first \(carried) of the \(total) verbs, since a fuller code is hard to scan from across a room. Share the link to send them all.")
+    }
+
     static var keep: String {
       String(localized: "PracticeSet.keep")
     }

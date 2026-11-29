@@ -37,7 +37,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 9 | Done | 2026-11-29 | `0a131e1` | F16, F21, L19, T9 (the content checks), S3 (the scripts) | D11 (d). Josh reviews the redrafts |
 | 10 | Done | 2026-11-29 | `fc934de` | L10, L12, L13, C5, C6, C7, T6, S3 (days), C10 (the Live Activity's timer) | D16 (c), D17. Josh chose the clock on 2026-11-29 and reviews one line |
 | 11 | Done | 2026-11-29 | `78ae44b` | C1, S2, I2, C10 (the hub's) | None. Josh reviews one new string |
-| 12 | Not started | | | C2, C3, C9, L14, C10 (the link's) | D19, D20, D21 |
+| 12 | Awaiting Josh | 2026-11-29 | | C2, C3, C9, L14, C10 (the link's), G1 (the sets' lines) | D19, D20, D21. Josh reviews three new strings |
 | 13 | Not started | | | P1, P2, P3, P5, C10 (a link's source) | D18 (a), (b), (d) |
 | 14 | Not started | | | P4, P7, P8, G1, G2, G3 | D18 (c). Josh reads the staged text |
 | 15 | Not started | | | I1, I3, I4, I5, I6 | D22. Josh reviews every line |
@@ -1010,6 +1010,9 @@ with it.
 
 **Fix.** See [D19](#d19).
 
+**Fixed on `main` (2026-11-29, Phase 12).** A set over a collection, a model's included, carries the
+sharer's level, so a Beginner and an Advanced opener are asked the same questions.
+
 <a id="l15"></a>
 ### L15. The slip rule calls grammatical errors typing slips (Run, High)
 
@@ -1174,6 +1177,11 @@ browse fixes' (Phases 1 to 3), and the doc comment was true before it.
 sent, the entry cleared, and the timer stopped. What a link should do while a sheet's quiz is
 under way is [D21](#d21).
 
+**Fixed on `main` (2026-11-29, Phase 12).** A link waits while a sheet's quiz is under way, a
+question waiting or its results showing, and opens when the sheet goes. A sheet that goes some
+other way while a question waits quits its quiz without the trombone (`SceneRouter.sheetQuizDidDisappear(_:)`).
+Command-F does nothing during a sheet's quiz. `QuizSheet`'s doc comment is true again.
+
 <a id="c3"></a>
 ### C3. A practice set's link that arrives under another presentation may never show (Suspected, Medium)
 
@@ -1193,6 +1201,14 @@ look for `practice_set_summary`.
 **Fix.** While onboarding shows, keep the link pending and drain it from the cover's
 `onDismiss`. For the results sheet, either present the routed sheet from the top of the
 presentation stack or close the results first.
+
+**Fixed on `main` (2026-11-29, Phase 12), with what trying it showed.** On iOS 26.3 the suspicion
+did not hold in its stated form. On a scratch simulator, the old build presented the set over the
+onboarding, and the onboarding came back beneath it after Done. The fix keeps the link pending
+under the onboarding and drains it from the cover's `onDismiss`, so the set opens over the tabs
+once the onboarding closes, which the new build did on the same scratch simulator. The results
+sheet was a real loss: a set's link over the Quiz tab's results showed the set and closed the
+results, Ten More with them. A link that opens a page now waits until the results close.
 
 <a id="c4"></a>
 ### C4. An empty Return is graded as a wrong answer (Run, Low)
@@ -1313,6 +1329,13 @@ put the "must be optional" note on `ReviewSchedule` and `DailyStreak`.
 carries. Mark a set that lost verbs and say so above Start. See [D20](#d20) for the cap and for
 what a shared My Verbs carries.
 
+**Fixed on `main` (2026-11-29, Phase 12).** A received list keeps its first 100 known verbs. A link
+carries 100 and a QR code 30, and the QR view says when it carries fewer than the list holds. A set
+that lost some of a list, the whole list, or its model says so above Start
+(`PracticeSet.leftOut`). My Verbs shares the starred verbs alone, and Share does not show when
+nothing is starred. The arithmetic: an é takes six bytes. The thirty longest infinitives with every
+tense make a version-27 code, fifty make version 33, and a hundred fit none.
+
 <a id="c10"></a>
 ### C10. Smaller defects (Reviewer, Low)
 
@@ -1351,6 +1374,9 @@ too, so the jump back is gone. `correctCount` left the content state, since noth
 **Phase 11 (2026-11-29) did the hub's three:** the My Verbs tile counts what its round asks, a
 collection that no longer resolves is titled "Collection", and `TryQuizTip` retires in
 `QuizView.start(scope:)`, which a sheet's quiz passes through too.
+
+**Phase 12 (2026-11-29) did the `quiz/start` link:** it starts no quiz while a round's results
+show, so the session's Ten More stays.
 
 ## Privacy
 
@@ -1698,6 +1724,11 @@ Elsewhere:
 **Phase 5 (2026-11-28)** corrected § Speed Round's two lines, the three days and the locked
 line, and `ReviewSchedule`'s comment on late misses. § Speed Round's "across batches too" waits
 for [T9](#t9)'s phase.
+
+**Phase 12 (2026-11-29)** corrected § Practice Sets' level line, the nine bytes, and "Opening a set
+(`World.practiceSet` …)"; `QuizSheet`'s doc comment; `QRCode.swift`'s and `PracticeSet.swift`'s
+capacity comments; and "from `World.handleURL`" and "`World` looks them up". The signals'
+missing `collection` waits for [P4](#p4)'s phase.
 
 <a id="g2"></a>
 ### G2. `docs/release.md` lacks the device checks the phases left undone (Reviewer, Low)
@@ -3729,6 +3760,77 @@ set on a scratch simulator.
 [G2](#g2)'s first item; a set opened mid-quiz.
 
 **How it differed:**
+
+- **One slot, three holds.** `SceneRouter.pendingDeeplink`, which held a cold launch's link, now
+  holds any link that cannot show yet, the latest replacing an earlier one, and `handle(_:)` is
+  the one gate: the verbs not loaded, the onboarding showing (`SceneRoot.showsOnboarding`,
+  injected so that tests can hold it), or a sheet's quiz under way (`Quiz.isUnderWay`: a question
+  waiting or its results showing, since closing the results loses Ten More too). A link that opens
+  a page also waits over the Quiz tab's results. Each hold drains where it ends: the verbs' load,
+  the cover's `onDismiss`, the sheet's disappearance, the results' `onDismiss`. `QuizSheet` tells
+  its window's router when it appears and disappears, and the tab's `QuizView` names its quiz on
+  appearing, because reading `World.quiz` would have tied every router test to whatever results an
+  earlier test left on `Current.quiz`. A request (`quiz/daily`, `quiz/challenge`) does not wait
+  over the tab's results: the tab drops it, as before.
+- **A sheet gone mid-question** quits through `SceneRouter.sheetQuizDidDisappear(_:)`, with
+  `Quiz.quit(playsSound: false)`, since a trombone for a sheet the learner did not close would be
+  wrong. The plan's test, "a routed sheet replaced mid-question sends `quizQuit`", became that
+  method's test: with links waiting, a link no longer replaces a sheet mid-question, so the
+  disappearance is what remains to pin. Command-F does nothing during a sheet's quiz rather than
+  wait, since it is a keystroke, not a link.
+- **C3 tried.** On a scratch simulator (created for it and deleted after), the old build did not
+  lose the set: it presented the set over the onboarding, which came back beneath it after Done.
+  The fix changes that order to onboarding, then the set over the tabs. The results sheet,
+  tried on Conjuguer's iPhone, was the real loss (C3's note under the finding).
+- **Sharing.** `PracticeSet(sharing:level:starredVerbs:)` is failable: nil when My Verbs has
+  nothing starred, or when the shared set would have too little to ask. The hub then shows no
+  Share. It says nothing about why, which seemed better than a line about stars under every
+  custom quiz; Josh may want one. A kept list is cut to 100 when shared too.
+- **The QR code.** `carriedByQRCode` cuts a list to 30, and the QR view shows that set's summary
+  ("Verb List · 30 verbs") with the note under it. Measured by a probe since deleted: the thirty
+  longest infinitives by encoded length, with every tense, make a version-27 code (125 modules a
+  side); fifty, version 33; a hundred, none. Thirty is D20's number and still a dense code for a
+  projector. A class list of ordinary verbs at one tense is far smaller.
+- **What was left out.** `PracticeSet.leftOut` is `.someVerbs` (a list lost unknown verbs or was
+  longer than 100) or `.verbs` (the whole list, or the model). Two lines, above Start. The cap's
+  case says "could not be opened in this version", which is true of a list past 100 as well.
+- **New strings, for Josh to review:**
+  - `PracticeSet.someVerbsLeftOut`: "Some of this set’s verbs could not be opened in this version
+    of Conjuguer and were left out." / "Certains verbes de cette série d’exercices n’ont pas pu
+    être ouverts dans cette version de Conjuguer et ont été laissés de côté."
+  - `PracticeSet.verbsLeftOut`: "This set’s verbs could not be opened in this version of
+    Conjuguer and were left out." / "Les verbes de cette série d’exercices n’ont pas pu être
+    ouverts dans cette version de Conjuguer et ont été laissés de côté."
+  - `PracticeSet.qrCodeCarries`: "This code carries the first 30 of the 45 verbs, since a fuller
+    code is hard to scan from across a room. Share the link to send them all." / "Ce code
+    contient les 30 premiers des 45 verbes, car un code plus chargé se lit mal de loin. Partagez
+    le lien pour les envoyer tous."
+  "Série d’exercices" is today's word; [D22](#d22) makes it "fiche d’exercices" in Phase 15.
+- **Tests.** New `LinkWaitingTests` (7, nested in `DeeplinkTests`): a link during a sheet's quiz
+  waits through its results until the sheet goes, the later link winning; a daily link waits and
+  Command-F does nothing; a sheet gone mid-question sends `quizQuit` and clears its abandonment
+  entry; one gone after its quiz ended sends nothing more; the onboarding holds a link; a page
+  waits over the tab's results and a request does not; `quiz/start` leaves results on screen.
+  `PracticeSetTests`: the starred verbs capped at 100, nothing starred or nothing to ask shares
+  nothing, the level carried with a collection and a model, a link of 200 cut to 100, five links
+  and what each left out, and the capacity test sorted by encoded length, holding at 30, with a
+  hundred fitting no code; in `QuizTests`, a set over the verbs taking être asks a Beginner and an
+  Advanced opener the same questions over five seeds. With the holds, the quiet quit, the
+  results' guard, the collection's level, and the cap each reverted and 30 put back to 100, every
+  link test, the level tests, the 200-verb test, and the capacity test failed, and the old tests
+  passed; restored, all passed. The starred-only sharing and `leftOut` are new API, with no old
+  code to fail against. Full run: 1,183
+  tests in 107 suites, all passing. SwiftLint `--strict`: 0 violations. `check_docs.py`: 0
+  problems.
+- **Device.** On the iPhone 17 in English: a set with an unknown verb showed the line; its quiz,
+  one answer in, kept its question when a `verb/parler` link arrived, and Quit opened parler's
+  page; a default quiz swept to its results kept them when a set's link arrived, and Done opened
+  the set. In French, a set whose model is unknown showed the French line. On the iPad Pro 11 in
+  English, the same line, and the same wait through a set's quiz. On the scratch iPhone, the
+  first launch and the QR view with 45 starred verbs. The iPhone's practice record gained the
+  misses of two swept quizzes and one answer of a set's, which I did not restore. VoiceOver was
+  not heard; the new lines are plain text read in order before Start or under the summary. The
+  iPad was shut down.
 
 ## Phase 13: Privacy in the Code
 

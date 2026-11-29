@@ -13,42 +13,109 @@ import Foundation
 struct PracticeSet: Equatable {
   var custom: CustomQuiz
 
-  /// The sharer's level, carried only while a part of the choice is left to the level, so that
-  /// everyone who opens the set is asked the same tenses and verbs.
+  /// The sharer's level, carried while a part of the choice is left to the level, and while the
+  /// verbs are a collection, whose quiz asks the level's band first (Josh, 2026-11-27, D19), so
+  /// that everyone who opens the set is asked the same tenses and verbs.
   var level: QuizLevel?
+
+  /// What a link named that this version could not open, which the set's page says above Start.
+  var leftOut: LeftOut?
+
+  enum LeftOut: Equatable {
+    /// Some of a list's verbs: this version lacks them, or the list was longer than a link
+    /// carries.
+    case someVerbs
+    /// The whole list, or the model.
+    case verbs
+
+    var line: String {
+      switch self {
+      case .someVerbs:
+        return L.PracticeSet.someVerbsLeftOut
+      case .verbs:
+        return L.PracticeSet.verbsLeftOut
+      }
+    }
+  }
 
   init(custom: CustomQuiz, level: QuizLevel?) {
     self.custom = custom
     self.level = level
   }
 
-  /// The set a learner shares from the Quiz tab. Their My Verbs are their own, so the link carries
-  /// the verbs themselves, the first `maximumListCount` of them.
-  init(sharing custom: CustomQuiz, level: QuizLevel, myVerbs: [Verb]) {
+  /// The set a learner shares from the Quiz tab, or nil when it would ask nothing. Their My Verbs
+  /// are their own, so the link carries the verbs themselves, and only the starred ones, which the
+  /// learner chose, not the verbs they happened to look up (Josh, 2026-11-27, D20).
+  init?(sharing custom: CustomQuiz, level: QuizLevel, starredVerbs: [Verb]) {
     var shared = custom
-    if custom.verbSet == .myVerbs {
-      shared.verbSet = QuizVerbSet(verbKeys: myVerbs.prefix(Self.maximumListCount).map(\.dictionaryKey))
+    switch custom.verbSet {
+    case .myVerbs:
+      guard let starred = QuizVerbSet(verbKeys: starredVerbs.prefix(Self.maximumListCount).map(\.dictionaryKey)) else {
+        return nil
+      }
+      shared.verbSet = starred
+    case .list(let verbKeys):
+      shared.verbSet = QuizVerbSet(verbKeys: Array(verbKeys.prefix(Self.maximumListCount)))
+    default:
+      break
     }
     self.custom = shared
-    self.level = shared.tenses.isEmpty || shared.verbSet == nil ? level : nil
+    self.level = shared.tenses.isEmpty || shared.verbSet == nil || shared.verbSet?.collection != nil ? level : nil
+    guard canBeAsked(levelFallback: level) else {
+      return nil
+    }
   }
 
-  /// Keeps a projected QR code coarse enough to scan from the back of a classroom. Every é of a
-  /// percent-encoded infinitive takes nine bytes, so a hundred of the longest overflow a code.
-  static let maximumListCount = 50
+  /// The most verbs a link carries, and a received list keeps.
+  static let maximumListCount = 100
+
+  /// The most verbs a QR code carries (Josh, 2026-11-27, D20). Every é or ï of an infinitive takes
+  /// six bytes percent-encoded. The thirty longest infinitives, with every tense, make a code of
+  /// version 27 at medium error correction, 125 modules a side, and fifty make version 33. A
+  /// hundred fit no code.
+  static let maximumQRCodeListCount = 30
+
+  /// The set a QR code carries: a list's first `maximumQRCodeListCount` verbs.
+  var carriedByQRCode: PracticeSet {
+    guard case .list(let verbKeys) = custom.verbSet, verbKeys.count > Self.maximumQRCodeListCount else {
+      return self
+    }
+    var carried = self
+    carried.custom.verbSet = .list(Array(verbKeys.prefix(Self.maximumQRCodeListCount)))
+    return carried
+  }
+
+  /// Says that the QR code carries only the first verbs of a longer list, or nil when it carries
+  /// them all.
+  var qrCodeNote: String? {
+    guard case .list(let verbKeys) = custom.verbSet, verbKeys.count > Self.maximumQRCodeListCount else {
+      return nil
+    }
+    return L.PracticeSet.qrCodeCarries(Self.maximumQRCodeListCount, of: verbKeys.count)
+  }
 
   /// The set a `quiz/set` link names, or nil when it names no tense or verb set this version
-  /// knows. Verbs this version lacks are dropped from a list. A link naming My Verbs would ask the
-  /// opener's own, which no sharer means, so that part is dropped. The verbs must have loaded.
+  /// knows. Verbs this version lacks are dropped from a list, which then keeps its first
+  /// `maximumListCount`, and a model this version lacks is dropped; `leftOut` says which. A link
+  /// naming My Verbs would ask the opener's own, which no sharer means, so that part is dropped.
+  /// The verbs must have loaded.
   init?(linked custom: CustomQuiz, level: QuizLevel?) {
     var custom = custom
+    var leftOut: LeftOut?
     switch custom.verbSet {
     case .myVerbs:
       custom.verbSet = nil
     case .list(let verbKeys):
-      custom.verbSet = QuizVerbSet(verbKeys: verbKeys.filter { Verb.verbs[$0] != nil })
+      let known = verbKeys.filter { Verb.verbs[$0] != nil }
+      custom.verbSet = QuizVerbSet(verbKeys: Array(known.prefix(Self.maximumListCount)))
+      if custom.verbSet == nil {
+        leftOut = .verbs
+      } else if known.count < verbKeys.count || known.count > Self.maximumListCount {
+        leftOut = .someVerbs
+      }
     case .collection(.model(let id)) where VerbModel.models[id] == nil:
       custom.verbSet = nil
+      leftOut = .verbs
     default:
       break
     }
@@ -57,6 +124,7 @@ struct PracticeSet: Equatable {
     }
     self.custom = custom
     self.level = level
+    self.leftOut = leftOut
   }
 
   /// `source` is `sharedLink` in shared text and `qrCode` in a QR code, so that `quizStart` can
@@ -114,7 +182,7 @@ struct PracticeSet: Equatable {
   }
 }
 
-/// A practice-set link to show, from `World.handleURL`. A nil set is a `quiz/set` link that names
+/// A practice-set link to show, from `SceneRouter`. A nil set is a `quiz/set` link that names
 /// nothing, which shows a sheet saying so rather than doing nothing.
 struct PracticeSetRequest: Identifiable {
   let id = UUID()

@@ -191,26 +191,27 @@ struct QuizHubView: View {
         .accessibilityHint(L.CustomQuiz.chooseHint)
         .accessibilityIdentifier("custom_quiz_choose_button")
 
-        if hub.canStart(.custom) {
-          practiceSetShareMenu(hub)
+        if hub.canStart(.custom), let practiceSet = sharedPracticeSet(hub) {
+          practiceSetShareMenu(practiceSet)
         }
       }
       // Equal heights, since a Menu's label sits a little taller than a NavigationLink's.
       .fixedSize(horizontal: false, vertical: true)
     }
     .fullScreenCover(isPresented: $isShowingQRCode) {
-      PracticeSetQRView(practiceSet: sharedPracticeSet(hub))
-        .sheetDismissable()
+      if let practiceSet = sharedPracticeSet(hub) {
+        PracticeSetQRView(practiceSet: practiceSet)
+          .sheetDismissable()
+      }
     }
   }
 
-  private func sharedPracticeSet(_ hub: QuizHub) -> PracticeSet {
-    PracticeSet(sharing: hub.customQuiz, level: level, myVerbs: hub.myVerbs)
+  private func sharedPracticeSet(_ hub: QuizHub) -> PracticeSet? {
+    PracticeSet(sharing: hub.customQuiz, level: level, starredVerbs: world.learnerVerbs.starredVerbs)
   }
 
-  private func practiceSetShareMenu(_ hub: QuizHub) -> some View {
-    let practiceSet = sharedPracticeSet(hub)
-    return Menu {
+  private func practiceSetShareMenu(_ practiceSet: PracticeSet) -> some View {
+    Menu {
       Button {
         practiceSet.signalShare(method: PracticeSet.linkMethod)
         ShareSheet.present(

@@ -9,7 +9,7 @@ import Foundation
 
 /// A `conjuguer://` link, parsed. The grammar is in docs/feature_architecture.md § Deeplinks.
 /// `init?(url:)` is its only parser and `url` its only builder, so every route round-trips. A
-/// link names its targets by key and does not resolve them: `World` looks them up, so that a
+/// link names its targets by key and does not resolve them: `SceneRouter` looks them up, so that a
 /// link naming nothing can change nothing.
 enum Deeplink: Equatable {
   /// `conjuguer://verb/aller?source=lookup&match=vais&opening=lookup`. A `match` names a

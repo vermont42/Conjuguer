@@ -84,6 +84,8 @@ struct QuizView: View {
           }
         } else if sheetScope != nil {
           dismiss()
+        } else {
+          router.drainPendingDeeplink()
         }
       },
       content: {
@@ -100,6 +102,7 @@ struct QuizView: View {
         return
       }
       world.analytics.signal(name: .viewAppeared, parameters: [ParameterKey.viewName.rawValue: "\(QuizView.self)"])
+      router.tabQuizDidAppear(quiz)
       startRequestedDailySession()
       startRequestedChallenge()
       isSignedInToGameCenter = world.gameCenter.isAuthenticated
@@ -790,16 +793,24 @@ private struct SpeedRoundMissLine: View {
 }
 
 /// A quiz in a sheet with its own `Quiz`: Test Me's three questions about the verb in view, or a
-/// collection's ten, which Ten More continues. The learner closes it onto the same page, and a quiz in the Quiz tab
-/// carries on. While a question waits, the sheet closes only through Quit, so every quiz started
-/// here ends with `quizQuit` or `quizCompletion`.
+/// collection's ten, which Ten More continues. The learner closes it onto the same page, and a quiz
+/// in the Quiz tab carries on. A swipe cannot close it while a question waits, a link waits for it,
+/// and a sheet that goes some other way quits its quiz, so every quiz started here ends with
+/// `quizQuit` or `quizCompletion`.
 struct QuizSheet: View {
   let scope: QuizScope
   @State private var quiz = Quiz(gameCenter: Current.gameCenter)
+  @Environment(SceneRouter.self) private var router
 
   var body: some View {
     QuizView(sheetScope: scope)
       .environment(quiz)
       .interactiveDismissDisabled(quiz.quizState == .inProgress)
+      .onAppear {
+        router.sheetQuizDidAppear(quiz)
+      }
+      .onDisappear {
+        router.sheetQuizDidDisappear(quiz)
+      }
   }
 }

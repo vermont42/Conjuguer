@@ -80,6 +80,14 @@ struct PracticeSetView: View {
             verbChips(verbs)
           }
 
+          if let leftOut = practiceSet.leftOut {
+            Text(leftOut.line)
+              .smallLabel()
+              .multilineTextAlignment(.center)
+              .fixedSize(horizontal: false, vertical: true)
+              .accessibilityIdentifier("practice_set_left_out")
+          }
+
           if let blocker {
             Text(blocker.line)
               .smallLabel()
@@ -171,14 +179,17 @@ struct PracticeSetView: View {
   }
 }
 
-/// A practice set's QR code, big enough to project, with a caption naming what it asks. The
-/// screen stays awake while it shows, since a class may take a while to scan it.
+/// A practice set's QR code, big enough to project, with a caption naming what it asks, and a note
+/// when the code carries only a list's first verbs. The screen stays awake while it shows, since a
+/// class may take a while to scan it.
 struct PracticeSetQRView: View {
   let practiceSet: PracticeSet
   @Environment(World.self) private var world
 
   var body: some View {
-    GeometryReader { geometry in
+    let carried = practiceSet.carriedByQRCode
+
+    return GeometryReader { geometry in
       ScrollView {
         VStack(spacing: Layout.doubleDefaultSpacing) {
           Text(L.PracticeSet.scanTitle)
@@ -188,7 +199,7 @@ struct PracticeSetQRView: View {
 
           // Dark modules on white in either appearance, since some scanners misread a code drawn
           // light on dark.
-          if let image = QRCode.image(for: practiceSet.deeplink(source: .qrCode).absoluteString) {
+          if let image = QRCode.image(for: carried.deeplink(source: .qrCode).absoluteString) {
             Image(uiImage: image)
               .interpolation(.none)
               .resizable()
@@ -202,11 +213,19 @@ struct PracticeSetQRView: View {
               .accessibilityIdentifier("practice_set_qr_code")
           }
 
-          Text(practiceSet.summary(levelFallback: world.settings.quizLevel))
+          Text(carried.summary(levelFallback: world.settings.quizLevel))
             .bodyLabel()
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("practice_set_qr_summary")
+
+          if let note = practiceSet.qrCodeNote {
+            Text(note)
+              .smallLabel()
+              .multilineTextAlignment(.center)
+              .fixedSize(horizontal: false, vertical: true)
+              .accessibilityIdentifier("practice_set_qr_note")
+          }
 
           Text(L.PracticeSet.scanNote)
             .smallLabel()

@@ -128,6 +128,57 @@
         }
       }
     },
+    "PracticeSet.qrCodeCarries" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This code carries the first %1$lld of the %2$lld verbs, since a fuller code is hard to scan from across a room. Share the link to send them all."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce code contient les %1$lld premiers des %2$lld verbes, car un code plus chargé se lit mal de loin. Partagez le lien pour les envoyer tous."
+          }
+        }
+      }
+    },
+    "PracticeSet.someVerbsLeftOut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some of this set’s verbs could not be opened in this version of Conjuguer and were left out."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certains verbes de cette série d’exercices n’ont pas pu être ouverts dans cette version de Conjuguer et ont été laissés de côté."
+          }
+        }
+      }
+    },
+    "PracticeSet.verbsLeftOut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This set’s verbs could not be opened in this version of Conjuguer and were left out."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les verbes de cette série d’exercices n’ont pas pu être ouverts dans cette version de Conjuguer et ont été laissés de côté."
+          }
+        }
+      }
+    },
     "⚠️" : {
 
     },

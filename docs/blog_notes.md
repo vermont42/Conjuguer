@@ -8035,3 +8035,51 @@ The refactor was meant to change nothing a learner sees, and the check was mecha
 touching the code, I saved screenshots and the accessibility tree of the hub on both simulators.
 Afterward every label and identifier matched, and the pixels matched except for the Start button,
 which pulses, and one swipe that stopped at a different offset.
+
+## Links That Wait, and What a Teacher's Set Carries (2026-11-29)
+
+Phase 12 of the pedagogy fixes was about the school channel: a teacher shares a practice set as a
+link or a QR code, and a class opens it. The review had found that the channel lost things at its
+edges, and most of the phase was deciding what should wait for what.
+
+The first loss was a quiz. A student on question six of a teacher's set who tapped the daily
+reminder, a widget, or a second set's link saw the set and its quiz vanish without a word. The
+router opened every link by clearing whatever page was showing, and a quiz in a sheet had no way to
+say it was busy. Worse, the vanished quiz never sent `quizQuit`, its abandonment entry stayed, and
+its one-second timer kept firing for the life of the process. Josh chose, back on 2026-11-27, that
+the link should wait, as a `quiz/start` link already waited for the Quiz tab's own quiz. So each
+quiz sheet now tells its window's router when it appears and disappears, and while any of them has
+a question waiting or its results showing, every link goes into the slot the router already had for
+a link that arrives before the verbs load. When the sheet goes, the slot drains. If a sheet goes
+some other way with a question still waiting, its quiz quits on the way out, without the trombone,
+since the learner did not press Quit.
+
+The second loss was suspected, and trying it gave a mixed answer. The review guessed that a set's
+link arriving on a first launch, under the onboarding's full-screen cover, might never show, which
+matters because a student's first contact is often "scan the code, install the app, scan again". I
+made a scratch simulator for it, so as not to erase the practice record the other checks had
+built on Conjuguer's own. The old build did not lose the set. It showed the set over the
+onboarding, and the onboarding came back after Done. The fix holds the link under the cover and
+opens it when the onboarding closes, which is the more sensible order. The phase also asked me to
+decide "by trying it" what the Quiz tab's results sheet needed, and that was the real loss: a set's
+link showed the set and quietly closed the results, Ten More with them. A link that opens a page now
+waits there too, while a request for the daily session or the challenge does not, because the tab
+already drops those and returns the learner to the results.
+
+The rest was what a set carries. A set over a collection, such as "verbs taking être", used to
+carry no level, and a collection's quiz asks the level's band first, so a Beginner student was
+asked the hundred most frequent and an Advanced one the whole collection. Josh chose that the
+sharer's level should travel, and a test now draws five seeded rounds for both openers and finds
+them identical. Sharing My Verbs used to send the first fifty of the starred verbs and the recent
+lookups together, so a teacher who had looked up mourir for herself sent it to the class. Now it
+sends the starred verbs alone. A link carries up to a hundred, and so does a received list, which
+had no cap at all. A QR code carries thirty. I measured that instead of trusting the old comments,
+which had an é at nine bytes (it is six) and a hundred verbs fitting "well inside" a code (a
+hundred of the longest fit no code). The thirty longest infinitives with every tense make a
+version-27 code, dense but whole. When a list is longer, the QR screen now says the code carries
+the first thirty and that the link carries them all. And a set whose verbs or model this version
+lacks used to open as an ordinary-looking set over the opener's own band. It now says above Start
+that part of it was left out.
+
+The new tests fail where they should. With each fix reverted at once, every link test, the level
+tests, the cap test, and the capacity test failed, and the older tests still passed.

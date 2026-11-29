@@ -65,6 +65,11 @@ class Quiz {
     correction != nil || heldChoice != nil
   }
 
+  /// A question waits, or a round's results show, either of which closing the quiz would lose.
+  var isUnderWay: Bool {
+    quizState == .inProgress || shouldShowResults
+  }
+
   private(set) var roundCount = 0
   private var roundFirstResultIndex = 0
 
@@ -329,8 +334,11 @@ class Quiz {
     AnalyticsBand.quizDuration(now().timeIntervalSince(sessionStartDate))
   }
 
-  func quit() {
-    Current.soundPlayer.play(Sound.randomSadTrombone)
+  /// `playsSound` is false for a quiz whose sheet went without the learner's Quit.
+  func quit(playsSound: Bool = true) {
+    if playsSound {
+      Current.soundPlayer.play(Sound.randomSadTrombone)
+    }
     end()
   }
 

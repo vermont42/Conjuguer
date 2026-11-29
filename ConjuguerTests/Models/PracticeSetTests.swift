@@ -114,28 +114,63 @@ struct PracticeSetTests {
     #expect(linked.level == nil)
   }
 
-  @Test func sharedMyVerbsTravelAsACappedList() throws {
-    let myVerbs = try [verb("parler"), verb("finir"), verb("haïr France")]
-    let shared = PracticeSet(sharing: CustomQuiz(tenses: [.imparfait], verbSet: .myVerbs), level: .beginner, myVerbs: myVerbs)
+  @Test func sharedMyVerbsTravelAsTheStarredVerbsCapped() throws {
+    let starred = try [verb("parler"), verb("finir"), verb("haïr France")]
+    let shared = try #require(PracticeSet(sharing: CustomQuiz(tenses: [.imparfait], verbSet: .myVerbs), level: .beginner, starredVerbs: starred))
     #expect(shared.custom.verbSet == .list(["parler", "finir", "haïr France"]))
     #expect(shared.level == nil)
 
     let many = Array(Verb.verbs.values.prefix(PracticeSet.maximumListCount + 20))
-    let capped = PracticeSet(sharing: CustomQuiz(verbSet: .myVerbs), level: .advanced, myVerbs: many)
+    let capped = try #require(PracticeSet(sharing: CustomQuiz(verbSet: .myVerbs), level: .advanced, starredVerbs: many))
     guard case .list(let keys) = capped.custom.verbSet else {
       Issue.record("My Verbs should travel as a list.")
       return
     }
-    #expect(keys.count == PracticeSet.maximumListCount)
+    #expect(keys.count == 100)
   }
 
-  @Test func theLevelTravelsOnlyWhileAPartIsLeftToIt() {
-    let tensesOnly = PracticeSet(sharing: CustomQuiz(tenses: [.imparfait]), level: .elementary, myVerbs: [])
+  /// A teacher who looked up mourir for herself does not send it to the class (C9).
+  @Test func myVerbsWithNothingStarredCannotBeShared() {
+    #expect(PracticeSet(sharing: CustomQuiz(tenses: [.imparfait], verbSet: .myVerbs), level: .beginner, starredVerbs: []) == nil)
+  }
+
+  @Test func aSetWithNothingToAskCannotBeShared() throws {
+    let falloirModel = try verb("falloir").model
+    #expect(PracticeSet(sharing: CustomQuiz(tenses: [.impératif], verbSet: .model(falloirModel)), level: .advanced, starredVerbs: []) == nil)
+  }
+
+  @Test func theLevelTravelsWhileAPartIsLeftToItOrTheVerbsAreACollection() throws {
+    let tensesOnly = try #require(PracticeSet(sharing: CustomQuiz(tenses: [.imparfait]), level: .elementary, starredVerbs: []))
     #expect(tensesOnly.level == .elementary)
-    let verbsOnly = PracticeSet(sharing: CustomQuiz(verbSet: .band(.top300)), level: .intermediate, myVerbs: [])
+    let verbsOnly = try #require(PracticeSet(sharing: CustomQuiz(verbSet: .band(.top300)), level: .intermediate, starredVerbs: []))
     #expect(verbsOnly.level == .intermediate)
-    let both = PracticeSet(sharing: CustomQuiz(tenses: [.imparfait], verbSet: .band(.top300)), level: .intermediate, myVerbs: [])
+    let both = try #require(PracticeSet(sharing: CustomQuiz(tenses: [.imparfait], verbSet: .band(.top300)), level: .intermediate, starredVerbs: []))
     #expect(both.level == nil)
+    let list = try #require(PracticeSet(sharing: CustomQuiz(tenses: [.imparfait], verbSet: .list(["parler", "finir", "aller"])), level: .intermediate, starredVerbs: []))
+    #expect(list.level == nil)
+    let collection = try #require(PracticeSet(sharing: CustomQuiz(tenses: [.imparfait], verbSet: .collection(.être)), level: .beginner, starredVerbs: []))
+    #expect(collection.level == .beginner)
+    let model = try #require(PracticeSet(sharing: CustomQuiz(tenses: [.imparfait], verbSet: .model("1-1")), level: .advanced, starredVerbs: []))
+    #expect(model.level == .advanced)
+  }
+
+  @Test func aLinkOfTwoHundredVerbsIsCutToAHundred() throws {
+    let keys = Verb.verbs.keys.sorted().prefix(200)
+    let link = PracticeSet(custom: CustomQuiz(verbSet: .list(Array(keys))), level: .beginner).deeplink(source: .sharedLink)
+    let reopened = try #require(opened(link))
+    #expect(reopened.custom.verbSet == .list(Array(keys.prefix(100))))
+    #expect(reopened.leftOut == .someVerbs)
+  }
+
+  @Test(arguments: [
+    ("conjuguer://quiz/set?tenses=imparfait&infinitives=parler,finir", nil),
+    ("conjuguer://quiz/set?tenses=imparfait&verbs=etre", nil),
+    ("conjuguer://quiz/set?tenses=imparfait&infinitives=parler,nonverbe", PracticeSet.LeftOut.someVerbs),
+    ("conjuguer://quiz/set?tenses=imparfait&infinitives=nonverbe,autre", .verbs),
+    ("conjuguer://quiz/set?tenses=imparfait&verbs=model-9-99", .verbs)
+  ])
+  func aLinkSaysWhatItLeftOut(link: String, leftOut: PracticeSet.LeftOut?) throws {
+    #expect(try #require(opened(try url(link))).leftOut == leftOut)
   }
 
   @Test func theScopeAsksTheSetAtItsLevelUnranked() throws {
@@ -181,14 +216,25 @@ struct PracticeSetTests {
     #expect(try decodedQRCode(link) == link)
   }
 
-  @Test func theLongestVerbsAListCanHoldStillFitACode() throws {
+  private func encodedLength(_ verb: Verb) -> Int {
+    CustomQuiz(verbSet: .list([verb.dictionaryKey])).rawValue.utf8.count
+  }
+
+  @Test func theLongestVerbsAQRCodeCarriesStillFitACode() throws {
     let longest = Verb.verbs.values
-      .sorted { $0.dictionaryKey.utf8.count > $1.dictionaryKey.utf8.count }
+      .sorted { lhs, rhs in
+        encodedLength(lhs) != encodedLength(rhs) ? encodedLength(lhs) > encodedLength(rhs) : lhs.dictionaryKey < rhs.dictionaryKey
+      }
       .prefix(PracticeSet.maximumListCount)
-    let practiceSet = PracticeSet(sharing: CustomQuiz(tenses: Set(QuizTenseSlot.allCases), verbSet: .myVerbs), level: .advanced, myVerbs: Array(longest))
-    let link = practiceSet.deeplink(source: .qrCode).absoluteString
+    let practiceSet = try #require(PracticeSet(sharing: CustomQuiz(tenses: Set(QuizTenseSlot.allCases), verbSet: .myVerbs), level: .advanced, starredVerbs: Array(longest)))
+    let carried = practiceSet.carriedByQRCode
+    #expect(carried.custom.verbSet == .list(longest.prefix(30).map(\.dictionaryKey)))
+    let link = carried.deeplink(source: .qrCode).absoluteString
     #expect(try decodedQRCode(link) == link)
-    #expect(opened(try url(link)) == practiceSet)
+    #expect(opened(try url(link)) == carried)
+    #expect(QRCode.image(for: practiceSet.deeplink(source: .qrCode).absoluteString) == nil, "A hundred of the longest fit no code.")
+    #expect(practiceSet.qrCodeNote == L.PracticeSet.qrCodeCarries(30, of: 100))
+    #expect(carried.qrCodeNote == nil)
   }
 
   @Test func aKeptListSurvivesARelaunch() {
@@ -285,6 +331,28 @@ extension QuizTests {
       quiz.quit()
       #expect(gameCenter.reports.isEmpty)
       #expect(Current.settings.bestScores == bestScores)
+    }
+
+    /// A teacher's set over a collection asks every student the sharer's band first, so that a
+    /// class is asked the same verbs (Josh, 2026-11-27, D19).
+    @Test(arguments: [UInt64(1), 2, 3, 4, 5])
+    func aSetOverACollectionAsksABeginnerAndAnAdvancedOpenerTheSameBand(seed: UInt64) throws {
+      let shared = try #require(PracticeSet(sharing: CustomQuiz(tenses: [.imparfait], verbSet: .collection(.être)), level: .beginner, starredVerbs: []))
+      guard case let .practiceSet(custom, level, source) = Deeplink(url: shared.deeplink(source: .qrCode)) else {
+        Issue.record("The set's link should read back as a set.")
+        return
+      }
+      let opened = try #require(PracticeSet(linked: custom, level: level))
+      var askedByLevel: [QuizLevel: [String]] = [:]
+      for openerLevel in [QuizLevel.beginner, .advanced] {
+        Current.settings.quizLevel = openerLevel
+        let quiz = Quiz(gameCenter: GameCenterSpy(), seed: seed)
+        quiz.start(scope: opened.scope(source: source))
+        #expect(quiz.level == .beginner)
+        askedByLevel[openerLevel] = quiz.questions.map { "\($0.verb.dictionaryKey) \($0.tense)" }
+        quiz.quit()
+      }
+      #expect(askedByLevel[.beginner] == askedByLevel[.advanced])
     }
 
     @Test func sharingAndKeepingSayHowButNotWhat() throws {
