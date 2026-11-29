@@ -59,8 +59,9 @@ struct RecognitionAnswer: Equatable {
   }
 }
 
-/// How a recognition answer fared: which parts are wrong, and whether any part was right, which
-/// earns one more try at half points, as a slip does.
+/// How a recognition answer fared: which parts are wrong, and whether a part was right, which
+/// earns one more try at half points, as a slip does. The infinitive counts as a part alone, and
+/// the person only with the tense.
 struct RecognitionGrade: Equatable {
   let wrongParts: Set<RecognitionPart>
   let hasRightPart: Bool
@@ -321,7 +322,9 @@ struct RecognitionQuestion: Equatable {
     if answer.personNumber != nil, !personIsRight, candidates.contains(where: { $0.tense.personNumber != nil }) {
       wrong.insert(.person)
     }
-    return RecognitionGrade(wrongParts: wrong, hasRightPart: infinitiveIsRight || personIsRight)
+    // A person right beside a wrong tense is one chip of six, as likely guessed as known, so it
+    // earns no second try alone (Josh, 2026-11-27, D16).
+    return RecognitionGrade(wrongParts: wrong, hasRightPart: infinitiveIsRight)
   }
 
   /// The right answers as the correction lists them, one line per infinitive and tense, the

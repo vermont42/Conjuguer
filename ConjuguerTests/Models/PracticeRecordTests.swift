@@ -199,7 +199,37 @@ struct PracticeRecordTests {
     #expect(entry.lastAnswered == Date(timeIntervalSinceReferenceDate: 817_700_000))
     #expect(entry.lastLookedUp == Date(timeIntervalSinceReferenceDate: 817_600_000))
     #expect(entry.missedCell == nil)
+    #expect(entry.secondStemRight == nil)
     #expect(record.missedItems() == [présent])
+  }
+
+  @Test func aRightIlsFormIsRememberedUntilItsItemStartsOver() throws {
+    let practice = store()
+    let plaindre = try verb("plaindre")
+    let présent = keys("plaindre")[0]
+    let secondStem = { practice.record.entry(for: présent)?.secondStemRight }
+
+    practice.recordAnswer(verb: plaindre, tense: .indicatifPrésent(.firstPlural), answer: .right, at: date(1))
+    #expect(secondStem() == nil, "Nous plaignons shows the stem but is not the ils blank.")
+    practice.recordAnswer(verb: plaindre, tense: .indicatifPrésent(.thirdPlural), answer: .repairedSlip, at: date(1))
+    #expect(secondStem() == true)
+
+    practice.recordAnswer(verb: plaindre, tense: .passéComposé(.thirdSingular), answer: .wrong, at: date(2))
+    #expect(secondStem() == true, "The passé composé is an item of its own.")
+    practice.recordAnswer(verb: plaindre, tense: .indicatifPrésent(.thirdSingular), answer: .wrong, at: date(2))
+    #expect(secondStem() == nil)
+
+    practice.recordAnswer(verb: plaindre, tense: .indicatifPrésent(.thirdPlural), answer: .right, at: date(3))
+    #expect(secondStem() == true)
+    practice.recordAnswer(verb: plaindre, tense: .indicatifPrésent(.thirdPlural), answer: .rightReask, at: date(3))
+    practice.recordLookup(plaindre, opening: .visit, at: date(4))
+    #expect(secondStem() == true, "A visit leaves the item where it was.")
+    practice.recordLookup(plaindre, opening: .lookup, at: date(4))
+    #expect(secondStem() == nil)
+
+    let ouvrir = try verb("ouvrir")
+    practice.recordAnswer(verb: ouvrir, tense: .indicatifPrésent(.thirdPlural), answer: .right, at: date(5))
+    #expect(practice.record.entry(for: keys("ouvrir")[0])?.secondStemRight == nil, "Ouvrent shows no stem that ouvre does not.")
   }
 
   @Test func aMissedCellIsStoredByItsKey() throws {

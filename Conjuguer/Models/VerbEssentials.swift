@@ -8,19 +8,23 @@
 import Foundation
 
 /// Verb Essentials: given an irregular verb, the learner supplies its three key conjugations, the
-/// il or elle présent, passé composé, and futur simple. Each is its own question, graded alone and
-/// recorded as its own item, but the three are shown together as one step, so the learner sees
-/// the verb's pattern assemble.
+/// il or elle présent, passé composé, and futur simple, and the ils présent too when its stem is
+/// one the il form does not show (plaignent beside plaint). Each is its own question, graded
+/// alone, but they are shown together as one step, so the learner sees the verb's pattern
+/// assemble.
 extension QuizScope {
-  /// Five verbs make fifteen blanks, about the default quiz's two or three minutes, since a verb's
-  /// second and third blanks come quickly.
+  /// Five verbs make fifteen to twenty blanks, about the default quiz's two or three minutes,
+  /// since a verb's later blanks come quickly.
   static let verbEssentialsVerbCount = 5
+
+  /// The most blanks five verbs can make. The round's own length is its verbs'.
+  static let verbEssentialsQuestionCount = verbEssentialsVerbCount * (PracticeItem.Stem.shown.count + 1)
 
   /// Nil asks the irregular verbs of the learner's band.
   static func verbEssentials(_ verbs: [Verb]? = nil) -> QuizScope {
     QuizScope(
       verbs: verbs,
-      questionCount: verbEssentialsVerbCount * PracticeItem.Stem.shown.count,
+      questionCount: verbEssentialsQuestionCount,
       source: .verbEssentials,
       kind: .verbEssentials
     )
@@ -64,14 +68,60 @@ extension Verb {
       && !QuizDraw.excludedEntries.contains(dictionaryKey)
       && PracticeItem.keyConjugations(of: self).count == PracticeItem.Stem.shown.count
   }
+
+  /// The ils présent, which Verb Essentials and a model's practice add for a verb whose présent
+  /// has a second stem (Josh, 2026-11-27, D7, and the list of verbs, 2026-11-28).
+  static let secondStemTense = Tense.indicatifPrésent(.thirdPlural)
+
+  /// Whether the ils présent is built on a stem the il form does not show: plaignent beside
+  /// plaint, boivent beside boit, dorment beside dort, and font, vont, and sont. A stem the il form
+  /// gives once its t, d, or e is dropped is shown, as partent's, rendent's, and ouvrent's are, but
+  /// prennent's is not, since prend gives pren. Croient beside croit is shown, though croyons is
+  /// not, since the blank is the ils form. Each form's first spelling is compared.
+  var hasSecondPrésentStem: Bool {
+    guard
+      canBeQuizzed(Self.secondStemTense),
+      let il = firstSpelling(of: PracticeItem.Stem.présent.keyTense),
+      let ils = firstSpelling(of: Self.secondStemTense)
+    else {
+      return false
+    }
+    guard ils.hasSuffix(Self.thirdPluralEnding) else {
+      return true
+    }
+    let stem = ils.dropLast(Self.thirdPluralEnding.count)
+    return !Self.thirdSingularEndings.contains { stem + $0 == il }
+  }
+
+  /// What a step of Verb Essentials asks, in its order: the key conjugations, with the ils présent
+  /// after the il's for a verb whose présent has a second stem, so that the two stems stand side
+  /// by side (Josh, 2026-11-28).
+  var essentialsTenses: [Tense] {
+    guard hasSecondPrésentStem else {
+      return Self.keyTenses
+    }
+    var tenses = Self.keyTenses
+    tenses.insert(Self.secondStemTense, at: 1)
+    return tenses
+  }
+
+  private func firstSpelling(of tense: Tense) -> String? {
+    Conjugator.conjugatedString(infinitif: infinitif, tense: tense, extraLetters: extraLetters, pronounGender: .masculine)?
+      .lowercased()
+      .components(separatedBy: Tense.alternateConjugationSeparator)
+      .first
+  }
+
+  private static let thirdPluralEnding = "ent"
+  private static let thirdSingularEndings = ["", "t", "d", "e"]
 }
 
 extension QuizDraw {
-  /// One step of Verb Essentials: the verb's key conjugations, in the order the verb page shows
-  /// them. `PracticeItem.exercised` maps each back to its own key conjugation in the record.
+  /// One step of Verb Essentials: the verb's `essentialsTenses`. `PracticeItem.exercised` maps
+  /// each back to its key conjugation in the record, the ils présent to the présent's.
   static func verbEssentialsStep(verb: Verb) -> [QuizQuestion] {
     let stepID = UUID()
-    return Verb.keyTenses.map { QuizQuestion(verb: verb, tense: $0, stepID: stepID) }
+    return verb.essentialsTenses.map { QuizQuestion(verb: verb, tense: $0, stepID: stepID) }
   }
 
   /// A round of Verb Essentials: `count` distinct verbs drawn from `verbs` that it can ask. Verbs
@@ -107,11 +157,11 @@ extension Quiz {
     let content: Content
 
     var id: String {
-      question.tense.articleKey
+      question.tense.cellKey
     }
   }
 
-  /// The questions of the current step, which a Verb Essentials verb's three share. Any other
+  /// The questions of the current step, which a Verb Essentials verb's blanks share. Any other
   /// question is a step of its own.
   var currentStepRange: Range<Int> {
     let index = currentQuestionIndex
@@ -133,15 +183,15 @@ extension Quiz {
     currentStepRange.lowerBound == currentQuestionIndex
   }
 
-  /// The current verb's three rows, in the verb page's order. Nil unless the question belongs to a
-  /// step of Verb Essentials. Each answered question has its result at the same index, since a
+  /// The current verb's rows, in its step's order. Nil unless the question belongs to a step of
+  /// Verb Essentials. Each answered question has its result at the same index, since a
   /// re-ask is only ever inserted after the current question.
   var essentialsRows: [EssentialsRow]? {
     guard scope.isVerbEssentials, let question = currentQuestion, question.stepID != nil else {
       return nil
     }
     let step = currentStepRange
-    return Verb.keyTenses.map { tense in
+    return question.verb.essentialsTenses.map { tense in
       let row = QuizQuestion(verb: question.verb, tense: tense)
       guard let index = step.first(where: { questions[$0].tense == tense }) else {
         let given = Conjugator.conjugatedString(infinitif: question.verb.infinitif, tense: tense, extraLetters: question.verb.extraLetters) ?? ""
@@ -164,7 +214,7 @@ extension Quiz {
   /// A question shown alone returns after `reaskGap` others. A Verb Essentials blank returns after
   /// the next verb's step, as a step of its own whose other rows are given, so that a re-ask never
   /// lands among another verb's blanks. A second miss in the same verb joins the first's re-ask,
-  /// after it, which keeps the verb page's order.
+  /// after it, which keeps the step's order.
   static func reaskPlacement(of index: Int, in questions: [QuizQuestion]) -> (position: Int, stepID: UUID?) {
     let question = questions[index]
     guard let stepID = question.stepID else {

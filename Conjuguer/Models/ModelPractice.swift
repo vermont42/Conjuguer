@@ -23,7 +23,7 @@ struct ModelPractice: Identifiable {
   }
 
   /// A model is its ten most frequent verbs, at every level, for what its practice asks and for
-  /// what "half of its items" counts, so that a round or two can make a model known.
+  /// what "half of its parts" counts, so that a round or two can make a model known.
   static let verbLimit = 10
   static let minimumMarkedCells = 5
 
@@ -34,6 +34,10 @@ struct ModelPractice: Identifiable {
   /// For a spelling-change model, the cells its change marks, in the verb page's order. Empty for
   /// a model practiced through Verb Essentials.
   let cells: [Tense]
+  /// The présent key conjugations of the verbs whose ils présent Verb Essentials asks, each of
+  /// which `isKnown(in:)` counts a second time, for the ils form, so that plaindre's model is not
+  /// known without plaignent. Empty for a spelling-change model.
+  let secondStemItems: [PracticeItem]
 
   var id: String {
     modelID
@@ -57,8 +61,8 @@ struct ModelPractice: Identifiable {
     verbs.count > 1
   }
 
-  /// What `isKnown(in:)` counts: three key conjugations a verb for Verb Essentials, and one pattern
-  /// a cell for a spelling-change model.
+  /// What `isKnown(in:)` counts beside `secondStemItems`: three key conjugations a verb for Verb
+  /// Essentials, and one pattern a cell for a spelling-change model.
   var items: [PracticeItem] {
     switch kind {
     case .verbEssentials:
@@ -73,16 +77,18 @@ struct ModelPractice: Identifiable {
     }
   }
 
-  /// A model is known once at least half of its items have moved past the first box. Nothing is
-  /// stored, so a wrong answer, which sends an item back to the first box, can make a model
-  /// unknown again.
+  /// A model is known once at least half of its parts have moved past the first box: its items,
+  /// and for each of its `secondStemItems`, the ils présent answered right since the item last
+  /// started over. Nothing is stored, so a wrong answer, which sends an item back to the first
+  /// box, can make a model unknown again.
   func isKnown(in record: PracticeRecord) -> Bool {
     let items = items
-    guard !items.isEmpty else {
+    let partCount = items.count + secondStemItems.count
+    guard partCount > 0 else {
       return false
     }
-    let climbed = items.filter(record.isPastFirstBox).count
-    return 2 * climbed >= items.count
+    let climbed = items.filter(record.isPastFirstBox).count + secondStemItems.filter(record.hasAnsweredSecondStem).count
+    return 2 * climbed >= partCount
   }
 
   /// The models a mix adds to this one: every other known model of the same kind, since Verb
@@ -160,7 +166,11 @@ struct ModelPractice: Identifiable {
     }
     guard PracticeItem.isLearnedByPattern(first) else {
       let verbs = Array(modelVerbs.filter(\.isAskedByVerbEssentials).prefix(verbLimit))
-      return verbs.isEmpty ? nil : ModelPractice(modelID: modelID, kind: .verbEssentials, verbs: verbs, cells: [])
+      guard !verbs.isEmpty else {
+        return nil
+      }
+      let secondStemItems = verbs.filter(\.hasSecondPrésentStem).map { PracticeItem.keyConjugation(verb: $0.dictionaryKey, stem: .présent) }
+      return ModelPractice(modelID: modelID, kind: .verbEssentials, verbs: verbs, cells: [], secondStemItems: secondStemItems)
     }
     guard !PracticeItem.patternBases.contains(modelID) else {
       return nil
@@ -177,7 +187,7 @@ struct ModelPractice: Identifiable {
     guard cells.count >= minimumMarkedCells else {
       return nil
     }
-    return ModelPractice(modelID: modelID, kind: .markedCells, verbs: verbs, cells: cells)
+    return ModelPractice(modelID: modelID, kind: .markedCells, verbs: verbs, cells: cells, secondStemItems: [])
   }
 
   /// A spelling-change model's practice asks its simple tenses, as Verb Essentials asks the
@@ -197,6 +207,12 @@ extension PracticeRecord {
   /// An item enters the first box and leaves it by a right answer given when it is due.
   func isPastFirstBox(_ item: PracticeItem) -> Bool {
     (entry(for: item)?.schedule.box ?? 0) > 0
+  }
+
+  /// Whether a présent key conjugation has left the first box with its ils form answered right
+  /// since it last started over.
+  func hasAnsweredSecondStem(_ item: PracticeItem) -> Bool {
+    isPastFirstBox(item) && entry(for: item)?.secondStemRight == true
   }
 }
 
@@ -245,7 +261,7 @@ extension QuizScope {
     let isVerbEssentials = practice?.kind == .verbEssentials
     return QuizScope(
       verbs: practice?.verbs ?? [],
-      questionCount: isVerbEssentials ? verbEssentialsVerbCount * PracticeItem.Stem.shown.count : Quiz.questionCount,
+      questionCount: isVerbEssentials ? verbEssentialsQuestionCount : Quiz.questionCount,
       source: session.source,
       kind: .modelPractice(session, isVerbEssentials: isVerbEssentials)
     )

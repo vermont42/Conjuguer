@@ -10,7 +10,7 @@ struct QuizQuestion {
   let tense: Tense
   /// A missed question asked once more, a few questions after the miss.
   var isReask = false
-  /// The questions shown together on one screen, such as a verb's three key conjugations in Verb
+  /// The questions shown together on one screen, such as a verb's key conjugations in Verb
   /// Essentials, share a step. Nil for a question shown alone.
   var stepID: UUID?
   /// Set for a Name the Conjugation question, whose prompt is a conjugation of `tense` and whose

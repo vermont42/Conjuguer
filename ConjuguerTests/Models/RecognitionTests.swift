@@ -170,6 +170,8 @@ struct RecognitionTests {
       ("sivre", .indicatifPrésent, .firstSingular, [.infinitive], true),
       ("sivre", .indicatifPrésent, .thirdPlural, [.infinitive, .person], true),
       ("aller", .participePassé, nil, [.infinitive, .tense], false),
+      ("aller", .futurSimple, .firstSingular, [.infinitive, .tense], false),
+      ("aller", .passéSimple, .secondSingular, [.infinitive, .tense], false),
       ("aller", .futurSimple, .thirdPlural, [.infinitive, .tense, .person], false)
     ]
     let recognition = try question("suivre", .indicatifPrésent(.firstSingular))
@@ -328,6 +330,35 @@ extension QuizTests {
       #expect(quiz.quizResults.last?.firstAttempt?.hasSuffix("x · \(right.slot.recognitionName)" + (right.personNumber.map { " · " + RecognitionQuestion.personLabel($0) } ?? "")) == true)
       #expect(quiz.score == 5)
       #expect(quiz.currentQuestionIndex == 1)
+    }
+
+    @Test func anAnswerWithOnlyItsPersonRightGoesToTheCorrection() throws {
+      var tried = 0
+      for seed in UInt64(1) ... 20 {
+        let quiz = makeQuiz(level: .advanced, seed: seed)
+        defer {
+          quiz.quit()
+        }
+        guard
+          let asked = quiz.currentQuestion?.recognition,
+          let person = asked.cells.compactMap(\.tense.personNumber).first,
+          let wrongSlot = QuizLevel.advanced.slots.first(where: { slot in
+            slot.persons.contains(person) && !asked.cells.contains { QuizTenseSlot(tense: $0.tense) == slot }
+          })
+        else {
+          continue
+        }
+
+        quiz.submitRecognition(RecognitionAnswer(infinitif: "zzz", slot: wrongSlot, personNumber: person))
+
+        let correction = try #require(quiz.correction)
+        #expect(!quiz.isAwaitingSecondAttempt)
+        #expect(correction.recognitionGrade?.wrongParts == [.infinitive, .tense])
+        #expect(correction.recognitionGrade?.earnsSecondAttempt == false)
+        #expect(quiz.quizResults.last?.conjugationResult == .noMatch)
+        tried += 1
+      }
+      #expect(tried >= 5)
     }
 
     @Test func aWrongAnswerHoldsItsCorrectionAndComesBack() throws {

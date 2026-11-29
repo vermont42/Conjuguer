@@ -23,7 +23,7 @@ struct ModelPracticeTests {
     for modelID in modelIDs {
       let practice = try practice(modelID)
       let items = practice.items
-      let count = rightCount?(practice) ?? (items.count + 1) / 2
+      let count = rightCount?(practice) ?? (items.count + practice.secondStemItems.count + 1) / 2
       for item in items.prefix(count) {
         record.recordAnswer(item, answer: .right, at: date)
       }
@@ -79,6 +79,7 @@ struct ModelPracticeTests {
     #expect(Array(venir.verbs.prefix(3).map(\.infinitif)) == ["venir", "devenir", "tenir"])
     #expect(venir.verbs.map(\.frequency) == venir.verbs.map(\.frequency).sorted())
     #expect(venir.items.count == 30)
+    #expect(venir.secondStemItems.count == 10)
 
     let couvrir = try practice("3-1")
     #expect(couvrir.verbs.count == 9)
@@ -136,7 +137,7 @@ struct ModelPracticeTests {
   }
 
   @Test func aModelIsKnownOnceHalfItsItemsHaveClimbed() throws {
-    for (modelID, short, half) in [("6-7", 14, 15), ("1-9", 1, 2), ("1-2B", 3, 4)] {
+    for (modelID, short, half) in [("6-7", 19, 20), ("1-9", 1, 2), ("1-2B", 3, 4), ("3-1", 13, 14)] {
       let practice = try practice(modelID)
       let shortRecord = try record(knowing: [modelID], rightCount: { _ in short })
       let halfRecord = try record(knowing: [modelID], rightCount: { _ in half })
@@ -147,7 +148,7 @@ struct ModelPracticeTests {
 
   @Test func aWrongAnswerOrALookupDoesNotCount() throws {
     let venir = try practice("6-7")
-    var record = try record(knowing: ["6-7"], rightCount: { _ in 15 })
+    var record = try record(knowing: ["6-7"], rightCount: { _ in 20 })
     #expect(venir.isKnown(in: record))
 
     let first = try #require(venir.items.first)
@@ -172,7 +173,7 @@ struct ModelPracticeTests {
     let session = ModelPracticeSession(modelID: "6-7", mode: .alone)
 
     let first = QuizDraw.modelPracticeQuestions(for: session, record: PracticeRecord(), asked: [], using: &generator)
-    #expect(first.count == 15)
+    #expect(first.count == 20)
     let firstVerbs = Set(first.map(\.verb.id))
     #expect(firstVerbs.count == 5)
     #expect(firstVerbs.isSubset(of: Set(venir.verbs.map(\.id))))
@@ -181,7 +182,42 @@ struct ModelPracticeTests {
     #expect(Set(second.map(\.verb.id)).isDisjoint(with: firstVerbs))
 
     let devoir = QuizDraw.modelPracticeQuestions(for: ModelPracticeSession(modelID: "4-2A", mode: .alone), record: PracticeRecord(), asked: [], using: &generator)
-    #expect(devoir.count == 6)
+    #expect(devoir.count == 8)
+  }
+
+  @Test func aRoundOfPlaindresModelAloneAsksPlaignent() throws {
+    let plaindre = try practice("5-12")
+    let allHaveASecondStem = plaindre.verbs.allSatisfy(\.hasSecondPrésentStem)
+    #expect(allHaveASecondStem)
+    for seed in UInt64(1) ... 20 {
+      var generator = SeededRandomNumberGenerator(seed: seed)
+      let questions = QuizDraw.modelPracticeQuestions(for: ModelPracticeSession(modelID: "5-12", mode: .alone), record: PracticeRecord(), asked: [], using: &generator)
+      let verbs = Set(questions.map(\.verb.id))
+
+      #expect(questions.count == 20)
+      #expect(Set(questions.filter { $0.tense == Verb.secondStemTense }.map(\.verb.id)) == verbs)
+    }
+  }
+
+  @Test func aModelIsNotKnownFromARoundOfItsIlFormsAlone() throws {
+    let plaindre = try practice("5-12")
+    let practice = PracticeStore(getterSetter: GetterSetterFake())
+    let round = Array(plaindre.verbs.prefix(QuizScope.verbEssentialsVerbCount))
+    for verb in round {
+      for tense in Verb.keyTenses {
+        practice.recordAnswer(verb: verb, tense: tense, answer: .right, at: date)
+      }
+    }
+    #expect(plaindre.items.filter(practice.record.isPastFirstBox).count == 15)
+    #expect(!plaindre.isKnown(in: practice.record), "Fifteen il forms of forty parts.")
+
+    for verb in round {
+      practice.recordAnswer(verb: verb, tense: Verb.secondStemTense, answer: .right, at: date)
+    }
+    #expect(plaindre.isKnown(in: practice.record))
+
+    practice.recordAnswer(verb: round[0], tense: .indicatifPrésent(.thirdSingular), answer: .wrong, at: date.addingTimeInterval(60))
+    #expect(!plaindre.isKnown(in: practice.record), "A miss on plaint takes plaignent with it.")
   }
 
   @Test func aRoundAloneOfASpellingChangeAsksItsCellsOnce() throws {
@@ -207,7 +243,7 @@ struct ModelPracticeTests {
     let questions = QuizDraw.modelPracticeQuestions(for: ModelPracticeSession(modelID: "6-7", mode: .mixed), record: record, asked: [], using: &generator)
     let verbs = questions.map(\.verb)
 
-    #expect(questions.count == 15)
+    #expect(questions.count == Set(verbs).map(\.essentialsTenses.count).reduce(0, +))
     #expect(Set(verbs.map(\.id)).count == 5)
     #expect(Set(verbs.filter { $0.model == "6-7" }.map(\.id)).count == QuizDraw.modelMixOwnVerbCount)
     #expect(verbs.contains { $0.infinitif == "aller" })
@@ -247,7 +283,7 @@ struct ModelPracticeTests {
   @Test func theScopesAreUnrankedAndAMixSendsNoCounts() throws {
     let alone = QuizScope.modelPractice(ModelPracticeSession(modelID: "6-7", mode: .alone))
     #expect(alone.isVerbEssentials)
-    #expect(alone.questionCount == 15)
+    #expect(alone.questionCount == QuizScope.verbEssentialsQuestionCount)
     #expect(alone.source == .modelAlone)
     #expect(alone.namedCollection == .model("6-7"))
     #expect(alone.collection == nil)
@@ -296,7 +332,7 @@ extension QuizTests {
       alone.start(scope: .modelPractice(ModelPracticeSession(modelID: "6-7", mode: .alone)))
       alone.finishRightly()
 
-      #expect(alone.score == 150)
+      #expect(alone.score == 200)
       #expect(venir.isKnown(in: store.record))
       #expect(prendre.mixPartners(in: store.record).map(\.modelID) == ["6-7"])
 
@@ -360,11 +396,11 @@ extension QuizTests {
       #expect(spy.signalNames.first == .quizStart)
       #expect(start[ParameterKey.source.rawValue] == AnalyticsSource.modelAlone.rawValue)
       #expect(start[ParameterKey.collection.rawValue] == "model")
-      #expect(spy.signalParameters.last?[ParameterKey.questionCount.rawValue] == "15")
+      #expect(spy.signalParameters.last?[ParameterKey.questionCount.rawValue] == "20")
 
       quiz.continueSession()
-      #expect(quiz.questions.count == 30)
-      #expect(firstVerbs.isDisjoint(with: Set(quiz.questions[15...].map(\.verb.id))))
+      #expect(quiz.questions.count == 40)
+      #expect(firstVerbs.isDisjoint(with: Set(quiz.questions[20...].map(\.verb.id))))
       quiz.finishRightly()
 
       let mixed = Quiz(gameCenter: gameCenter, seed: 16)

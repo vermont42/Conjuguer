@@ -198,7 +198,7 @@ struct QuizView: View {
     return quiz.scope.sessionTitle
   }
 
-  // A Verb Essentials verb shows its three rows, with the answer field in the current one. The
+  // A Verb Essentials verb shows its rows, three or four, with the answer field in the current one. The
   // rows before and after the field are separate children around it, so that the field keeps its
   // place in the hierarchy, and the keyboard its focus, as it moves down the rows.
   private var inProgressContent: some View {

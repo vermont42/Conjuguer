@@ -7820,3 +7820,48 @@ Beginner included. That version failed on the old Beginner pools, which is the p
 
 The suite runs 1,125 tests, all passing. With the old behavior put back behind the new names,
 the new tests recorded 125 issues.
+
+## Verb Essentials Learns the Second Stem (2026-11-28)
+
+Phase 7 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md) took up a problem that the
+German original never had. Verb Essentials asks an irregular verb's three key conjugations, the il
+forms of the présent, passé composé, and futur: vient · est venu · viendra. In Konjugieren the
+equivalent forms are a strong verb's principal parts, and they carry the verb. In French they often
+do not. Plaint does not give plaignent, boit does not give boivent, and fait does not give font. So
+practicing plaindre's model asked fifteen blanks shaped like plaint, and the model became "Known"
+without the gn stem that defines it.
+
+Josh had chosen the fix the day before: a fourth blank, the ils présent, for a verb whose présent
+has a stem the il form does not show. The question was which verbs those are, and the plan said to
+read that from the data and bring him the list before building on it. The rule I settled on is
+about spelling, since the quiz is a writing quiz. Take the ils form less -ent. If adding nothing, a
+t, a d, or an e gives the il form, the il form shows the stem: partent from part, rendent from
+rend, ouvrent from ouvre. Otherwise it does not: plaignent, prennent (prend gives pren), mettent
+(met is not mett), and font, vont, and sont, which do not end in -ent at all. That gave 240 of the
+307 verbs Verb Essentials asks, in 49 of its 68 models.
+
+The list had two corners worth showing Josh. Croire, voir, fuir, and mourir hide a stem, but it is
+the nous one (croyons, voyons), and their ils form shows nothing new, so an ils blank would teach
+nothing. And partir's model splits: dormir and servir get the blank (dorment, servent), while
+partir, sortir, sentir, and mentir do not, although all of them add a consonant you can hear in the
+plural. The spelling is what decides it. Josh approved the list as read and put the new row right
+after the il présent, so the two stems stand side by side.
+
+"Known" was the subtler part. A model is known once half of its parts have climbed out of the first
+box. Josh had already ruled out splitting the présent into separate items, so plaignent could not
+become an item of its own. Instead the record gained one optional field on an entry: whether the
+ils form has been answered right since the item last started over. A model's practice counts that
+as a part. A round of plaindre's model is now fifteen il forms out of forty parts, not known, and
+with the five ils forms it reaches twenty, which is half. A miss on any cell of the présent clears
+the field, and so does a lookup from search.
+
+The same phase fixed a small grading leak in Name the Conjugation. A right person used to earn a
+second try even beside a wrong tense, though it is one chip of six and as likely guessed as known.
+Now a person counts only together with the tense. It also rewrote the closed Mixed button's line,
+which promised that answering half a model's practice made it known. That was not always true,
+since an answer counts only when its conjugation is due, so the line now says it can take a second
+day.
+
+Most of the work in the tests was undoing an assumption. About twenty tests took a step to be three
+questions long, and they now read each verb's own blanks. The suite runs 1,132 tests, all passing.
+With the old behavior put back behind the new names, the new and changed tests recorded 100 issues.

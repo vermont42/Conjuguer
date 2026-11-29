@@ -20,21 +20,73 @@ struct VerbEssentialsTests {
     Conjugator.conjugatedString(infinitif: question.verb.infinitif, tense: question.tense, extraLetters: question.verb.extraLetters, pronounGender: gender)?.lowercased()
   }
 
-  @Test func aStepAsksTheThreeKeyConjugationsTogether() throws {
-    let step = QuizDraw.verbEssentialsStep(verb: try verb("venir"))
+  @Test func aStepAsksTheKeyConjugationsTogether() throws {
+    let step = QuizDraw.verbEssentialsStep(verb: try verb("ouvrir"))
 
     #expect(step.map(\.tense) == [.indicatifPrésent(.thirdSingular), .passéComposé(.thirdSingular), .futurSimple(.thirdSingular)])
     #expect(step.map(\.tense) == Verb.keyTenses)
     let stepID = try #require(step.first?.stepID)
     #expect(step.allSatisfy { $0.stepID == stepID && !$0.isReask })
-    #expect(QuizDraw.verbEssentialsStep(verb: try verb("venir")).first?.stepID != stepID)
+    #expect(QuizDraw.verbEssentialsStep(verb: try verb("ouvrir")).first?.stepID != stepID)
+  }
+
+  @Test func aSecondPrésentStemAddsTheIlsFormAfterTheIlForm() throws {
+    let step = QuizDraw.verbEssentialsStep(verb: try verb("plaindre"))
+
+    #expect(step.map(\.tense) == [.indicatifPrésent(.thirdSingular), .indicatifPrésent(.thirdPlural), .passéComposé(.thirdSingular), .futurSimple(.thirdSingular)])
+    #expect(step.map { answer($0, gender: .masculine) } == ["plaint", "plaignent", "a plaint", "plaindra"])
+    #expect(Set(step.compactMap(\.stepID)).count == 1)
+  }
+
+  // Josh approved the list on 2026-11-28: a verb gets the ils présent when its stem is not the il
+  // form's less a t, d, or e, compared on each form's first spelling.
+  @Test(arguments: [
+    (key: "plaindre", hasSecondStem: true),
+    (key: "venir", hasSecondStem: true),
+    (key: "boire", hasSecondStem: true),
+    (key: "faire", hasSecondStem: true),
+    (key: "aller", hasSecondStem: true),
+    (key: "être", hasSecondStem: true),
+    (key: "prendre", hasSecondStem: true),
+    (key: "mettre", hasSecondStem: true),
+    (key: "dormir", hasSecondStem: true),
+    (key: "servir", hasSecondStem: true),
+    (key: "asseoir", hasSecondStem: true),
+    (key: "vaincre", hasSecondStem: true),
+    (key: "souvenir", hasSecondStem: true),
+    (key: "ouvrir", hasSecondStem: false),
+    (key: "cueillir", hasSecondStem: false),
+    (key: "partir", hasSecondStem: false),
+    (key: "sortir exit", hasSecondStem: false),
+    (key: "croire", hasSecondStem: false),
+    (key: "voir", hasSecondStem: false),
+    (key: "courir", hasSecondStem: false),
+    (key: "mourir", hasSecondStem: false),
+    (key: "conclure", hasSecondStem: false),
+    (key: "échoir", hasSecondStem: false),
+    (key: "falloir", hasSecondStem: false),
+    (key: "parler", hasSecondStem: false),
+    (key: "rendre", hasSecondStem: false)
+  ])
+  func aSecondPrésentStemIsReadFromTheConjugator(key: String, hasSecondStem: Bool) throws {
+    let verb = try verb(key)
+
+    #expect(verb.hasSecondPrésentStem == hasSecondStem)
+    #expect(verb.essentialsTenses.count == Verb.keyTenses.count + (hasSecondStem ? 1 : 0))
+  }
+
+  @Test func theListHoldsTheVerbsJoshApproved() {
+    let asked = Verb.verbs.values.filter(\.isAskedByVerbEssentials)
+
+    #expect(asked.count == 307)
+    #expect(asked.filter(\.hasSecondPrésentStem).count == 240)
   }
 
   @Test(arguments: [
-    (key: "venir", masculine: ["vient", "est venu", "viendra"], feminine: ["vient", "est venue", "viendra"]),
-    (key: "aller", masculine: ["va", "est allé", "ira"], feminine: ["va", "est allée", "ira"]),
-    (key: "souvenir", masculine: ["souvient", "est souvenu", "souviendra"], feminine: ["souvient", "est souvenue", "souviendra"]),
-    (key: "faire", masculine: ["fait", "a fait", "fera"], feminine: ["fait", "a fait", "fera"]),
+    (key: "venir", masculine: ["vient", "viennent", "est venu", "viendra"], feminine: ["vient", "viennent", "est venue", "viendra"]),
+    (key: "aller", masculine: ["va", "vont", "est allé", "ira"], feminine: ["va", "vont", "est allée", "ira"]),
+    (key: "souvenir", masculine: ["souvient", "souviennent", "est souvenu", "souviendra"], feminine: ["souvient", "souviennent", "est souvenue", "souviendra"]),
+    (key: "faire", masculine: ["fait", "font", "a fait", "fera"], feminine: ["fait", "font", "a fait", "fera"]),
     (key: "envoyer", masculine: ["envoie", "a envoyé", "enverra"], feminine: ["envoie", "a envoyé", "enverra"]),
     (key: "voir", masculine: ["voit", "a vu", "verra"], feminine: ["voit", "a vu", "verra"])
   ])
@@ -52,7 +104,7 @@ struct VerbEssentialsTests {
       AnswerFrame.quizFrame(for: $0.tense, answer: answer($0, gender: .masculine) ?? "", isReflexive: true, hasAspiratedH: false, pronounGender: .masculine)
     }
 
-    #expect(frames.map(\.leadingSegments) == [[.pronoun("il se")], [.pronoun("il s'")], [.pronoun("il se")]])
+    #expect(frames.map(\.leadingSegments) == [[.pronoun("il se")], [.pronoun("ils se")], [.pronoun("il s'")], [.pronoun("il se")]])
   }
 
   @Test(arguments: [
@@ -96,7 +148,7 @@ struct VerbEssentialsTests {
       let verbs = steps.compactMap(\.first?.verb)
 
       #expect(steps.count == QuizScope.verbEssentialsVerbCount)
-      #expect(steps.allSatisfy { $0.count == Verb.keyTenses.count })
+      #expect(steps.allSatisfy { $0.map(\.tense) == $0[0].verb.essentialsTenses })
       #expect(Set(verbs.map(\.id)).count == verbs.count)
       #expect(verbs.allSatisfy { $0.isAskedByVerbEssentials && $0.isIn(.top100) })
       #expect(verbs.allSatisfy(VerbDraw.isIrregular))
@@ -117,10 +169,10 @@ struct VerbEssentialsTests {
     #expect(!drawn.contains("parler"))
   }
 
-  @Test func theScopeIsAnUnrankedRoundOfFifteen() {
+  @Test func theScopeIsAnUnrankedRoundOfFiveVerbs() {
     let scope = QuizScope.verbEssentials()
 
-    #expect(scope.questionCount == 15)
+    #expect(scope.questionCount == 20)
     #expect(scope.isVerbEssentials)
     #expect(scope.source == .verbEssentials)
     #expect(!scope.isRanked)
@@ -133,7 +185,7 @@ struct VerbEssentialsTests {
   }
 
   @Test func aMissedBlankReturnsAfterTheNextVerbAndASecondMissJoinsIt() throws {
-    var questions = try ["venir", "faire", "voir"].flatMap { QuizDraw.verbEssentialsStep(verb: try verb($0)) }
+    var questions = try ["ouvrir", "voir", "croire"].flatMap { QuizDraw.verbEssentialsStep(verb: try verb($0)) }
 
     let first = Quiz.reaskPlacement(of: 0, in: questions)
     #expect(first.position == 6)
@@ -147,17 +199,17 @@ struct VerbEssentialsTests {
     questions.insert(questions[2].reasked(stepID: second.stepID), at: second.position)
 
     #expect(questions[6 ... 7].map(\.tense) == [.indicatifPrésent(.thirdSingular), .futurSimple(.thirdSingular)])
-    #expect(questions[8].verb.id == "voir")
+    #expect(questions[8].verb.id == "croire")
   }
 
   @Test func aMissInTheLastVerbReturnsAtTheEnd() throws {
     let questions = try ["venir", "faire"].flatMap { QuizDraw.verbEssentialsStep(verb: try verb($0)) }
 
-    let placement = Quiz.reaskPlacement(of: 4, in: questions)
+    let placement = Quiz.reaskPlacement(of: 5, in: questions)
 
     #expect(placement.position == questions.count)
     #expect(placement.stepID != nil)
-    #expect(placement.stepID != questions[4].stepID)
+    #expect(placement.stepID != questions[5].stepID)
   }
 
   @Test func aQuestionShownAloneKeepsItsGap() throws {
@@ -182,26 +234,34 @@ extension QuizTests {
       return quiz
     }
 
-    @Test func aRoundIsFiveStepsOfThreeKeyConjugations() {
+    @Test func aRoundIsFiveStepsOfEachVerbsBlanks() {
       let quiz = makeQuiz()
       defer {
         quiz.quit()
       }
 
-      #expect(quiz.questions.count == 15)
-      for start in stride(from: 0, to: 15, by: 3) {
-        let step = quiz.questions[start ..< start + 3]
-        #expect(step.map(\.tense) == Verb.keyTenses)
+      var start = 0
+      var stepCount = 0
+      while start < quiz.questions.count {
+        let verb = quiz.questions[start].verb
+        let end = start + verb.essentialsTenses.count
+        let step = quiz.questions[start ..< min(end, quiz.questions.count)]
+        #expect(step.map(\.tense) == verb.essentialsTenses)
         #expect(Set(step.compactMap(\.stepID)).count == 1)
         #expect(Set(step.map(\.verb.id)).count == 1)
+        start = end
+        stepCount += 1
       }
+      #expect(stepCount == 5)
       #expect(Set(quiz.questions.map(\.verb.id)).count == 5)
+      #expect(quiz.questions.contains { $0.tense == Verb.secondStemTense })
       #expect(quiz.isFirstQuestionOfStep)
     }
 
     @Test func eachBlankIsGradedAndRecordedAlone() throws {
       let practice = Current.practice
-      let quiz = makeQuiz()
+      let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 3)
+      quiz.start(scope: .verbEssentials([try #require(Verb.verbs["ouvrir"])]))
       let verb = try #require(quiz.currentQuestion?.verb)
 
       quiz.answerRightly()
@@ -225,7 +285,8 @@ extension QuizTests {
       quiz.answerRightly()
 
       let rows = try #require(quiz.essentialsRows)
-      #expect(rows.map(\.question.tense) == Verb.keyTenses)
+      #expect(rows.map(\.question.tense) == quiz.currentQuestion?.verb.essentialsTenses)
+      #expect(Set(rows.map(\.id)).count == rows.count)
       guard case .answered(let result) = rows[0].content else {
         Issue.record("The présent row was not answered.")
         return
@@ -246,20 +307,27 @@ extension QuizTests {
       quiz.process(proposedAnswer: "x")
       #expect(quiz.correction?.willBeReasked == true)
       quiz.continueAfterCorrection()
-      for _ in 0 ..< 5 {
-        quiz.answerRightly()
-      }
+      let nextSteps = missedVerb.essentialsTenses.count - 1 + quiz.questions[missedVerb.essentialsTenses.count].verb.essentialsTenses.count
+      quiz.answerRightly(count: nextSteps)
 
       let question = try #require(quiz.currentQuestion)
       #expect(question.isReask)
       #expect(question.verb.id == missedVerb.id)
       #expect(quiz.isFirstQuestionOfStep)
       let rows = try #require(quiz.essentialsRows)
-      guard case .current = rows[0].content, case .given(let passéComposé) = rows[1].content, case .given = rows[2].content else {
-        Issue.record("A re-ask's other rows are not given.")
+      #expect(rows.count == missedVerb.essentialsTenses.count)
+      guard case .current = rows[0].content else {
+        Issue.record("A re-ask's missed row is not current.")
         return
       }
-      #expect(passéComposé == Conjugator.conjugatedString(infinitif: missedVerb.infinitif, tense: .passéComposé(.thirdSingular), extraLetters: missedVerb.extraLetters))
+      let given: [String] = rows.dropFirst().compactMap { row in
+        guard case .given(let conjugation) = row.content else {
+          return nil
+        }
+        return conjugation
+      }
+      #expect(given.count == rows.count - 1)
+      #expect(given.contains(Conjugator.conjugatedString(infinitif: missedVerb.infinitif, tense: .passéComposé(.thirdSingular), extraLetters: missedVerb.extraLetters) ?? ""))
     }
 
     @Test func aDiagnosedBlankEarnsOneMoreTryAtHalfPoints() throws {
@@ -268,15 +336,14 @@ extension QuizTests {
       defer {
         quiz.quit()
       }
-      quiz.answerRightly()
-      quiz.answerRightly()
+      quiz.answerRightly(count: 3)
 
       quiz.process(proposedAnswer: "faira")
       #expect(quiz.isAwaitingSecondAttempt)
       #expect(quiz.firstAttemptDiagnosis != nil)
       quiz.answerRightly()
 
-      #expect(quiz.score == 25)
+      #expect(quiz.score == 35)
       #expect(quiz.quizResults.last?.conjugationResult == .secondAttemptMatch)
     }
 
@@ -299,7 +366,8 @@ extension QuizTests {
         quiz.answerRightly()
       }
 
-      #expect(quiz.score == 150)
+      let firstCount = quiz.questions.count
+      #expect(quiz.score == firstCount * 10)
       #expect(quiz.canContinue)
       #expect(Current.settings.bestScore(at: .beginner) == bestScore)
       #expect(practice.lastResult?.kind == .verbEssentials)
@@ -308,12 +376,13 @@ extension QuizTests {
       let start = try #require(spy.signalParameters.first)
       #expect(spy.signalNames.first == .quizStart)
       #expect(start[ParameterKey.source.rawValue] == AnalyticsSource.verbEssentials.rawValue)
-      #expect(spy.signalParameters.last?[ParameterKey.questionCount.rawValue] == "15")
+      #expect(spy.signalParameters.last?[ParameterKey.questionCount.rawValue] == "\(firstCount)")
       #expect(gameCenter.reports.isEmpty)
 
       quiz.continueSession()
-      #expect(quiz.questions.count == 30)
-      #expect(firstVerbs.isDisjoint(with: Set(quiz.questions[15...].map(\.verb.id))))
+      let fiveMore = Set(quiz.questions[firstCount...].map(\.verb.id))
+      #expect(fiveMore.count == 5)
+      #expect(firstVerbs.isDisjoint(with: fiveMore))
       quiz.quit()
     }
   }

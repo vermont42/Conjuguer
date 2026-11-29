@@ -1799,13 +1799,26 @@ imparfait as three cells always alike, since they are one item.
 
 Given an irregular verb, the learner types its key conjugations (§ Copy and Share, Key
 Conjugations): the présent, passé composé, and futur simple of the third-person singular, "L’essentiel du
-verbe" in French. The three rows show together, each with its tense above it and its own blank in
-the answer frame (`elle [ ]`, `elle s' [ ]`), and Return grades the current one.
+verbe" in French. A verb whose ils présent is built on a stem the il form does not show gets a
+fourth row, the ils présent, after the il's: vient · viennent · est venu · viendra (Josh,
+2026-11-27, D7). The rows show together, each with its tense above it and its own blank in
+the answer frame (`elle [ ]`, `elles [ ]`, `elle s' [ ]`), and Return grades the current one.
 
-- **One blank, one question.** A verb is three `QuizQuestion`s sharing a `stepID`, so every quiz
+- **The fourth row** (`Verb.hasSecondPrésentStem`, `Verb.essentialsTenses`). Read from the
+  conjugator, each form's first spelling: the ils présent's stem, less -ent, is compared with the
+  il form less a t, d, or e, and a form not in -ent (font, vont, sont, ont) always differs. 240 of
+  the 307 verbs Verb Essentials asks have it, in 49 of 68 models; Josh approved the list on
+  2026-11-28. In: plaignent, boivent, viennent, prennent, mettent, battent, doivent, peuvent,
+  dorment, servent, and the rest. Out: ouvrent, cueillent, partent, sortent, sentent, courent,
+  meurent, concluent, croient, voient, fuient, traient, and falloir, which has no ils. Croire's,
+  voir's, fuir's, and mourir's nous stem (croyons) goes unasked, since the ils form does not show
+  it either. The verb page's key conjugations stay three.
+- **One blank, one question.** A verb is three or four `QuizQuestion`s sharing a `stepID`, so every quiz
   mechanism applies to each blank unchanged: one more try for a slip or a diagnosis, at half
   points; the held correction, under its row; and the practice record, where each answer moves its
-  own key conjugation through `PracticeItem.exercised`.
+  own key conjugation through `PracticeItem.exercised`. The ils présent moves the présent's, and a
+  right one is also remembered (`PracticeRecord.Entry.secondStemRight`, optional) until the item
+  starts over, for § Model Practice's Known.
 - **The pronoun follows the setting**, as in any quiz: elle and est venue with the feminine
   default, il and est venu with masculine. The verb page's key conjugations, which stand without a
   pronoun, are always masculine.
@@ -1821,7 +1834,7 @@ the answer frame (`elle [ ]`, `elle s' [ ]`), and Return grades the current one.
 - **Re-asks.** A missed blank returns after the next step, as a step of its own whose other rows
   are given in gray, and a second miss in the same verb joins it (`Quiz.reaskPlacement`).
   Returning three questions later, as elsewhere, would drop it among another verb's blanks.
-- **Rounds.** Fifteen questions; the results offer **Five More Verbs** ("Encore cinq verbes") in
+- **Rounds.** Fifteen to twenty questions, as the verbs fall; the results offer **Five More Verbs** ("Encore cinq verbes") in
   place of Ten More. Never ranked, no due items mixed in, no `ChangeLevelTip`. The results and the
   last result name the level, whose band it drew from. The title row and the Live Activity read
   "Verb Essentials" (`QuizScope.sessionTitle`).
@@ -1830,7 +1843,7 @@ the answer frame (`elle [ ]`, `elle s' [ ]`), and Return grades the current one.
   and every other row is one element: "indicatif présent, elle, singular, vient, right", or
   "futur simple, elle, singular, not yet asked".
 - **The fixture.** `-CONJUGUER_QUIZ_FIXTURE essentials` asks venir, se souvenir, faire, prendre,
-  and aller, once Verb Essentials is started. Wrong answers worth typing, with the feminine default:
+  and aller, once Verb Essentials is started, each with its fourth row. Wrong answers worth typing, with the feminine default:
   `a venu` (the auxiliary), `est souvenu` (the agreement), `faira` (the futur stem), `a prendu` (a
   regular participle), and `est allé` (the agreement); each earns one more try with its line.
 
@@ -1855,8 +1868,12 @@ voir), each expanding onto the same card. The practice runs in a `QuizSheet` ove
   in too few conjugations"; and a model of one verb (aller, être, pouvoir, sevrer), since one verb
   is not a pattern. A one-verb model still joins other models' mixes once known. A model with
   nothing to ask (gésir) shows no card.
-- **Known.** At least half of the model's items past the first box of the practice record: three
-  key conjugations a verb, or one pattern a marked cell. Computed, not stored, so a wrong answer
+- **Known.** At least half of the model's parts past the first box of the practice record: three
+  key conjugations a verb, or one pattern a marked cell, and for a verb with a fourth row, its
+  ils présent, which counts once the présent has left the first box with the ils form answered
+  right since it last started over (`ModelPractice.secondStemItems`). So a round of plaindre's
+  model is known only with plaignent: fifteen il forms are fifteen of forty parts, and the five
+  ils forms make it half. Computed, not stored, so a wrong answer
   can make a model unknown again. An item already in the record climbs only when due, so a verb
   practiced or looked up earlier the same day stays in the first box, and a model may need a second
   round, or tomorrow. The card and the list show a seal.
@@ -1901,7 +1918,8 @@ reader needs; the default quiz stays production practice.
   which the traditional spelling shows beside the check, as for a rectified conjugation.
 - **The grade** (`RecognitionQuestion.grade`) is judged against the typed verb's cells when the
   infinitive is right, and against every cell otherwise, and calls a part wrong only when changing
-  it can make the answer right. An answer with any part right earns one more try at half points,
+  it can make the answer right. An answer with the infinitive right, or the tense, earns one more
+  try at half points (a right person counts only beside a right tense, Josh, 2026-11-27, D16),
   with a line naming what to check ("Check the tense." / "Vérifiez le temps."); an answer with
   nothing right goes straight to the correction. A participle has no person to judge.
 - **The correction** shows the answer part by part, wrong parts in red and struck through, and

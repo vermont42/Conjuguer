@@ -11,8 +11,9 @@ extension Verb {
   /// The il forms of the présent, the passé composé, and the futur simple, as in "vient · est
   /// venu · viendra", which the page's personless card completes with the participles and the
   /// futur stem. They do not give every stem of the présent (venons, viennent, buvons, faites), so
-  /// the practice record remembers the cell a learner missed. They are always shown with no
-  /// heading.
+  /// the practice record remembers the cell a learner missed, and Verb Essentials adds the ils
+  /// form where its stem is one the il form does not show (`Verb.hasSecondPrésentStem`). They are
+  /// always shown with no heading.
   ///
   /// The forms stand without a subject pronoun, so the participle agrees with il whatever the
   /// pronoun-gender setting. A reflexive verb keeps its pronoun, as its cells show it (se souvient,

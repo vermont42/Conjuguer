@@ -3967,13 +3967,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asks three conjugations each of up to five of this model’s verbs"
+            "value" : "Asks three or four conjugations each of up to five of this model’s verbs"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Demande trois conjugaisons d’au plus cinq verbes de ce modèle"
+            "value" : "Demande jusqu’à cinq verbes de ce modèle, trois ou quatre conjugaisons chacun"
           }
         }
       }
@@ -4222,13 +4222,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mixed opens once you know another model of this kind. You know a model once you have answered half of its practice right."
+            "value" : "Mixed opens once you know another model of this kind. You know a model once you have answered half of its practice right. An answer counts only when its conjugation is due for review, so that can take a second day."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le mélange s’ouvre dès que vous connaissez un autre modèle de ce genre. Vous connaissez un modèle dès que vous avez bien répondu à la moitié de son exercice."
+            "value" : "Le mélange s’ouvre dès que vous connaissez un autre modèle de ce genre. Vous connaissez un modèle dès que vous avez bien répondu à la moitié de son exercice. Une réponse ne compte que si sa conjugaison est à réviser, si bien que cela peut prendre un deuxième jour."
           }
         }
       }
@@ -9393,13 +9393,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Five irregular verbs, three conjugations each: prend · a pris · prendra"
+            "value" : "Five irregular verbs, three or four conjugations each: prend · prennent · a pris · prendra"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cinq verbes irréguliers, trois conjugaisons chacun : prend · a pris · prendra"
+            "value" : "Cinq verbes irréguliers, trois ou quatre conjugaisons chacun : prend · prennent · a pris · prendra"
           }
         }
       }
@@ -9427,13 +9427,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continues with three conjugations each of five more irregular verbs. The score carries on."
+            "value" : "Continues with three or four conjugations each of five more irregular verbs. The score carries on."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poursuit avec trois conjugaisons de cinq autres verbes irréguliers. Le score continue."
+            "value" : "Poursuit avec cinq autres verbes irréguliers, trois ou quatre conjugaisons chacun. Le score continue."
           }
         }
       }
@@ -9495,13 +9495,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Starts a quiz of three conjugations each of five irregular verbs"
+            "value" : "Starts a quiz of three or four conjugations each of five irregular verbs"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commence un quiz de trois conjugaisons de cinq verbes irréguliers"
+            "value" : "Commence un quiz sur cinq verbes irréguliers, trois ou quatre conjugaisons chacun"
           }
         }
       }

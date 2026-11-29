@@ -32,7 +32,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 4 | Done | 2026-11-28 | `cb61701` | L1, L2, F6 (the record), F19, T4 (the lookup test), T9 (L1, L2, the record's shape) | D1, D2, D6. Josh ruled on a missed cell on 2026-11-28 |
 | 5 | Done | 2026-11-28 | `e7b30fa` | L3, L4, L5, L17, P6, S3 (mastered) | D3, D4, D5. Josh reviews two lines |
 | 6 | Done | 2026-11-28 | `fd675b4` | F1, F5, F17, F18, F20, L9, L16, S3 (what a level asks), T5, L12 (the count's level) | D12, D13, D23. Josh approves the weights |
-| 7 | Not started | | | F6 (the exercises), L11 | D7, D16 (d). Josh reviews the list of verbs |
+| 7 | Awaiting Josh | 2026-11-28 | | F6 (the exercises), L11, I6 (the Mixed line, the "each" hints) | D7, D16 (d). Josh approved the list of verbs on 2026-11-28 and reviews five lines |
 | 8 | Not started | | | L6, L7, L8, T2, F14, F15 | D11 (a) to (c), D14, D15, D16 (a), (b). Josh reviews the items |
 | 9 | Not started | | | F16, F21, L19 | D11 (d). Josh reviews the redrafts |
 | 10 | Not started | | | L10, L12, L13, C5, C6, C7, T6 | D16 (c), D17. Josh reviews one line |
@@ -404,6 +404,12 @@ either way.
 **The record fixed on `main` 2026-11-28, Phase 4:** `Entry.missedCell`, asked back by Review
 and My Mistakes, and `PracticeItem.answerCanRaise`. The doc comment on `Verb.keyConjugations()`
 is corrected. The exercises wait for Phase 7.
+
+**The exercises fixed on `main` 2026-11-28, Phase 7:** a verb whose ils présent shows a stem the
+il form does not gets a fourth blank, the ils présent, after the il's, in Verb Essentials and a
+model's practice (`Verb.hasSecondPrésentStem`, `Verb.essentialsTenses`). Known counts it as a part
+of its own through an optional field, `PracticeRecord.Entry.secondStemRight`, so plaindre's model
+is not known without plaignent.
 
 <a id="f7"></a>
 ### F7. "vous êtes allée", said to one person, is graded wrong (Run, Low)
@@ -892,6 +898,10 @@ and probably by chance.
 
 **Fix.** See [D16](#d16).
 
+**Fixed on `main` 2026-11-28, Phase 7:** `RecognitionGrade.hasRightPart` is the infinitive alone
+once the tense is wrong, so a person right beside a wrong tense goes to the correction. Confirmed
+first: the grade test's case of aller, futur simple, je for "suis" earned the second try before.
+
 <a id="l12"></a>
 ### L12. The reminder counts items its session will not ask, and one line opens on a reproach (Reviewer, Low)
 
@@ -1298,6 +1308,10 @@ verb … and naming the model would name the verb looked up". Two counts partly 
   followed by `quizCompletion {questionCount: 5}` names clore. A custom quiz, a practice set, or
   My Verbs over such a verb alone sends the same count. This is the French form of
   Konjugieren's P1, whose key Conjuguer already withholds.
+- **Added by Phase 7 (2026-11-28).** A round of a Verb Essentials model alone is now fifteen to
+  twenty questions, three per verb plus one per verb with a fourth blank, so its count can narrow
+  the model further: 20 is a model whose first five verbs all have one, and a model of two verbs
+  sends 6, 7, or 8. The fix below, no count for model practice in either mode, covers it.
 
 **Fix.** Send no question count, or a band, for model practice in either mode and for any scope
 whose verbs are a list (`.collection`, `.myVerbs`, a custom quiz or practice set over chosen
@@ -1531,6 +1545,11 @@ le e de %@ prend un accent grave."
   improvement. "Progression" is the word.
 
 **Fix.** As listed. None misleads but the "each" hints and the Mixed line.
+
+**The Mixed line and the "each" hints fixed on `main` 2026-11-28, Phase 7.** The Mixed line now
+says that an answer counts only when its conjugation is due, so Known can take a second day. The
+three hints and Verb Essentials' description say "three or four" for the fourth blank, and the
+French ones say "chacun". The rest wait for Phase 15.
 
 ## Gaps and Docs
 
@@ -2234,6 +2253,11 @@ still decodes.
 
 **Answered (Josh, 2026-11-27): (a).** Which verbs have "a stem the il form does not show" is read
 from the data, and the session brings Josh the list of models it finds before building on it.
+**Josh approved the list on 2026-11-28**, as Phase 7 read it: 240 of Verb Essentials' 307 verbs,
+in 49 of 68 models, those whose ils stem is not the il form less a t, d, or e, compared on each
+form's first spelling. Croire, voir, fuir, and mourir, whose hidden stem is the nous one, stay at
+three. Within partir's model, dormir and servir have the fourth blank and partir does not. He also
+chose the row's place: after the il présent, vient · viennent · est venu · viendra.
 
 <a id="d8"></a>
 **D8. Should the subjonctif's frame show que?** ([F2](#f2))
@@ -2360,7 +2384,7 @@ mixes in up to three due items: the first round has none.
 - (d) In Name the Conjugation, the person counts as a right part only together with a right
   tense.
 
-**Answered (Josh, 2026-11-27): all four.** (c) changes Phase 7's "re-asked before the results": a
+**Answered (Josh, 2026-11-27): all four.** (d) was built in Phase 7 on 2026-11-28. (c) changes Phase 7's "re-asked before the results": a
 miss on question 9 or 10 waits for the record.
 
 <a id="d17"></a>
@@ -3162,6 +3186,61 @@ its person right goes to the correction.
 tab, in both languages and under VoiceOver's rotor order for the fourth row.
 
 **How it differed:**
+
+- **The list, and Josh's two answers (2026-11-28).** The rule reads the conjugator: a verb has a
+  second présent stem when its ils form does not end in -ent (font, vont, sont, ont), or when the
+  ils stem, less -ent, plus nothing, t, d, or e, does not give the il form. Each form's first
+  spelling is compared, which keeps échoir (échoit, échoient) out though its échet beside échéent
+  would have let it in. 240 of the 307 verbs Verb Essentials asks have it, in 49 of 68 models.
+  Josh approved the list as read, rather than giving croire's kind (croyons) a nous blank or giving
+  whole models the blank, so partir and sortir stay at three while dormir and servir in the same
+  model get four. He put the row after the il présent rather than last. The list is recorded under
+  [D7](#d7), and a test pins 240 of 307.
+- **What "Known" counts.** D6 ruled out splitting the présent into items, so the ils présent is
+  not an item. The record gains an optional field, `Entry.secondStemRight`, set by a right or
+  slip-repaired ils présent of such a verb, and cleared when the item starts over: a wrong answer
+  or a diagnosed repair on any of its cells, or a lookup from search. `ModelPractice` counts each
+  such verb's présent a second time (`secondStemItems`), as climbed when the item is past the
+  first box and the field is set. A round of plaindre's model is then 15 il forms of 40 parts
+  without plaignent, and 20 of 40, known, with it. "A model answered right in its three il forms
+  alone is not known" is read as a round's worth: all ten verbs' il forms would still be 30 of
+  40. A stored record needs no migration, since the field is optional, and an old record decodes
+  with it nil (tested).
+- **What a fourth row touched.** `EssentialsRow.id` was the tense's article key, which the two
+  présent rows share, so it is now the cell key. A round's length varies (15 to 20), so the scope's
+  `questionCount` is the most five verbs can make, 20, which nothing but the ranked score's prefix
+  reads, and Verb Essentials is not ranked. The analytics count stays the round's own; see the
+  note added under [P1](#p1) for Phase 13.
+- **L11** was labelled Reviewer and was confirmed by the grade test before the fix.
+- **The Mixed line** says "An answer counts only when its conjugation is due for review, so that
+  can take a second day." / "Une réponse ne compte que si sa conjugaison est à réviser, si bien
+  que cela peut prendre un deuxième jour." The three hints that say "three conjugations" became
+  "three or four", and the description's example became "prend · prennent · a pris · prendra".
+  The French hints now say "chacun", which [I6](#i6) asked for. Five lines for Josh to review:
+  `VerbEssentials.description`, `.startHint`, `.fiveMoreHint`, `ModelPractice.aloneEssentialsHint`,
+  and `.mixedLocked`.
+- **Tests.** Seven new `@Test`s: `aSecondPrésentStemAddsTheIlsFormAfterTheIlForm`,
+  `aSecondPrésentStemIsReadFromTheConjugator` (26 cases, ouvrir among those with three),
+  `theListHoldsTheVerbsJoshApproved`, `aRightIlsFormIsRememberedUntilItsItemStartsOver`,
+  `aRoundOfPlaindresModelAloneAsksPlaignent` (20 seeds), `aModelIsNotKnownFromARoundOfItsIlFormsAlone`,
+  and `anAnswerWithOnlyItsPersonRightGoesToTheCorrection`. About twenty existing tests were rewritten for
+  steps of three or four, most by reading `essentialsTenses` rather than assuming three, and a few
+  by choosing verbs with one présent stem (ouvrir, voir, croire). With the old behavior put back
+  behind the new names (no second stem, and a person alone earning the second try), the new and
+  changed tests recorded 100 issues. Final run: 1,132 tests in 103 suites, all passing, on
+  Conjuguer's iPhone simulator. SwiftLint `--strict`: 0 violations. `check_docs.py`: 0 problems.
+  A probe suite printed every model's verbs for the list and was deleted before the final run.
+- **Device.** iPhone 17 in English, with both plists backed up: Verb Essentials with the
+  `essentials` fixture showed venir's four rows, "1 / 20", and after "vient" the rows read
+  "indicatif présent, elle, singular, vient, right", "indicatif présent, elles, plural, blank",
+  then the passé composé and the futur, so the rotor reaches the ils row second. In French,
+  plaindre's model alone from its page (`conjuguer://model/5-12`) asked peindre in four rows, and
+  the hub's row read "Cinq verbes irréguliers, trois ou quatre conjugaisons chacun : prend ·
+  prennent · a pris · prendra", its hint "Commence un quiz sur cinq verbes irréguliers, trois ou
+  quatre conjugaisons chacun". iPad Pro 11 in English: the hub's description and venir's four rows.
+  Both devices' plists were put back with `defaults import`, which merges rather than replaces, so
+  the iPad's leftover `quizzesInProgress` key was deleted by hand; both then matched their backups.
+  The iPad was shut down. Not heard with VoiceOver; read from the accessibility tree.
 
 ## Phase 8: The Daily Challenge and the Choice Question
 

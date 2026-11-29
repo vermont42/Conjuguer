@@ -97,6 +97,11 @@ nonisolated struct PracticeRecord: Codable, Equatable, Sendable {
     /// A key conjugation's cell last answered wrong, as `Tense.cellKey` names it, which Review and
     /// My Mistakes ask back: vous faites rather than il fait. Nil once that cell is answered right.
     var missedCell: String?
+    /// Whether a présent key conjugation's ils form has been answered right since the item last
+    /// started over, for a verb whose ils présent shows a stem the il form does not (plaignent
+    /// beside plaint). A model's practice counts it as a part of its own, so that plaindre's model
+    /// is not known from plaint alone.
+    var secondStemRight: Bool?
 
     var lastActivity: Date? {
       [lastAnswered, lastLookedUp].compactMap { $0 }.max()
@@ -166,8 +171,16 @@ nonisolated struct PracticeRecord: Codable, Equatable, Sendable {
   /// answer, and where a cell is remembered, only on that cell (Josh, 2026-11-27 and 2026-11-28).
   /// With `canRaise` false, for a cell that does not show what the key conjugation shows, such as
   /// nous venions for vient, a right answer keeps the item's box, though a wrong one still sends
-  /// it back.
-  mutating func recordAnswer(_ item: PracticeItem, answer: Answer, at date: Date, cell: String? = nil, canRaise: Bool = true, calendar: Calendar = .current) {
+  /// it back. `showsSecondStem` marks such an ils présent.
+  mutating func recordAnswer(
+    _ item: PracticeItem,
+    answer: Answer,
+    at date: Date,
+    cell: String? = nil,
+    canRaise: Bool = true,
+    showsSecondStem: Bool = false,
+    calendar: Calendar = .current
+  ) {
     let recorded = entries[item.key]
     var entry = recorded ?? Entry(schedule: .start(at: date, calendar: calendar))
     switch answer {
@@ -175,9 +188,13 @@ nonisolated struct PracticeRecord: Codable, Equatable, Sendable {
       entry.schedule = .start(at: date, calendar: calendar)
       entry.lastAnswerWasRight = false
       entry.missedCell = cell
+      entry.secondStemRight = nil
     case .repairedSlip, .right:
       if canRaise {
         entry.schedule = (recorded?.schedule ?? .new(at: date)).answered(correctly: true, at: date, calendar: calendar)
+      }
+      if showsSecondStem {
+        entry.secondStemRight = true
       }
       if answer == .right, entry.missedCell == nil || entry.missedCell == cell {
         entry.lastAnswerWasRight = true
@@ -198,6 +215,7 @@ nonisolated struct PracticeRecord: Codable, Equatable, Sendable {
       var entry = entries[item.key] ?? Entry(schedule: .start(at: date, calendar: calendar))
       if reschedules {
         entry.schedule = .start(at: date, calendar: calendar)
+        entry.secondStemRight = nil
       }
       entry.lastLookedUp = date
       entries[item.key] = entry

@@ -67,7 +67,15 @@ final class PracticeStore {
     } else {
       cell = nil
     }
-    record.recordAnswer(item, answer: answer, at: date, cell: cell, canRaise: PracticeItem.answerCanRaise(tense, of: verb), calendar: calendar)
+    record.recordAnswer(
+      item,
+      answer: answer,
+      at: date,
+      cell: cell,
+      canRaise: PracticeItem.answerCanRaise(tense, of: verb),
+      showsSecondStem: tense == Verb.secondStemTense && verb.hasSecondPrésentStem,
+      calendar: calendar
+    )
     save()
   }
 
