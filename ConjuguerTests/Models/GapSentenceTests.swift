@@ -15,17 +15,9 @@ import Testing
 @MainActor
 @Suite("Phrases à trous")
 struct GapSentenceTests {
-  private static let narrowSpace = "\u{202F}"
-
   static func sentence(_ json: String) throws -> GapSentence {
     let decoded = GapSentences.decode(Data("[\(json)]".utf8))
     return try #require(decoded.first)
-  }
-
-  private func conjugation(_ sentence: GapSentence, verb: Verb, tense: Tense, gender: PronounGender) -> [String] {
-    (Conjugator.conjugatedString(infinitif: verb.infinitif, tense: tense, extraLetters: verb.extraLetters, pronounGender: gender) ?? "")
-      .lowercased()
-      .components(separatedBy: Tense.alternateConjugationSeparator)
   }
 
   @Test func theFileDecodesWhole() throws {
@@ -46,11 +38,7 @@ struct GapSentenceTests {
       #expect(sentence.tense != nil, "\(sentence.id) names no cell")
       #expect(sentence.genderKey == nil || sentence.pronounGender != nil, "\(sentence.id) has an unknown gender")
       #expect(!sentence.english.isEmpty, "\(sentence.id) has no English")
-      #expect(!sentence.french.contains("'"), "\(sentence.id) has a straight apostrophe")
-      for mark in ["!", "?", ":", ";"] where sentence.french.contains(mark) {
-        let unspaced = sentence.french.components(separatedBy: mark).dropLast().contains { !$0.hasSuffix(Self.narrowSpace) }
-        #expect(!unspaced, "\(sentence.id) lacks the narrow no-break space before \(mark)")
-      }
+      SentenceChecks.expectTypeset(sentence)
     }
   }
 
@@ -58,19 +46,8 @@ struct GapSentenceTests {
   /// is recorded, and a sentence whose answer would change with the learner's setting must fix one.
   @Test func everyBlankIsTheConjugatorsConjugation() throws {
     for sentence in GapSentences.all {
-      let verb = try #require(sentence.verb, "\(sentence.id)")
-      let tense = try #require(sentence.tense, "\(sentence.id)")
-      #expect(verb.hasCell(tense), "\(sentence.id): \(verb.infinitif) has no such cell")
-      let gender = sentence.pronounGender ?? .masculine
-      let answers = conjugation(sentence, verb: verb, tense: tense, gender: gender)
-      #expect(answers.contains(sentence.answer.lowercased()), "\(sentence.id): {\(sentence.answer)} is not \(answers.joined(separator: " or "))")
-      if sentence.pronounGender == nil {
-        let feminine = conjugation(sentence, verb: verb, tense: tense, gender: .feminine)
-        #expect(feminine == answers, "\(sentence.id): the agreement varies, so the sentence needs a gender")
-      }
-      let correctAnswers = Conjugator.conjugatedString(infinitif: verb.infinitif, tense: tense, extraLetters: verb.extraLetters, pronounGender: gender) ?? ""
-      let grade = ConjugationResult.grade(proposedAnswer: sentence.answer, correctAnswers: correctAnswers, verb: verb, tense: tense)
-      #expect(grade.result == .totalMatch, "\(sentence.id): the quiz would not accept its own answer")
+      try SentenceChecks.expectConjugatorsBlank(sentence)
+      try SentenceChecks.expectGradedRight(sentence, "\(sentence.id): the quiz would not accept its own answer")
     }
   }
 
@@ -105,7 +82,7 @@ struct GapSentenceTests {
     default:
       return nil
     }
-    let présent = conjugation(sentence, verb: verb, tense: .indicatifPrésent(personNumber), gender: .masculine)
+    let présent = SentenceChecks.conjugations(of: verb, tense: .indicatifPrésent(personNumber), gender: .masculine)
     guard présent.contains(sentence.answer.lowercased()) else {
       return nil
     }
@@ -243,17 +220,36 @@ struct GapSentenceTests {
     #expect(GapSentences.askable(at: .beginner, from: [draft, reviewed], includesDrafts: true).count == 2)
   }
 
-  @Test func aRoundTakesOneSentenceAVerbAndUnaskedOnesFirst() throws {
-    let candidates = GapSentences.askable(at: .elementary, includesDrafts: true)
+  /// Five verbs of two sentences each fill a round of five only if each verb is asked once, which
+  /// a draw that ignored the verbs would manage about one time in eight.
+  @Test func aRoundTakesOneSentenceAVerb() throws {
+    let byVerb = Dictionary(grouping: GapSentences.askable(at: .advanced, includesDrafts: true), by: \.verbKey)
+    let pairs = byVerb.keys.sorted().compactMap { key in byVerb[key].flatMap { $0.count >= 2 ? Array($0.prefix(2)) : nil } }.prefix(5)
+    try #require(pairs.count == 5)
+    let candidates = pairs.flatMap { $0 }
+    for seed in UInt64(0) ..< 20 {
+      var generator = SeededRandomNumberGenerator(seed: seed)
+      let round = QuizDraw.sentences(from: candidates, count: 5, excluded: [], using: &generator)
+      #expect(Set(round.map(\.verbKey)).count == 5, "seed \(seed)")
+    }
+  }
+
+  /// Of twelve sentences with ten asked, the next round opens with the two that were not.
+  @Test func aRoundAsksUnaskedSentencesFirst() throws {
+    let byVerb = Dictionary(grouping: GapSentences.askable(at: .advanced, includesDrafts: true), by: \.verbKey)
+    let twelve = byVerb.keys.sorted().prefix(12).compactMap { byVerb[$0]?.first }
+    try #require(twelve.count == 12)
+    for seed in UInt64(0) ..< 20 {
+      var generator = SeededRandomNumberGenerator(seed: seed)
+      let round = QuizDraw.sentences(from: twelve, count: 10, excluded: [], using: &generator)
+      let unasked = Set(twelve.map(\.id)).subtracting(round.map(\.id))
+      let next = QuizDraw.sentences(from: twelve, count: 10, excluded: Set(round.map(\.id)), using: &generator)
+      #expect(next.count == 10)
+      #expect(Set(next.prefix(2).map(\.id)) == unasked, "seed \(seed)")
+    }
+
     var generator = SeededRandomNumberGenerator(seed: 3)
-    let round = QuizDraw.sentences(from: candidates, count: 10, excluded: [], using: &generator)
-    #expect(round.count == 10)
-    #expect(Set(round.map(\.verbKey)).count == 10)
-
-    let next = QuizDraw.sentences(from: candidates, count: 10, excluded: Set(round.map(\.id)), using: &generator)
-    #expect(Set(next.map(\.id)).isDisjoint(with: round.map(\.id)))
-
-    let three = Array(candidates.prefix(3))
+    let three = Array(twelve.prefix(3))
     let short = QuizDraw.sentences(from: three, count: 10, excluded: [], using: &generator)
     #expect(Set(short) == Set(three))
     let again = QuizDraw.sentences(from: three, count: 10, excluded: Set(three.map(\.id)), using: &generator)
@@ -332,7 +328,7 @@ extension QuizTests {
       }
     }
 
-    @Test func aRightRoundScoresRecordsAndContinuesWithNewSentences() throws {
+    @Test func aRightRoundScoresRecordsAndContinues() throws {
       let practice = Current.practice
       let original = Current.analytics
       let spy = AnalyticsSpy()
@@ -361,11 +357,23 @@ extension QuizTests {
       #expect(spy.signalParameters.last?[ParameterKey.questionCount.rawValue] == "10")
       #expect(quiz.canContinue)
 
-      let firstRound = Set(quiz.questions.compactMap(\.sentence?.id))
       quiz.continueSession()
       #expect(quiz.questions.count == 20)
-      #expect(Set(quiz.questions[10...].compactMap(\.sentence?.id)).isDisjoint(with: firstRound))
       quiz.quit()
+    }
+
+    /// Beginner asks a hundred sentences, so two rounds of ten drawn apart would share one in about
+    /// two seeds of three.
+    @Test func tenMoreAsksNewSentences() {
+      for seed in UInt64(0) ..< 30 {
+        let quiz = makeQuiz(seed: seed)
+        let firstRound = Set(quiz.questions.compactMap(\.sentence?.id))
+        quiz.finishRightly()
+        quiz.continueSession()
+        #expect(quiz.questions.count == 20)
+        #expect(Set(quiz.questions[10...].compactMap(\.sentence?.id)).isDisjoint(with: firstRound), "seed \(seed)")
+        quiz.quit()
+      }
     }
 
     @Test func aWrongAnswerHoldsTheCompletedSentenceAndComesBackInIt() throws {

@@ -205,8 +205,8 @@ extension QuizTests {
       try body(spy)
     }
 
-    @Test func aQuizOverChosenTensesAsksOnlyThemAndPostsNothing() {
-      withSpy { spy in
+    @Test func aQuizOverChosenTensesAsksOnlyThemAndPostsNothing() throws {
+      try withSpy { spy in
         Current.settings.quizLevel = .elementary
         let bestScores = Current.settings.bestScores
         let gameCenter = GameCenterSpy()
@@ -216,7 +216,7 @@ extension QuizTests {
         #expect(quiz.questions.count == Quiz.questionCount)
         #expect(quiz.questions.allSatisfy { [.subjonctifPrésent, .passéSimple].contains(QuizTenseSlot(tense: $0.tense)) })
         #expect(quiz.questions.allSatisfy { $0.verb.isIn(.top300) })
-        let start = spy.signalParameters[spy.signalNames.firstIndex(of: .quizStart) ?? 0]
+        let start = spy.signalParameters[try #require(spy.signalNames.firstIndex(of: .quizStart))]
         #expect(start[ParameterKey.source.rawValue] == "custom")
         #expect(start[ParameterKey.customChoice.rawValue] == "tenses")
         #expect(start[ParameterKey.collection.rawValue] == nil)

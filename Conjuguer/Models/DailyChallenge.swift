@@ -52,8 +52,9 @@ enum DailyChallenge {
       QuizLevel(rawValue: levelKey) ?? Settings.quizLevelDefault
     }
 
-    init(date: Date, level: QuizLevel) {
-      day = WidgetDateHelper.dateString(for: date)
+    /// The challenge of `date`'s day in `calendar`'s time zone, the learner's own.
+    init(date: Date, level: QuizLevel, calendar: Calendar = WidgetDateHelper.calendar) {
+      day = WidgetDateHelper.dateString(for: date, in: calendar)
       levelKey = level.rawValue
     }
 
@@ -93,12 +94,13 @@ enum DailyChallenge {
     }
 
     /// Whether a link may open this challenge on `today`: yesterday's, today's, or tomorrow's by the
-    /// device's date, which spans the time zones a friend can be in, and nothing else, so that a
-    /// link cannot open a challenge to come.
-    func opensFromALink(on today: Date) -> Bool {
-      let calendar = WidgetDateHelper.calendar
+    /// device's date, and nothing else, so that a link cannot open a challenge to come. That spans
+    /// every two time zones but the farthest, fourteen hours ahead of UTC and eleven behind, whose
+    /// dates are two days apart for an hour of each day.
+    func opensFromALink(on today: Date, calendar: Calendar = WidgetDateHelper.calendar) -> Bool {
+      let calendar = WidgetDateHelper.gregorian(in: calendar.timeZone)
       guard
-        let start = WidgetDateHelper.date(fromDateString: day),
+        let start = WidgetDateHelper.date(fromDateString: day, in: calendar),
         let offset = calendar.dateComponents([.day], from: calendar.startOfDay(for: today), to: start).day
       else {
         return false
@@ -184,14 +186,23 @@ enum DailyChallenge {
   static func draw(for key: Key) -> [QuizQuestion] {
     let level = key.level
     var generator = SeededRandomNumberGenerator(seed: key.seed)
+    let drawn = firstDrawOfDistinctVerbs {
+      QuizDraw.questions(slots: level.slots, band: level.band, count: questionCount, asked: [], using: &generator)
+    }
+    return drawn.compactMap { question(of: $0, using: &generator) }
+  }
+
+  /// The first of `distinctVerbAttempts` draws that asks no verb twice, or the last of them if none
+  /// does, so that a band that cannot comply still has a challenge.
+  static func firstDrawOfDistinctVerbs(_ draw: () -> [QuizDrawnQuestion]) -> [QuizDrawnQuestion] {
     var drawn: [QuizDrawnQuestion] = []
     for _ in 0 ..< distinctVerbAttempts {
-      drawn = QuizDraw.questions(slots: level.slots, band: level.band, count: questionCount, asked: [], using: &generator)
+      drawn = draw()
       if Set(drawn.map(\.verb.id)).count == drawn.count {
         break
       }
     }
-    return drawn.compactMap { question(of: $0, using: &generator) }
+    return drawn
   }
 
   private static func question(of drawn: QuizDrawnQuestion, using generator: inout SeededRandomNumberGenerator) -> QuizQuestion? {

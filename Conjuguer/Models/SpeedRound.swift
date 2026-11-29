@@ -114,8 +114,9 @@ extension QuizScope {
 
 extension QuizDraw {
   /// `count` questions on mastered items, each item asked once before any is asked again, and never
-  /// the same item twice running, `previous` included, which is the last question of the batch
-  /// before. A key conjugation asks any cell of its stem that `slots` ask of its verb, as
+  /// the same item twice running. `previous`, the session's questions so far, carries both across
+  /// batches: a batch first asks the items that the cycle the batch before left open has not
+  /// reached, and a pattern does not come back with the verb it was last asked of. A key conjugation asks any cell of its stem that `slots` ask of its verb, as
   /// `PracticeItem.exercised(by:of:)` credits them, or its own il cell, which is what was mastered:
   /// mastered vient can ask nous venions at Elementary. A pattern asks its cell of a verb from
   /// `band` that shares it, a different one each time where the band has more than one, or of any
@@ -126,7 +127,7 @@ extension QuizDraw {
     slots: [QuizTenseSlot],
     band: FrequencyBand?,
     count: Int,
-    after previous: PracticeItem? = nil, // swiftlint:disable:this function_default_parameter_at_end
+    after previous: [QuizQuestion] = [], // swiftlint:disable:this function_default_parameter_at_end
     using generator: inout some RandomNumberGenerator
   ) -> [QuizQuestion] {
     var bandVerbs: [Verb]?
@@ -135,7 +136,16 @@ extension QuizDraw {
     var lastVerbByItem: [String: String] = [:]
     var askable = items
     var drawn: [QuizQuestion] = []
-    var last = previous
+    let earlier = previous.map { PracticeItem.exercised(by: $0.tense, of: $0.verb) }
+    var last = earlier.last
+    for (question, item) in zip(previous, earlier) {
+      if case .pattern = item {
+        lastVerbByItem[item.key] = question.verb.id
+      }
+    }
+    let askedCounts = Dictionary(earlier.filter(items.contains).map { ($0.key, 1) }, uniquingKeysWith: +)
+    let mostAsked = askedCounts.values.max() ?? 0
+    var openCycle = items.filter { askedCounts[$0.key, default: 0] < mostAsked }
 
     func patternVerbs(for item: PracticeItem, tense: Tense) -> [Verb] {
       if let cached = patternVerbsByItem[item.key] {
@@ -175,7 +185,8 @@ extension QuizDraw {
     }
 
     while drawn.count < count, !askable.isEmpty {
-      var cycle = askable.shuffled(using: &generator)
+      var cycle = (openCycle.isEmpty ? askable : openCycle.filter(askable.contains)).shuffled(using: &generator)
+      openCycle = []
       if cycle.count > 1, let last, cycle.first == last {
         cycle.swapAt(0, Int.random(in: 1 ..< cycle.count, using: &generator))
       }

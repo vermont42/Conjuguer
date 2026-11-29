@@ -59,6 +59,8 @@ struct MasteryTests {
     #expect(record.masteryState(of: .keyConjugation(verb: "venir", stem: .présent)) == .learning)
   }
 
+  // A tripwire. The counts are those of today's `verbs.xml` and `defectGroups.xml`, so a fix to
+  // a verb's frequency, model, or defects can change them without a bug. Recount and repin.
   @Test(arguments: zip(QuizLevel.allCases, [46, 223, 368, 895]))
   func eachLevelShowsItsBandsPatterns(level: QuizLevel, count: Int) {
     #expect(Mastery(level: level, record: PracticeRecord()).patternCount == count)
@@ -104,6 +106,8 @@ struct MasteryTests {
     #expect(participe.rows.allSatisfy { $0.cells.first?.person == nil })
   }
 
+  // A tripwire. The models are those of today's top hundred verbs in `verbs.xml`, so a change to
+  // the frequencies can add or remove one without a bug.
   @Test func spellingChangeModelsShowOnlyTheirChangedCells() throws {
     let beginner = Mastery(level: .beginner, record: PracticeRecord())
     #expect(beginner.spellingChanges.map(\.modelID) == ["1-2A", "1-2B", "1-3A", "1-5", "1-8"])
@@ -116,6 +120,8 @@ struct MasteryTests {
     #expect(appeler.example?.lowercased() == "j'appelle")
   }
 
+  // A tripwire. Beginner's 36 is the count of today's top hundred verbs that are learned verb by
+  // verb, so a change to `verbs.xml` can change it without a bug.
   @Test(arguments: zip(QuizLevel.allCases, [36, 50, 50, 50]))
   func theVerbsAreTheBandsMostUsedIrregularVerbs(level: QuizLevel, count: Int) throws {
     let core = Mastery.coreVerbs(at: level).map(\.verb)

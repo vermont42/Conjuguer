@@ -41,6 +41,12 @@ struct DefectGroup {
         applyDefect(code: code, defective: false, mirrorImpératifToPassé: false)
       }
     }
+
+    // Every compound tense is built on the participe passé, so a verb that does not use it, as
+    // seoir, paître, and bruire do not, has none: "il a sis" is not French.
+    if defects.contains(.participePassé) {
+      defects.formUnion(Tense.allConcreteCases.filter(\.isCompound))
+    }
   }
 
   func isDefectiveForTense(_ tense: Tense) -> Bool {
@@ -77,12 +83,6 @@ struct DefectGroup {
           tenses.append(.impératifPassé(personNumber))
         }
       }
-    }
-
-    // Every compound tense is built on the participe passé, so a verb that does not use it, as
-    // seoir and paître do not, has none: "il a sis" is not French.
-    if defective, tenses.contains(.participePassé) {
-      tenses += Tense.allConcreteCases.filter(\.isCompound)
     }
 
     setDefectivity(tenses, defective)

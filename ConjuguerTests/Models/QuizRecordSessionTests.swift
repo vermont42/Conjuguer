@@ -130,6 +130,8 @@ struct QuizRecordSessionTests {
       .imparfait(.firstPlural),
       .indicatifPrésent(.thirdSingular)
     ])
+    let asked = questions.map { PracticeItem.exercised(by: $0.tense, of: $0.verb) }
+    #expect(asked == [items[4], items[0], items[3], pattern, items[2]])
     #expect(questions.map(\.verb.dictionaryKey) == [venir, venir, venir, questions[3].verb, faire].map(\.dictionaryKey))
   }
 

@@ -102,21 +102,46 @@ struct SpeedRoundTests {
     #expect(questions.allSatisfy { items.contains(item(of: $0)) && $0.verb.hasCell($0.tense) })
   }
 
-  /// Each item is asked once before any is asked again, and none twice running, across a cycle's
-  /// end and across batches.
-  @Test func itemsComeRoundInTurnAndNeverTwiceRunning() throws {
-    let items = try Self.items()
+  /// Seven items, so that a batch of ten ends inside a cycle.
+  static func sevenItems() throws -> [PracticeItem] {
+    let more: [(key: String, tense: Tense)] = [
+      ("prendre", .passéComposé(.thirdSingular)),
+      ("rendre", .imparfait(.secondPlural))
+    ]
+    return try items() + more.map { PracticeItem.exercised(by: $0.tense, of: try #require(Verb.verbs[$0.key])) }
+  }
+
+  /// Each of `count` items is asked once before any is asked again, none twice running, and a
+  /// pattern never comes back with the verb it was last asked of.
+  static func expectInTurn(_ questions: [QuizQuestion], of count: Int, _ comment: Comment, sourceLocation: SourceLocation = #_sourceLocation) {
+    let sequence = questions.map { PracticeItem.exercised(by: $0.tense, of: $0.verb) }
+    for start in stride(from: 0, to: sequence.count, by: count) {
+      let cycle = sequence[start ..< min(start + count, sequence.count)]
+      #expect(Set(cycle).count == cycle.count, "\(comment): the cycle from \(start)", sourceLocation: sourceLocation)
+    }
+    #expect(zip(sequence, sequence.dropFirst()).allSatisfy { $0 != $1 }, comment, sourceLocation: sourceLocation)
+    var lastVerbByItem: [String: String] = [:]
+    for (question, item) in zip(questions, sequence) {
+      guard case .pattern = item else {
+        continue
+      }
+      #expect(lastVerbByItem[item.key] != question.verb.id, "\(comment): \(item.key) of \(question.verb.infinitif) twice", sourceLocation: sourceLocation)
+      lastVerbByItem[item.key] = question.verb.id
+    }
+  }
+
+  /// A batch of ten ends inside a cycle of seven, and the next batch finishes that cycle first.
+  @Test func itemsComeRoundInTurnAndNeverTwiceRunningAcrossBatches() throws {
+    let items = try Self.sevenItems()
     let level = QuizLevel.elementary
     for seed in UInt64(0) ..< 20 {
       var generator = SeededRandomNumberGenerator(seed: seed)
-      let first = QuizDraw.speedRoundQuestions(for: items, slots: level.slots, band: level.band, count: 10, using: &generator).map(item)
-      let last = try #require(first.last)
-      let second = QuizDraw.speedRoundQuestions(for: items, slots: level.slots, band: level.band, count: 10, after: last, using: &generator).map(item)
-
-      #expect(Set(first.prefix(5)).count == 5)
-      #expect(Set(first.suffix(5)).count == 5)
-      let sequence = first + second
-      #expect(zip(sequence, sequence.dropFirst()).allSatisfy { $0 != $1 }, "seed \(seed)")
+      var questions: [QuizQuestion] = []
+      for _ in 0 ..< 3 {
+        questions += QuizDraw.speedRoundQuestions(for: items, slots: level.slots, band: level.band, count: 10, after: questions, using: &generator)
+      }
+      #expect(questions.count == 30)
+      Self.expectInTurn(questions, of: items.count, "seed \(seed)")
     }
   }
 
@@ -364,6 +389,21 @@ extension QuizTests {
       #expect(quiz.correctCount == 25)
       #expect(quiz.questions.count > 25)
       #expect(quiz.questions.allSatisfy { items.contains(PracticeItem.exercised(by: $0.tense, of: $0.verb)) })
+    }
+
+    @Test func theSessionKeepsItsItemsInTurnAcrossBatches() throws {
+      let items = try SpeedRoundTests.sevenItems()
+      try practice(mastering: items)
+      let quiz = started()
+      defer {
+        quiz.quit()
+      }
+      for _ in 0 ..< 25 {
+        quiz.process(proposedAnswer: try correctAnswer(quiz))
+      }
+
+      #expect(quiz.questions.count == 30)
+      SpeedRoundTests.expectInTurn(quiz.questions, of: items.count, "the session")
     }
 
     /// The minute ends the round, drops the question left unanswered, and keeps a new best.

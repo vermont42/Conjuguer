@@ -8273,3 +8273,55 @@ before I looked. The helpers now route each kind of question to its own submit p
 
 Besides the renamed fixture names and four new tests, that helper is the suite's only change,
 which keeps "changes no behavior" checkable.
+
+## Tests That Prove What They Claim: Phase 17 of the Pedagogy Fixes (2026-11-29)
+
+The pedagogy review had listed tests that would pass with their guarantee deleted. Some asserted on
+one seed something that is true by chance most of the time. Others checked a predicate against
+itself, looked for dictionary keys that no code writes, or wrapped their body in a `guard … else {
+continue }` that a bad bundle would slip through without one assertion. This phase rebuilt them so
+that each can fail, and it proved that by failing each one. For every rebuilt or new test I put
+the old behavior back for a single run, watched the test go red, and restored the file from a
+copy.
+
+The seeded tests were rebuilt in one of two ways. Where a pool can be made small enough, the rule
+is forced: twelve sentences with ten asked must give a next round that opens with the other two.
+Where it can't, the test runs many seeds and compares against what chance alone gives. The
+clearest case is Ten More at Beginner, whose band is a hundred verbs. A probe measured 200 paired
+rounds. With the session's earlier verbs passed over, the second round shared 8 verbs outside the
+core with the first. Drawn without regard to the first, it shared 97. The old test ran one seed at
+Advanced, where the band is every verb and chance alone keeps two rounds apart.
+
+Two of the new tests found real defects. The first is bruire. The old check that no quiz asks a
+defective cell used `hasCell`, the predicate the draw itself uses, so it could never see a cell
+that `hasCell` wrongly granted. The new check takes every defective verb's askable cells and tests
+them against what the cell is built from: a compound tense needs the participe passé. Bruire's
+group says "Only participe présent, 3s, and 3p are used", and F5's rule (no participe passé, no
+compound tenses) had been written only for groups that list what they don't use. So "il a bruit"
+was askable at Advanced. The rule now runs after every code is read, for both kinds of group, and
+the verb page strikes the cells through. That is a content call, so Josh reviews it.
+
+The second is the Speed Round across batches. The feature doc said each mastered item is asked
+once before any is asked again, "across batches too". The draw kept its cycle and each pattern's
+last verb within one batch of ten, so with seven items a batch ended mid-cycle and the next began
+a fresh one. The doc described the design, so the code was changed to meet it rather than the
+doc being cut back. A batch is now drawn after the session's questions so far.
+
+A third test found a limit rather than a bug. A challenge link opens yesterday's, today's, or
+tomorrow's challenge, and the comment said that spans every time zone a friend can be in. It
+doesn't quite: Kiritimati is fourteen hours ahead of UTC and Pago Pago eleven behind, and for an
+hour each day their dates are two apart. That seemed too small to change the window for, so the
+comment, the doc, and a test now say it.
+
+The French-simulator question got a direct answer. With the Conjuguer iPhone set to French, the
+whole suite passed, both through the skill's script and through a raw `xcodebuild` with the
+scheme. The scheme's test action pins English. Only `-testLanguage fr` made the eight
+English-text tests fail, which confirms they do look at the language. `CLAUDE.md` now says so, so
+a later session need not keep the simulator in English out of caution.
+
+Two smaller lessons. Swift Testing's `--only-testing` does not reach a suite nested under a display
+name, so one mutation seemed to pass until a full run showed the test had never run. And one of my
+own expectations was wrong: a mixed venir round that knows only aller's model can't take two
+partner verbs from a model of one verb, which an existing test already said.
+
+The suite went from 1,202 tests to 1,217.

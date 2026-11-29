@@ -165,19 +165,24 @@ struct WidgetSnapshotWriterTests {
     #expect(Set(question.wrongAnswers).count == question.wrongAnswers.count, "Distractors must be unique.")
   }
 
-  @Test func testSnapshotWrongAnswersAreNeverSyntheticPadding() {
+  @Test func testSnapshotWrongAnswersAreNeverSyntheticPadding() throws {
     // Finding 33: the old fallback appended `correctAnswer + "xx…"` when it ran out of
-    // real forms, surfacing fake options like `parlonsxx`. Sweeping many days, no
-    // distractor may be the correct answer with a trailing run of `x` padding.
+    // real forms, surfacing fake options like `parlonsxx`. Sweeping many days, and kept verbs
+    // too defective to supply three wrong answers of their own, no distractor may be the
+    // correct answer with a trailing run of `x` padding.
     let start = day("2025-01-01")
+    var snapshots: [WidgetSnapshot] = []
     for offset in 0 ..< 40 {
-      guard
-        let date = WidgetDateHelper.calendar.date(byAdding: .day, value: offset, to: start),
-        let snapshot = WidgetSnapshotWriter.generateBundle(from: date, dayCount: 1).snapshots.first
-      else {
-        continue
-      }
+      let date = try #require(WidgetDateHelper.calendar.date(byAdding: .day, value: offset, to: start))
+      snapshots.append(try #require(WidgetSnapshotWriter.generateBundle(from: date, dayCount: 1).snapshots.first))
+    }
+    for key in ["falloir", "pleuvoir", "clore", "frire", "gésir"] {
+      let kept = try #require(Verb.verbs[key])
+      snapshots.append(try #require(WidgetSnapshotWriter.generateBundle(from: start, dayCount: 1, keeping: kept).snapshots.first))
+    }
+    for snapshot in snapshots {
       let question = snapshot.quizQuestion
+      #expect(question.wrongAnswers.count == 3, "\(snapshot.verbKey ?? "") offers \(question.wrongAnswers)")
       for wrong in question.wrongAnswers where wrong.hasPrefix(question.correctAnswer) {
         let suffix = wrong.dropFirst(question.correctAnswer.count)
         #expect(
@@ -188,19 +193,15 @@ struct WidgetSnapshotWriterTests {
     }
   }
 
-  @Test func testSnapshotDecorrelatesPersonAndTense() {
+  @Test func testSnapshotDecorrelatesPersonAndTense() throws {
     // Finding 2: person and tense were welded (both indexed by seed % 6), so only 6 of
     // 36 combinations ever appeared. Sweeping 36 consecutive days must surface well more
     // than 6 distinct (pronoun, tense) pairs.
     var pairs: Set<String> = []
     let start = day("2025-01-01")
     for offset in 0 ..< 36 {
-      guard
-        let date = WidgetDateHelper.calendar.date(byAdding: .day, value: offset, to: start),
-        let snapshot = WidgetSnapshotWriter.generateBundle(from: date, dayCount: 1).snapshots.first
-      else {
-        continue
-      }
+      let date = try #require(WidgetDateHelper.calendar.date(byAdding: .day, value: offset, to: start))
+      let snapshot = try #require(WidgetSnapshotWriter.generateBundle(from: date, dayCount: 1).snapshots.first)
       let question = snapshot.quizQuestion
       pairs.insert("\(question.pronoun ?? "")|\(question.tenseDisplay)")
     }

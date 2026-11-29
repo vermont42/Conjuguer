@@ -84,10 +84,26 @@ struct QuizTests {
       let quiz = Quiz(gameCenter: GameCenterSpy(), seed: seed)
       quiz.start()
       #expect(quiz.questions.count == 10)
-      for question in quiz.questions where !question.verb.hasCell(question.tense) {
+      for question in quiz.questions where !question.verb.canBeQuizzed(question.tense) {
         Issue.record("Seed \(seed) asked \(question.verb.infinitif), \(question.tense.titleCaseName)\(question.tense.pronounDecorator).")
       }
       quiz.quit()
+    }
+  }
+
+  /// What the draw asks, `canBeQuizzed`, checked against what each cell is built from rather than
+  /// against the defect group's own list: a compound tense needs the participe passé, and the
+  /// conjugator must build the cell. Seoir's and bruire's compound tenses once passed `hasCell`.
+  @Test func noCellAQuizMayAskLacksWhatItIsBuiltOn() {
+    for verb in Verb.verbs.values where verb.defectGroupId != nil {
+      for tense in Tense.allConcreteCases where verb.canBeQuizzed(tense) {
+        if tense.isCompound, !verb.hasCell(.participePassé) {
+          Issue.record("\(verb.infinitif) may be asked \(tense) but has no participe passé.")
+        }
+        if Conjugator.conjugatedString(infinitif: verb.infinitif, tense: tense, extraLetters: verb.extraLetters) == nil {
+          Issue.record("\(verb.infinitif) may be asked \(tense), which the conjugator does not build.")
+        }
+      }
     }
   }
 
@@ -106,16 +122,24 @@ struct QuizTests {
     #expect(questions(seed: 8) != first)
   }
 
+  /// Connaître's first question in Verb Essentials is il connaît, which the 1990 rectifications
+  /// spell connait.
   @Test func recordsTheAppsSpellingOfAVariant() throws {
-    let quiz = makeDeterministicQuiz()
-    let question = try #require(quiz.questions.first)
-    let conjugation = question.rightAnswer.lowercased()
-    let variant = try #require(StandardVariants.variants(of: conjugation, verb: question.verb, tense: question.tense).first ?? Optional(conjugation))
-    quiz.process(proposedAnswer: variant)
+    let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 1)
+    quiz.start(scope: .verbEssentials([try #require(Verb.verbs["connaître"])]))
+    defer {
+      quiz.quit()
+    }
+    let question = try #require(quiz.currentQuestion)
+    #expect(question.tense == .indicatifPrésent(.thirdSingular))
+    #expect(question.rightAnswer.lowercased() == "connaît")
+    #expect(StandardVariants.variants(of: "connaît", verb: question.verb, tense: question.tense).contains("connait"))
+
+    quiz.process(proposedAnswer: "connait")
+
     let result = try #require(quiz.quizResults.first)
     #expect(result.conjugationResult == .totalMatch)
-    #expect(result.shownSpelling == (variant == conjugation ? nil : question.rightAnswer))
-    quiz.quit()
+    #expect(result.shownSpelling == question.rightAnswer)
   }
 
   @Test func aWrongAnswerHoldsItsQuestionUntilContinue() throws {

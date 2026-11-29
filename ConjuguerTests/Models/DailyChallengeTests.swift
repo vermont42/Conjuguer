@@ -58,6 +58,66 @@ struct DailyChallengeTests {
     #expect(key.opensFromALink(on: evening) == opens)
   }
 
+  /// A draw that repeats a verb is drawn again, twenty times at most, and the twentieth stands if
+  /// every one repeats.
+  @Test func aDrawThatRepeatsAVerbIsRedrawnTwentyTimesAtMost() throws {
+    let être = try #require(Verb.verbs["être"])
+    let avoir = try #require(Verb.verbs["avoir"])
+    let repeating = [QuizDrawnQuestion(verb: être, slot: .indicatifPrésent), QuizDrawnQuestion(verb: être, slot: .imparfait)]
+    let distinct = [QuizDrawnQuestion(verb: être, slot: .indicatifPrésent), QuizDrawnQuestion(verb: avoir, slot: .imparfait)]
+
+    var calls = 0
+    let settled = DailyChallenge.firstDrawOfDistinctVerbs {
+      calls += 1
+      return calls < 3 ? repeating : distinct
+    }
+    #expect(settled == distinct)
+    #expect(calls == 3)
+
+    calls = 0
+    let unsettled = DailyChallenge.firstDrawOfDistinctVerbs {
+      calls += 1
+      return calls == DailyChallenge.distinctVerbAttempts ? [QuizDrawnQuestion(verb: avoir, slot: .imparfait), QuizDrawnQuestion(verb: avoir, slot: .futurSimple)] : repeating
+    }
+    #expect(calls == DailyChallenge.distinctVerbAttempts)
+    #expect(unsettled.map(\.verb.id) == [avoir.id, avoir.id])
+  }
+
+  /// A challenge is the learner's own day's: a second before midnight in Paris and the second after
+  /// are two challenges. A link sent in Tokyo just after its midnight opens in Honolulu, where it
+  /// is still the morning before, and a link back opens in Tokyo. Kiritimati and Pago Pago, the
+  /// farthest apart, are two days apart for an hour, and a link between them then opens nothing.
+  @Test func aKeyIsTheLearnersDayAndALinkCrossesTimeZones() throws {
+    func calendar(_ identifier: String) throws -> Calendar {
+      WidgetDateHelper.gregorian(in: try #require(TimeZone(identifier: identifier)))
+    }
+    func instant(_ identifier: String, _ day: Int, _ hour: Int, _ minute: Int, _ second: Int = 0) throws -> Date {
+      try #require(try calendar(identifier).date(from: DateComponents(year: 2026, month: 11, day: day, hour: hour, minute: minute, second: second)))
+    }
+    let paris = try calendar("Europe/Paris")
+    #expect(DailyChallenge.Key(date: try instant("Europe/Paris", 24, 23, 59, 59), level: .elementary, calendar: paris).day == "2026-11-24")
+    #expect(DailyChallenge.Key(date: try instant("Europe/Paris", 25, 0, 0), level: .elementary, calendar: paris).day == "2026-11-25")
+
+    let tokyo = try calendar("Asia/Tokyo")
+    let honolulu = try calendar("Pacific/Honolulu")
+    let afterTokyosMidnight = try instant("Asia/Tokyo", 25, 0, 30)
+    let sentFromTokyo = DailyChallenge.Key(date: afterTokyosMidnight, level: .elementary, calendar: tokyo)
+    let sentFromHonolulu = DailyChallenge.Key(date: afterTokyosMidnight, level: .elementary, calendar: honolulu)
+    #expect(sentFromTokyo.day == "2026-11-25")
+    #expect(sentFromHonolulu.day == "2026-11-24")
+    #expect(sentFromTokyo.opensFromALink(on: afterTokyosMidnight, calendar: honolulu))
+    #expect(sentFromHonolulu.opensFromALink(on: afterTokyosMidnight, calendar: tokyo))
+
+    let kiritimati = try calendar("Pacific/Kiritimati")
+    let pagoPago = try calendar("Pacific/Pago_Pago")
+    let farthest = try instant("Pacific/Kiritimati", 26, 0, 30)
+    let sentFromKiritimati = DailyChallenge.Key(date: farthest, level: .elementary, calendar: kiritimati)
+    #expect(sentFromKiritimati.day == "2026-11-26")
+    #expect(DailyChallenge.Key(date: farthest, level: .elementary, calendar: pagoPago).day == "2026-11-24")
+    #expect(!sentFromKiritimati.opensFromALink(on: farthest, calendar: pagoPago))
+    #expect(sentFromKiritimati.opensFromALink(on: farthest.addingTimeInterval(3_600), calendar: pagoPago))
+  }
+
   /// The day after tomorrow's challenge and last month's start nothing, tomorrow's starts, and a
   /// taken one shows its result whatever its date.
   @Test func aRequestStartsOnlyAChallengeALinkMayOpenAndNotTakenYet() throws {

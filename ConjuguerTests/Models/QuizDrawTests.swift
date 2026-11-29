@@ -92,14 +92,19 @@ struct QuizDrawTests {
     }
   }
 
-  // Être, avoir, and aller fill a pool of their own, and the band's few -ir verbs another, so a
-  // quiz asks some verbs twice, but most once.
+  // A draw passes over a verb the round has asked for up to twenty tries, so a verb comes back
+  // only where its pool holds a handful, as Être, avoir, and aller fill one of their own. Without
+  // the tries, a round at Beginner would ask some verb twice more often than not.
   @Test(arguments: QuizLevel.allCases)
-  func aQuizAsksMostVerbsOnce(level: QuizLevel) {
-    for quiz in quizzes(at: level) {
-      let distinct = Set(quiz.map(\.verb.id)).count
-      #expect(distinct >= quiz.count * 2 / 3, "\(level): \(distinct)")
+  func aQuizAsksEachVerbOnceWhereItsPoolAllows(level: QuizLevel) {
+    let quizzes = quizzes(at: level)
+    var roundsWithARepeat = 0
+    for quiz in quizzes {
+      let repeats = quiz.count - Set(quiz.map(\.verb.id)).count
+      #expect(repeats <= 1, "\(level): \(repeats)")
+      roundsWithARepeat += repeats > 0 ? 1 : 0
     }
+    #expect(roundsWithARepeat * 10 < quizzes.count, "\(level): \(roundsWithARepeat) of \(quizzes.count) rounds")
   }
 
   private func drawn(at level: QuizLevel, seeds: ClosedRange<UInt64>) -> [QuizDrawnQuestion] {
@@ -189,16 +194,52 @@ struct QuizDrawTests {
     #expect(QuizDraw.isRareDerivative(redécouvrir))
   }
 
+  /// Every pattern the Mastery page shows has a verb the default quiz can draw for it: one of the
+  /// band, not set aside, that a pool of the pattern's tense admits and that has the cell. Mastering
+  /// all of a level's patterns, which an achievement asks, is otherwise out of reach. Each pattern
+  /// looks first among its model's verbs, and then among every verb of the band.
+  @Test(arguments: QuizLevel.allCases)
+  func everyPatternTheMasteryPageShowsCanBeDrawn(level: QuizLevel) {
+    let bandVerbs = level.verbs.filter { !QuizDraw.excludedEntries.contains($0.dictionaryKey) }
+    var admittedByPool: [QuizVerbPool: Set<String>] = [:]
+    func admitted(by pool: QuizVerbPool) -> Set<String> {
+      if let admitted = admittedByPool[pool] {
+        return admitted
+      }
+      let admitted = Set(bandVerbs.filter(pool.admits).map(\.id))
+      admittedByPool[pool] = admitted
+      return admitted
+    }
+    func draws(_ item: PracticeItem, of verb: Verb) -> Bool {
+      guard let cell = item.tense, let slot = QuizTenseSlot(tense: cell), level.slots.contains(slot), verb.canBeQuizzed(cell) else {
+        return false
+      }
+      return slot.verbPools.contains { admitted(by: $0).contains(verb.id) } && PracticeItem.exercised(by: cell, of: verb) == item
+    }
+    for item in Mastery.patterns(at: level) {
+      guard case let .pattern(model, _, _, _) = item else {
+        continue
+      }
+      let ownVerbs = (VerbModel.models[model]?.entriesByFrequency ?? []).filter(level.holds)
+      if !ownVerbs.contains(where: { draws(item, of: $0) }), !bandVerbs.contains(where: { draws(item, of: $0) }) {
+        Issue.record("\(level): no verb the quiz can draw asks \(item.key).")
+      }
+    }
+  }
+
+  /// Acquérir and émouvoir are irregular and beyond Beginner's band, so a list of them is asked
+  /// whole only if the band and the irregular share are both set aside.
   @Test func aScopedQuizIgnoresTheBandAndTheShare() throws {
     Current.settings.quizLevel = .beginner
-    let verbs = try [verb("parler"), verb("redonner")]
+    let verbs = try [verb("acquérir"), verb("émouvoir")]
+    try #require(verbs.allSatisfy { VerbDraw.isIrregular($0) && !$0.isIn(.top100) })
     let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 5)
     quiz.start(scope: .myVerbs(verbs))
     defer {
       quiz.quit()
     }
     #expect(quiz.questions.count == Quiz.questionCount)
-    #expect(Set(quiz.questions.map(\.verb.infinitif)) == ["parler", "redonner"])
-    #expect(!quiz.questions.contains { VerbDraw.isIrregular($0.verb) })
+    #expect(Set(quiz.questions.map(\.verb.infinitif)) == ["acquérir", "émouvoir"])
+    #expect(quiz.questions.allSatisfy { VerbDraw.isIrregular($0.verb) })
   }
 }

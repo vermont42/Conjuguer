@@ -16,7 +16,6 @@ import Testing
 @MainActor
 @Suite("Choice questions")
 struct ChoiceQuestionTests {
-  private static let narrowSpace = "\u{202F}"
   private static let elisions = ["j’": "je ", "qu’": "que ", "n’": "ne ", "m’": "me ", "t’": "te ", "s’": "se ", "d’": "de "]
 
   static func item(_ json: String) throws -> ChoiceQuestion {
@@ -24,12 +23,6 @@ struct ChoiceQuestionTests {
   }
 
   static let siImparfait = #"{"id": "avoir.imparfait.9", "verb": "avoir", "person": "fs", "setting": "conversation", "reason": "siImparfait", "right": {"tense": "imparfait", "fr": "Si j’{avais} le temps, je viendrais."}, "other": {"tense": "conditionnelPrésent", "fr": "Si j’{aurais} le temps, je viendrais."}, "en": "If I had time, I'd come.", "reviewed": true}"#
-
-  private func conjugations(_ sentence: GapSentence, verb: Verb, tense: Tense, gender: PronounGender) -> [String] {
-    (Conjugator.conjugatedString(infinitif: verb.infinitif, tense: tense, extraLetters: verb.extraLetters, pronounGender: gender) ?? "")
-      .lowercased()
-      .components(separatedBy: Tense.alternateConjugationSeparator)
-  }
 
   private func unelided(_ text: String) -> String {
     let lowered = text.lowercased()
@@ -59,11 +52,7 @@ struct ChoiceQuestionTests {
       for sentence in [item.rightSentence, item.otherSentence] {
         #expect(sentence.parts != nil, "\(sentence.id) needs exactly one pair of braces around a conjugation")
         #expect(sentence.tense != nil, "\(sentence.id) names no cell")
-        #expect(!sentence.french.contains("'"), "\(sentence.id) has a straight apostrophe")
-        for mark in ["!", "?", ":", ";"] where sentence.french.contains(mark) {
-          let unspaced = sentence.french.components(separatedBy: mark).dropLast().contains { !$0.hasSuffix(Self.narrowSpace) }
-          #expect(!unspaced, "\(sentence.id) lacks the narrow no-break space before \(mark)")
-        }
+        SentenceChecks.expectTypeset(sentence)
       }
     }
   }
@@ -85,22 +74,9 @@ struct ChoiceQuestionTests {
   @Test func bothSentencesAreTheConjugators() throws {
     for item in ChoiceQuestions.all {
       for sentence in [item.rightSentence, item.otherSentence] {
-        let verb = try #require(sentence.verb, "\(sentence.id)")
-        let tense = try #require(sentence.tense, "\(sentence.id)")
-        #expect(verb.hasCell(tense), "\(sentence.id): \(verb.infinitif) has no such cell")
-        let gender = sentence.pronounGender ?? .masculine
-        let answers = conjugations(sentence, verb: verb, tense: tense, gender: gender)
-        #expect(answers.contains(sentence.answer.lowercased()), "\(sentence.id): {\(sentence.answer)} is not \(answers.joined(separator: " or "))")
-        if sentence.pronounGender == nil {
-          #expect(conjugations(sentence, verb: verb, tense: tense, gender: .feminine) == answers, "\(sentence.id): the agreement varies, so the item needs a gender")
-        }
+        try SentenceChecks.expectConjugatorsBlank(sentence)
       }
-      let right = item.rightSentence
-      let verb = try #require(right.verb)
-      let tense = try #require(right.tense)
-      let correctAnswers = Conjugator.conjugatedString(infinitif: verb.infinitif, tense: tense, extraLetters: verb.extraLetters, pronounGender: right.pronounGender ?? .masculine) ?? ""
-      let grade = ConjugationResult.grade(proposedAnswer: right.answer, correctAnswers: correctAnswers, verb: verb, tense: tense)
-      #expect(grade.result == .totalMatch, "\(item.id): the quiz would not accept the right sentence's conjugation")
+      try SentenceChecks.expectGradedRight(item.rightSentence, "\(item.id): the quiz would not accept the right sentence's conjugation")
     }
   }
 
@@ -329,6 +305,27 @@ extension QuizTests {
       #expect(next.count == 1)
       #expect(next.first?.question.id != first.question.id)
       quiz.quit()
+    }
+
+    /// Each Ten More passes over every choice the session has asked, not only the last round's.
+    /// Ten rounds' choices drawn apart from Elementary's thirty-odd would repeat one in about four
+    /// seeds of five.
+    @Test func everyRoundOfASessionAsksAChoiceNotYetAsked() throws {
+      Current.settings.quizLevel = .elementary
+      let askable = ChoiceQuestions.askable(at: .elementary).count
+      try #require(askable >= 10)
+      for seed in UInt64(0) ..< 20 {
+        let quiz = Quiz(gameCenter: GameCenterSpy(), seed: seed)
+        quiz.start()
+        for _ in 1 ..< 10 {
+          quiz.finishRightly()
+          quiz.continueSession()
+        }
+        let choices = quiz.questions.compactMap(\.choice?.question.id)
+        #expect(choices.count == 10, "seed \(seed)")
+        #expect(Set(choices).count == choices.count, "seed \(seed) of \(askable)")
+        quiz.quit()
+      }
     }
   }
 }

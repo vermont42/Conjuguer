@@ -42,7 +42,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 14 | Done | 2026-11-29 | `dd5d5b2` | P4, P7, P8, G1, G2, G3 | D18 (c). Josh reads the staged text |
 | 15 | Done | 2026-11-29 | `3835c39` | I1, I3, I4, I5, I6, T9 (the catalogs) | D22. Josh chose four answers on 2026-11-29 and reviews every line |
 | 16 | Done | 2026-11-29 | `2470e2a` | S1, S3, S4, C8, C10 (the rest) | None. Nothing for Josh to review on screen |
-| 17 | Not started | | | T3, T4, T5, T8, T9 | None |
+| 17 | Awaiting Josh | 2026-11-29 | | T3, T4, T5, T8, T9, S3 (the test loops), F5 (bruire) | None. Josh reviews bruire's compound tenses |
 | Closing | Not started | | | The audit | None |
 
 ## Verdict
@@ -356,6 +356,12 @@ follows, since it reads the same group. Add a test that names seoir and paître.
 **Fixed on `main` 2026-11-28, Phase 6:** as suggested, in `DefectGroup.applyDefect`. The verb page
 strikes the compound tenses through, since it reads the same group. `QuizScopeTests.noQuizAsksSeoirOrPaîtreACompoundTense`
 names the three verbs and checks the tense, not `hasCell`.
+
+**Extended on `main` 2026-11-29, Phase 17,** when [T4](#t4)'s new check found bruire (group 4,
+"Only participe présent, 3s, and 3p are used"). A group that lists what it uses and leaves out the
+participe passé kept its compound tenses in the persons it lists, so il a brui and ils ont brui
+were askable at Advanced. The rule now runs once every code is read, in `DefectGroup.init`, for
+both kinds of group. Only bruire changes, and its page strikes those cells through.
 
 <a id="f6"></a>
 ### F6. Key conjugations are the il forms, which in French do not carry the verb (Run, Medium)
@@ -1820,7 +1826,7 @@ Elsewhere:
 
 **Phase 5 (2026-11-28)** corrected § Speed Round's two lines, the three days and the locked
 line, and `ReviewSchedule`'s comment on late misses. § Speed Round's "across batches too" waits
-for [T9](#t9)'s phase.
+for [T9](#t9)'s phase. **Phase 17 (2026-11-29)** made the code meet it ([T9](#t9)'s line).
 
 **Phase 12 (2026-11-29)** corrected § Practice Sets' level line, the nine bytes, and "Opening a set
 (`World.practiceSet` …)"; `QuizSheet`'s doc comment; `QRCode.swift`'s and `PracticeSet.swift`'s
@@ -2009,6 +2015,9 @@ byte as before. `GapSentenceTests` and `ChoiceQuestionTests` still each write th
 widget's `SeededRNG` is gone. `GapSentenceTests` and `ChoiceQuestionTests` still each write their
 own loop, which Phase 17, the tests' phase, can share, since this phase changed no test.
 
+**Phase 17 (2026-11-29) did the test loops:** `SentenceChecks` in `TestUtils.swift` holds the
+typesetting, conjugation, and grading checks that both suites wrote.
+
 **Phase 10 (2026-11-29) did the days:** `WidgetDateHelper.daysBetween(_:and:in:)` counts days for
 the streak, the record (`PracticeRecord.daysBetween` is gone), and the verb of the day, and its
 `dateString(for:in:)` and `date(fromDateString:in:)` write and read the streak's keys.
@@ -2143,6 +2152,15 @@ To confirm any one, make `QuizDraw.freshVerb` return its first draw and run the 
 sentences, ten asked, and the next round must open with the two unasked), or many seeds at
 Beginner compared with the same draws given `asked: []`.
 
+**Fixed on `main` 2026-11-29, Phase 17,** as suggested, each seen failing with its rule taken out.
+Ten More is tested at Beginner over 100 seeds against unrelated rounds: it shares 8 non-core
+verbs in 200 paired rounds where rounds drawn apart share 97, and with `freshVerb` taking its
+first draw it shared 86 against 77. Verb Essentials and the sentences are each tested over 30
+seeds, and the sentence draw on pools that force it (five verbs of two sentences each, and twelve
+sentences with ten asked). `aQuizAsksMostVerbsOnce` became `aQuizAsksEachVerbOnceWhereItsPoolAllows`:
+no round repeats more than one verb and fewer than one round in ten repeats any. Without
+`freshVerb`'s tries, 69 of 120 Beginner rounds did.
+
 <a id="t4"></a>
 ### T4. Eleven tests cannot fail for what their names claim (Run for the first; Read or Reviewer for the rest, Medium)
 
@@ -2186,6 +2204,20 @@ Beginner compared with the same draws given `asked: []`.
 **Fix.** As each line implies. For the variant, start a quiz over connaître, type "connait", and
 expect `shownSpelling`.
 
+**Fixed on `main` 2026-11-29, Phase 17,** each seen failing once against a change to the rule it
+names, but for two that earlier phases had already fixed: the due-item test asserts
+`== QuizDraw.dueItemLimit` (it is now `aTenMoreRoundTakesAtMostThreeDueItems`), and the QR code's
+test sorts by `CustomQuiz.rawValue`, which is the percent-encoded query. The variant test asks
+connaître in Verb Essentials and types "connait". The defective-cell test keeps its seeded draw
+(on `canBeQuizzed`), and a new `noCellAQuizMayAskLacksWhatItIsBuiltOn` checks every defective
+verb's askable cells against the participe passé and the conjugator. It found bruire, whose
+compound tenses in il and ils were askable with a participe passé its group marks unused
+([F5](#f5)). The two analytics tests assert the exact set of keys a completion and a quit carry.
+The widget sweep requires each snapshot and adds five kept defective verbs, the custom quiz's
+test requires its start signal, the slip test requires the slip before its second answer, the
+key-conjugation test checks the item each question exercises, and the scoped quiz asks two
+irregular verbs beyond Beginner's band.
+
 <a id="t5"></a>
 ### T5. One cap was fitted to its sample (Reviewer, Low)
 
@@ -2204,6 +2236,9 @@ rounds at every level, Beginner included, and asserts that no other verb is aske
 core verbs are on average, which the two core questions a round guarantee. The margin is several
 standard deviations at each level (Beginner's définir, 170 against about 280), and the test failed
 at Beginner before [F18](#f18)'s fix.
+
+**Checked 2026-11-29, Phase 17:** nothing left. `docs/feature_architecture.md` no longer says one
+in fifty.
 
 <a id="t6"></a>
 ### T6. Two tests read the wall clock (Reviewer, Low)
@@ -2277,6 +2312,14 @@ Commands what was found, so that the Closing's warning about the simulator's lan
 retired or kept with its reason. Mark the counts as tripwires in a comment, as the browse fixes'
 Phase 13 did for its own.
 
+**Fixed on `main` 2026-11-29, Phase 17.** With the Conjuguer iPhone set to French (`AppleLanguages`
+fr-FR, `AppleLocale` fr_FR), the full suite passed through `run_tests.sh`, and a raw `xcodebuild
+test -scheme Conjuguer` passed the language-tied suites. Only `-testLanguage fr -testRegion FR`
+failed them (eight tests, as they should). So the scheme's English wins either way, and
+`CLAUDE.md` § Build and Test Commands says so. The simulator is back in English. The five count
+tests carry tripwire comments. `eachLevelShowsItsBandsPatterns` holds 895 at Advanced, not 901,
+since Phase 16's orphaned pattern.
+
 <a id="t9"></a>
 ### T9. What has no test (Reviewer, Low)
 
@@ -2286,7 +2329,10 @@ Phase 13 did for its own.
   `LastQuizResult`'s stored JSON, so the pattern exists. Pin one literal each for
   `PracticeRecord`, `DailyStreak`, and `DailyChallengeResult`. **`PracticeRecord`'s fixed on
   `main` 2026-11-28, Phase 4:** `aRecordWrittenBeforeTheMissedCellStillDecodes`. The other two
-  remain.
+  remain. **Fixed on `main` 2026-11-29, Phase 17:** `StoredShapeTests` pins today's JSON of the
+  practice record (every field of an entry), the streak, the challenge results, and the quizzes
+  in progress, read through `getCodable` as the store reads them. Renaming an outcome's raw value
+  failed it.
 - **Grading under the masculine and "both" settings.** `ConjugationResultTests.gradesAnswer`
   builds every answer with `.feminine`. **Fixed on `main` 2026-11-28, Phase 3:**
   `gradesUnderEveryGenderSetting`.
@@ -2310,9 +2356,14 @@ Phase 13 did for its own.
   within one call, so a pattern can be asked of the same verb at the end of one batch and the
   start of the next. `aPatternAsksAnotherVerbOfTheBandEachTime` draws one batch.
   `docs/feature_architecture.md` § Speed Round says each item is asked once before any is asked
-  again "across batches too", which holds only for "never twice running".
+  again "across batches too", which holds only for "never twice running". **Fixed on `main`
+  2026-11-29, Phase 17, in the code rather than the doc:** a batch is drawn after the session's
+  questions so far, finishes the cycle the batch before left open, and gives each pattern a verb
+  other than its last. `itemsComeRoundInTurnAndNeverTwiceRunningAcrossBatches` (seven items,
+  three batches, twenty seeds) and `theSessionKeepsItsItemsInTurnAcrossBatches` failed before.
 - **The hub's rows.** `QuizRecordSession.hubDetail` is private to the view file, and
-  `QuizHubTests` tests only `LastQuizResult`.
+  `QuizHubTests` tests only `LastQuizResult`. **Fixed on `main` 2026-11-29, Phase 11:**
+  `QuizHubRowTests`.
 - **What [L1](#l1) and [L2](#l2) turn on.** No test reads `missedItems()` after a right
   re-ask, and none reads the record's entry after a repaired diagnosis.
   `aRightReaskEarnsHalfPointsAndCountsApart` and `aRightRepairEarnsHalfPoints` check points.
@@ -2321,6 +2372,15 @@ Phase 13 did for its own.
 - **The challenge's key around midnight and across a change of time zone**, the choice
   question's exclusion over more than one Ten More, `DailyChallenge.draw` when all twenty
   attempts repeat a verb, and a mixed model practice whose known models change between rounds.
+  **Fixed on `main` 2026-11-29, Phase 17,** each seen failing with its rule taken out:
+  `aKeyIsTheLearnersDayAndALinkCrossesTimeZones` (`Key(date:level:calendar:)` and
+  `opensFromALink(on:calendar:)` take a calendar for it), `everyRoundOfASessionAsksAChoiceNotYetAsked`
+  (ten rounds, twenty seeds), `aDrawThatRepeatsAVerbIsRedrawnTwentyTimesAtMost` (the loop is
+  `DailyChallenge.firstDrawOfDistinctVerbs`, given a draw), and
+  `aMixedRoundTakesTheModelsKnownWhenItIsDrawn`. The time-zone test found that the link's three
+  days do not quite span the world: fourteen hours ahead of UTC and eleven behind are two dates
+  apart for an hour each day. The comment that said the window spans every time zone now says
+  that.
 - **The fixture default.** `Quiz.drawQuestions` and `SpeedRound.items(from:)` read
   `UserDefaults.standard`'s `CONJUGUER_QUIZ_FIXTURE` in DEBUG with no guard for unit tests. The
   test host reads the simulator's defaults, so a value left by a session's `defaults write`
@@ -2329,6 +2389,9 @@ Phase 13 did for its own.
   `Current.getterSetter`, which is a fake under unit tests.
 - **Whether every pattern can be drawn.** No test shows that each of the 901 Advanced patterns
   is reachable by some slot, pool, and band verb, which The Keystone achievement assumes.
+  **Fixed on `main` 2026-11-29, Phase 17:** `everyPatternTheMasteryPageShowsCanBeDrawn`, at every
+  level, about three seconds. All 895 are reachable. With irregular futur stems' pool taken out of
+  the futur and the conditionnel, 240 patterns at Elementary had no verb.
 
 ## Konjugieren's Findings, Checked Here
 
@@ -4386,6 +4449,40 @@ earlier phases left. **Depends on:** every earlier phase. **Decisions:** none.
 **Tell Josh he could try:** nothing on screen.
 
 **How it differed:**
+
+- **Two tests found real defects, and both were fixed in the code.** T4's check of every
+  defective verb's askable cells found bruire's compound tenses, which F5's rule missed because
+  bruire's group lists what it uses. The rule now applies to both kinds of group (F5's line). The
+  group's own description leaves the participe passé out, and the conjugator wrote "il a bruit",
+  so the page and the quiz now agree with the description. Josh may rule otherwise. T9's Speed Round across batches
+  had a doc that said more than the draw did. The draw now takes the session's questions
+  (`after: questions`) and meets the doc, rather than the doc being cut back.
+- **The time-zone test found the link's window is a day short at the edges.** The comment that
+  said yesterday, today, and tomorrow span every time zone was wrong for an hour a day between
+  UTC+14 and UTC−11. That is left as it is and said in the comment, the doc, and a test.
+- **Seams for the tests.** `DailyChallenge.Key(date:level:calendar:)`,
+  `opensFromALink(on:calendar:)`, and `DailyChallenge.firstDrawOfDistinctVerbs(_:)`. The defaults
+  keep every caller as it was, and the challenge's golden tests show the draw unchanged.
+- **Every rebuilt or new test was seen failing** with its rule taken out for a run, and the
+  rule then restored from a copy: `freshVerb` taking its first draw, Verb Essentials and the
+  sentences ignoring what was asked, the compound-tense rule off, the Speed Round ignoring the
+  batch before, an extra key on a completion, connaître without variants, the choice excluding
+  only the last round's, the twenty attempts stopping at one, the key ignoring its calendar, an
+  outcome's raw value renamed, the mixed draw reading an empty record, and the futur's irregular
+  pool removed. The widget sweep's and the custom quiz's fixes make silent passes fail loudly and
+  were not mutated.
+- **One expectation was mine and wrong.** Aller's model is one verb, so a mixed venir round that
+  knows only aller's model fills with four of venir's, as `aShortSideLeavesTheRestToTheOther`
+  already said. The choice test first ran six rounds, which a mutation failed in only 3 of 20
+  seeds, so it runs ten.
+- **The French run** is T8's line. Nested suites with a display name are not reached by
+  `--only-testing` with their type's name, which `.claude/rules/swift_testing.md` now says, along
+  with a section on seeded tests and tripwires.
+- **The simulator.** Bruire's page in English and French on the iPhone and in English on the iPad:
+  every compound cell is struck through, il and ils included. The iPad is shut down again.
+- **The suite:** 1,217 tests in 110 suites, passing with the one known issue (Phase 16 left
+  1,202). `swiftlint --strict` is clean on every changed Swift file, and `check_docs.py` reports 0
+  problems.
 
 ## Closing
 

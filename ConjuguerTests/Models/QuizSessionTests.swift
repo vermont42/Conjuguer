@@ -172,14 +172,26 @@ struct QuizSessionTests {
     quiz.quit()
   }
 
+  /// Beginner's band is a hundred verbs, so a round drawn without regard to the one before shares
+  /// about one verb outside the core with it in every two rounds. Ten More passes the first round's
+  /// verbs over while another fits, and shares a fraction of that. At Advanced, where the band is
+  /// every verb, chance alone keeps two rounds apart.
   @Test func tenMoreDrawsVerbsNotYetAsked() {
-    let quiz = makeQuiz(level: .advanced, seed: 3)
-    let first = Set(quiz.questions.filter { !QuizDraw.isCore($0.verb) }.map(\.verb.id))
-    quiz.finishRightly()
-    quiz.continueSession()
-    let second = Set(quiz.questions.suffix(Quiz.questionCount).filter { !QuizDraw.isCore($0.verb) }.map(\.verb.id))
-    #expect(first.isDisjoint(with: second))
-    quiz.quit()
+    var shared = 0
+    var sharedByChance = 0
+    for seed in UInt64(1) ... 100 {
+      let quiz = makeQuiz(level: .beginner, seed: seed)
+      let first = Set(quiz.questions.filter { !QuizDraw.isCore($0.verb) }.map(\.verb.id))
+      quiz.finishRightly()
+      quiz.continueSession()
+      shared += quiz.questions.suffix(Quiz.questionCount).count { first.contains($0.verb.id) }
+      quiz.quit()
+
+      var generator = SeededRandomNumberGenerator(seed: seed + 1_000)
+      let unrelated = QuizDraw.questions(slots: QuizLevel.beginner.slots, band: QuizLevel.beginner.band, count: Quiz.questionCount, asked: [], using: &generator)
+      sharedByChance += unrelated.count { first.contains($0.verb.id) }
+    }
+    #expect(shared * 2 < sharedByChance, "Ten More shared \(shared) verbs, and unrelated rounds \(sharedByChance).")
   }
 
   @Test func tenMoreIsOfferedOnlyAtTheResults() {
@@ -206,7 +218,7 @@ struct QuizSessionTests {
     #expect(!quiz.canContinue)
   }
 
-  @Test func eachRoundsCompletionSendsItsQuestionCountAndNoScore() {
+  @Test func eachRoundsCompletionSendsItsQuestionCountAndNothingElseButItsSetting() {
     let clock = TestClock()
     withSpy { spy in
       let quiz = makeQuiz(now: clock.now)
@@ -218,7 +230,8 @@ struct QuizSessionTests {
       #expect(spy.signalNames == [.quizStart, .quizCompletion, .quizCompletion])
       let completions = spy.signalParameters.dropFirst()
       #expect(completions.map { $0[ParameterKey.questionCount.rawValue] } == ["10", "20"])
-      #expect(completions.allSatisfy { $0["score"] == nil && $0["elapsedTime"] == nil })
+      let keys = [ParameterKey.level, .source, .duration, .questionCount].map(\.rawValue)
+      #expect(completions.allSatisfy { Set($0.keys) == Set(keys) })
       #expect(completions.allSatisfy { $0[ParameterKey.duration.rawValue] == "0-3s" })
     }
   }
@@ -237,7 +250,8 @@ struct QuizSessionTests {
       #expect(spy.signalNames.last == .quizQuit)
       #expect(quitParameters?[ParameterKey.lastQuestionIndex.rawValue] == "3")
       #expect(quitParameters?[ParameterKey.duration.rawValue] == "15-40s")
-      #expect(quitParameters?["elapsedTime"] == nil)
+      let keys = [ParameterKey.level, .source, .duration, .lastQuestionIndex].map(\.rawValue)
+      #expect(quitParameters.map { Set($0.keys) } == Set(keys))
     }
   }
 

@@ -136,6 +136,13 @@ export IBV_SCRIPTS=$(dirname "$(find ~/.claude/plugins/marketplaces -path '*ios-
 > — and unset it to return to the published copy. `scripts/take_screenshots.sh` honors a
 > pre-set `IBV_SCRIPTS` too, so one export covers both.
 
+**The suite runs in English whatever the simulator's language.** The scheme's test action sets
+the language to `en` and the region to `US`, and both `run_tests.sh` and a raw `xcodebuild test
+-scheme Conjuguer` honor it. On 2026-11-29 the full suite passed with the Conjuguer iPhone set to
+French. A handful of tests compare against English text (`LocalizationTests`,
+`QuizLevelTests.eachLevelHasAName`, `DailyChallengeTests`' shared text and notes), and they fail
+only when `-testLanguage fr` overrides the scheme, as they should.
+
 ### Verifying the app (simulator-driven)
 
 Launching, screenshotting, and driving the app in the simulator (accessibility identifiers,

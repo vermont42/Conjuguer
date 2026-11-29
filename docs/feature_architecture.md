@@ -1161,9 +1161,10 @@ becomes eligible while it is hidden would float over another tab.
 **No question asks a cell the verb lacks.** A drawn person that the verb's defect group marks
 unused gives way to the next person the verb has, so falloir is asked only in the third-person
 singular. A verb without any cell of the tense, such as faillir in the impératif, is never drawn
-for it. A group that does not use the participe passé, seoir's and messeoir's (18) and paître's
-(20), uses no compound tense either (`DefectGroup`), so neither the quiz nor the verb page offers
-"il a sis". Every quiz asks a cell through `Verb.canBeQuizzed(_:)`, which also leaves out a
+for it. A group that does not use the participe passé, seoir's and messeoir's (18), paître's
+(20), and bruire's (4, whose list of what it uses leaves the participle out), uses no compound
+tense either (`DefectGroup`), so neither the quiz nor the verb page offers "il a sis" or "il a
+brui". Every quiz asks a cell through `Verb.canBeQuizzed(_:)`, which also leaves out a
 pronominal verb's passé surcomposé, since the conjugator builds it as "elles s'ont été bilées"
 (Josh, 2026-11-27, D23); the verb page still shows that form. `QuizLevel.asks(_:of:)` adds the
 level's tenses and band, and the due items, the sentences, the choice questions, the Mastery
@@ -2226,11 +2227,12 @@ A row at the foot of the hub's Exercises, with a bolt.
   its verb starts it over. So far: 2". Open, it gives the best when there is one.
 - **The draw** (`QuizDraw.speedRoundQuestions`). Ten at a time, more as the round reaches the last
   of them. Each item is asked once before any is asked again, and never twice running, across
-  batches too. A key conjugation asks any cell of its stem that the level's tenses ask of its verb,
+  batches too: a batch is drawn after the session's questions so far, so it first finishes the
+  cycle the batch before left open. A key conjugation asks any cell of its stem that the level's tenses ask of its verb,
   by the tense's verb pools, or its own cell, the il form or a defective verb's first (`speedRoundCells`): mastered vient asks nous
   venions at Elementary, but never qu'il vienne, which the default quiz never asks of venir. A
   pattern asks its own cell of a verb of the band that shares it, a different one each time where
-  there are several, or of any verb where the band has none. Neither is otherwise held to the
+  there are several, the last batch's last one included, or of any verb where the band has none. Neither is otherwise held to the
   level, since a mastered item stays mastered when the level changes.
 - **Answering.** A right answer counts and moves on. A miss moves on at once with the clock
   running: no second attempt, even for a slip or a diagnosed error, no correction, no re-ask. The
@@ -2408,7 +2410,8 @@ From Your Practice, under the Daily Session, with crossed flags.
   those (`DailyChallenge.closed`); one whose `version` differs from this install's says that its
   sender may have been asked other questions (`DailyChallenge.otherVersion`) and starts on Start;
   and any other starts at once. A link without `version`, such as the widget's, counts as this
-  version's.
+  version's. The three days span any two time zones but the farthest apart, fourteen hours ahead
+  of UTC and eleven behind, whose dates differ by two for an hour of each day.
 - **The widget.** The quiz widget asks another cell of the first verb of that day's challenge at
   the learner's level, in another tense where the level has one, and neither its answer nor its
   options are any of the challenge's answers (D16), so that it never shows an answer the challenge

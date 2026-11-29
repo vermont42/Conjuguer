@@ -259,7 +259,11 @@ struct AnswerDiagnosisTests {
     let quiz = startedQuiz()
     let question = try #require(quiz.currentQuestion)
     quiz.process(proposedAnswer: try diagnosableAnswer(for: question))
-    quiz.process(proposedAnswer: question.rightAnswer + "q")
+    try #require(quiz.isAwaitingSecondAttempt)
+    let slip = question.rightAnswer + "q"
+    let correctAnswers = try #require(Conjugator.conjugatedString(infinitif: question.verb.infinitif, tense: question.tense, extraLetters: question.verb.extraLetters))
+    try #require(AnswerSlip.isSlip(proposedAnswer: slip, correctAnswers: correctAnswers, verb: question.verb, tense: question.tense))
+    quiz.process(proposedAnswer: slip)
 
     #expect(quiz.correction != nil)
     #expect(quiz.quizResults.last?.conjugationResult == .noMatch)

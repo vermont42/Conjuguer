@@ -481,7 +481,7 @@ class Quiz {
         slots: level.slots,
         band: level.band,
         count: SpeedRound.batchSize,
-        after: questions.last.map { PracticeItem.exercised(by: $0.tense, of: $0.verb) },
+        after: questions,
         using: &generator
       )
     case .modelPractice(let session, _):

@@ -12,6 +12,9 @@ in `ConjuguerTests/`, a synced folder — a new `*.swift` test file is compiled 
 target automatically, no `project.pbxproj` edit (see *Project Layout* in `CLAUDE.md`). Run them with
 the `ios-build-verify` scripts documented under *Build and Test Commands*; the
 `Target/Suite/method()` filter form (note the trailing `()`) is the Swift Testing spelling.
+A suite nested in another under a display name, such as `ChoiceQuestionTests`'
+`ChoiceSessionTests`, is not reached by `--only-testing` with either type's name (tried on
+2026-11-29), so run the full suite to see its tests.
 
 ## Shared conjugation helper
 
@@ -61,12 +64,23 @@ cell), and `Quiz.answerRightly(count:)`, `finishRightly()`, `miss()`, `finishWro
 `skipChoice(rightly:)`. Each answers a question by its own submit path: a choice by
 `submitChoice`, a recognition question by `submitRecognition`, and only a typed one by `process`,
 which ignores the others. Use them rather than writing a suite's own `correctAnswer(for:)`.
+`SentenceChecks`, in the same file, holds the typesetting and conjugation checks that the gap
+sentences' and the choice questions' tests share.
 
 Other shared static state (`SettingsTests`, the game suites) still relies on
 `@Suite(.serialized)`. There is no `setUp`; do per-test setup at the top of each `@Test`. Note a
 parameterless `init()` used only for reset trips SwiftLint's `unneeded_synthesized_initializer`
 on a struct with no stored properties, so use an explicit helper (e.g. `resetCurrent()`) called
 from each test instead.
+
+## A seeded test must fail without its rule
+
+A property that holds by chance most of the time proves nothing on one seed. Test it on a pool
+small enough that the rule is forced (twelve sentences, ten asked, and the next round opens with
+the other two), or over many seeds against what chance alone would give
+(`QuizSessionTests.tenMoreDrawsVerbsNotYetAsked`). Before trusting such a test, put the old
+behavior back for one run and watch it fail. A count that today's `verbs.xml` sets, such as a
+level's patterns, carries a tripwire comment saying so.
 
 ## Parameterized tests
 

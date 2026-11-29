@@ -281,3 +281,47 @@ extension Dictionary where Key == ParameterKey, Value == String {
     [String: String](uniqueKeysWithValues: map { ($0.key.rawValue, $0.value) })
   }
 }
+
+/// The checks that the authored sentences of Phrases à trous and of the choice questions share, as
+/// `scripts/authored_content.py` holds what their scripts share.
+@MainActor
+enum SentenceChecks {
+  static let narrowSpace = "\u{202F}"
+
+  static func conjugations(of verb: Verb, tense: Tense, gender: PronounGender) -> [String] {
+    (Conjugator.conjugatedString(infinitif: verb.infinitif, tense: tense, extraLetters: verb.extraLetters, pronounGender: gender) ?? "")
+      .lowercased()
+      .components(separatedBy: Tense.alternateConjugationSeparator)
+  }
+
+  /// A typographic apostrophe, and a narrow no-break space before each of ! ? : ;.
+  static func expectTypeset(_ sentence: GapSentence, sourceLocation: SourceLocation = #_sourceLocation) {
+    #expect(!sentence.french.contains("'"), "\(sentence.id) has a straight apostrophe", sourceLocation: sourceLocation)
+    for mark in ["!", "?", ":", ";"] where sentence.french.contains(mark) {
+      let unspaced = sentence.french.components(separatedBy: mark).dropLast().contains { !$0.hasSuffix(narrowSpace) }
+      #expect(!unspaced, "\(sentence.id) lacks the narrow no-break space before \(mark)", sourceLocation: sourceLocation)
+    }
+  }
+
+  /// The blank is one of the Conjugator's conjugations of the sentence's cell, in the gender the
+  /// sentence fixes, and a sentence that fixes none has an answer the gender does not change.
+  static func expectConjugatorsBlank(_ sentence: GapSentence, sourceLocation: SourceLocation = #_sourceLocation) throws {
+    let verb = try #require(sentence.verb, "\(sentence.id)", sourceLocation: sourceLocation)
+    let tense = try #require(sentence.tense, "\(sentence.id)", sourceLocation: sourceLocation)
+    #expect(verb.hasCell(tense), "\(sentence.id): \(verb.infinitif) has no such cell", sourceLocation: sourceLocation)
+    let answers = conjugations(of: verb, tense: tense, gender: sentence.pronounGender ?? .masculine)
+    #expect(answers.contains(sentence.answer.lowercased()), "\(sentence.id): {\(sentence.answer)} is not \(answers.joined(separator: " or "))", sourceLocation: sourceLocation)
+    if sentence.pronounGender == nil {
+      #expect(conjugations(of: verb, tense: tense, gender: .feminine) == answers, "\(sentence.id): the agreement varies, so it needs a gender", sourceLocation: sourceLocation)
+    }
+  }
+
+  /// The quiz accepts the sentence's own answer.
+  static func expectGradedRight(_ sentence: GapSentence, _ comment: String, sourceLocation: SourceLocation = #_sourceLocation) throws {
+    let verb = try #require(sentence.verb, sourceLocation: sourceLocation)
+    let tense = try #require(sentence.tense, sourceLocation: sourceLocation)
+    let correctAnswers = Conjugator.conjugatedString(infinitif: verb.infinitif, tense: tense, extraLetters: verb.extraLetters, pronounGender: sentence.pronounGender ?? .masculine) ?? ""
+    let grade = ConjugationResult.grade(proposedAnswer: sentence.answer, correctAnswers: correctAnswers, verb: verb, tense: tense)
+    #expect(grade.result == .totalMatch, "\(comment)", sourceLocation: sourceLocation)
+  }
+}

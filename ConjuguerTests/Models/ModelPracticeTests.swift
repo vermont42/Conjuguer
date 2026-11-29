@@ -73,6 +73,8 @@ struct ModelPracticeTests {
     #expect(ModelPractice.absence(of: modelID) == absence)
   }
 
+  // A tripwire. The verbs, their order, and couvrir's nine are today's `verbs.xml`, so a change to
+  // a frequency or a model can change them without a bug.
   @Test func aModelIsItsTenMostFrequentAskableVerbs() throws {
     let venir = try practice("6-7")
     #expect(venir.verbs.count == ModelPractice.verbLimit)
@@ -125,6 +127,7 @@ struct ModelPracticeTests {
     }
   }
 
+  // A tripwire. 5-23 leads because of today's frequencies in `verbs.xml`.
   @Test func theListIsTheModelsPracticedAloneByUse() {
     let list = ModelPractice.practicedAloneByUse
 
@@ -248,6 +251,27 @@ struct ModelPracticeTests {
     #expect(Set(verbs.filter { $0.model == "6-7" }.map(\.id)).count == QuizDraw.modelMixOwnVerbCount)
     #expect(verbs.contains { $0.infinitif == "aller" })
     #expect(Set(verbs.filter { $0.model == "5-2" }.map(\.id)).count == 1)
+  }
+
+  /// Each round reads the record afresh, so a model that became known joins the next round's mix,
+  /// one forgotten leaves it, and with none known the round is the model's own.
+  @Test func aMixedRoundTakesTheModelsKnownWhenItIsDrawn() throws {
+    let session = ModelPracticeSession(modelID: "6-7", mode: .mixed)
+    var generator = SeededRandomNumberGenerator(seed: 4)
+    let first = QuizDraw.modelPracticeQuestions(for: session, record: try record(knowing: ["5-2"]), asked: [], using: &generator)
+    #expect(first.contains { $0.verb.model == "5-2" })
+
+    let second = QuizDraw.modelPracticeQuestions(for: session, record: try record(knowing: ["1-9"]), asked: first, using: &generator)
+    let secondVerbs = Set(second.map(\.verb))
+    #expect(secondVerbs.count == QuizScope.verbEssentialsVerbCount)
+    #expect(!secondVerbs.contains { $0.model == "5-2" })
+    #expect(secondVerbs.contains { $0.model == "1-9" })
+    #expect(secondVerbs.filter { $0.model == "6-7" }.count >= QuizDraw.modelMixOwnVerbCount, "Aller's model is one verb, so venir's fill the rest.")
+    #expect(Set(first.filter { $0.verb.model == "6-7" }.map(\.verb.id)).isDisjoint(with: secondVerbs.map(\.id)))
+
+    let third = QuizDraw.modelPracticeQuestions(for: session, record: PracticeRecord(), asked: first + second, using: &generator)
+    #expect(Set(third.map(\.verb.id)).count == QuizScope.verbEssentialsVerbCount)
+    #expect(third.allSatisfy { $0.verb.model == "6-7" })
   }
 
   @Test func aShortSideLeavesTheRestToTheOther() throws {

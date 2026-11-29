@@ -27,9 +27,21 @@ struct DefectGroupTests {
     #expect(!defectGroup.isDefectiveForTense(.participePrésent))
   }
 
-  // Seoir and messeoir are group 18 and paître group 20, which do not use the participe passé,
-  // so "il a sis" and "il avait pu" are not French.
-  @Test(arguments: ["seoir", "messeoir", "paître"])
+  /// A group that lists what it uses and leaves out the participe passé has no compound tense
+  /// either, even in a person it uses.
+  @Test func aGroupUsingOnlyPersonsWithoutTheParticipeHasNoCompoundTense() {
+    let defectGroup = group(usesOnly: "rr,3s,3p")
+    #expect(defectGroup.isDefectiveForTense(.participePassé))
+    #expect(defectGroup.isDefectiveForTense(.passéComposé(.thirdSingular)))
+    #expect(defectGroup.isDefectiveForTense(.plusQueParfait(.thirdPlural)))
+    #expect(!defectGroup.isDefectiveForTense(.indicatifPrésent(.thirdSingular)))
+    #expect(!defectGroup.isDefectiveForTense(.imparfait(.thirdPlural)))
+    #expect(!defectGroup.isDefectiveForTense(.participePrésent))
+  }
+
+  // Seoir and messeoir are group 18, paître group 20, and bruire group 4, none of which uses the
+  // participe passé, so "il a sis", "il avait pu", and "il a brui" are not French.
+  @Test(arguments: ["seoir", "messeoir", "paître", "bruire"])
   func seoirAndPaîtreHaveNoCompoundTense(infinitif: String) throws {
     let verb = try #require(Verb.verbs[infinitif])
     let defectGroup = try #require(verb.defectGroupId.flatMap { DefectGroup.defectGroups[$0] })

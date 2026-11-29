@@ -347,7 +347,7 @@ extension QuizTests {
       #expect(quiz.quizResults.last?.conjugationResult == .secondAttemptMatch)
     }
 
-    @Test func fiveMoreAsksNewVerbsAndNothingRanksOrIsSent() throws {
+    @Test func aRoundNeitherRanksNorSendsAScoreAndOffersFiveMore() throws {
       let practice = Current.practice
       let original = Current.analytics
       let spy = AnalyticsSpy()
@@ -360,7 +360,6 @@ extension QuizTests {
       let bestScore = Current.settings.bestScore(at: .beginner)
       let quiz = Quiz(gameCenter: gameCenter, seed: 8)
       quiz.start(scope: .verbEssentials())
-      let firstVerbs = Set(quiz.questions.map(\.verb.id))
 
       while quiz.quizState == .inProgress {
         quiz.answerRightly()
@@ -380,10 +379,26 @@ extension QuizTests {
       #expect(gameCenter.reports.isEmpty)
 
       quiz.continueSession()
-      let fiveMore = Set(quiz.questions[firstCount...].map(\.verb.id))
-      #expect(fiveMore.count == 5)
-      #expect(firstVerbs.isDisjoint(with: fiveMore))
+      #expect(Set(quiz.questions[firstCount...].map(\.verb.id)).count == 5)
       quiz.quit()
+    }
+
+    /// Beginner's band holds thirty-six verbs that Verb Essentials asks, so two rounds of five drawn
+    /// apart would share one in about half of these seeds.
+    @Test func fiveMoreAsksNewVerbs() {
+      Current.settings.quizLevel = .beginner
+      for seed in UInt64(0) ..< 30 {
+        let quiz = Quiz(gameCenter: GameCenterSpy(), seed: seed)
+        quiz.start(scope: .verbEssentials())
+        let firstVerbs = Set(quiz.questions.map(\.verb.id))
+        quiz.finishRightly()
+        let firstCount = quiz.questions.count
+        quiz.continueSession()
+        let fiveMore = Set(quiz.questions[firstCount...].map(\.verb.id))
+        #expect(fiveMore.count == QuizScope.verbEssentialsVerbCount, "seed \(seed)")
+        #expect(firstVerbs.isDisjoint(with: fiveMore), "seed \(seed)")
+        quiz.quit()
+      }
     }
   }
 }
