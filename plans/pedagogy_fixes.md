@@ -46,7 +46,7 @@ under that phase's heading. **Every phase waits for Josh before git.** A finishe
 | 15 | Done | 2026-11-29 | `3835c39` | I1, I3, I4, I5, I6, T9 (the catalogs) | D22. Josh chose four answers on 2026-11-29 and reviews every line |
 | 16 | Done | 2026-11-29 | `2470e2a` | S1, S3, S4, C8, C10 (the rest) | None. Nothing for Josh to review on screen |
 | 17 | Done | 2026-11-29 | `ba275f2` | T3, T4, T5, T8, T9, S3 (the test loops), F5 (bruire) | None. Josh reviews bruire's compound tenses |
-| Closing | Awaiting Josh | 2026-11-29 | | The audit | None. Josh rules on four open choices |
+| Closing | Done | 2026-11-29 | `23a960b` | The audit | None. Josh rules on four open choices |
 
 ## Verdict
 
