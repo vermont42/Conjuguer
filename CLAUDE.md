@@ -199,23 +199,43 @@ If `swiftlint` isn't installed the hook prints a warning and lets the commit thr
 
 ## Comments
 
-Code should be well-written and therefore self-explanatory. Explanatory and MARK
-comments result in clutter and increased maintenance burden. Only use comments for the
-following purposes:
+### Shipping code
+
+Code should be well-written and therefore self-explanatory. Explanatory and MARK comments result in clutter and increased maintenance burden. Only use comments for the following purposes:
 
 * File headers
 * TODOs
 * Hacks or workarounds
+* A non-obvious *why* that the code cannot state: a linguistic rule, an Apple-framework
+  constraint, or a decision whose alternatives look equally reasonable from the call site.
+  `VerbParser.ranked` is the model: the code sorts by four corpus counts, and the comment
+  says why a missing count sorts below a measured zero.
 
-When reviewing or writing code, do not add — and do not flag as missing — comments
-outside those purposes. The one carve-out is **durable, non-obvious rationale**: a
-comment that answers "why is the code like this?" and states a fact a future reader
-can't recover from the code itself — a French phonological/conjugation rule that
-explains why an expected value looks wrong, a Swift-concurrency isolation constraint, an
-ordering guarantee, a deliberate silent-failure/degrade-not-crash path, a measured
-cold-start cost, a magic-number/color-hex explanation, or an SE-number/radar workaround.
-A comment that merely restates the identifier or narrates the next line is clutter —
-delete it. When a comment is borderline, lean toward deletion.
+When reviewing code, do not flag these types of comments.
+
+### Scripts, harnesses, and one-off tooling
+
+`scripts/*`, `frequency/*`, `corpus/working/*`, the `ConjugationMapTool` target, and test-target
+harnesses (a suite that drives app code over the whole corpus and writes a file) are held to a
+**more permissive** standard. Comment them generously.
+
+The reason is that such a file's correctness usually rests on facts outside itself (the shape of
+an external dataset such as Lexique or GLAFF, a quirk of `xcodebuild`, a convention in
+`verbs.xml`), and those facts are not recoverable by reading the code. A future session that
+cannot see the reasoning will re-derive it wrongly. Prefer:
+
+* A file-header block stating what the file consumes, what it produces, and how to run it.
+* A note at each decision that encodes an external fact, especially one discovered by debugging.
+  "Only those, since parfois and trois would otherwise become parfaire and traire" is worth
+  more than the four lines it describes.
+* Docstrings and `///` on non-obvious helpers, even private ones.
+
+Do not extend this permission to shipping app code under `Conjuguer/`, `ConjuguerWidget/`, or
+`Shared/`.
+
+To sweep the comments that accumulate anyway, follow
+`~/Desktop/workspace/Konjugieren/plans/comment_sweep.md`, the one sweep plan for all three apps.
+It lives in Konjugieren, so a change to it is committed there.
 
 ## Testing (Swift Testing)
 

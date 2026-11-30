@@ -1,5 +1,8 @@
 # Sweep low-value comments (declutter to CLAUDE.md's comment policy)
 
+**For future sweeps, use `~/Desktop/workspace/Konjugieren/plans/comment_sweep.md`**, the one
+recurring plan for all three apps, which distills this one.
+
 ## Why this exists
 
 Conjuguer's sibling apps ran comment sweeps that brought their trees into line with a
