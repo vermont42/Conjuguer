@@ -51,7 +51,7 @@ struct QuizLiveActivityTests {
     let firstAsked = quiz.questions.filter { !$0.isReask }
     let reasked = firstAsked.dropLast(Quiz.reaskMinimumFollowing).filter { $0.choice == nil }.count
     #expect(quiz.reaskCount == reasked, "Each typed miss before the last two is asked again.")
-    #expect(quiz.questions.count == Quiz.questionCount + reasked)
+    #expect(quiz.questions.count == Quiz.questionsPerRound + reasked)
     #expect(liveActivities.updateCount == updatesBefore + quiz.quizResults.count + quiz.questions.count - 1)
     #expect(liveActivities.endCount == endsBefore + 1)
     #expect(liveActivities.activeIDs.count == activeCount - 1)

@@ -38,7 +38,7 @@ struct PracticeSetView: View {
       }
       hasSignaledView = true
       world.analytics.signal(name: .viewPracticeSet, parameters: [
-        ParameterKey.outcome: (request.practiceSet == nil ? PracticeSetOutcome.invalid : .opened).rawValue,
+        ParameterKey.outcome: (request.practiceSet == nil ? ViewPracticeSetOutcome.invalid : .opened).rawValue,
         ParameterKey.source: request.source.rawValue
       ])
     }

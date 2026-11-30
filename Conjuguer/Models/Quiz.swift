@@ -12,8 +12,8 @@ import TipKit
 
 @Observable
 class Quiz {
-  /// A round's questions, re-asks not counted. Ten More adds another round to the session.
-  static let questionCount = 10
+  /// Re-asks not counted.
+  static let questionsPerRound = 10
   /// How many questions come between a miss and its re-ask, fewer near a round's end.
   static let reaskGap = 3
 

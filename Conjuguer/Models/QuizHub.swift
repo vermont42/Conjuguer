@@ -152,7 +152,7 @@ struct QuizHub {
   /// What a round of the picker's quiz asks: ten, or fewer when a list has fewer cells at the
   /// level, as My Verbs with aller alone has at Beginner.
   func questionCount(for tabScope: TabQuizScope) -> Int {
-    scope(for: tabScope).askableCellCount(at: level, limit: Quiz.questionCount)
+    scope(for: tabScope).askableCellCount(at: level, limit: Quiz.questionsPerRound)
   }
 
   func canStart(_ tabScope: TabQuizScope) -> Bool {

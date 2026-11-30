@@ -233,8 +233,8 @@ struct ModelPracticeTests {
 
     let session = ModelPracticeSession(modelID: "1-3A", mode: .alone)
     let first = QuizDraw.modelPracticeQuestions(for: session, record: PracticeRecord(), asked: [], using: &generator)
-    #expect(first.count == Quiz.questionCount)
-    #expect(Set(first.map(\.tense)).count == Quiz.questionCount)
+    #expect(first.count == Quiz.questionsPerRound)
+    #expect(Set(first.map(\.tense)).count == Quiz.questionsPerRound)
     let second = QuizDraw.modelPracticeQuestions(for: session, record: PracticeRecord(), asked: first, using: &generator)
     #expect(Set(second.map(\.tense)).isDisjoint(with: Set(first.map(\.tense))))
   }
@@ -291,7 +291,7 @@ struct ModelPracticeTests {
 
     let questions = QuizDraw.modelPracticeQuestions(for: ModelPracticeSession(modelID: "1-2B", mode: .mixed), record: record, asked: [], using: &generator)
 
-    #expect(questions.count == Quiz.questionCount)
+    #expect(questions.count == Quiz.questionsPerRound)
     #expect(questions.filter { $0.verb.model == "1-2B" }.count == QuizDraw.modelMixOwnCellCount)
     #expect(questions.filter { $0.verb.model == "1-3A" }.count == 4)
   }
@@ -323,7 +323,7 @@ struct ModelPracticeTests {
 
     let mixed = QuizScope.modelPractice(ModelPracticeSession(modelID: "1-2B", mode: .mixed))
     #expect(!mixed.isVerbEssentials)
-    #expect(mixed.questionCount == Quiz.questionCount)
+    #expect(mixed.questionCount == Quiz.questionsPerRound)
     #expect(mixed.source == .modelMixed)
     #expect(mixed.title == L.ModelPractice.mixedTitle("manger (1-2B)"))
     #expect(!mixed.sendsQuestionCounts)

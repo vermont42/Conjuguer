@@ -228,6 +228,6 @@ struct MasteryTests {
     ("parle", false, "je ")
   ])
   func jeElidesAsTheFrameDoes(form: String, hasAspiratedH: Bool, expected: String) {
-    #expect(Mastery.pronoun(.firstSingular, before: form, hasAspiratedH: hasAspiratedH) == expected)
+    #expect(Mastery.masculineSubjectPronoun(.firstSingular, before: form, hasAspiratedH: hasAspiratedH) == expected)
   }
 }

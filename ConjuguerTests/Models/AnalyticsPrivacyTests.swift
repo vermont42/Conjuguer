@@ -101,7 +101,7 @@ struct AnalyticsPrivacyTests {
       (.questionCount, ["3", "20"]),
       (.duration, [0, 3, 15, 40, 120].map(AnalyticsBand.quizDuration)),
       (.source, AnalyticsSource.allCases.map(\.rawValue)),
-      (.outcome, SearchOutcome.allCases.map(\.rawValue) + PracticeSetOutcome.allCases.map(\.rawValue)),
+      (.outcome, SearchOutcome.allCases.map(\.rawValue) + ViewPracticeSetOutcome.allCases.map(\.rawValue)),
       (.queryLength, [1, 4, 7, 12].map(AnalyticsBand.queryLength)),
       (.resultCount, [0, 1, 5, 20].map(AnalyticsBand.resultCount)),
       (.matchKind, SearchMatchKind.allCases.map(\.rawValue)),
@@ -111,7 +111,7 @@ struct AnalyticsPrivacyTests {
       (.starred, ["true", "false"]),
       (.collection, VerbCollection.featured.map(\.analyticsValue) + [VerbCollection.model("1-9").analyticsValue]),
       (.customChoice, [CustomQuiz(tenses: [.imparfait]), CustomQuiz(verbSet: .myVerbs), CustomQuiz(tenses: [.imparfait], verbSet: .myVerbs)].map(\.choiceParameter)),
-      (.method, PracticeSetShareMethod.allCases.map(\.rawValue)),
+      (.method, TapSharePracticeSetMethod.allCases.map(\.rawValue)),
       (.enabled, ["true", "false", SettingsView.deniedValue]),
       (.streak, [1, 3, 10, 40].map(AnalyticsBand.streak))
     ]

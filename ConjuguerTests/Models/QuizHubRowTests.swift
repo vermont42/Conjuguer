@@ -125,9 +125,9 @@ struct QuizHubRowTests {
     let aller = try verb("aller")
     let beginner = hub(practice, at: firstDay, level: .beginner, myVerbs: [aller])
 
-    #expect(hub(practice, at: firstDay).questionCount(for: .allVerbs) == Quiz.questionCount)
-    #expect(beginner.questionCount(for: .myVerbs) == QuizScope.myVerbs([aller]).askableCellCount(at: .beginner, limit: Quiz.questionCount))
-    #expect(beginner.questionCount(for: .myVerbs) < Quiz.questionCount)
+    #expect(hub(practice, at: firstDay).questionCount(for: .allVerbs) == Quiz.questionsPerRound)
+    #expect(beginner.questionCount(for: .myVerbs) == QuizScope.myVerbs([aller]).askableCellCount(at: .beginner, limit: Quiz.questionsPerRound))
+    #expect(beginner.questionCount(for: .myVerbs) < Quiz.questionsPerRound)
     #expect(beginner.canStart(.myVerbs))
     #expect(hub(practice, at: firstDay, myVerbs: []).questionCount(for: .myVerbs) == 0)
     #expect(!hub(practice, at: firstDay, myVerbs: []).canStart(.myVerbs))

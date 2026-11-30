@@ -357,13 +357,13 @@ extension Mastery.ModelCard {
     }
     let key = model.extraLetters.map { "\(model.exemplar) \($0)" } ?? model.exemplar
     let hasAspiratedH = Verb.verbs[key]?.hasAspiratedH ?? false
-    return Mastery.pronoun(person, before: form, hasAspiratedH: hasAspiratedH) + form
+    return Mastery.masculineSubjectPronoun(person, before: form, hasAspiratedH: hasAspiratedH) + form
   }
 }
 
 extension Mastery {
-  /// The masculine subject pronoun, je elided before a vowel or a mute h: "j'appelle".
-  static func pronoun(_ person: PersonNumber, before form: String, hasAspiratedH: Bool) -> String {
+  /// Je elides before a vowel or a mute h: "j'appelle".
+  static func masculineSubjectPronoun(_ person: PersonNumber, before form: String, hasAspiratedH: Bool) -> String {
     switch person {
     case .firstSingular:
       return PersonNumber.elides(before: form, hasAspiratedH: hasAspiratedH) ? "j'" : "je "

@@ -1389,7 +1389,7 @@ diagnosis is sent.
 
 ### Rounds, Re-asks, and the Clock
 
-**A round is ten questions** (`Quiz.questionCount`), or fewer for a quiz over chosen verbs that
+**A round is ten questions** (`Quiz.questionsPerRound`), or fewer for a quiz over chosen verbs that
 has fewer cells left (§ Quiz Scopes), and the results offer **Ten More**
 (`Quiz.continueSession()`, "Encore dix"), which appends a fresh draw of ten, so that every round
 has the default quiz's mix of irregular, core, and prefixed verbs. A fresh draw passes over verbs

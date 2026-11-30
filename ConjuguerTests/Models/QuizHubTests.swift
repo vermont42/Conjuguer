@@ -147,9 +147,9 @@ extension QuizTests {
       let result = try #require(practice.lastResult)
       #expect(result.kind == .allVerbs)
       #expect(result.level == .intermediate)
-      #expect(result.correctCount == Quiz.questionCount - 1)
+      #expect(result.correctCount == Quiz.questionsPerRound - 1)
       #expect(result.secondAttemptCount == 0)
-      #expect(result.questionCount == Quiz.questionCount)
+      #expect(result.questionCount == Quiz.questionsPerRound)
       #expect(result.score == quiz.score)
       #expect(result.date == now)
     }
@@ -162,8 +162,8 @@ extension QuizTests {
       try finishMissingFirst(quiz)
 
       let result = try #require(practice.lastResult)
-      #expect(result.questionCount == 2 * Quiz.questionCount)
-      #expect(result.correctCount == 2 * Quiz.questionCount - 2)
+      #expect(result.questionCount == 2 * Quiz.questionsPerRound)
+      #expect(result.correctCount == 2 * Quiz.questionsPerRound - 2)
       #expect(result.score == quiz.score)
     }
 

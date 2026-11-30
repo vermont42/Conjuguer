@@ -8423,3 +8423,15 @@ pass, not a live guide, so a sweep leaves it alone.
 The run cost twelve points of the five-hour window, from 43% to 55%. The
 batches themselves were cheap, under a point each; most of the cost was the orchestrator reading
 the diff.
+
+## The sweep's rename candidates, renamed (2026-11-30)
+
+The comment sweep listed four names whose doc comments were doing a name's job, and Josh asked
+for the renames. `Quiz.questionCount` became `Quiz.questionsPerRound`, which also sets it apart
+from the several other `questionCount`s: `QuizScope`'s, `DailyChallenge`'s, and the persisted
+`LastQuizResult` key, none of which changed. `Mastery.pronoun(_:before:hasAspiratedH:)` became
+`masculineSubjectPronoun`. The analytics enums `PracticeSetOutcome` and `PracticeSetShareMethod`
+became `ViewPracticeSetOutcome` and `TapSharePracticeSetMethod`, after the signals they serve;
+their raw values, which are what TelemetryDeck receives, are untouched. Two docs did not go
+entirely. A round's count still says that re-asks are not counted, and the pronoun helper still
+says that je elides before a vowel or a mute h, since neither name can carry that.

@@ -221,7 +221,7 @@ extension QuizScope {
   @MainActor static func collection(_ collection: VerbCollection) -> QuizScope {
     QuizScope(
       verbs: collection.verbs,
-      questionCount: Quiz.questionCount,
+      questionCount: Quiz.questionsPerRound,
       source: .list,
       kind: .collection(collection)
     )

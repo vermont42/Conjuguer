@@ -205,7 +205,7 @@ extension QuizTests {
           quiz.quit()
         }
         let choices = quiz.questions.compactMap(\.choice)
-        #expect(quiz.questions.count == Quiz.questionCount)
+        #expect(quiz.questions.count == Quiz.questionsPerRound)
         #expect(choices.count == (level == .beginner ? 0 : 1))
         #expect(quiz.questions.first?.choice == nil, "A round opens on a typed question.")
         #expect(choices.allSatisfy { $0.question.isAskable(at: level) })
@@ -296,11 +296,11 @@ extension QuizTests {
       }
 
       #expect(quiz.firstRoundScore == 100)
-      #expect(quiz.correctCount == Quiz.questionCount)
+      #expect(quiz.correctCount == Quiz.questionsPerRound)
       #expect(gameCenter.reports.last?.score == 100)
 
       quiz.continueSession()
-      let next = quiz.questions[Quiz.questionCount...].compactMap(\.choice)
+      let next = quiz.questions[Quiz.questionsPerRound...].compactMap(\.choice)
       #expect(next.count == 1)
       #expect(next.first?.question.id != first.question.id)
       quiz.quit()

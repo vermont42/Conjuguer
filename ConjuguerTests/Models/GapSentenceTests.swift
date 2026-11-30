@@ -317,8 +317,8 @@ extension QuizTests {
           quiz.quit()
         }
 
-        #expect(quiz.questions.count == Quiz.questionCount)
-        #expect(Set(quiz.questions.map(\.verb.dictionaryKey)).count == Quiz.questionCount)
+        #expect(quiz.questions.count == Quiz.questionsPerRound)
+        #expect(Set(quiz.questions.map(\.verb.dictionaryKey)).count == Quiz.questionsPerRound)
         for question in quiz.questions {
           let sentence = question.sentence
           #expect(sentence?.isAskable(at: level) == true)

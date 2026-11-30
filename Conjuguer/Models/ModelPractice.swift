@@ -261,7 +261,7 @@ extension QuizScope {
     let isVerbEssentials = practice?.kind == .verbEssentials
     return QuizScope(
       verbs: practice?.verbs ?? [],
-      questionCount: isVerbEssentials ? verbEssentialsQuestionCount : Quiz.questionCount,
+      questionCount: isVerbEssentials ? verbEssentialsQuestionCount : Quiz.questionsPerRound,
       source: session.source,
       kind: .modelPractice(session, isVerbEssentials: isVerbEssentials)
     )
@@ -302,10 +302,10 @@ extension QuizDraw {
       let isAsked: (QuizQuestion) -> Bool = { askedItems.contains(PracticeItem.exercised(by: $0.tense, of: $0.verb).key) }
       let own = markedCellQuestions(of: practice, isAsked: isAsked, using: &generator)
       guard session.mode == .mixed else {
-        return Array(own.prefix(Quiz.questionCount))
+        return Array(own.prefix(Quiz.questionsPerRound))
       }
       let others = inTurn(partners.map { markedCellQuestions(of: $0, isAsked: isAsked, using: &generator) }, isAsked: isAsked)
-      return mix(own: own, others: others, count: Quiz.questionCount, ownCount: modelMixOwnCellCount, using: &generator)
+      return mix(own: own, others: others, count: Quiz.questionsPerRound, ownCount: modelMixOwnCellCount, using: &generator)
     }
   }
 

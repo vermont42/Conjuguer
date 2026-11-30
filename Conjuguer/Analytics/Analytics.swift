@@ -232,14 +232,12 @@ enum AnalyticsBand {
   }
 }
 
-/// What `viewPracticeSet` says of the link it opened.
-enum PracticeSetOutcome: String, CaseIterable {
+enum ViewPracticeSetOutcome: String, CaseIterable {
   case invalid
   case opened
 }
 
-/// How `tapSharePracticeSet` shared the set.
-enum PracticeSetShareMethod: String, CaseIterable {
+enum TapSharePracticeSetMethod: String, CaseIterable {
   case link
   case qrCode
 }
@@ -261,7 +259,7 @@ extension ParameterKey {
     case .source:
       return AnalyticsSource(rawValue: value) != nil
     case .outcome:
-      return SearchOutcome(rawValue: value) != nil || PracticeSetOutcome(rawValue: value) != nil
+      return SearchOutcome(rawValue: value) != nil || ViewPracticeSetOutcome(rawValue: value) != nil
     case .matchKind:
       return SearchMatchKind(rawValue: value) != nil
     case .deepestSection:
@@ -271,7 +269,7 @@ extension ParameterKey {
     case .customChoice:
       return CustomQuiz.Choice(rawValue: value) != nil
     case .method:
-      return PracticeSetShareMethod(rawValue: value) != nil
+      return TapSharePracticeSetMethod(rawValue: value) != nil
     case .starred:
       return ["true", "false"].contains(value)
     case .enabled:

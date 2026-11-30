@@ -57,7 +57,7 @@ struct VerbCollectionBar: View {
   var body: some View {
     let verbs = collection.verbs
     let openedCount = world.learnerVerbs.openedCount(of: verbs)
-    let quizLength = QuizScope.collection(collection).askableCellCount(at: world.settings.quizLevel, limit: Quiz.questionCount)
+    let quizLength = QuizScope.collection(collection).askableCellCount(at: world.settings.quizLevel, limit: Quiz.questionsPerRound)
 
     VStack(alignment: .leading, spacing: Layout.defaultSpacing) {
       HStack(spacing: Layout.defaultSpacing) {

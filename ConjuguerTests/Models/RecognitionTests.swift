@@ -265,7 +265,7 @@ extension QuizTests {
           quiz.quit()
         }
 
-        #expect(quiz.questions.count == Quiz.questionCount)
+        #expect(quiz.questions.count == Quiz.questionsPerRound)
         for question in quiz.questions {
           let recognition = question.recognition
           #expect(recognition?.slots == RecognitionQuestion.inPageOrder(level.slots))

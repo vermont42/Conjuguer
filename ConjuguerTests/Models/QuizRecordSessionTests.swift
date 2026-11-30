@@ -71,7 +71,7 @@ struct QuizRecordSessionTests {
     ]
     var generator = SeededRandomNumberGenerator(seed: 4)
 
-    let questions = QuizDraw.sessionQuestions(for: items, band: QuizLevel.beginner.band, excluded: [], limit: Quiz.questionCount, using: &generator)
+    let questions = QuizDraw.sessionQuestions(for: items, band: QuizLevel.beginner.band, excluded: [], limit: Quiz.questionsPerRound, using: &generator)
 
     #expect(questions.map(\.tense) == [.passéSimple(.thirdSingular), .subjonctifImparfait(.secondPlural)])
     #expect(questions[0].verb == rare)
@@ -99,7 +99,7 @@ struct QuizRecordSessionTests {
     let item = PracticeItem.exercised(by: tense, of: rareVerb)
     var generator = SeededRandomNumberGenerator(seed: 6)
 
-    let questions = QuizDraw.sessionQuestions(for: [item], band: .top100, excluded: [], limit: Quiz.questionCount, using: &generator)
+    let questions = QuizDraw.sessionQuestions(for: [item], band: .top100, excluded: [], limit: Quiz.questionsPerRound, using: &generator)
 
     let question = try #require(questions.first)
     #expect(questions.count == 1)
@@ -120,7 +120,7 @@ struct QuizRecordSessionTests {
     ]
     var generator = SeededRandomNumberGenerator(seed: 2)
 
-    let questions = QuizDraw.sessionQuestions(for: items, band: QuizLevel.elementary.band, excluded: [], limit: Quiz.questionCount, using: &generator)
+    let questions = QuizDraw.sessionQuestions(for: items, band: QuizLevel.elementary.band, excluded: [], limit: Quiz.questionsPerRound, using: &generator)
 
     #expect(questions.map(\.tense) == [
       .indicatifPrésent(.thirdSingular),
@@ -145,7 +145,7 @@ struct QuizRecordSessionTests {
       for: [unknown, unreadable, regularKey] + patterns.map(\.item),
       band: QuizLevel.elementary.band,
       excluded: [patterns[0].item.key],
-      limit: Quiz.questionCount,
+      limit: Quiz.questionsPerRound,
       using: &generator
     )
 
@@ -153,7 +153,7 @@ struct QuizRecordSessionTests {
     #expect(!unreadable.isAskable)
     #expect(!regularKey.isAskable)
     #expect(patterns.allSatisfy { $0.item.isAskable })
-    #expect(questions.map(\.tense) == Array(patterns.dropFirst().prefix(Quiz.questionCount).map(\.tense)))
+    #expect(questions.map(\.tense) == Array(patterns.dropFirst().prefix(Quiz.questionsPerRound).map(\.tense)))
   }
 
   @Test func aPatternNoVerbFitsIsNotAskable() throws {
@@ -166,7 +166,7 @@ struct QuizRecordSessionTests {
     #expect(fitted.isAskable)
     #expect(orphaned.tense == tense)
     #expect(!orphaned.isAskable)
-    #expect(QuizDraw.sessionQuestions(for: [orphaned], band: nil, excluded: [], limit: Quiz.questionCount, using: &generator).isEmpty)
+    #expect(QuizDraw.sessionQuestions(for: [orphaned], band: nil, excluded: [], limit: Quiz.questionsPerRound, using: &generator).isEmpty)
   }
 
   @Test func aRecordSessionIsNeverRankedAndMixesInNothing() {

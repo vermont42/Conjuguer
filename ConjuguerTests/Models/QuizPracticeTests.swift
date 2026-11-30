@@ -101,7 +101,7 @@ extension QuizTests {
         }
         let firstRound = quiz.questions.count
         quiz.continueSession()
-        #expect(quiz.questions.count - firstRound == Quiz.questionCount)
+        #expect(quiz.questions.count - firstRound == Quiz.questionsPerRound)
         // A due item takes the place of a question of its standing, and waits when there is none.
         let round = quiz.questions[firstRound...]
         let asksVenir = round.contains { $0.verb == venir && $0.tense == .indicatifPrésent(.thirdSingular) }
@@ -162,7 +162,7 @@ extension QuizTests {
         let firstRound = quiz.questions.count
         quiz.continueSession()
         let typed = quiz.questions[firstRound...].filter { $0.choice == nil }
-        #expect(typed.count == Quiz.questionCount - 1)
+        #expect(typed.count == Quiz.questionsPerRound - 1)
         #expect(typed.filter { VerbDraw.isIrregular($0.verb) }.count == (typed.count + 1) / QuizDraw.irregularShareDivisor, "seed \(seed)")
         #expect(typed.filter { QuizDraw.isCore($0.verb) }.count >= QuizDraw.minimumCoreQuestions, "seed \(seed)")
         #expect(typed.contains { QuizDraw.isDerivative($0.verb) }, "seed \(seed)")

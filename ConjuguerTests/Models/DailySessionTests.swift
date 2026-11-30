@@ -137,7 +137,7 @@ struct DailySessionTests {
     #expect(!scope.continues)
     #expect(scope.startsLiveActivity)
     #expect(scope.mixesDueItems(isFirstRound: false))
-    #expect(scope.dueItemLimit == Quiz.questionCount)
+    #expect(scope.dueItemLimit == Quiz.questionsPerRound)
     #expect(!scope.mixesChoiceQuestions)
     #expect(scope.asksByLevel)
     #expect(scope.sendsQuestionCounts)
@@ -210,7 +210,7 @@ struct DailySessionTests {
     #expect(record.dueItems(at: day(0, hour: 18)).count == 12)
     let reminders = DailyReminderPlan.reminders(record: record, streak: DailyStreak(), level: .elementary, minutes: 18 * 60, now: day(0, hour: 9), calendar: paris)
 
-    #expect(reminders[0].body == L.DailyReminder.bodyDue(Quiz.questionCount))
+    #expect(reminders[0].body == L.DailyReminder.bodyDue(Quiz.questionsPerRound))
   }
 
   /// A key written in the Chinese calendar drops `isLeapMonth`, so each day of 2028's leap month
@@ -308,7 +308,7 @@ extension QuizTests {
         quiz.quit()
       }
 
-      #expect(quiz.questions.count == Quiz.questionCount)
+      #expect(quiz.questions.count == Quiz.questionsPerRound)
       let cells = Set(QuizLevel.elementary.slots.flatMap(\.cells))
       #expect(quiz.questions.allSatisfy { cells.contains($0.tense) && $0.choice == nil })
       let asked = quiz.questions.map(item(of:))
@@ -332,8 +332,8 @@ extension QuizTests {
         quiz.quit()
       }
 
-      #expect(quiz.questions.count == Quiz.questionCount)
-      #expect(Set(quiz.questions.map(item(of:))) == Set(due.prefix(Quiz.questionCount)))
+      #expect(quiz.questions.count == Quiz.questionsPerRound)
+      #expect(Set(quiz.questions.map(item(of:))) == Set(due.prefix(Quiz.questionsPerRound)))
     }
 
     @Test func finishingExtendsTheStreakAndSendsItsBand() throws {
@@ -349,7 +349,7 @@ extension QuizTests {
       let quiz = try finishDailySession(at: day(0), gameCenter: gameCenter)
 
       #expect(quiz.shouldShowResults)
-      #expect(quiz.correctCount == Quiz.questionCount)
+      #expect(quiz.correctCount == Quiz.questionsPerRound)
       #expect(quiz.dailyStreakStatus == .active(length: 1, isDoneToday: true))
       #expect(practice.streakStatus(at: day(0)) == .active(length: 1, isDoneToday: true))
       #expect(!quiz.canContinue)
@@ -371,7 +371,7 @@ extension QuizTests {
       let clock = TestClock(day(0, hour: 23).addingTimeInterval(56 * 60))
       let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 8, now: clock.now)
       quiz.start(scope: .daily())
-      quiz.answerRightly(count: Quiz.questionCount - 1)
+      quiz.answerRightly(count: Quiz.questionsPerRound - 1)
       clock.advance(by: 6 * 60)
       #expect(paris.component(.day, from: clock.date) == 3)
       quiz.finishRightly()

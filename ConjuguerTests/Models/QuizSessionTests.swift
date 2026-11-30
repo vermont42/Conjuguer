@@ -49,7 +49,7 @@ struct QuizSessionTests {
     quiz.answerRightly(count: missed)
     quiz.process(proposedAnswer: "x")
     #expect(quiz.correction?.willBeReasked == reasked)
-    #expect(quiz.questions.count == Quiz.questionCount + (reasked ? 1 : 0))
+    #expect(quiz.questions.count == Quiz.questionsPerRound + (reasked ? 1 : 0))
     quiz.continueAfterCorrection()
     quiz.finishRightly()
     #expect(quiz.shouldShowResults)
@@ -70,7 +70,7 @@ struct QuizSessionTests {
     try #require(quiz.currentQuestion?.isReask == false)
     quiz.process(proposedAnswer: "x")
     #expect(quiz.correction?.willBeReasked == false)
-    #expect(quiz.questions.count == Quiz.questionCount + 1)
+    #expect(quiz.questions.count == Quiz.questionsPerRound + 1)
     quiz.quit()
   }
 
@@ -80,7 +80,7 @@ struct QuizSessionTests {
 
     quiz.process(proposedAnswer: "x")
     #expect(quiz.correction?.willBeReasked == true)
-    #expect(quiz.questions.count == Quiz.questionCount + 1)
+    #expect(quiz.questions.count == Quiz.questionsPerRound + 1)
     let reask = quiz.questions[Quiz.reaskGap + 1]
     #expect(reask.isReask)
     #expect(reask.verb.id == missed.verb.id)
@@ -91,7 +91,7 @@ struct QuizSessionTests {
     #expect(quiz.currentQuestion?.isReask == true)
     quiz.process(proposedAnswer: "x")
     #expect(quiz.correction?.willBeReasked == false)
-    #expect(quiz.questions.count == Quiz.questionCount + 1, "A re-ask is not asked a third time.")
+    #expect(quiz.questions.count == Quiz.questionsPerRound + 1, "A re-ask is not asked a third time.")
     quiz.quit()
   }
 
@@ -102,7 +102,7 @@ struct QuizSessionTests {
 
     #expect(quiz.score == 9 * 10 + 5)
     #expect(quiz.correctCount == 9)
-    #expect(quiz.sessionQuestionCount == Quiz.questionCount)
+    #expect(quiz.sessionQuestionCount == Quiz.questionsPerRound)
     #expect(quiz.reaskCount == 1)
     #expect(quiz.reaskCorrectCount == 1)
     #expect(quiz.firstRoundScore == 90, "A re-ask's points do not rank.")
@@ -147,15 +147,15 @@ struct QuizSessionTests {
     #expect(quiz.quizState == .inProgress)
     #expect(!quiz.shouldShowResults)
     #expect(quiz.roundCount == 2)
-    #expect(quiz.questions.count == 2 * Quiz.questionCount)
-    #expect(quiz.currentQuestionIndex == Quiz.questionCount)
+    #expect(quiz.questions.count == 2 * Quiz.questionsPerRound)
+    #expect(quiz.currentQuestionIndex == Quiz.questionsPerRound)
     #expect(quiz.score == 100)
     #expect(quiz.lastRoundResult == nil, "A new round shows no mark from the last.")
 
     quiz.finishRightly()
     #expect(quiz.score == 200)
     #expect(quiz.firstRoundScore == 100)
-    #expect(quiz.sessionQuestionCount == 2 * Quiz.questionCount)
+    #expect(quiz.sessionQuestionCount == 2 * Quiz.questionsPerRound)
     #expect(Current.settings.bestScore(at: .elementary) == 100, "Ten More's points are not a best score.")
   }
 
@@ -184,11 +184,11 @@ struct QuizSessionTests {
       let first = Set(quiz.questions.filter { !QuizDraw.isCore($0.verb) }.map(\.verb.id))
       quiz.finishRightly()
       quiz.continueSession()
-      shared += quiz.questions.suffix(Quiz.questionCount).count { first.contains($0.verb.id) }
+      shared += quiz.questions.suffix(Quiz.questionsPerRound).count { first.contains($0.verb.id) }
       quiz.quit()
 
       var generator = SeededRandomNumberGenerator(seed: seed + 1_000)
-      let unrelated = QuizDraw.questions(slots: QuizLevel.beginner.slots, band: QuizLevel.beginner.band, count: Quiz.questionCount, asked: [], using: &generator)
+      let unrelated = QuizDraw.questions(slots: QuizLevel.beginner.slots, band: QuizLevel.beginner.band, count: Quiz.questionsPerRound, asked: [], using: &generator)
       sharedByChance += unrelated.count { first.contains($0.verb.id) }
     }
     #expect(shared * 2 < sharedByChance, "Ten More shared \(shared) verbs, and unrelated rounds \(sharedByChance).")
@@ -198,7 +198,7 @@ struct QuizSessionTests {
     let quiz = makeQuiz()
     #expect(!quiz.canContinue)
     quiz.continueSession()
-    #expect(quiz.questions.count == Quiz.questionCount)
+    #expect(quiz.questions.count == Quiz.questionsPerRound)
     quiz.quit()
     #expect(!quiz.canContinue)
   }
@@ -330,10 +330,10 @@ struct QuizSessionTests {
     let quiz = makeQuiz(now: TestClock().now)
     let state = try #require(liveActivities.lastState)
     #expect((state.startDate != nil) == (clock == .show))
-    #expect(state.totalQuestions == Quiz.questionCount)
+    #expect(state.totalQuestions == Quiz.questionsPerRound)
     quiz.process(proposedAnswer: "x")
     quiz.continueAfterCorrection()
-    #expect(liveActivities.lastState?.totalQuestions == Quiz.questionCount + 1, "A re-ask lengthens the round.")
+    #expect(liveActivities.lastState?.totalQuestions == Quiz.questionsPerRound + 1, "A re-ask lengthens the round.")
     #expect(quiz.showsClock == (clock == .show))
     quiz.quit()
     #expect((liveActivities.lastState?.elapsedTime != nil) == (clock == .show))

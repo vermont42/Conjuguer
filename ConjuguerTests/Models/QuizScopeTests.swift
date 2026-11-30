@@ -73,7 +73,7 @@ struct QuizScopeTests {
     #expect(quiz.scope.isRanked)
     #expect(quiz.scope.source == .tab)
     #expect(quiz.level == .intermediate)
-    #expect(quiz.questions.count == Quiz.questionCount)
+    #expect(quiz.questions.count == Quiz.questionsPerRound)
     #expect(slots(quiz.questions).isSubset(of: QuizLevel.intermediate.slots))
     quiz.quit()
   }
@@ -84,7 +84,7 @@ struct QuizScopeTests {
     let ids = Set(verbs.map(\.id))
     for seed in seeds {
       let asked = questions(.myVerbs(verbs), seed: seed, level: level)
-      #expect(asked.count == Quiz.questionCount)
+      #expect(asked.count == Quiz.questionsPerRound)
       #expect(asked.allSatisfy { ids.contains($0.verb.id) })
       #expect(slots(asked).isSubset(of: level.slots))
     }
@@ -108,7 +108,7 @@ struct QuizScopeTests {
     let être = try verb("être")
     for seed in seeds {
       let asked = questions(.myVerbs([être]), seed: seed)
-      #expect(asked.count == Quiz.questionCount)
+      #expect(asked.count == Quiz.questionsPerRound)
       for slot in QuizTenseSlot.allCases {
         let tenses = asked.map(\.tense).filter { slot.cells.contains($0) }
         #expect(Set(tenses).count == min(tenses.count, slot.cells.count), "\(slot)")
@@ -123,7 +123,7 @@ struct QuizScopeTests {
     let falloir = try verb("falloir")
     let parler = try verb("parler")
     let falloirCellCount = QuizScope.myVerbs([falloir]).askableCellCount(at: .elementary, limit: .max)
-    #expect(falloirCellCount < Quiz.questionCount)
+    #expect(falloirCellCount < Quiz.questionsPerRound)
     for seed in seeds {
       let alone = questions(.myVerbs([falloir]), seed: seed)
       #expect(alone.count == falloirCellCount)
@@ -131,7 +131,7 @@ struct QuizScopeTests {
       #expect(alone.allSatisfy { falloir.hasCell($0.tense) })
 
       let mixed = questions(.myVerbs([falloir, parler]), seed: seed)
-      #expect(mixed.count == Quiz.questionCount)
+      #expect(mixed.count == Quiz.questionsPerRound)
       #expect(mixed.allSatisfy { $0.verb.hasCell($0.tense) })
       #expect(mixed.filter { QuizTenseSlot(tense: $0.tense) == .impératif }.allSatisfy { $0.verb.id == parler.id })
     }
@@ -180,7 +180,7 @@ struct QuizScopeTests {
     let cellCount = scope.askableCellCount(at: level, limit: .max)
     for seed in UInt64(1) ... 10 {
       let rounds = rounds(of: scope, level: level, seed: seed)
-      #expect(rounds.dropLast().allSatisfy { $0.count == Quiz.questionCount })
+      #expect(rounds.dropLast().allSatisfy { $0.count == Quiz.questionsPerRound })
       let cells = rounds.flatMap { $0 }.map(cell)
       #expect(Set(cells).count == cells.count)
       #expect(cells.count == cellCount)
@@ -349,7 +349,7 @@ struct QuizScopeTests {
       quiz.process(proposedAnswer: question.rightAnswer)
     }
     #expect(quiz.shouldShowResults)
-    #expect(quiz.score == Quiz.questionCount * 10)
+    #expect(quiz.score == Quiz.questionsPerRound * 10)
     #expect(Current.settings.bestScores == bestScores)
     #expect(gameCenter.reports.isEmpty)
   }

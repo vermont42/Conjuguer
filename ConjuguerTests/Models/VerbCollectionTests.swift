@@ -161,7 +161,7 @@ struct VerbCollectionTests {
     let keys = Set(VerbCollection.être.verbs.map(\.dictionaryKey))
     var generator = SeededRandomNumberGenerator(seed: 14)
     let questions = scope.questions(level: .advanced, asked: [], using: &generator)
-    #expect(questions.count == Quiz.questionCount)
+    #expect(questions.count == Quiz.questionsPerRound)
     #expect(questions.allSatisfy { keys.contains($0.verb.dictionaryKey) })
   }
 

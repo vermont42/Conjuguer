@@ -161,11 +161,11 @@ struct CustomQuizTests {
       let drawn = QuizDraw.questions(
         slots: custom.slots(at: .beginner),
         band: QuizLevel.beginner.band,
-        count: Quiz.questionCount,
+        count: Quiz.questionsPerRound,
         asked: [],
         using: &generator
       )
-      #expect(drawn.count == Quiz.questionCount)
+      #expect(drawn.count == Quiz.questionsPerRound)
       #expect(drawn.allSatisfy { custom.tenses.contains($0.slot) })
       #expect(drawn.allSatisfy { $0.verb.isIn(.top100) })
     }
@@ -212,7 +212,7 @@ extension QuizTests {
         let quiz = Quiz(gameCenter: gameCenter, seed: 11)
         quiz.start(scope: .custom(CustomQuiz(tenses: [.subjonctifPrésent, .passéSimple]), myVerbs: []))
 
-        #expect(quiz.questions.count == Quiz.questionCount)
+        #expect(quiz.questions.count == Quiz.questionsPerRound)
         #expect(quiz.questions.allSatisfy { [.subjonctifPrésent, .passéSimple].contains(QuizTenseSlot(tense: $0.tense)) })
         #expect(quiz.questions.allSatisfy { $0.verb.isIn(.top300) })
         let start = spy.signalParameters[try #require(spy.signalNames.firstIndex(of: .quizStart))]
@@ -234,7 +234,7 @@ extension QuizTests {
         let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 5)
         quiz.start(scope: .custom(custom, myVerbs: []))
 
-        #expect(quiz.questions.count == Quiz.questionCount)
+        #expect(quiz.questions.count == Quiz.questionsPerRound)
         #expect(quiz.questions.allSatisfy { $0.verb.model == "1-3A" })
         #expect(quiz.questions.allSatisfy { QuizTenseSlot(tense: $0.tense) == .futurSimple })
         let start = try #require(spy.signalParameters.first)
@@ -244,7 +244,7 @@ extension QuizTests {
         quiz.finishRightly()
         #expect(quiz.canContinue)
         quiz.continueSession()
-        #expect(quiz.questions.count == Quiz.questionCount * 2)
+        #expect(quiz.questions.count == Quiz.questionsPerRound * 2)
         #expect(quiz.questions.allSatisfy { $0.verb.model == "1-3A" })
         quiz.quit()
       }

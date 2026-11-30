@@ -309,7 +309,7 @@ extension QuizScope {
   @MainActor static func custom(_ custom: CustomQuiz, myVerbs: [Verb]) -> QuizScope {
     QuizScope(
       verbs: custom.verbSet?.listedVerbs(myVerbs: myVerbs),
-      questionCount: Quiz.questionCount,
+      questionCount: Quiz.questionsPerRound,
       source: .custom,
       kind: .custom(custom)
     )

@@ -45,7 +45,7 @@ struct QuizDrawTests {
   func theDefaultQuizAsksOnlyTheLevelsBand(level: QuizLevel) {
     let limit = level.band?.rankLimit ?? Int.max
     for quiz in quizzes(at: level) {
-      #expect(quiz.count == Quiz.questionCount - (level == .beginner ? 0 : 1), "A round from Elementary up asks one choice question.")
+      #expect(quiz.count == Quiz.questionsPerRound - (level == .beginner ? 0 : 1), "A round from Elementary up asks one choice question.")
       for question in quiz {
         #expect(question.verb.frequency <= limit, "\(question.verb.infinitif) at \(level)")
       }
@@ -110,7 +110,7 @@ struct QuizDrawTests {
   private func drawn(at level: QuizLevel, seeds: ClosedRange<UInt64>) -> [QuizDrawnQuestion] {
     seeds.flatMap { seed in
       var generator = SeededRandomNumberGenerator(seed: seed)
-      return QuizDraw.questions(slots: level.slots, band: level.band, count: Quiz.questionCount - 1, asked: [], using: &generator)
+      return QuizDraw.questions(slots: level.slots, band: level.band, count: Quiz.questionsPerRound - 1, asked: [], using: &generator)
     }
   }
 
@@ -237,7 +237,7 @@ struct QuizDrawTests {
     defer {
       quiz.quit()
     }
-    #expect(quiz.questions.count == Quiz.questionCount)
+    #expect(quiz.questions.count == Quiz.questionsPerRound)
     #expect(Set(quiz.questions.map(\.verb.infinitif)) == ["acquérir", "émouvoir"])
     #expect(quiz.questions.allSatisfy { VerbDraw.isIrregular($0.verb) })
   }

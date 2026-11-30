@@ -350,11 +350,11 @@ struct QuizScope {
 
   /// The default quiz begun from somewhere other than the Quiz tab, such as a link.
   static func allVerbs(source: AnalyticsSource) -> QuizScope {
-    QuizScope(verbs: nil, questionCount: Quiz.questionCount, source: source, kind: .allVerbs)
+    QuizScope(verbs: nil, questionCount: Quiz.questionsPerRound, source: source, kind: .allVerbs)
   }
 
   static func myVerbs(_ verbs: [Verb]) -> QuizScope {
-    QuizScope(verbs: verbs, questionCount: Quiz.questionCount, source: .myVerbs, kind: .myVerbs)
+    QuizScope(verbs: verbs, questionCount: Quiz.questionsPerRound, source: .myVerbs, kind: .myVerbs)
   }
 
   static func verbPage(_ verb: Verb) -> QuizScope {

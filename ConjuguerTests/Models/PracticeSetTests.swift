@@ -319,7 +319,7 @@ extension QuizTests {
       quiz.start(scope: practiceSet.scope(source: .qrCode))
 
       #expect(quiz.level == .beginner)
-      #expect(quiz.questions.count == Quiz.questionCount)
+      #expect(quiz.questions.count == Quiz.questionsPerRound)
       #expect(quiz.questions.allSatisfy { QuizTenseSlot(tense: $0.tense).map(QuizLevel.beginner.slots.contains) == true })
       #expect(quiz.questions.allSatisfy { $0.verb.isIn(.top300) })
       let start = try #require(spy.signalParameters.first)

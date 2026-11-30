@@ -24,7 +24,7 @@ Conjuguer/
 ├── Secrets.example.xcconfig    # Template for the secrets config; copy to create the real one
 ├── Secrets.xcconfig            # TelemetryDeck app ID (gitignored; base configuration for the app target)
 ├── Analytics/
-│   ├── Analytics.swift         # Analytics protocol, AnalyticsName and ParameterKey, and every parameter value: AnalyticsSource, SearchOutcome, SearchMatchKind, VerbPageSection, PracticeSetOutcome, PracticeSetShareMethod, the bands (AnalyticsBand), and ParameterKey.admits, each key's closed set of values
+│   ├── Analytics.swift         # Analytics protocol, AnalyticsName and ParameterKey, and every parameter value: AnalyticsSource, SearchOutcome, SearchMatchKind, VerbPageSection, ViewPracticeSetOutcome, TapSharePracticeSetMethod, the bands (AnalyticsBand), and ParameterKey.admits, each key's closed set of values
 │   ├── AnalyticsReal.swift     # TelemetryDeck implementation; funnels calls onto a serial GCD queue because the SDK blocks with DispatchQueue.sync internally
 │   └── AnalyticsSpy.swift      # Test spy recording signals for assertions, and every value outside its key's closed set
 ├── App/

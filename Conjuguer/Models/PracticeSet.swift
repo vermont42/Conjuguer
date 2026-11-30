@@ -133,7 +133,7 @@ struct PracticeSet: Equatable {
   func scope(source: AnalyticsSource) -> QuizScope {
     QuizScope(
       verbs: custom.verbSet?.listedVerbs(myVerbs: []),
-      questionCount: Quiz.questionCount,
+      questionCount: Quiz.questionsPerRound,
       source: source,
       kind: .practiceSet(custom, level: level)
     )
@@ -167,7 +167,7 @@ struct PracticeSet: Equatable {
     )
   }
 
-  func signalShare(method: PracticeSetShareMethod) {
+  func signalShare(method: TapSharePracticeSetMethod) {
     Current.analytics.signal(name: .tapSharePracticeSet, parameters: [
       ParameterKey.customChoice: custom.choiceParameter,
       ParameterKey.method: method.rawValue
