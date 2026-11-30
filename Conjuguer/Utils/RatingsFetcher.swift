@@ -34,8 +34,6 @@ enum RatingsFetcher {
     let results: [Result]
   }
 
-  // Returns nil (rather than a sentinel string the caller must string-compare) when the
-  // ratings lookup fails, so the caller can simply `if let` a real description.
   @MainActor static func fetchRatingsDescription() async -> String? {
     let request = URLRequest(url: RatingsFetcher.iTunesURL)
     let exhortation = " Ajoutez la vôtre." // Not a bug.

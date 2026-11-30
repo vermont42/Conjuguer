@@ -160,7 +160,6 @@ extension PracticeItem.Stem {
     return (stem, [stem.keyTense] + cells.filter { stem.isShown(by: $0) } + cells.filter { !stem.isShown(by: $0) })
   })
 
-  /// The il form, as the verb page's key conjugations show it.
   var keyTense: Tense {
     switch self {
     case .présent:
@@ -190,8 +189,8 @@ extension Tense {
     self.init(articleKey: parts[0], person: parts.count == 2 ? parts[1] : nil)
   }
 
-  /// A cell a quiz can ask, from its article's key and its person's raw value, nil for a
-  /// participle. Nil when no slot holds it.
+  /// A cell a quiz can ask, from its article's key and its person's raw value (nil for a
+  /// participle). Nil when no slot holds it.
   init?(articleKey: String, person: String?) {
     guard let slot = QuizTenseSlot(key: articleKey) else {
       return nil

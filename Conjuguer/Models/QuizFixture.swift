@@ -34,7 +34,6 @@ enum QuizFixture: String {
     Current.getterSetter.get(key: key).flatMap(QuizFixture.init(rawValue:))
   }
 
-  /// The questions of the fixture named at launch, when it applies to a quiz of `kind`.
   static func questions(for kind: QuizScope.Kind) -> [QuizQuestion]? {
     guard let current, current.applies(to: kind) else {
       return nil
@@ -74,8 +73,6 @@ enum QuizFixture: String {
   private var questions: [QuizQuestion] {
     switch self {
     case .screenshot:
-      // Screenshot driver hook: build a deterministic quiz and export the correct answers so the
-      // screenshot driver can type them. See docs/screenshot_playbook.md.
       let fixture = Self.screenshotQuestions()
       Self.exportAnswers(fixture)
       return fixture
@@ -104,7 +101,7 @@ enum QuizFixture: String {
     }
   }
 
-  // A pattern of each family, manger's spelling change, an être pattern, and four irregular verbs'
+  // A pattern of each family, manger's spelling change, an être pattern, and three irregular verbs'
   // key conjugations, which open the Speed Round whatever the record holds. The cells are listed
   // in docs/feature_architecture.md § Speed Round.
   static var speedRoundItems: [PracticeItem] {
@@ -121,10 +118,8 @@ enum QuizFixture: String {
     return plan.map { PracticeItem.exercised(by: $0.tense, of: Verb.verbForInfinitif($0.infinitif)) }
   }
 
-  // A fixed, locale-independent ten-question plan for App Store screenshots. The
-  // verbs are all common enough to exist in every build of verbs.xml, and the
-  // tenses are picked to look representative (présent, passé composé, imparfait,
-  // futur, conditionnel, impératif). See docs/screenshot_playbook.md.
+  // A fixed, locale-independent ten-question plan for App Store screenshots, in representative
+  // tenses (présent, passé composé, imparfait, futur). See docs/screenshot_playbook.md.
   private static func screenshotQuestions() -> [QuizQuestion] {
     let plan: [(infinitif: String, tense: Tense)] = [
       ("parler", .indicatifPrésent(.firstSingular)),
@@ -143,9 +138,9 @@ enum QuizFixture: String {
     }
   }
 
-  // Seventeen questions whose right answers the grading accepts only since it reads pronouns and
-  // standard variants, unshuffled. The answers to type are in
-  // docs/feature_architecture.md § Grading and Scoring.
+  // Seventeen questions, unshuffled, whose right answers need the grading to read pronouns and
+  // standard variants. The answers to type are in docs/feature_architecture.md § Grading and
+  // Scoring.
   private static func gradingQuestions() -> [QuizQuestion] {
     let plan: [(infinitif: String, tense: Tense)] = [
       ("connaître", .indicatifPrésent(.thirdSingular)),

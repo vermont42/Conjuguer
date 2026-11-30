@@ -397,7 +397,7 @@ ConjuguerTests/
     ├── QuizPracticeTests.swift         # Nested in QuizTests: answers kept on quit, every scope writing, due items within the level and band, at most three a round, none in a scoped quiz
     ├── QuizRecordSessionTests.swift    # Review and My Mistakes: missed items, days to the next due item, beyond the level, a pattern no band verb has, a pattern no verb fits, key conjugations together, exclusions and the limit; nested in QuizTests, rounds, Ten More, empty records, and signals without counts
     ├── RichTextTests.swift             # Rich-text markup parsing into blocks and segments
-    ├── RoutedSheetTests.swift          # The routed sheet: a fresh identity per link, every page in the one sheet, and MainTabView hosted in a window, where a linked verb begins one visit and records one open after the Info tab has loaded (B1); test accessors for the sheet's page
+    ├── RoutedSheetTests.swift          # The routed sheet: a fresh identity per link, every page in the one sheet, and MainTabView hosted in a window, where a linked verb begins one visit and records one open after the Info tab has loaded; test accessors for the sheet's page
     ├── SceneRouterTests.swift          # Each window's own router: two routers kept apart, a cold launch's link replayed in its own window, a link waiting for its scene's router or for an active window, and the arrow keys kept per window
     ├── SearchEngagementTests.swift     # The iPad search workarounds: the linger and its restart, a push that waits and one replaced, letters that wait and go in together, the linger held for a letter, and focus after a pop
     ├── SearchReportTests.swift         # The search tracker's lifecycle, each finishSearch report, and that no parameter can echo the query
@@ -498,7 +498,7 @@ plans/                              # What Claude wrote to get another session (
 ├── chanson_full_treatment.md       # Working prompt for the full-treatment Chanson de Roland edition; its conventions still apply
 ├── chanson_second_half.md          # Finishing the Chanson's second half (laisses CLII–CCXCI); complete
 ├── choice_questions.md             # The review sheet of the 66 choice questions, right sentence first, with each reason as the app words it
-├── choice_question_redrafts.md     # The review sheet of the eight choice questions Phase 8 of pedagogy_fixes.md redrafted (F14, F15), approved by Josh on 2026-11-28
+├── choice_question_redrafts.md     # The review sheet of the eight choice questions that pedagogy_fixes.md redrafted, approved by Josh on 2026-11-28
 ├── etymology_affixes [.json]       # Live data: the affix library, build-time cards for verb-forming affixes that the etymology writers read (never shipped)
 ├── etymology_tail.md               # Etymologies for the last 5,325 verbs, in waves; its ledger is the current record, and its "One wave" adds a verb
 ├── fix_and_add_verbs.md            # Fix seven misspelled infinitives and add fifteen missing common verbs
@@ -519,7 +519,7 @@ plans/                              # What Claude wrote to get another session (
 ├── screenshot.md                   # Screenshot capture spec: Josh's nine views, devices, languages, App Store slots, alpha channels
 ├── screenshot_driver_fixes.md      # Port six screenshot-driver fixes from Konjugieren, fix a seventh
 ├── search_prompt_truncation.md     # Shorten the Verbs tab's search prompt only where it would truncate (375-point iPhone at XXXL), ported from Konjugieren's fix, plus the quiz's Level tile and the tense headings' second names. Done 2026-11-28
-├── sentence_redrafts.md            # The review sheet of the 43 Phrases à trous sentences and two choice items Phase 9 of pedagogy_fixes.md redrafted (F16, F21, L19), each beside what it replaced
+├── sentence_redrafts.md            # The review sheet of the 43 Phrases à trous sentences and two choice items that pedagogy_fixes.md redrafted, each beside what it replaced
 ├── sweep_comments.md               # Sweep low-value comments down to CLAUDE.md's comment policy
 ├── tutor_row_killswitch.md         # The tutor-row kill switch for screenshots; implemented, kept as rationale
 ├── verb_browse_fixes.md            # Fix what docs/verb_browse_review.md found, in thirteen phases and a closing, with Josh's decisions of 2026-11-25

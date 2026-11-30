@@ -225,7 +225,6 @@ final class PracticeStore {
     return result
   }
 
-  /// Returns the streak the session leaves.
   @discardableResult
   func recordDailySession(at date: Date = .now) -> DailyStreak.Status {
     dailyStreak.recordSession(at: date, calendar: calendar)

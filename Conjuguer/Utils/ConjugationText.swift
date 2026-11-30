@@ -8,10 +8,8 @@
 import SwiftUI
 
 extension AttributedString {
-  // Builds a colored attributed string from a mixed-case conjugation: lowercase letters and
-  // non-letters are "regular" (blue), uppercase letters are "irregular" (red). The output is
-  // normalized to lowercase. Color building is the expensive, character-by-character work that
-  // VerbConjugations precomputes off `body`.
+  // Color building is the expensive, character-by-character work that VerbConjugations
+  // precomputes off `body`.
   init(mixedCaseString: String) {
     enum ColorParsingState {
       case notStarted

@@ -165,10 +165,8 @@ extension GameState {
     robotMinion = minion
   }
 
-  // internal (not private) so GameProjectileTests can characterize the homing
-  // fire vector directly. The vector math and the integrate-and-cull are shared
-  // with enemy fire via GameState.homingVelocityTowardPlayer / advanceAndCull
-  // (finding #37).
+  // internal (not private) so GameProjectileTests can characterize the homing fire vector
+  // directly.
   func fireRobotBullet(from minion: RobotMinion) {
     let velocity = homingVelocityTowardPlayer(
       from: CGPoint(x: minion.x, y: minion.y),
@@ -211,7 +209,6 @@ extension GameState {
     bullets.remove(at: bulletIndex)
     brain.hitsRemaining -= 1
     if brain.hitsRemaining <= 0 {
-      // Releasing the brain unfreezes its host, which resumes falling.
       if let hostIndex = targets.firstIndex(where: { $0.id == brain.targetTargetID }) {
         targets[hostIndex].isFrozen = false
       }

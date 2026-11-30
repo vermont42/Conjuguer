@@ -6,7 +6,6 @@
 import Foundation
 
 final class LiveActivitiesSpy: LiveActivities {
-  /// The activities started and not yet ended, by ID.
   private(set) var activeIDs: Set<String> = []
   private(set) var startCount = 0
   private(set) var updateCount = 0

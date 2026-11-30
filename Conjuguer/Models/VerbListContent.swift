@@ -8,7 +8,7 @@
 import Foundation
 
 /// What the Verbs tab's list shows. A search outranks everything, and the recent verbs, which an
-/// empty focused field offers, outrank the list mode. The review card shows only above all verbs.
+/// empty focused field offers, outrank the list mode.
 enum VerbListContent: Equatable {
   case all
   case results

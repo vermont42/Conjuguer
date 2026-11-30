@@ -120,7 +120,7 @@ struct ModelPractice: Identifiable {
   }
 
   /// The models that can be practiced alone, the most used first, by each model's most frequent
-  /// verb: venir and mettre before bouillir. This is the hub's list.
+  /// verb: venir and mettre before bouillir.
   @MainActor static var practicedAloneByUse: [ModelPractice] {
     all
       .filter(\.offersPracticeAlone)

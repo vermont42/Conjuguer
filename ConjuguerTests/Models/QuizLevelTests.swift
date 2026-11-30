@@ -81,7 +81,7 @@ struct QuizLevelTests {
   // At Advanced the eight tenses that add only an auxiliary weigh 3 together, against the 22 of the
   // rest, which `weights(of:)` scales by eight: of 200, the présent's 24 is 12% of the draws, the
   // imparfait's 16 is 8%, the participe passé's 8 is 4%, and the eight tenses' 24 is 12% (Josh,
-  // 2026-11-27, D12).
+  // 2026-11-27).
   @Test func theDefaultQuizDrawsEachTenseAtItsWeight() {
     let questions = defaultQuizzes(level: .advanced, seeds: 1 ... 600)
     let slots = QuizLevel.advanced.slots

@@ -10,10 +10,8 @@ import SwiftUI
 let workSansRegular = "WorkSans-Regular"
 let workSansSemiBold = "WorkSans-SemiBold"
 
-// Every custom SwiftUI font in the app lives here as a named global. `relativeTo:` keeps the base
-// size unchanged but scales the font on the matching Dynamic Type curve (e.g. headings on .title
-// rather than the default .body curve). Names describe the typographic role; a font shared by
-// several roles is named for its primary one.
+// Names describe the typographic role; a font shared by several roles is named for its primary
+// one.
 
 let bodyFont = Font.custom(workSansRegular, size: 20.0, relativeTo: .body)
 let bodyEmphasisFont = Font.custom(workSansSemiBold, size: 20.0, relativeTo: .body)

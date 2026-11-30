@@ -5,7 +5,7 @@ enum OnboardingDisplay {
   /// `false` before generating screenshots or recording App Store previews (then restore
   /// to `true`) so the tour never auto-presents over the screen being captured.
   ///
-  /// Only the automatic presentation in `ConjuguerApp` consults this; the Settings
+  /// Only the automatic presentation in `SceneRoot` consults this; the Settings
   /// "Show Onboarding" button ignores it, so the flow stays manually reachable for
   /// review. Because the cover never presents when this is `false`, `hasSeenOnboarding`
   /// is left untouched rather than marked seen.

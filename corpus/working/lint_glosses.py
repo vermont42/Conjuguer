@@ -7,7 +7,7 @@ Two outputs in one file, `corpus/working/verb_pass/gloss_lint.json`:
                      "lint": [ { rule, detail } ],
                      "gloss_provenance": { class, first_sense_is_en_first, only_tagged_senses } } }
 
-The lint rules follow decision 3's house style: bare infinitive, commonest sense first, American
+The lint rules follow the house style: bare infinitive, commonest sense first, American
 spelling, the curly apostrophe, parentheses for register, region or disambiguation, and a plain
 phrase over an obscure single word. Length is not a defect: Josh dropped the read-aloud limit on
 2026-09-27, so `definition_like` no longer counts words. They flag; they do not decide. A descriptive gloss was often Josh's deliberate choice (*accoutrer* is "equip, furnish

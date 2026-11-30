@@ -16,7 +16,6 @@ private let paris: Calendar = {
   return calendar
 }()
 
-/// Noon, or `hour`, of the `offset`th day after 2 November 2026.
 private func day(_ offset: Int, hour: Int = 12) -> Date {
   let start = paris.date(from: DateComponents(year: 2026, month: 11, day: 2, hour: hour)) ?? .now
   return paris.date(byAdding: .day, value: offset, to: start) ?? start
@@ -52,7 +51,6 @@ struct DailySessionTests {
     #expect(streak.status(at: day(2), calendar: paris) == .active(length: 3, isDoneToday: true))
   }
 
-  /// One missed day is repaired by two sessions the day after, and the missed day does not count.
   @Test func twoSessionsTheDayAfterAMissedDayRepairTheStreak() {
     var streak = streak(sessionsOn: [0, 1, 2])
     streak.recordSession(at: day(4, hour: 8), calendar: paris)
@@ -169,7 +167,6 @@ struct DailySessionTests {
     #expect(paris.component(.day, from: try #require(reminders.first).date) == 3)
   }
 
-  /// Today's session done, today's reminder goes. The days after say what the streak needs.
   @Test func aDoneDayGetsNoReminderAndARepairableDaySaysSo() {
     let reminders = DailyReminderPlan.reminders(record: PracticeRecord(), streak: streak(sessionsOn: [0]), level: .elementary, minutes: 18 * 60, now: day(0, hour: 9), calendar: paris)
 
@@ -195,7 +192,6 @@ struct DailySessionTests {
     #expect(reminders[3].body == L.DailyReminder.bodyDue(3))
   }
 
-  /// A repair day's reminder opens with the offer, not with the day missed (L12).
   @Test func aRepairDaysReminderOpensWithTheOffer() {
     let reminders = DailyReminderPlan.reminders(record: PracticeRecord(), streak: streak(sessionsOn: [-3, -2]), level: .elementary, minutes: 18 * 60, now: day(0, hour: 9), calendar: paris)
 
@@ -217,8 +213,8 @@ struct DailySessionTests {
     #expect(reminders[0].body == L.DailyReminder.bodyDue(Quiz.questionCount))
   }
 
-  /// Keys written in the Chinese calendar dropped `isLeapMonth`, so each day of 2028's leap month
-  /// was read back a month early and the streak broke (C5). The keys are Gregorian now.
+  /// A key written in the Chinese calendar drops `isLeapMonth`, so each day of 2028's leap month
+  /// would be read back a month early and break the streak. The keys are Gregorian.
   @Test func aStreakKeepsItsDaysInTheChineseCalendarThrough2028sLeapMonth() throws {
     var chinese = Calendar(identifier: .chinese)
     chinese.timeZone = paris.timeZone
@@ -282,7 +278,6 @@ extension QuizTests {
       PracticeItem.exercised(by: question.tense, of: question.verb)
     }
 
-    /// A daily session started at `date` and answered right throughout.
     @discardableResult
     private func finishDailySession(at date: Date, source: AnalyticsSource = .daily, gameCenter: GameCenter = GameCenterSpy()) throws -> Quiz {
       Current.settings.quizLevel = .elementary
@@ -369,7 +364,7 @@ extension QuizTests {
       #expect(completion[ParameterKey.questionCount.rawValue] == "10")
     }
 
-    /// Begun at 23:56 and finished at 00:02, a session counts for the day it began (C6).
+    /// Begun at 23:56 and finished at 00:02, a session counts for the day it began.
     @Test func aSessionCountsForTheDayItBegan() throws {
       let practice = parisPractice()
       Current.settings.quizLevel = .elementary

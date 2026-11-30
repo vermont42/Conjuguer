@@ -115,7 +115,7 @@ extension QuizTests {
     }
 
     // The ranked round is the same for every learner of a level: whatever the record holds, a
-    // seed draws the questions it draws for an empty record (Josh, 2026-11-27, D13).
+    // seed draws the questions it draws for an empty record (Josh, 2026-11-27).
     @Test(arguments: [QuizLevel.elementary, .advanced])
     func theFirstRoundHoldsNoDueItem(level: QuizLevel) throws {
       Current.settings.quizLevel = level

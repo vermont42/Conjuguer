@@ -49,7 +49,6 @@ final class GameState {
   static let diveScoreMultiplier = 2
   static let smokeInterval: CGFloat = 0.045
 
-  // Cyclic specials (mechanics 2–4): one at a time, picked from a shuffled bag.
   static let firstSpecialDelay: CGFloat = 10.0
   static let specialInterval: CGFloat = 18.0
 
@@ -104,8 +103,8 @@ final class GameState {
   static let robotMinionSize: CGFloat = 56.0
   static let robotArmHitZone: CGFloat = 14.0
   static let robotMinionScore = 50
-  // The whole dive arc is traversed over this duration, so a longer duration =
-  // a slower swoop. 3.7 ≈ 2.6 / 0.7, i.e. 30% slower than before.
+  // The whole dive arc is traversed over this duration, so a longer duration is a slower swoop.
+  // 3.7 ≈ 2.6 / 0.7, a swoop 30% slower than one of 2.6.
   static let robotDiveDuration: CGFloat = 3.7
   static let robotDivePause: CGFloat = 2.0
   static let robotFireInterval: CGFloat = 1.3
@@ -163,9 +162,8 @@ final class GameState {
   private var autofireSound: Sound = .longFire1
   private var didConfigure = false
 
-  // Mechanic scheduling. These are accessed from the GameState+*.swift mechanic
-  // extensions, so they are internal (not private) — extensions in other files
-  // cannot see file-private members.
+  // Internal, not private: the GameState+*.swift extensions in other files cannot see
+  // file-private members.
   var diveCooldown: CGFloat = GameState.diveInterval
   var smokeCooldown: CGFloat = 0.0
   var smokeColorCycle = 0
@@ -375,7 +373,6 @@ final class GameState {
       return
     }
 
-    // Keep star density uniform: add stars proportional to the new width gained.
     let density = Double(Self.starCount) / Double(oldSize.width)
     let extraCount = Int((density * Double(newSize.width - oldSize.width)).rounded())
     for offset in 0 ..< extraCount {
@@ -469,8 +466,8 @@ final class GameState {
       playerX += step
     }
 
-    // Wrap horizontally around the screen edges. Fleeing off an edge is also the
-    // player's escape from the hen-yard's chicks (Mechanic 4), which can't be shot.
+    // Fleeing off an edge is also the player's escape from the hen-yard's chicks, which can't be
+    // shot.
     if playerX < 0 {
       playerX += screenSize.width
       escapeChicksThroughEdge()
@@ -580,8 +577,8 @@ final class GameState {
 
   private func updateTargets(dt: CGFloat) {
     let distance = Self.scrollSpeed * dt
-    // Diving targets (Mechanic 1) are positioned by updateDivers, and a frozen
-    // host (Mechanic 5) is held in place by the brain-core, so neither scrolls.
+    // Diving targets are positioned by updateDivers, and a frozen host is held in place by the
+    // brain-core, so neither scrolls.
     for index in targets.indices where !targets[index].isDiving && !targets[index].isFrozen {
       targets[index].y += distance
     }

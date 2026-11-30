@@ -184,8 +184,6 @@ struct Mastery {
     return patterns + keyConjugations
   }
 
-  /// The stems the level asks: the présent at Beginner, which asks only the présent and the
-  /// impératif, the passé composé and the futur from Elementary, and the passé simple at Advanced.
   static func stems(askedAt level: QuizLevel) -> [PracticeItem.Stem] {
     let asked = Set(level.slots.flatMap(\.cells).map(PracticeItem.Stem.init))
     return PracticeItem.Stem.allCases.filter(asked.contains)
@@ -226,8 +224,6 @@ struct Mastery {
     return core
   }
 
-  /// Every pattern a verb of the level's band can be asked at the level, in the order the page
-  /// shows them.
   static func patterns(at level: QuizLevel) -> [PracticeItem] {
     let layout = layout(at: level)
     let regular = layout.regular.flatMap { $0.rows.flatMap(\.items) }
@@ -270,7 +266,8 @@ struct Mastery {
 
   /// Which patterns exist depends only on a verb's model and on whether its compound tenses take
   /// être, apart from the cells a defect group removes and a pronominal verb's passé surcomposé, so
-  /// one verb of each kind that the level asks the cell of stands for the rest. Measuring every verb of Advanced's band would take seconds.
+  /// one verb of each kind that the level asks the cell of stands for the rest. Measuring every
+  /// verb of Advanced's band would take seconds.
   private static func layout(at level: QuizLevel) -> PatternLayout {
     if let cached = layoutCache[level] {
       return cached

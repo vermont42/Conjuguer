@@ -41,7 +41,6 @@ nonisolated struct ConjugationQuery: Equatable {
   }
   private static let negations: Set<String> = ["pas", "plus", "jamais", "rien", "point", "guère"]
 
-  // Inverted and imperative pronouns follow a hyphen: vas-tu, a-t-il, est-ce, lève-toi.
   private static let hyphenatedPronouns: Set<String> = [
     "je", "tu", "il", "elle", "on", "nous", "vous", "ils", "elles", "ce", "t",
     "moi", "toi", "le", "la", "les", "lui", "leur", "y", "en"

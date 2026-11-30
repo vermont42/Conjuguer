@@ -23,9 +23,8 @@
 #   - BOTH: the pinned time is locale-formatted — en_US renders "9:41", fr_FR renders
 #     "09:41". Set it on only one device and the two disagree within the same language.
 #
-# Ported from Conjugar 2026-07-26, where the ordering trap was hit twice in one day and
-# the windowless-simulator failure below cost a cell. Adapted for French; Conjugar's
-# copy is the same script with es/es_ES in place of fr/fr_FR.
+# In Conjugar on 2026-07-26 the ordering trap was hit twice in one day, and the
+# windowless-simulator failure below cost a cell.
 #
 # Run this once per (device, language) pair, then shoot that language's 9 views with
 # scripts/take_screenshots.sh --device "<name>" --lang <lang>. Keep the device booted
@@ -85,7 +84,7 @@ xcrun simctl bootstatus "$UDID" -b >/dev/null
 # UI), so nothing looks wrong — but take_screenshots.sh's set_keyboard_state raises
 # `first window whose title contains "$DEVICE"`, finds no such window, and fails all
 # three attempts with -1719 "Invalid index". The only visible symptom is one
-# keyboard-less quiz_mid screenshot. Hit in Conjugar on 2026-07-26 (workaround #19).
+# keyboard-less quiz_mid screenshot (workaround #19).
 #
 # `open -a Simulator --args -CurrentDeviceUDID` does NOT fix it once Simulator is
 # already running (verified — the args are ignored), and neither does File > Open

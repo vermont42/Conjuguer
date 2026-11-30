@@ -43,8 +43,6 @@ struct AnswerFrame: Equatable {
     return Array(segments[segments.index(after: blankIndex)...])
   }
 
-  /// The frame for one quiz question.
-  ///
   /// The pronoun elides as the answer's first letter requires, so a learner may read from j' that
   /// the answer begins with a vowel, and, for je in a compound tense, that its auxiliary is avoir.
   /// That hint is deliberate, since the quiz is practice. The gender shows for every compound

@@ -60,10 +60,9 @@ appearance_for() {
   esac
 }
 
-# Resolve a simulator UDID by its exact device name. Unlike Konjugieren's driver
-# (which hardcoded UDIDs to dodge _resolve_udid.sh's paren-in-name regex bug),
-# this matches the name as a literal in Python, so the iPad's Apple-default name
-# "iPad Pro 13-inch (M4)" works unchanged — no sim renaming needed.
+# Resolve a simulator UDID by its exact device name. _resolve_udid.sh has a regex bug on
+# parentheses in a name, so this matches the name as a literal in Python instead, and the
+# iPad's Apple-default name "iPad Pro 13-inch (M4)" works unchanged, with no sim renaming.
 udid_for() {
   xcrun simctl list devices available | python3 -c '
 import sys, re
@@ -77,11 +76,7 @@ for line in sys.stdin:
 }
 
 # Tab-bar pixel centers (logical points). Order: verbs models quiz info settings.
-# Measured 2026-07-26 on iOS 26 from each tab's own AXFrame (x + w/2, y + h/2), not
-# ported from a sibling app — the row that shipped here previously was byte-identical
-# to Konjugieren's, i.e. a measurement of *that* app's German labels. Every one of
-# those five numbers landed inside the right iPad segment but near its left edge (Info
-# cleared the edge by 6.25 pt), so the taps worked and the calibration looked verified.
+# Measured 2026-07-26 on iOS 26 from each tab's own AXFrame (x + w/2, y + h/2).
 #
 # The iPad row is per-language and the iPhone row is not, for a structural reason. The
 # iPad's regular size class renders a top segmented bar that sizes each segment to its
@@ -327,15 +322,13 @@ verify_screen_loaded() {
 # $1, or empty string if none is currently rendered.
 #
 # Largest-area, not depth-first-first: an id can match several elements, and the one
-# standing for the whole row is the widest. Taking [0] tapped whichever the traversal
+# standing for the whole row is the widest. Taking [0] would tap whichever the traversal
 # reached first, which on iPad is sometimes a non-interactive AXStaticText heading
-# sitting above the tappable AXButton — tapping it does nothing at all, silently, so
-# the sweep captured the wrong screen and reported success (Konjugieren's info_view
-# shipped that way for two releases). Preferring AXButton is the tempting fix and is
-# wrong: on iPad a verb row exposes its translation as a button while the infinitive
-# is static text, so that rule taps the translation and stops navigating. Largest-area
-# is the only rule correct at all five tap sites, and it degrades to the old behaviour
-# wherever the old behaviour worked.
+# sitting above the tappable AXButton, and tapping it does nothing at all, silently, so
+# the sweep would capture the wrong screen and report success. Preferring AXButton is the
+# tempting fix and is wrong: on iPad a verb row exposes its translation as a button while
+# the infinitive is static text, so that rule taps the translation and stops navigating.
+# Largest-area is the only rule correct at all five tap sites.
 #
 # Selection is in awk rather than jq on purpose: computing area in jq means a regex
 # against the AXFrame string inside a double-quoted bash string that already
@@ -384,9 +377,8 @@ tap_id_first() {
 # reports a blank label, indistinguishable from "nothing found".
 #
 # Probe points were validated on iPhone 17 Pro Max and iPad Pro 13-inch (M4) on
-# iOS 26.3 (in the sibling app Conjugar). They are a property of the *device*,
-# not the app, and both apps target these same two device types — so they carry
-# over. Re-check if the device list changes.
+# iOS 26.3. They are a property of the *device*, not the app. Re-check if the device list
+# changes.
 keyboard_is_visible() {
   local probe labels
   case "$DEVICE" in
@@ -409,8 +401,7 @@ keyboard_is_visible() {
 # "I/O > Keyboard > Connect Hardware Keyboard" menu item is what attaches/detaches it. The
 # menu acts on the FRONTMOST device window, hence the raise/frontmost guards below.
 #
-# Why the sweep needs BOTH states, which is the whole shape of this function (found in the
-# sibling app Conjugar on 2026-08-01, ported here the same day; workaround #20):
+# Why the sweep needs BOTH states, which is the whole shape of this function (workaround #20):
 #
 #   - Screen 5 must SHOW the keyboard, so it needs the hardware keyboard detached.
 #   - Every quiz answer is pasted with Cmd+V (workaround #5: axe type has no keycodes for
@@ -424,13 +415,12 @@ keyboard_is_visible() {
 # the field's contents. nav_quiz_results wants the opposite state throughout: it submits the
 # fixture's answers with Cmd+V and Return and never photographs a keyboard.
 #
-# Cmd+K ("Toggle Software Keyboard") is what this did through 2026-08-01. It no longer
-# surfaces the keyboard on this toolchain (Xcode 26.3) while a hardware keyboard is
-# attached — the keystroke lands (Simulator frontmost, osascript exit 0) and nothing
-# happens, and clicking that menu item directly is equally inert, while toggling Connect
-# Hardware Keyboard works instantly. Verified by hand on Conjugar's live quiz screen. It is
-# gone rather than kept as a fallback: it cannot help, and a stray toggle of a second
-# keyboard setting makes this state machine harder to reason about.
+# Cmd+K ("Toggle Software Keyboard") does not surface the keyboard on this toolchain
+# (Xcode 26.3) while a hardware keyboard is attached: the keystroke lands (Simulator
+# frontmost, osascript exit 0) and nothing happens, and clicking that menu item directly is
+# equally inert, while toggling Connect Hardware Keyboard works instantly. Verified by hand
+# on a live quiz screen. It is not kept as a fallback: it cannot help, and a stray toggle of
+# a second keyboard setting makes this state machine harder to reason about.
 #
 # The menu item is a TOGGLE whose checkmark is only readable while the menu is open, so
 # this never reads the setting — it clicks and then asks the screen whether the keyboard is
@@ -442,7 +432,7 @@ keyboard_is_visible() {
 # The window is matched on the FULL device name, not a family substring ("iPhone").
 # Simulator titles its windows "<device name> – iOS <version>", so `$DEVICE` selects
 # exactly one; a family substring does not. Observed 2026-07-26: a concurrent session
-# in a sibling app had "iPhone 17" booted alongside this sweep's "iPhone 17 Pro Max",
+# had "iPhone 17" booted alongside this sweep's "iPhone 17 Pro Max",
 # System Events enumerated the foreign window first, and Cmd+K went to it — so both
 # iPhone quiz_mid cells captured with no keyboard while the sweep reported success.
 set_keyboard_state() {
@@ -468,7 +458,7 @@ set_keyboard_state() {
   # reported nothing wrong. Checking frontmost first turns a silent misfire into a log line
   # naming the app that caught it — and because the check sits INSIDE the loop, a transient
   # focus steal recovers on the next attempt instead of costing the cell. It earns its keep:
-  # during Conjugar's 2026-08-01 sweep it correctly refused to click while Safari and then
+  # during the sweep of 2026-08-01 it correctly refused to click while Safari and then
   # VS Code held focus, costing one retried cell instead of one shipped defect.
   #
   # A device can be BOOTED yet have no Simulator WINDOW: `xcrun simctl boot` does not always
@@ -546,14 +536,14 @@ quiz_field_value() {
 
 # Paste one answer into the quiz field and CONFIRM it landed.
 #
-# The confirmation is not belt-and-braces; it covers a real failure introduced by the
-# soft-keyboard fix. QuizView focuses the answer field after Start and re-focuses it after
-# each submit, so the driver's old `tap_id input_quiz_conjugation` was tapping a field that
-# already had focus. With the hardware keyboard attached that was harmless. With it
-# detached (see set_keyboard_state) the same tap raises iOS's edit callout — "Paste |
-# AutoFill" — which both swallows the Cmd+V that follows AND sits in the middle of the
-# screenshot. Observed in Conjugar on 2026-08-01: an otherwise perfect quiz_mid cell with a
-# placeholder-empty field and the callout over the question card.
+# The confirmation is not belt-and-braces; it covers a real failure of the detached-keyboard
+# state. QuizView focuses the answer field after Start and re-focuses it after each submit,
+# so a `tap_id input_quiz_conjugation` taps a field that already has focus. With the
+# hardware keyboard attached that is harmless. With it detached (see set_keyboard_state)
+# the same tap raises iOS's edit callout — "Paste | AutoFill" — which both swallows the
+# Cmd+V that follows AND sits in the middle of the screenshot. Observed on 2026-08-01: an
+# otherwise perfect quiz_mid cell with a placeholder-empty field and the callout over the
+# question card.
 #
 # So attempt 1 does NOT tap: it relies on the app's own focus, which is the state it
 # actually leaves behind. Only if the value fails to land does it fall back to tapping the
@@ -646,9 +636,8 @@ read_fixture_answers_path() {
 
 # Largest frame-to-frame difference (ImageMagick -metric AE) still considered "settled".
 #
-# MEASURED, not guessed, on iOS 26 on 2026-07-26 — these are Conjuguer's own numbers, so
-# don't port them to another app. It cannot be 0 because the quiz screen never settles:
-# QuizView's elapsed-time counter ticks with a `.snappy` animation and the text cursor
+# MEASURED, not guessed, on iOS 26 on 2026-07-26. It cannot be 0 because the quiz screen
+# never settles: QuizView's elapsed-time counter ticks with a `.snappy` animation and the text cursor
 # blinks. 18 consecutive-frame samples on the iPhone quiz screen ran 6.4e6–2.5e7 (iPad,
 # 2.4e6–6.9e6; a static screen such as Settings scores exactly 0). Against that, an iPad
 # tab cross-fade sampled 1.2e8 just after the tap, 2.8e10 at the content swap, and 7.4e8
@@ -662,8 +651,7 @@ STABLE_PIXEL_TOLERANCE=50000000
 # the AX tree within ~0.3 s of the tap while the fade is still plainly visible. AX state
 # answers "has the view hierarchy changed"; a screenshot is graded on "has the image
 # stopped moving", and the two diverge exactly during animation — which is when a capture
-# goes wrong. Konjugieren shipped tab-switch captures with the previous screen's verb list
-# ghosted through them. This also covers slow layout (the long Info articles) without a
+# goes wrong. This also covers slow layout (the long Info articles) without a
 # per-screen special case.
 wait_for_stable_screen() {
   local dir previous current differing i

@@ -11,9 +11,7 @@ import Testing
 // Guards a class of data error rather than one verb: an -er verb whose stem ends in é plus a
 // consonant must sit on a model that opens that é to è before a mute ending. French has no
 // *je considére; the vowel of a stressed final syllable cannot stay é. Assigning such a verb
-// the plain `parler` model (1-1) leaves the stem untouched and produces exactly that non-word,
-// which is how considérer, interpréter, décolérer, désaciérer and refréner shipped for years
-// beside correctly modeled twins.
+// the plain `parler` model (1-1) leaves the stem untouched and produces exactly that non-word.
 //
 // The audit reads the conjugator's own output rather than the model id, so it also covers the
 // -éger (1-6C) and -écer (1-6B) families, whose models open the stem while softening g or c.
@@ -24,9 +22,9 @@ struct StemAlterationAuditTests {
   // separated from the ending by at least one consonant.
   private static let vowels = Set("aeiouyéèêëàâîïôûù")
 
-  // One consonant is the common shape (céder, considérer); two is just as stressed and was the
-  // gap that let lécher and pénétrer through. A final qu or gu spells a single consonant sound,
-  // so its mute u is dropped before counting — déféquer and léguer are é plus one consonant.
+  // One consonant is the common shape (céder, considérer); two is just as stressed (lécher,
+  // pénétrer). A final qu or gu spells a single consonant sound, so its mute u is dropped before
+  // counting — déféquer and léguer are é plus one consonant.
   private static let maxConsonantsAfterÉ = 2
 
   private static func stemEndsInÉPlusConsonants(_ infinitif: String) -> Bool {
@@ -75,9 +73,8 @@ struct StemAlterationAuditTests {
     #expect(offenders.isEmpty, "Stems that keep é before a mute ending:\n\(offenders.joined(separator: "\n"))")
   }
 
-  // The pair that motivated the audit. Both spellings are one verb in the TLFi, which heads the
-  // entry REFRÉNER, RÉFRÉNER, and both carry é in the stressed syllable, so neither may sit on
-  // the regular model.
+  // Both spellings are one verb in the TLFi, which heads the entry REFRÉNER, RÉFRÉNER, and both
+  // carry é in the stressed syllable, so neither may sit on the regular model.
   @Test func testRefrénerConjugatesLikeItsTwin() {
     T.testConjugation(infinitif: "refréner", tense: .indicatifPrésent(.firstSingular), expected: "refrÈne", extraLetters: nil)
     T.testConjugation(infinitif: "refréner", tense: .indicatifPrésent(.firstPlural), expected: "refrénons", extraLetters: nil)

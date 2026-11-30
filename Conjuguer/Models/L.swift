@@ -1070,8 +1070,6 @@ enum L {
     }
   }
 
-  // Tip title/message are read from the `Tip` protocol's nonisolated requirements, so
-  // these accessors are `nonisolated` despite the module's default main-actor isolation.
   enum TenseSecondName {
     static var participePassé: String {
       String(localized: "TenseSecondName.participePassé")
@@ -1154,6 +1152,8 @@ enum L {
     }
   }
 
+  // Tip title/message are read from the `Tip` protocol's nonisolated requirements, so
+  // these accessors are `nonisolated` despite the module's default main-actor isolation.
   enum Tips {
     nonisolated static var tryQuizTitle: String {
       String(localized: "Tips.tryQuizTitle")

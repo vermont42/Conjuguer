@@ -63,14 +63,11 @@ extension GameState {
       current.y += current.velocityY * dt
 
       if current.hatchTimer >= Self.eggHatchTime {
-        // The chick hatches at the player's level and chases horizontally; it
-        // cannot be shot, so the player must flee off-screen to escape it.
         hatched.append(Chick(x: current.x, y: playerY))
         Current.soundPlayer.play(.eggCrack, shouldDebounce: false)
         return nil
       }
 
-      // The hen-yard "ground" is the player's row, not the screen bottom.
       let floor = playerY
       if current.y >= floor {
         current.y = floor
@@ -85,8 +82,6 @@ extension GameState {
   }
 
   private func updateChicks(dt: CGFloat) {
-    // Chase the player horizontally along its row. The player is faster, so it
-    // can outrun a chick to the screen edge and wrap around to escape.
     for index in chicks.indices {
       let direction: CGFloat = playerX > chicks[index].x ? 1 : -1
       chicks[index].x += direction * Self.chickSpeed * dt
@@ -103,7 +98,6 @@ extension GameState {
   func collideHenyard() {
     shootHen()
     shootEggs()
-    // Chicks cannot be shot — the player escapes them by fleeing off-screen.
     collideChicksWithPlayer()
   }
 

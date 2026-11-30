@@ -13,11 +13,10 @@ extension QuizDraw {
   static let dueItemLimit = 3
 
   /// A question for each due item that the level asks, in the record's order, most overdue first,
-  /// and at most `limit` of those that `accepts` takes. A key conjugation asks its own cell of its
-  /// verb. A pattern asks its cell of a verb from the band that shares the pattern. An item the
-  /// level does not ask, such as a passé simple below Advanced, or a looked-up verb beyond the band,
-  /// waits, so that the default quiz stays within its level. `accepts` is asked once of each
-  /// question, so that a round can place it as it is drawn.
+  /// and at most `limit` of those that `accepts` takes. An item the level does not ask, such as a
+  /// passé simple below Advanced, or a looked-up verb beyond the band, waits, so that the default
+  /// quiz stays within its level. `accepts` is asked once of each question, so that a round can
+  /// place it as it is drawn.
   @MainActor static func dueQuestions(
     for items: [PracticeItem],
     level: QuizLevel,
@@ -85,7 +84,6 @@ extension QuizDraw {
     return candidates
   }
 
-  /// A verb of `verbs` whose `tense` exercises the pattern `item`, drawn at random.
   static func patternVerb(
     for item: PracticeItem,
     tense: Tense,
@@ -137,7 +135,6 @@ extension QuizDraw {
     return round
   }
 
-  /// The drawn questions with the due ones placed among them at random.
   static func mixing(_ due: [QuizQuestion], into drawn: [QuizQuestion], using generator: inout some RandomNumberGenerator) -> [QuizQuestion] {
     var questions = drawn
     for question in due {

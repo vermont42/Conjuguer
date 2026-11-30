@@ -368,11 +368,6 @@ struct SettingsView: View {
     .card()
   }
 
-  // A quiet footer beneath the settings cards: the app's name in its brand blue over
-  // the marketing/build version. The version reads from the bundle's Info dictionary,
-  // so it tracks releases without a code edit; `.numericText()` keeps the digits
-  // monospaced (matching the app's other numeric readouts). Combined into one
-  // accessibility element so VoiceOver announces "Conjuguer, v1.2 (34)" in one swipe.
   private var aboutFooter: some View {
     VStack(spacing: Layout.defaultSpacing / 2) {
       Text(verbatim: "Conjuguer")

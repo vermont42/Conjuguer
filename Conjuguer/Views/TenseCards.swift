@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-/// One tense's card on the verb page: its heading and its six cells, or four for the impératif.
 struct TenseSectionView: View {
   let section: VerbConjugations.Section
   let marks: MarkedConjugations?
@@ -35,7 +34,6 @@ struct TenseSectionView: View {
   }
 }
 
-/// The card of the participes and the radical du futur, each cell under a heading of its own.
 struct PersonlessCard: View {
   let cells: [VerbConjugations.Cell]
   let marks: MarkedConjugations?
@@ -55,7 +53,6 @@ struct PersonlessCard: View {
   }
 }
 
-/// A tense's name and a button that opens the tense's article.
 struct TenseHeading: View {
   let tense: Tense
   let openArticle: (() -> Void)?

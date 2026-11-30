@@ -219,14 +219,13 @@ enum QuizTenseSlot: CaseIterable {
     }
   }
 
-  /// A compound tense other than the passé composé, whose only new part is its auxiliary.
   var addsOnlyAnAuxiliary: Bool {
     cells.first?.isCompound == true && self != .passéComposé
   }
 
   /// What the tenses whose only new part is the auxiliary weigh together, in `weight`'s units,
   /// when more of them are drawn from than that: Advanced's eight would otherwise weigh 8 of its
-  /// 30 (Josh, 2026-11-27, D12).
+  /// 30 (Josh, 2026-11-27).
   static let auxiliaryOnlyWeight = 3
 
   /// The weights `slots` are drawn by. While no more tenses add only an auxiliary than

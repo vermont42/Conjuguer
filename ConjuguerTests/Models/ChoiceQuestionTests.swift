@@ -190,7 +190,6 @@ extension QuizTests {
       return quiz
     }
 
-    /// Answers typed questions rightly until the round's choice.
     private func reachTheChoice(_ quiz: Quiz) throws -> ChoicePrompt {
       while let question = quiz.currentQuestion, question.choice == nil {
         quiz.process(proposedAnswer: question.rightAnswer)

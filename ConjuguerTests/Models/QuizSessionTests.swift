@@ -41,7 +41,7 @@ struct QuizSessionTests {
   }
 
   /// A miss on question 9 or 10 waits for the record, which makes it due, rather than returning
-  /// straight after its correction (Josh, 2026-11-27, D16). One on question 8 returns at the end.
+  /// straight after its correction (Josh, 2026-11-27). One on question 8 returns at the end.
   @Test(arguments: [(missed: 7, reasked: true), (missed: 8, reasked: false), (missed: 9, reasked: false)])
   func aMissInTheRoundsLastTwoQuestionsAddsNone(missed: Int, reasked: Bool) throws {
     let quiz = makeQuiz(level: .beginner)

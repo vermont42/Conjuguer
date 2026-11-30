@@ -35,7 +35,8 @@ EXAMPLES_COPY = REPO / "corpus" / "json" / "literature_examples.json"
 CONJUGATIONS = WORKING / "conjugations.json"
 ORIGINALS = REPO / "corpus" / "originals"
 
-# The tense keys `testDumpAllConjugations` writes, grouped so audits can talk about families.
+# The tense keys that ConjugationMapTool writes to conjugations.json, grouped so audits can talk
+# about families.
 SIMPLE_TENSES = [
     "indicatifPrésent", "imparfait", "passéSimple", "futurSimple",
     "conditionnelPrésent", "subjonctifPrésent", "subjonctifImparfait", "impératif",
@@ -179,7 +180,7 @@ def load_authors():
     return authors
 
 
-PUBLIC_DOMAIN_BEFORE = 1931  # decision 2: the author's death year, not the edition year.
+PUBLIC_DOMAIN_BEFORE = 1931  # The author's death year, not the edition year.
 
 
 def is_public_domain(author_record):

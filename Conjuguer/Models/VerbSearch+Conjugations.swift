@@ -8,10 +8,9 @@
 import Foundation
 
 extension VerbSearch {
-  /// The verbs that `query` is a conjugation of, each with the cells it fills. One word is
-  /// looked up in the conjugation map, as typed and then folded. More than one is a compound
-  /// conjugation: its last word, the participle, is looked up, and the verb's own cells confirm
-  /// the whole ("ai mangé", "avions fini"). Pronouns and negation are dropped first
+  /// The verbs that `query` is a conjugation of, each with the cells it fills. More than one word
+  /// is a compound conjugation: its last word, the participle, is looked up, and the verb's own
+  /// cells confirm the whole ("ai mangé", "avions fini"). Pronouns and negation are dropped first
   /// (`ConjugationQuery`).
   static func conjugationMatches(for query: String, index: ConjugationIndex, verbNamed: (String) -> Verb?) -> [Match] {
     let parsed = ConjugationQuery(query)

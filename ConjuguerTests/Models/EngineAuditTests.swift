@@ -126,7 +126,7 @@ struct EngineAuditTests {
 
   // 1-4 replaces the character two from the end of the stem, which is the è of *pes-* but the v
   // of *sevr-*. sevrer is the only verb of the family whose stem ends in a consonant cluster, so
-  // it got model 1-4A rather than a change to the one 68 other verbs depend on.
+  // it got model 1-4A rather than a change to the one 84 other verbs depend on.
   @Test func testSevrerAccentsTheRightVowel() {
     T.testConjugation(infinitif: "sevrer", tense: .indicatifPrésent(.firstSingular), expected: "sÈvre", extraLetters: nil)
     T.testConjugation(infinitif: "sevrer", tense: .futurSimple(.firstSingular), expected: "sÈvrerai", extraLetters: nil)

@@ -17,8 +17,8 @@ two paragraphs above those commands, that `sed` exits 0 when its pattern matches
 stale path fails exactly the way a renamed switch would: quietly, with the sweep proceeding and
 tips still on. Nothing failed. Nothing could have.
 
-`docs/project_structure.md` was ported the same day from Konjugieren, where CLAUDE.md calls it a
-cache and asks that it be updated on every add, remove, or rename. Prose asking to be re-read
+`docs/project_structure.md` is a cache, and CLAUDE.md asks that it be updated on every add,
+remove, or rename. Prose asking to be re-read
 does not get re-read; Konjugieren learned this when four documents claimed a stale verb count and
 one of them shipped the wrong number to the App Store. This does the check instead.
 
@@ -30,7 +30,7 @@ Deliberately absent is anything count-shaped: `docs/blog_notes.md` is dated proj
 value is preserving what was true then, and `plans/` and `prompts/` hold finished plans and
 Josh's prompts whose paths and counts describe the tree as it was. Most of that history sits in
 `plans/` since the sorting of 2026-11-16. Checking those would report history as breakage. If a count check is
-ever added, scope it by file the way Konjugieren's CACHE_FILES does, not by pattern.
+ever added, scope it by file, not by pattern.
 """
 
 import pathlib

@@ -40,7 +40,7 @@ struct QuizScopeTests {
   }
 
   // A pronominal verb's passé surcomposé, "elles s'ont été bilées", is not French, and the quiz
-  // does not ask it (Josh, 2026-11-27, D23).
+  // does not ask it (Josh, 2026-11-27).
   @Test func noQuizAsksAPronominalVerbsPasséSurcomposé() throws {
     let pronominal = try ["biler", "absenter", "souvenir"].map { try #require(Verb.verbs[$0]) }
     #expect(pronominal.allSatisfy { $0.isReflexive })
@@ -252,8 +252,6 @@ struct QuizScopeTests {
     #expect(ranked == ["allVerbs", "allVerbsFromALink"])
   }
 
-  // A sheet's quiz starts none, since a tap on the activity would open the Quiz tab, and neither
-  // does a Speed Round or a challenge.
   @Test func theQuizTabsSessionsStartALiveActivity() throws {
     let starting = try everyScope().filter { $0.1.startsLiveActivity }.map(\.0)
     #expect(starting == ["allVerbs", "allVerbsFromALink", "myVerbs", "customMixed", "customList", "review", "mistakes", "verbEssentials", "recognition", "sentences", "daily"])
@@ -290,8 +288,6 @@ struct QuizScopeTests {
     }
   }
 
-  // Intermediate weights the présent 3 and the plus-que-parfait 1, so the présent turns up in
-  // more of the three-question quizzes.
   @Test func testMeFavorsTheHeavierTenses() throws {
     let venir = try verb("venir")
     var présents = 0

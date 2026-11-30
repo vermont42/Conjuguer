@@ -260,7 +260,7 @@ page shows no key. In the key's place, `ScrollToBottomTip` points to the etymolo
 page that appears after the key was dismissed unlocks it (a persisted TipKit parameter), so the two
 never appear one straight after the other, and reaching the etymology, the examples, or the related
 verbs retires it. Both obey `TipDisplay.tipsEnabled`, so a run for screenshots shows neither. The
-key obeys it since Phase 9 of the browse fixes plan (2026-11-26): it is a hint that goes once
+key obeys it: it is a hint that goes once
 dismissed, like the tip, and a screenshot of a verb page should show the page a returning learner
 sees.
 
@@ -345,7 +345,7 @@ stack peg the CPU. Alphabetical uses French collation (`Util.french`), since a p
 écouter after the z's. Each link names its verb as every other screen does, "haïr (France)", and
 carries the dictionary key ("haïr France") in its URL. The run is built once per model and order
 and kept, since parler's model took a French sort and a Markdown parse of 4,859 links on every pass
-of `body` before Phase 10 of `plans/verb_browse_fixes.md`.
+of `body`.
 
 ### Sort Orders
 
@@ -498,17 +498,18 @@ durations go out in bands (`AnalyticsBand`), except the quiz's `questionCount` a
 sends (§ Quiz, Signals). New signals and parameters wait for the release in
 [`privacy_policy_pending.md`](privacy_policy_pending.md).
 
-**The allow-list** (pedagogy fixes, Phase 13, 2026-11-29). `Analytics.signal(name:parameters:)`
+**The allow-list.** `Analytics.signal(name:parameters:)`
 takes `[ParameterKey: String]`, so no call site can send a key the vocabulary does not name, and
 `ParameterKey.admits(_:)` gives each key its closed set of values: an enum's cases, a band's
 outputs (`AnalyticsBand.outputs(of:)`), digits for the two counts, and for `viewName` a type's
 name, which `.recordsAppearance(as:)` now takes as a type. `AnalyticsSpy` records every value
 outside its key's set in `inadmissibleValues`, and the `.testWorld` trait fails any test whose spy
-saw one, so Decision 5 is checked by every quiz test rather than by a one-time audit.
+saw one, so the ban on signals that carry an answer, a score, or a verb is checked by every quiz
+test rather than by a one-time audit.
 `AnalyticsPrivacyTests` drives a session of every `QuizScope.Kind` through it. A new key must name
 its values in `admits(_:)`, an exhaustive switch.
 
-**What TelemetryDeck adds** (Josh, 2026-11-27, D18 (c); pedagogy fixes, P7). The bands above are
+**What TelemetryDeck adds** (Josh, 2026-11-27). The bands above are
 the app's own parameters. `AnalyticsReal` initializes TelemetryDeck with `Config(appID:)` and every
 default on, so the SDK (2.14.1) adds its `DefaultSignalPayload.parameters` to every signal: the
 app's version, the device's model, system, screen, orientation, and time zone, the language and
@@ -518,12 +519,12 @@ values that are exact, not banded (`totalSessionsCount`, `distinctDaysUsed`,
 `distinctDaysUsedLastMonth`, `averageSessionSeconds`, `previousSessionSeconds`, and
 `firstSessionDate`). It also sends `TelemetryDeck.Session.started` and
 `TelemetryDeck.Acquisition.newInstallDetected` itself. None is an answer, a score, or a verb, so
-Decision 5 is not touched, and Josh chose to name them in the policy rather than turn them off;
+that ban is not touched, and Josh chose to name them in the policy rather than turn them off;
 the staged policy's last section does. The salt is left empty, so the device hashes
 `identifierForVendor` without salting it, and the staged text no longer says "salted". A version
 bump of the SDK should be read for new defaults and the staged paragraph checked against them.
 
-**Four sources that follow the record** (Josh, 2026-11-27, D18 (a)): `mistakes` and
+**Four sources that follow the record** (Josh, 2026-11-27): `mistakes` and
 `quizCorrection` exist only after a wrong answer, `speedRound` once five items are mastered, and
 `modelMixed` once another model is known. Each is a surface, not an answer, names no verb, and
 stays; the staged policy says what each implies. Konjugieren ruled the same for its own four on
@@ -697,8 +698,7 @@ conjuguer://<route>[/<target>][?<item>=<value>&…]
   and `list/` `sharedLink`; `quiz/set` `sharedLink` or `qrCode`; `quiz/daily` `reminder`;
   `quiz/challenge` `challengeLink` or `challengeWidget`; and `quiz/start` none. A missing value, an
   unknown one, or one its route does not carry counts as `deeplink`, so that
-  `quiz/start?source=review` cannot start a ranked quiz that reports itself as Review (pedagogy
-  fixes, C10, 2026-11-29).
+  `quiz/start?source=review` cannot start a ranked quiz that reports itself as Review.
 - **One parser, one builder.** `Deeplink` is the grammar as an enum, one case per route. Its
   `init?(url:)` is the only parser and its `url` the only builder, which percent-encodes and leaves
   out a `source` of `deeplink`, so every route round-trips (`DeeplinkTests.testEveryRouteRoundTrips`).
@@ -762,7 +762,7 @@ would lose something, and `drainPendingDeeplink()` replays it once nothing holds
   and a student's first contact is often a teacher's code scanned to install the app and scanned
   again to open it. `SceneRouter` asks `SceneRoot.showsOnboarding`, and the cover's `onDismiss`
   drains.
-- **During a sheet's quiz** (Josh, 2026-11-27, D21). `QuizSheet` tells its window's router when it
+- **During a sheet's quiz** (Josh, 2026-11-27). `QuizSheet` tells its window's router when it
   appears and disappears. While any such quiz is under way (`Quiz.isUnderWay`: a question waits or
   its results show), every link waits, as a `quiz/start` link is ignored while the tab's quiz runs,
   and Command-F does nothing. The sheet's disappearance drains. A sheet that goes some other way
@@ -916,7 +916,7 @@ is replaced at the next opening. A card dismissed before its reveal hides every 
 of that calendar day, across relaunches (`PracticeStore.dismissCard(at:)`, a `Date` under
 `reviewCardDismissal` in the App Group's defaults, which Reset Practice forgets), since offering the
 next verb at once would undo the dismissal; its items stay due, for Review and the daily session
-(Josh, 2026-11-27, D3). The card hides while a search, the recents, or My Verbs shows. A card whose offer no longer holds (its verb looked up from search, a key conjugation
+(Josh, 2026-11-27). The card hides while a search, the recents, or My Verbs shows. A card whose offer no longer holds (its verb looked up from search, a key conjugation
 answered in a quiz, or Reset Practice) leaves as the record changes, before it can be revealed or
 signalled; a revealed card stays, since its own reveal rescheduled what it showed. On iPad it stops at 560 points rather than spanning the grid. The Suppress Review Card
 setting (`ReviewCardSuppression`, Off by default, stored as `reviewCardSuppression`) hides any card
@@ -936,7 +936,7 @@ the card does not show.
 | `Views/ReviewCardHost.swift` | Draws the card above the list it wraps, and tells the model of the list's appearance, the app's phase, the setting, and the record's changes |
 | `Views/ReviewCardView.swift` | The card itself |
 
-**What moves a key conjugation** (Josh, 2026-11-27, D3 and D4, replacing the rules of 2026-11-13
+**What moves a key conjugation** (Josh, 2026-11-27, replacing the rules of 2026-11-13
 and 2026-11-25). Only a lookup, an open from search, puts a verb's key conjugations in the first
 box, due the next day, or back there: a search's result or its guess, and Look Up a Verb, the
 routes that say "I had to look this up". Every other open, the card's own, a held correction's
@@ -944,7 +944,7 @@ link, My Verbs, a recent verb, the verb list browsed, a related verb, a collecti
 an article, the Mastery page, the widget, Spotlight, and a link, enters the key conjugations not
 yet in the record and moves nothing else. What an open means is a `VerbOpening` (`lookup` or
 `visit`), chosen where the page is opened and carried in `VerbDestination` beside the analytics
-source, so that no reporting value decides the schedule (P6). A link carries it as
+source, so that no reporting value decides the schedule. A link carries it as
 `opening=lookup` (§ Deeplinks). Revealing raises each due item to the second box at most
 (`ReviewSchedule.revealed`): one in the first box moves up, and one already in the second or
 higher waits out its own box's interval again; one not due keeps its place. So only typed answers
@@ -1081,7 +1081,7 @@ futur simple, conditionnel présent, subjonctif présent, passé simple, and sub
 the other compound tenses and both participles 1. A compound tense other than the passé composé is
 light because only its auxiliary is new. A weight belongs to a tense as a whole, whatever its
 number of cells, and never changes with what the learner has done. **The tenses that add only an
-auxiliary weigh as a class** (`QuizTenseSlot.weights(of:)`, Josh, 2026-11-27, D12): where more of
+auxiliary weigh as a class** (`QuizTenseSlot.weights(of:)`, Josh, 2026-11-27): where more of
 them are drawn from than `auxiliaryOnlyWeight`, 3, they share that weight, and every other weight
 is scaled by their number to stay whole. Advanced's eight would otherwise weigh 8 of its 30, more
 than the présent and the imparfait together. So at Advanced the weights total 200: the présent 24,
@@ -1166,7 +1166,7 @@ for it. A group that does not use the participe passé, seoir's and messeoir's (
 tense either (`DefectGroup`), so neither the quiz nor the verb page offers "il a sis" or "il a
 brui". Every quiz asks a cell through `Verb.canBeQuizzed(_:)`, which also leaves out a
 pronominal verb's passé surcomposé, since the conjugator builds it as "elles s'ont été bilées"
-(Josh, 2026-11-27, D23); the verb page still shows that form. `QuizLevel.asks(_:of:)` adds the
+(Josh, 2026-11-27); the verb page still shows that form. `QuizLevel.asks(_:of:)` adds the
 level's tenses and band, and the due items, the sentences, the choice questions, the Mastery
 page, and the reminder's count ask it. `Quiz(gameCenter:seed:)` takes a seed that makes every draw repeatable;
 `QuizTests` builds a hundred seeded quizzes at each level and finds no defective cell, and
@@ -1235,7 +1235,7 @@ The question names the verb and the tense. The person sits beside the field, in 
   and in the results' rows (`Verb.pronounGender(for:)`, kept on each `QuizResult`).
 - **A subjonctif** puts que before the pronoun, as conjugation tables print it: `que je ______`,
   `qu'il ______`, `que j' ______`. Que elides before il, elle, on, ils, and elles. Josh chose it on
-  2026-11-27 (D8 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md)).
+  2026-11-27.
 - **A compound tense** adds the gender its participle may agree with, `(fém.)` or `(masc.)`, after
   je, tu, nous, and vous, whose pronouns do not show it. It shows for every compound tense, avoir
   verbs included, so that it does not reveal the auxiliary, and for no simple tense.
@@ -1356,7 +1356,7 @@ diagnosis is worse than none. The checks run in this order, and the first that f
 | `otherPerson` | finissons for vous | That is the conjugation for nous. |
 | `otherTense` | venait for the passé simple | That is the imparfait. (With its persons when the asked one is not among them.) |
 | `regularForm` | prendu, ils prendent, a ouvri | That is the regular form, as rendre has it. Prendre is irregular here. |
-| `otherGroup` | ils finent, rendâmes, a metté | That is how verbs like parler form the indicatif présent, and finir forms it otherwise. The tense is named, since ouvrir and its kind are conjugated as parler in the présent (Phase 15 of the pedagogy fixes). |
+| `otherGroup` | ils finent, rendâmes, a metté | That is how verbs like parler form the indicatif présent, and finir forms it otherwise. The tense is named, since ouvrir and its kind are conjugated as parler in the présent. |
 
 The four pronoun checks run first and only on an answer whose conjugation is right behind a wrong
 pronoun; the others read past the pronoun, so je ai allé is told of its auxiliary. The pronoun
@@ -1403,7 +1403,7 @@ limit, except over chosen verbs, where it is offered only while a cell remains u
 **A missed question is asked once more** (`QuizQuestion.isReask`), `Quiz.reaskGap` (3) questions
 later, or at the round's end, before the results, when fewer remain (`Quiz.reaskPosition`). A miss
 in the round's last two questions is not asked again in the round (`Quiz.isReasked(missAt:in:)`,
-Josh, 2026-11-27, D16), since its re-ask would follow its correction at once or after one
+Josh, 2026-11-27), since its re-ask would follow its correction at once or after one
 question; the record makes it due. A Verb Essentials blank keeps its step rule wherever it falls. A
 re-ask is not asked a third time, whatever its answer. The correction of a question that will
 return says "This question will come up again." / "Cette question reviendra.", and its re-ask shows
@@ -1469,7 +1469,7 @@ the conjugator's spellings.
   with allé shown, except for a participle that never agrees: an impersonal verb's (fallu, neigé)
   and those of `StandardVariants.invariableParticiples` (été, pu, nui, plu, ri, souri, suffi, lui,
   menti, ressemblé, succédé), whose verbs take no direct object. Josh chose the list on 2026-11-28. Oe typed for œ passes (je manoeuvre), with manœuvre shown. Josh chose these
-  three on 2026-11-27 (D9).
+  three on 2026-11-27.
   The conjugator writes some -eler and -eter verbs the traditional way (étiquette) and some the
   rectified way (ruissèle), and either spelling passes, except for the verbs whose traditional
   spelling already has the è (acheter, geler, harceler, modeler). A right answer spelled as a
@@ -1639,13 +1639,12 @@ scanning beneath it; the screen stays awake while it shows.
 - **The level travels while a part is left to it, and with a collection**, so everyone who opens a
   set is asked the same tenses and verbs whatever their own level. A collection's quiz asks the
   level's band first (`QuizScope.prefersBandVerbs`), so a set over the verbs taking être carries the
-  sharer's level, and a Beginner and an Advanced student are asked the same band (Josh, 2026-11-27,
-  D19). `QuizScope.level` makes the set's level win over the learner's in `slots(at:)`,
+  sharer's level, and a Beginner and an Advanced student are asked the same band (Josh, 2026-11-27). `QuizScope.level` makes the set's level win over the learner's in `slots(at:)`,
   `band(at:)`, and `Quiz.level`, without touching the setting. A kept set, like any custom quiz,
   uses the learner's level.
 - **My Verbs travels as its starred verbs**, the newest first, in `infinitives=` (`QuizVerbSet.list`,
   each a `Verb.verbs` key, so `ha%C3%AFr%20France` names one entry of haïr). The recent verbs stay
-  behind, since a teacher's own lookups are not the class's (Josh, 2026-11-27, D20). With nothing
+  behind, since a teacher's own lookups are not the class's (Josh, 2026-11-27). With nothing
   starred, or with too little to ask in the starred verbs, Share does not show
   (`PracticeSet(sharing:level:starredVerbs:)` is nil). A link carries up to 100 verbs
   (`maximumListCount`) and a QR code the first 30 (`maximumQRCodeListCount`): each é or ï takes six
@@ -1685,7 +1684,7 @@ the record. Settings' Reset Practice (`button_settings_resetPractice`), shown wh
 last quiz's result, the Speed Round's best, the daily streak, a level's best score, or the
 learner's first opens hold anything (`World.hasPracticeToReset`), erases all six behind a
 confirmation (`World.resetPractice()`), resets the Game Center achievements
-(`GameCenter.resetAchievements()`, Josh, 2026-11-27, D18 (d)), reschedules the daily reminder, and
+(`GameCenter.resetAchievements()`, Josh, 2026-11-27), reschedules the daily reminder, and
 sends `tapResetPractice`. Forgetting the first opens returns every collection's progress to nothing
 (§ The Learner's Verbs); stars and Recent stay, and so do the daily challenges' results (§ Daily
 Challenge).
@@ -1710,7 +1709,7 @@ Challenge).
   review asks the il form, or, for a defective verb without it, the first cell of the stem the
   verb has (`Stem.askedCell(of:)`): issir's issu, éclore's subjonctif imparfait. A miss remembers
   its cell (`Entry.missedCell`, `Tense.cellKey`, such as `indicatif_present:sp`), and Review and
-  My Mistakes ask that cell until it is answered right (Josh, 2026-11-27, D6). A right answer
+  My Mistakes ask that cell until it is answered right (Josh, 2026-11-27). A right answer
   raises a key conjugation only on a cell that shows its stem (`Stem.isShown(by:)`): for the
   présent, a person of the présent or the impératif, not the imparfait, the subjonctif, or the
   participe présent, whose stems the il form leaves out (venions, viennent, venant); for the
@@ -1729,16 +1728,16 @@ due, so that a pattern asked three times in a session does not climb three boxes
 new item answered right enters the second box, and one answered wrong the first.
 `PracticeRecord.recordAnswer` is told how the answer was reached (`PracticeRecord.Answer`, from
 `Quiz.practiceAnswer`), and a miss leaves My Mistakes only on a right first attempt that is not a
-re-ask, and, for a key conjugation with a remembered cell, only on that cell (Josh, 2026-11-27,
-D1, and 2026-11-28). A typing slip's right second attempt may raise the item but leaves a miss on
+re-ask, and, for a key conjugation with a remembered cell, only on that cell (Josh, 2026-11-27
+and 2026-11-28). A typing slip's right second attempt may raise the item but leaves a miss on
 the list. A lookup from search starts an item over too, and any other open of a verb's page only
 enters what is new; a revealed review card raises an item no higher than the second box (§ The
 Review Card). A diagnosed error's right second attempt counts as wrong: the item starts over and
-enters My Mistakes, and the half points stay, since the line named the error (D2). A right re-ask
+enters My Mistakes, and the half points stay, since the line named the error. A right re-ask
 moves nothing, since the correction showed the answer a few questions before.
 
 **Due items in a default round.** None in the first round, the ranked one, so that every
-learner's ranked round of a level asks the same mix (Josh, 2026-11-27, D13). Ten More's rounds
+learner's ranked round of a level asks the same mix (Josh, 2026-11-27). Ten More's rounds
 take up to three (`QuizDraw.dueItemLimit`), the most overdue first: the round is drawn whole, and
 each due item takes the place of a drawn question of the same standing (`QuizDraw.Standing`: core,
 frequent or rare derivative, or other, and irregular or not), one of its own tense where there is
@@ -1798,7 +1797,7 @@ Quiz tab's briefing card (`QuizRecordSession`, `QuizScope.recordSession`).
   missed items, so its length would count wrong answers. `quizCompletion` omits `questionCount`,
   and `quizQuit` and `quizAbandon` omit `lastQuestionIndex` (`QuizScope.sendsQuestionCounts`);
   `QuizAbandonment.Entry.lastQuestionIndex` is optional.
-- **The first round alone, and no time** (Josh, 2026-11-27, D18 (b)). Ten More is offered only
+- **The first round alone, and no time** (Josh, 2026-11-27). Ten More is offered only
   while due or missed items remain, so a second round's signal would say more than ten were
   missed. A session sends `quizCompletion` at its first round and nothing from a later one: no
   completion, no quit, and no `QuizAbandonment` entry (`QuizScope.signalsLaterRounds`). None of its
@@ -1899,7 +1898,7 @@ imparfait as three cells always alike, since they are one item.
   quiz (2026-11-28), which took se ficher's six. Measuring every verb of
   Advanced's band would take seconds; a test measures the other three levels that way and checks
   that the two agree.
-- **What mastered means** (Josh, 2026-11-27, D5). An item in the third box or higher
+- **What mastered means** (Josh, 2026-11-27). An item in the third box or higher
   (`MasteryState`, the one test that the page, the Speed Round's pool, and the achievements read),
   until a wrong answer or a lookup from search starts it over. It takes two right answers at least
   three days apart, and a reveal on the review card can stand in for the first only. The
@@ -1907,7 +1906,7 @@ imparfait as three cells always alike, since they are one item.
   revealing it on the review card can stand in for the first. A wrong answer, or opening its verb
   from a search, starts it over."
 - **A verb's row opens its page**, pushed on the Quiz tab's stack with `source` `mastery` as a
-  visit, which moves nothing recorded (D4). A chevron ends the row, and VoiceOver reads the row as
+  visit, which moves nothing recorded. A chevron ends the row, and VoiceOver reads the row as
   one button with the hint "Opens the verb’s page".
 - **Signals.** The page reports itself through `viewAppeared` with `viewName` `MasteryView`.
   Nothing about the record or the level is sent.
@@ -1918,7 +1917,7 @@ Given an irregular verb, the learner types its key conjugations (§ Copy and Sha
 Conjugations): the présent, passé composé, and futur simple of the third-person singular, "L’essentiel du
 verbe" in French. A verb whose ils présent is built on a stem the il form does not show gets a
 fourth row, the ils présent, after the il's: vient · viennent · est venu · viendra (Josh,
-2026-11-27, D7). The rows show together, each with its tense above it and its own blank in
+2026-11-27). The rows show together, each with its tense above it and its own blank in
 the answer frame (`elle [ ]`, `elles [ ]`, `elle s' [ ]`), and Return grades the current one.
 
 - **The fourth row** (`Verb.hasSecondPrésentStem`, `Verb.essentialsTenses`). Read from the
@@ -2005,7 +2004,7 @@ voir), each expanding onto the same card. The practice runs in a `QuizSheet` ove
 - **Signals.** `source` `modelAlone` or `modelMixed`, with `quizStart`'s `collection` `model`, as a
   model's own quiz sends. Neither mode sends counts (`QuizScope.sendsQuestionCounts`): a mixed
   session's length depends on which models are known, which comes from the learner's answers, and
-  a round alone is as long as the model's verbs allow, so its count could name the model (P1).
+  a round alone is as long as the model's verbs allow, so its count could name the model.
 - **VoiceOver.** The card's heading is a header, Alone and Mixed have hints, a closed Mixed reads as
   dimmed with its reason after it, and a known model's row in the list reads "venir, (6-7), Known,
   48% Irregular". The quiz is Verb Essentials or an ordinary quiz and adds no state.
@@ -2037,7 +2036,7 @@ reader needs; the default quiz stays production practice.
 - **The grade** (`RecognitionQuestion.grade`) is judged against the typed verb's cells when the
   infinitive is right, and against every cell otherwise, and calls a part wrong only when changing
   it can make the answer right. An answer with the infinitive right, or the tense, earns one more
-  try at half points (a right person counts only beside a right tense, Josh, 2026-11-27, D16),
+  try at half points (a right person counts only beside a right tense, Josh, 2026-11-27),
   with a line naming what to check ("Check the tense." / "Vérifiez le temps."); an answer with
   nothing right goes straight to the correction. A participle has no person to judge.
 - **The correction** shows the answer part by part, wrong parts in red and struck through, and
@@ -2164,11 +2163,11 @@ review (2026-11-24).
   indicatif after penser que, croire que, être sûr que, and espérer que; si with the
   plus-que-parfait, not the conditionnel passé. Advanced (9): the passé simple in a literary
   narrative already told in it, the passé composé in speech. The six passé simple items were
-  narrowed on 2026-11-28 (F14): the three history-book items, whose passé composé is how French
+  narrowed on 2026-11-28: the three history-book items, whose passé composé is how French
   reference writing states a birth or a date, went, and each of the six now opens in the passé
   simple ("Le berger épousa la princesse et {devint} roi"), so that the passé composé breaks the
   narrative's own tense. The two polite requests whose indicatif is polite French ("Pouvez-vous",
-  "Savez-vous", F15) gave way to two whose indicatif is a demand ("je veux savoir pourquoi").
+  "Savez-vous") gave way to two whose indicatif is a demand ("je veux savoir pourquoi").
 - **The machine check** (`ChoiceQuestionTests`) confirms that both sentences are the Conjugator's
   conjugations of their cells in the item's gender, that the quiz accepts the right one, that the
   two sentences differ only in their braces (and an elision before them: "Je {travaillais}",
@@ -2193,7 +2192,7 @@ review (2026-11-24).
   the chosen conjugation, and the right one.
 - **Signals.** None new: the choice is a question of a default round, whose signals are unchanged.
 - **The English comes after the choice** (`ChoiceQuestionView.english(of:chosenIndex:)`; Josh,
-  2026-11-27, D11), since about 27 items' English names the answer's tense ("I was working", "I'd
+  2026-11-27), since about 27 items' English names the answer's tense ("I was working", "I'd
   like"), and an English speaker could otherwise answer by mapping English grammar onto the French.
 - **Drafts.** A debug build asks unreviewed items too, with the Draft label; all 66 are reviewed,
   the eight redrafted on 2026-11-28 approved by Josh the same day.
@@ -2236,7 +2235,7 @@ A row at the foot of the hub's Exercises, with a bolt.
   level, since a mastered item stays mastered when the level changes.
 - **Answering.** A right answer counts and moves on. A miss moves on at once with the clock
   running: no second attempt, even for a slip or a diagnosed error, no correction, no re-ask. The
-  minute is a minute (Josh, 2026-11-27, D17): time away from the app counts, so a learner who
+  minute is a minute (Josh, 2026-11-27): time away from the app counts, so a learner who
   leaves to look a form up returns to a round that is over, and an answer typed before the next tick
   finds it so. The
   next question shows the missed one's verb and right answer, written out with its pronoun, in the
@@ -2349,7 +2348,7 @@ From Your Practice, under the Daily Session, with crossed flags.
   no verb repeats, and then each question's person, all from SplitMix64 seeded by the key. Nothing
   on the device enters it: not the practice record (no due items), not My Verbs, not the quiz's
   random source, and no choice question. **The same for everyone holds within a version** (Josh,
-  2026-11-27, D15 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md)), since `QuizDraw`
+  2026-11-27), since `QuizDraw`
   uses the standard library's `randomElement` and `shuffled`, and a change to `verbs.xml` moves
   the bands. `DailyChallengeTests` pins, as a tripwire, the generator's first outputs for two
   seeds, each level's five cells for 2026-11-24, each level's content version, and the widget's
@@ -2365,7 +2364,7 @@ From Your Practice, under the Daily Session, with crossed flags.
   questions the shared text reports; a wrong answer is still held for its correction, and a slip or
   a diagnosed error still earns one more try at half points. Answers move the practice record as in
   any quiz. Never ranked, never continued, and no Live Activity. **A challenge is taken from its
-  first answer** (Josh, 2026-11-27, D14): each answer keeps the result so far with the questions
+  first answer** (Josh, 2026-11-27): each answer keeps the result so far with the questions
   not yet answered counted wrong (`Quiz.keepChallengeProgress`), so a quit, a crash, or the app's
   end leaves it taken, and **leaving the app quits it** (`Quiz.appDidEnterBackground`, called when
   the app's scene phase reaches the background), with `quizQuit` as a quit sends. A challenge quit
@@ -2404,7 +2403,7 @@ From Your Practice, under the Daily Session, with crossed flags.
 - **Links.** `quiz/challenge` sets the window's `SceneRouter.challengeRequest`, which the Quiz tab
   takes up on appearing or on the request's change, unless a quiz is under way or showing results.
   A date that is not a date names nothing, and the link changes nothing. Otherwise
-  `DailyChallengeRequest.outcome(today:level:practice:)` decides (Josh, 2026-11-27, D16): a
+  `DailyChallengeRequest.outcome(today:level:practice:)` decides (Josh, 2026-11-27): a
   challenge already taken shows its result in an alert, whatever its date, with Share Result; one
   that is not yesterday's, today's, or tomorrow's by the device's date says that a link opens only
   those (`DailyChallenge.closed`); one whose `version` differs from this install's says that its
@@ -2414,7 +2413,7 @@ From Your Practice, under the Daily Session, with crossed flags.
   of UTC and eleven behind, whose dates differ by two for an hour of each day.
 - **The widget.** The quiz widget asks another cell of the first verb of that day's challenge at
   the learner's level, in another tense where the level has one, and neither its answer nor its
-  options are any of the challenge's answers (D16), so that it never shows an answer the challenge
+  options are any of the challenge's answers, so that it never shows an answer the challenge
   then asks (§ Widgets). A tap beside its answers opens the challenge.
 - **Signals.** The quiz signals with `source` `challenge`, `challengeLink`, or `challengeWidget`,
   and `questionCount`, always 5. `tapShareChallenge` carries `level` and never the result.
@@ -2481,8 +2480,7 @@ three-question quiz does not inflate the ten-question quiz's completion rate.
   does the Speed Round (§ Speed Round), a model's practice in either mode (§ Model Practice), or a
   quiz over a list of verbs: My Verbs, Test Me, a collection's quiz, and a custom quiz or practice
   set over chosen verbs. A round over a list is as long as its verbs' cells allow, so its count can
-  name a one-verb model, and so the verb: five questions at Beginner is clore's model and no other
-  (pedagogy fixes, P1, 2026-11-29). Review and My Mistakes also send no `duration`, and nothing
+  name a one-verb model, and so the verb: five questions at Beginner is clore's model and no other. Review and My Mistakes also send no `duration`, and nothing
   after their first round (§ Review and My Mistakes).
 - **A daily session's `quizCompletion`** also carries `streak`, in `AnalyticsBand.streak`'s bands
   (§ Daily Session).
@@ -2514,7 +2512,7 @@ conjugator and no verb data, so it shows what the app last wrote.
 | `SnapshotReader.swift` | Reads the bundle's snapshots in the widget |
 | `VerbDuJourWidget.swift` | The verb of the day: small, medium, large, and the rectangular and inline accessory families. One timeline entry per cached day |
 | `QuizWidget.swift`, `AnswerQuizIntent.swift` | The daily quiz question, small and medium, with buttons that grade the tapped answer in place |
-| `QuickQuizControl.swift`, `RandomVerbControl.swift`, `FindVerbControl.swift` | Control Center controls. Their intents (`OpenQuizIntent`, `OpenRandomVerbControlIntent`, `OpenVerbSearchIntent` in `Shared/`, each a `PendingDeeplinkIntent`) store `conjuguer://quiz/start`, `conjuguer://verb/random?source=control`, or `conjuguer://search?source=control` in the shared defaults and open the app, which drains it on activation. Whether a link that arrives after activation waits for the next one is a device question (`docs/release.md`, B10) |
+| `QuickQuizControl.swift`, `RandomVerbControl.swift`, `FindVerbControl.swift` | Control Center controls. Their intents (`OpenQuizIntent`, `OpenRandomVerbControlIntent`, `OpenVerbSearchIntent` in `Shared/`, each a `PendingDeeplinkIntent`) store `conjuguer://quiz/start`, `conjuguer://verb/random?source=control`, or `conjuguer://search?source=control` in the shared defaults and open the app, which drains it on activation. Whether a link that arrives after activation waits for the next one is a device question (`docs/release.md`) |
 | `QuizLiveActivity.swift` | The quiz's Lock Screen and Dynamic Island presentation |
 | `WidgetDeeplink.swift` (`Shared/`) | Every link the widget extension and the `Shared/` intents spell: the verb widget's link to the verb's page, the quiz widget's to the daily challenge, and the four controls' and shortcut's |
 
@@ -2538,8 +2536,7 @@ a learner who changes zones gets the new zone's day without a relaunch. My Verbs
 My Verbs in turn: the verb whose last My Verbs day is longest
 ago, a verb never given one first, the key breaking a tie. An index into the list by turn cannot
 serve, since opening the widget's verb moves it to the front of Recent and a verb opened between
-turns changes the list's length, so the index lands anywhere, often on the verb just shown (B19 of
-[`verb_browse_review.md`](verb_browse_review.md)). Those last days travel in the snapshot file
+turns changes the list's length, so the index lands anywhere, often on the verb just shown. Those last days travel in the snapshot file
 (`WidgetSnapshotBundle.myVerbsLastShown`), which the widget does not read. Other days draw from the band with SplitMix64 (`SeededRandomNumberGenerator`)
 seeded with the day number, so a day names the same verb in any process. A random verb has a
 one-in-three chance of coming from My Verbs. A random verb opened is a recent verb, so it can

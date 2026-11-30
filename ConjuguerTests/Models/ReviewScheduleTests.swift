@@ -47,7 +47,7 @@ struct ReviewScheduleTests {
       dueDays.append(calendar.dateComponents([.day], from: startOf(1), to: schedule.due).day ?? -1)
     }
 
-    // Started on the 1st and due on the 2nd; then 3, 7, 14, 30, and 30 days after each review.
+    // Started on the 1st and due on the 2nd; then 3, 7, 14, 30, 30, and 30 days after each review.
     #expect(dueDays == [4, 11, 25, 55, 85, 115])
     #expect(schedule.box == ReviewSchedule.intervals.count - 1)
   }

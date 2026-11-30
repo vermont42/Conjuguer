@@ -116,7 +116,6 @@ struct AnswerFrameView<Field: View>: View {
       .accessibilityHidden(true)
   }
 
-  /// The gender mark stays close to the pronoun it qualifies.
   private func spaceAfterLeadingSegment(at offset: Int) -> CGFloat {
     let next = frame.leadingSegments.indices.contains(offset + 1) ? frame.leadingSegments[offset + 1] : nil
     if case .gender = next {

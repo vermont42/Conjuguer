@@ -8,10 +8,7 @@
 import Foundation
 
 /// A fixed list of verbs offered as a place to go: something a learner can finish and a teacher
-/// can assign. Each shows how many of its verbs have been opened, starts a quiz on itself, and is
-/// shared as a link. The four featured collections lead the Models tab and are shared as
-/// `conjuguer://list/<key>`; every model is a collection too, shown on its own page and shared as
-/// its `conjuguer://model/<id>` link.
+/// can assign.
 enum VerbCollection: Hashable, Identifiable {
   case top100
   case être
@@ -69,7 +66,6 @@ enum VerbCollection: Hashable, Identifiable {
 
   static let analyticsValues = Set(featured.map(\.analyticsValue) + [modelAnalyticsValue])
 
-  /// Any collection's `key`, a model's included.
   init?(key: String) {
     if let featured = Self(featuredKey: key) {
       self = featured
@@ -180,7 +176,6 @@ enum VerbCollection: Hashable, Identifiable {
     }
   }
 
-  /// `conjuguer://list/etre?source=sharedLink`, or a model's `conjuguer://model/6-7?source=sharedLink`.
   var deeplink: URL {
     switch self {
     case .model(let id):
@@ -213,7 +208,6 @@ enum VerbCollection: Hashable, Identifiable {
   }
 }
 
-/// A featured collection's page to push or present, with how it was reached.
 struct VerbCollectionDestination: Hashable, Identifiable {
   let collection: VerbCollection
   let source: AnalyticsSource
@@ -224,7 +218,6 @@ struct VerbCollectionDestination: Hashable, Identifiable {
 }
 
 extension QuizScope {
-  /// Ten unranked questions on the collection's verbs, in a sheet over its page.
   @MainActor static func collection(_ collection: VerbCollection) -> QuizScope {
     QuizScope(
       verbs: collection.verbs,

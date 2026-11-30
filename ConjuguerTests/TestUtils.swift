@@ -184,7 +184,6 @@ extension QuizQuestion {
 }
 
 extension RecognitionQuestion {
-  /// The answer that names the prompt's first right cell.
   @MainActor var rightAnswer: RecognitionAnswer {
     guard let cell = cells.first, let verb = cell.verb, let slot = QuizTenseSlot(tense: cell.tense) else {
       return RecognitionAnswer(infinitif: "", slot: .indicatifPrésent, personNumber: nil)
@@ -266,7 +265,6 @@ final class TestClock {
     date += seconds
   }
 
-  /// Moves the clock a second at a time, ticking `quiz` after each, as its timer would.
   func tick(_ quiz: Quiz, seconds: Int) {
     for _ in 0 ..< seconds {
       advance(by: 1)
@@ -276,7 +274,6 @@ final class TestClock {
 }
 
 extension Dictionary where Key == ParameterKey, Value == String {
-  /// The parameters as `AnalyticsSpy` records them, keyed by raw value.
   var sent: [String: String] {
     [String: String](uniqueKeysWithValues: map { ($0.key.rawValue, $0.value) })
   }
@@ -294,7 +291,6 @@ enum SentenceChecks {
       .components(separatedBy: Tense.alternateConjugationSeparator)
   }
 
-  /// A typographic apostrophe, and a narrow no-break space before each of ! ? : ;.
   static func expectTypeset(_ sentence: GapSentence, sourceLocation: SourceLocation = #_sourceLocation) {
     #expect(!sentence.french.contains("'"), "\(sentence.id) has a straight apostrophe", sourceLocation: sourceLocation)
     for mark in ["!", "?", ":", ";"] where sentence.french.contains(mark) {
@@ -316,7 +312,6 @@ enum SentenceChecks {
     }
   }
 
-  /// The quiz accepts the sentence's own answer.
   static func expectGradedRight(_ sentence: GapSentence, _ comment: String, sourceLocation: SourceLocation = #_sourceLocation) throws {
     let verb = try #require(sentence.verb, sourceLocation: sourceLocation)
     let tense = try #require(sentence.tense, sourceLocation: sourceLocation)

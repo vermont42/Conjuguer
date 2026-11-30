@@ -12,8 +12,6 @@ final class LiveActivitiesReal: LiveActivities {
   // Refreshed on every update so an actively-answered quiz never reads as stale.
   private static let staleInterval: TimeInterval = 300
 
-  // How long the finished results state lingers on the Lock Screen before the system
-  // dismisses it, instead of vanishing the instant the quiz completes.
   private static let finishedLingerInterval: TimeInterval = 8
 
   // Serial tail so ActivityKit calls apply in submission order: unstructured Tasks
@@ -67,7 +65,6 @@ final class LiveActivitiesReal: LiveActivities {
     }
   }
 
-  // Chains work onto the serial tail, so each ActivityKit call awaits the previous one.
   private func enqueue(_ operation: @escaping @MainActor () async -> Void) {
     let previous = activityChain
     activityChain = Task { @MainActor in

@@ -119,7 +119,7 @@ struct PracticeItemTests {
 
   /// Every cell a quiz can ask of every verb learned verb by verb maps to a key conjugation that
   /// Review and My Mistakes can ask, and the cell they ask maps back to it. issir's issu, its only
-  /// cell, once mapped to "il est issu", which no session could ask. A pattern asks the cell its
+  /// cell, must not map to "il est issu", which no session could ask. A pattern asks the cell its
   /// key names, which `everyAskableCellReadsBackFromItsKey` checks for every cell.
   @Test func everyAskableCellMapsToAnItemThatAsksBack() {
     let cells = QuizTenseSlot.allCases.flatMap(\.cells)
@@ -178,7 +178,6 @@ struct PracticeItemTests {
     #expect(Tense(cellKey: "bogus:sp") == nil)
   }
 
-  /// A review asks an item's own cell, which maps back to the item.
   @Test(arguments: [
     ("parler", Tense.imparfait(.secondSingular)),
     ("manger", .indicatifPrésent(.firstPlural)),

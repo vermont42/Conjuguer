@@ -9,8 +9,8 @@
 import Foundation
 import Testing
 
-/// What the quiz signals may carry. Decision 5: no answer, score, count of right or wrong answers,
-/// or verb, nor anything from which one follows.
+/// What the quiz signals may not carry: an answer, a score, a count of right or wrong answers, or a
+/// verb, nor anything from which one follows.
 @MainActor
 @Suite(.serialized, .testWorld)
 struct AnalyticsPrivacyTests {
@@ -26,7 +26,7 @@ struct AnalyticsPrivacyTests {
   }
 
   /// A round over one verb is as long as that verb's cells allow, so a count would name the model,
-  /// and so the verb: five questions at Beginner is clore's model and no other (P1).
+  /// and so the verb: five questions at Beginner is clore's model and no other.
   @Test func aOneVerbModelsQuizSendsNoCountAtAnyLevel() throws {
     let models = VerbModel.models.keys.sorted().filter { VerbCollection.model($0).verbs.count == 1 }
     try #require(models.count > 10)

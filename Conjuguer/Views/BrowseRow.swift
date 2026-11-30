@@ -89,7 +89,6 @@ struct BrowseRow: View {
 }
 
 extension BrowseRow {
-  /// A verb's row in every list of verbs: its infinitive, its gloss, and its rank.
   init(verb: Verb, detail: String? = nil, isChecked: Bool = false) {
     self.init(
       title: verb.infinitifWithPossibleExtraLetters,

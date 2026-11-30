@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-/// The verb page's example sentence and, for a verb the *Chanson de Roland* uses, a line from it.
-/// Shows nothing for a verb with neither.
 struct ExampleCard: View {
   let verb: Verb
   /// Starts the chanson's lines at a random one, so each visit still varies; the sword button

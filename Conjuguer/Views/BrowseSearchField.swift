@@ -8,8 +8,6 @@
 import SwiftUI
 
 extension View {
-  /// The search field both browse tabs show, which tells `engagement` when it gains and loses
-  /// the focus. Its prompt is the longest of `prompts` that fits the field.
   func browseSearchable(
     text: Binding<String>,
     prompts: [String],

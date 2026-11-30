@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-/// A choice question's two sentences, each with its conjugation in bold and its tense named
-/// beneath, and, once one is chosen, the reason, the right sentence's English, and Continue.
 struct ChoiceQuestionView: View {
   let choice: ChoicePrompt
   /// The chosen sentence, once the learner has chosen.
@@ -146,7 +144,6 @@ struct ChoiceQuestionView: View {
     return "\(isRight ? L.Choice.correct : L.QuizView.incorrect) \(reason)"
   }
 
-  /// The sentence with its braced conjugation in bold blue.
   static func sentenceText(_ french: String) -> Text {
     var result = AttributedString()
     var piece = ""

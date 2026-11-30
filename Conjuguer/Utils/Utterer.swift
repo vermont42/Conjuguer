@@ -19,11 +19,9 @@ enum Utterer {
 
   static func setup() {
     AudioSession.configure()
-    // The first AVSpeechSynthesisVoice lookup loads voice assets and is slow on a
-    // cold launch. setup() runs synchronously from ConjuguerApp.init(), so this
-    // previously contributed to the launch freeze. Warm the speech stack off the
-    // main thread (mirrors SoundPlayerReal.setup()); the shared `synth` and the
-    // runtime utter(_:localeString:) path stay on the main actor, untouched.
+    // The first AVSpeechSynthesisVoice lookup loads voice assets and is slow on a cold launch,
+    // and setup() runs synchronously from ConjuguerApp.init(). Warm the speech stack off the
+    // main thread.
     Task.detached(priority: .userInitiated) {
       warmUpSpeech()
     }

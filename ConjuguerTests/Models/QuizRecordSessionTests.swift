@@ -23,7 +23,6 @@ struct QuizRecordSessionTests {
     try #require(Verb.verbs[key])
   }
 
-  /// Twelve of parler's patterns: its présent and imparfait in every person.
   static func parlerPatterns() throws -> [(tense: Tense, item: PracticeItem)] {
     let parler = try #require(Verb.verbs["parler"])
     let tenses = PersonNumber.allCases.map(Tense.indicatifPrésent) + PersonNumber.allCases.map(Tense.imparfait)
@@ -312,7 +311,7 @@ extension QuizTests {
     }
 
     /// A second round is offered only while missed items remain, so any signal from one would say
-    /// that more than ten were missed, and a duration roughly how many (D18).
+    /// that more than ten were missed, and a duration roughly how many.
     @Test func aThreeRoundMyMistakesSendsOneCompletionAndNoDuration() throws {
       let practice = Current.practice
       let spy = try #require(Current.analytics as? AnalyticsSpy)

@@ -20,7 +20,7 @@ enum PreviewSupport {
     Current = .unitTest
   }
 
-  // Sample entities for detail-view previews. Call bootstrap() first so the dictionaries are loaded.
+  // Call bootstrap() first so the dictionaries are loaded.
   @MainActor static var sampleVerb: Verb {
     Verb.verbs["avoir"] ?? Verb.verbs.values.first!
   }

@@ -31,8 +31,7 @@ extension QuizScope {
   }
 
   /// What the title bar and the Live Activity call a session whose questions look like any
-  /// quiz's: Review, My Mistakes, Verb Essentials, a model's practice, Name the Conjugation,
-  /// Phrases à trous, the Speed Round, the daily session, or the daily challenge.
+  /// quiz's.
   var sessionTitle: String? {
     switch kind {
     case .challenge:
@@ -68,7 +67,7 @@ extension Verb {
   }
 
   /// The ils présent, which Verb Essentials and a model's practice add for a verb whose présent
-  /// has a second stem (Josh, 2026-11-27, D7, and the list of verbs, 2026-11-28).
+  /// has a second stem (Josh, 2026-11-27, and the list of verbs, 2026-11-28).
   static let secondStemTense = Tense.indicatifPrésent(.thirdPlural)
 
   /// Whether the ils présent is built on a stem the il form does not show: plaignent beside
@@ -115,8 +114,8 @@ extension Verb {
 }
 
 extension QuizDraw {
-  /// One step of Verb Essentials: the verb's `essentialsTenses`. `PracticeItem.exercised` maps
-  /// each back to its key conjugation in the record, the ils présent to the présent's.
+  /// `PracticeItem.exercised` maps each question of the step back to its key conjugation in the
+  /// record, the ils présent to the présent's.
   static func verbEssentialsStep(verb: Verb) -> [QuizQuestion] {
     let stepID = UUID()
     return verb.essentialsTenses.map { QuizQuestion(verb: verb, tense: $0, stepID: stepID) }
@@ -141,7 +140,6 @@ extension QuizDraw {
 extension Quiz {
   struct EssentialsRow: Identifiable {
     enum Content {
-      /// Asked earlier in the step, and answered.
       case answered(QuizResult)
       case current
       /// A re-ask asks only the missed key conjugations, and shows the others as hints.
@@ -229,7 +227,6 @@ extension Quiz {
     return (stepEnd(from: nextStart, in: questions, stepID: questions[nextStart].stepID), UUID())
   }
 
-  /// The index after the last question of the step that holds `index`.
   private static func stepEnd(from index: Int, in questions: [QuizQuestion], stepID: UUID?) -> Int {
     guard stepID != nil else {
       return index + 1

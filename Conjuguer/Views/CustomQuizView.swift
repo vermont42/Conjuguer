@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-/// The pages a custom quiz's choice pushes onto the Quiz tab.
 enum CustomQuizDestination: Hashable {
   case editor
   case models
@@ -131,7 +130,6 @@ struct CustomQuizEditor: View {
   private static let listPreviewCount = 6
 }
 
-/// The verb models, one of which a custom quiz may ask. Choosing one returns to the choice.
 struct CustomQuizModelList: View {
   @Environment(World.self) private var world
   @Environment(\.dismiss) private var dismiss

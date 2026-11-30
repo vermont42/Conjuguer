@@ -66,7 +66,7 @@ LOG = lib.OUT_DIR / "applied.json"
 ATTRIBUTE_ORDER = ["in", "tn", "ay", "re", "mo", "hi", "hn", "hl", "hs", "hp", "dg", "ah", "ex"]
 CLEAR_VALUES = {"none", "null", "-", ""}
 
-# English-Wiktionary quotations whose author died before 1931 (decision 2), by verb, as
+# English-Wiktionary quotations whose author died before 1931, by verb, as
 # (author, title, year). Read from each quotation's `ref` on 2026-10-01. The 1916 song quoted
 # for claironner has no named lyricist, so it is not here; nor is anything later than 1902.
 PUBLIC_DOMAIN_EN_QUOTATIONS = {

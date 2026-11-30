@@ -322,7 +322,7 @@ struct RecognitionQuestion: Equatable {
       wrong.insert(.person)
     }
     // A person right beside a wrong tense is one chip of six, as likely guessed as known, so it
-    // earns no second try alone (Josh, 2026-11-27, D16).
+    // earns no second try alone (Josh, 2026-11-27).
     return RecognitionGrade(wrongParts: wrong, hasRightPart: infinitiveIsRight)
   }
 

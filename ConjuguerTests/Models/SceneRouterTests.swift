@@ -10,8 +10,7 @@ import Foundation
 import Testing
 import UIKit
 
-/// Each window owns a router, so that what one window shows does not change what another does
-/// ("Multiple windows" in docs/verb_browse_review.md).
+/// Each window owns a router, so that what one window shows does not change what another does.
 @MainActor
 @Suite(.serialized)
 struct SceneRouterTests {

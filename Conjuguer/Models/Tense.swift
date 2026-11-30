@@ -101,7 +101,6 @@ nonisolated enum Tense: Hashable {
     }
   }
 
-  /// The four tenses that conjugation tables print after que.
   var isSubjonctif: Bool {
     switch self {
     case .subjonctifPrésent, .subjonctifImparfait, .subjonctifPassé, .subjonctifPlusQueParfait:
@@ -191,9 +190,8 @@ nonisolated enum Tense: Hashable {
     "sf": .radicalFutur
   ]
 
-  // The constructor for a person-bearing tense family, keyed by its shorthand letter.
-  // (A function rather than a stored [String: (PersonNumber) -> Tense] so the closures need
-  // not be stored in a Sendable static under strict concurrency.)
+  // A function rather than a stored [String: (PersonNumber) -> Tense] so the closures need not be
+  // stored in a Sendable static under strict concurrency.
   static func tenseConstructor(forShorthandLetter letter: String) -> ((PersonNumber) -> Tense)? {
     switch letter {
     case "r":
@@ -217,8 +215,6 @@ nonisolated enum Tense: Hashable {
     }
   }
 
-  // Decodes one shorthand into the simple tense(s) it denotes, or nil if unrecognized. "A"
-  // expands to every PersonNumber for the family (impératif to its three valid ones).
   static func tensesForShorthand(_ shorthand: String) -> [Tense]? {
     if let tense = personlessShorthands[shorthand] {
       return [tense]
@@ -238,8 +234,7 @@ nonisolated enum Tense: Hashable {
     return [makeTense(personNumber)]
   }
 
-  // Every concrete tense, matching DefectGroup's universe: impératif and impératifPassé only for
-  // their three valid person-numbers, every other family for all six.
+  // Matches DefectGroup's universe.
   static let allConcreteCases: [Tense] = {
     var cases: [Tense] = [.participePassé, .participePrésent, .radicalFutur]
     let sixPersonFamilies: [(PersonNumber) -> Tense] = [

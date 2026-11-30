@@ -15,7 +15,7 @@ enum QuizAbandonment {
   struct Entry: Codable, Equatable {
     let level: String
     let source: String
-    /// Nil for Review or My Mistakes, whose question reached is not sent.
+    /// Nil for a quiz that sends no question counts, such as Review or My Mistakes.
     let lastQuestionIndex: Int?
   }
 

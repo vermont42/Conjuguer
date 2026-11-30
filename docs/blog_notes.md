@@ -8382,3 +8382,44 @@ keep changing a DRY violation, so the one copy lives in Konjugieren
 it. A sweep marks its commit with a `Comment-Sweep: since <hash>` trailer, so the next run finds
 its baseline in this repo's git history rather than in a ledger inside the shared file.
 `plans/sweep_comments.md` now points there too.
+
+## The first full comment sweep under the shared plan (2026-11-30)
+
+Conjuguer was the third app to run `~/Desktop/workspace/Konjugieren/plans/comment_sweep.md`
+today, after Konjugieren and Conjugar. No commit here carried a `Comment-Sweep:` trailer yet, so
+it was a full sweep: about 4,460 comment lines below the file headers, in 317 files, split into
+twelve code batches and one batch of reference docs. Thirteen Sonnet agents ran in three waves of
+two, six, and five. Each was briefed through a file in the scratchpad, as the Conjugar run had
+done. The diff came to 620 lines out and 333 in, with most of the additions rewrapped text. That
+is small beside Conjugar's 2,766 lines out, because Conjuguer was decluttered once already and the
+game files carry a standing ruling.
+
+The agents leaned toward deletion, as the plan asks. Reading every deletion in the diff turned up
+six comments worth putting back. One was a `Bool` return contract trimmed out of
+`Conjugator.appendAdditiveAlternateStem`. Three were magic-number notes in the game, which
+Conjuguer's game ruling keeps: the tap forgiveness around the arrow controls, the
+`minimumDistance: 0` press-and-hold, and the arithmetic behind the robot's 3.7-second dive. One was
+a stored-form pin's reason in `QuizHubTests`. The sixth was an isolation note in `L.swift`. It sat
+above `enum TenseSecondName` but described the `nonisolated` accessors of `enum Tips`, so the agent
+deleted it; it is a real Apple-framework constraint, and it now sits on `enum Tips`.
+
+The corrections held up when I checked them. The game-center doc claimed achievements were also
+reported when a review card was revealed (there are three callers, none of them a reveal).
+`AnswerDiagnosis` counted five spelling changes where its enum has six. The impératif card has
+three cells, not four. The onboarding kill switch is read in `SceneRoot`, not `ConjuguerApp`.
+The model that sevrer escaped serves 84 verbs, not 68. The screenshot plan's tense list named a
+conditionnel and an impératif it does not ask. One deletion turned out better than the agent knew:
+`VerbBase.minimumBaseLength`'s note said three letters is the shortest verb, but the shortest
+infinitive in `verbs.xml` has four (ôter, axer, lire).
+
+Josh ruled on four questions. Provenance inside a file header is stripped like provenance anywhere
+else, so the game tests lost "finding #37" and their "CURRENT ... planned helper" narration (the
+`diveArc`, `advanceAndCull`, and `homingVelocityTowardPlayer` helpers they anticipated exist now).
+When a doc sits above the wrong declaration, the orchestrator moves it in review. Conjugar's rule
+for a view's type doc now covers all three apps: a doc that only lists what the body draws goes,
+which removed fourteen of them here. And `docs/review_instructions.md` is a record of the verb
+pass, not a live guide, so a sweep leaves it alone.
+
+The run cost twelve points of the five-hour window, from 43% to 55%. The
+batches themselves were cheap, under a point each; most of the cost was the orchestrator reading
+the diff.

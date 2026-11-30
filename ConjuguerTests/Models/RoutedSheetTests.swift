@@ -86,14 +86,14 @@ struct RoutedSheetTests {
     return condition()
   }
 
-  /// Long enough for a stray second presentation to show itself. With B1 restored, the second
-  /// page appeared in the same 100 ms poll as the first, so this leaves room for a slower one.
+  /// Long enough for a stray second presentation to show itself. The stray one has appeared in
+  /// the same 100 ms poll as the first, so this leaves room for a slower one.
   private static func settle() async throws {
     try await Task.sleep(for: .milliseconds(300))
   }
 
-  /// B8 of docs/verb_browse_review.md: a second link to the verb already showing is a new sheet,
-  /// which SwiftUI presents afresh, rather than new marks on the old one.
+  /// A second link to the verb already showing is a new sheet, which SwiftUI presents afresh,
+  /// rather than new marks on the old one.
   @Test func eachLinkToAVerbIsASheetOfItsOwn() throws {
     let router = SceneRouter(world: Self.world(analytics: AnalyticsSpy()))
     router.handleURL(try Self.url("conjuguer://verb/aller?match=vais"))
@@ -122,9 +122,9 @@ struct RoutedSheetTests {
     #expect(router.routedSheet == nil)
   }
 
-  /// B1 of docs/verb_browse_review.md: once the Info tab had been visited, two tabs presented a
-  /// linked verb's page, so its open was counted twice. Each link must present one page, which
-  /// begins one visit and records one open, and a second link to the same verb begins another.
+  /// Once the Info tab had been visited, two tabs presented a linked verb's page, so its open was
+  /// counted twice. Each link must present one page, which begins one visit and records one open,
+  /// and a second link to the same verb begins another.
   @Test func aLinkedVerbIsPresentedOnce() async throws {
     let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
     let analytics = AnalyticsSpy()

@@ -15,9 +15,8 @@ enum VerbOpening: String, Hashable {
   /// verb's key conjugations go back to the first box (Josh, 2026-11-27).
   case lookup
 
-  /// Any other way to the page: a correction's link, the review card, My Verbs, a related verb, a
-  /// collection, the Mastery page, the widget, Spotlight, or a link. It enters the verb's key
-  /// conjugations that are not yet in the record and moves nothing else.
+  /// Any other way to the page. It enters the verb's key conjugations that are not yet in the
+  /// record and moves nothing else.
   case visit
 
   var restartsKeyConjugations: Bool {

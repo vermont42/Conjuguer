@@ -7,7 +7,6 @@
 
 import Foundation
 
-/// The conjugation that a search result matched, and the cells of the verb's page it fills.
 struct MatchedConjugation: Hashable {
   /// As the app spells it, which is not always as typed: était for etait, "ai mangé" for
   /// "j'ai mangé".

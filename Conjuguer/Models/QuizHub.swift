@@ -30,8 +30,6 @@ struct QuizHub {
     let showsStreak: Bool
   }
 
-  /// Today's challenge at the learner's level: taken, it shares its result, and otherwise a tap
-  /// starts it.
   enum ChallengeRow: Equatable {
     case start(DailyChallenge.Key)
     case share(DailyChallengeResult)
@@ -111,7 +109,6 @@ struct QuizHub {
     return SessionRow(detail: hasSentences ? L.Sentences.description : L.Sentences.empty, canStart: hasSentences)
   }
 
-  /// Locked until enough forms of the level are mastered.
   var speedRound: SessionRow {
     let masteredCount = SpeedRound.openingCount(at: level, in: practice)
     guard masteredCount >= SpeedRound.minimumMasteredCount else {
@@ -179,7 +176,6 @@ struct QuizHub {
     return L.QuizView.myVerbsCount(myVerbs.count)
   }
 
-  /// Why Start is disabled, or what Start asks.
   var customQuizNote: String {
     customQuiz.blocker(at: level, myVerbs: myVerbs)?.line ?? L.CustomQuiz.description
   }

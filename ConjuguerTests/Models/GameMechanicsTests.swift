@@ -31,7 +31,6 @@ struct GameMechanicsTests {
     game.updateDivers(dt: 0.016)
     #expect(game.targets.contains { $0.isDiving })
 
-    // After the telegraph window the diver loses its warning and scales up.
     game.updateDivers(dt: GameState.diveWarningDuration + 0.1)
     let diver = try #require(game.targets.first { $0.isDiving })
     #expect(diver.diveWarningTimer <= 0)
@@ -43,7 +42,6 @@ struct GameMechanicsTests {
     game.targets = [Target(kind: .croissant, x: 200, y: 100)]
     game.diveCooldown = 0
     game.updateDivers(dt: 0.016)
-    // Push past the warning so the dive (and its trail) is active.
     game.smokeCooldown = 0
     game.updateDivers(dt: GameState.diveWarningDuration + 0.1)
     #expect(!game.smoke.isEmpty)
@@ -72,7 +70,7 @@ struct GameMechanicsTests {
     game.playerHealth = 1.0
     game.ball = GameBall(x: game.playerX, y: game.playerY, velocityX: 0, velocityY: 50, remainingTime: 10)
     game.collideBall()
-    #expect(game.playerHealth == 1.0) // the cheese shield blocks the ball
+    #expect(game.playerHealth == 1.0)
   }
 
   @Test func ballHurtsUnshieldedPlayer() {
@@ -159,7 +157,7 @@ struct GameMechanicsTests {
     game.chicks = [Chick(x: 350, y: game.playerY)]
     game.bullets = [Bullet(x: 350, y: game.playerY)]
     game.collideHenyard()
-    #expect(game.chicks.count == 1) // a bullet on a chick does nothing
+    #expect(game.chicks.count == 1)
   }
 
   @Test func playerEscapesChicksByWrapping() {
@@ -200,14 +198,13 @@ struct GameMechanicsTests {
     game.nextBossScore = GameState.bossScoreThreshold
     game.score = GameState.bossScoreThreshold + 10
     game.updateRobot(dt: 0.016)
-    #expect(game.robotBrain?.targetTargetID == top.id) // the higher enemy, not the low one
+    #expect(game.robotBrain?.targetTargetID == top.id)
     #expect(game.targets.first { $0.id == top.id }?.isFrozen == true)
     #expect(game.targets.first { $0.id == low.id }?.isFrozen == false)
   }
 
   @Test func convertedMinionRestsAtHorizontalCenter() throws {
     let game = makeGame()
-    // Host is off-center (near the right), but the minion should still rest center.
     game.targets = [Target(kind: .rooster, x: 300, y: 80)]
     game.nextBossScore = GameState.bossScoreThreshold
     game.score = GameState.bossScoreThreshold + 10
@@ -234,7 +231,6 @@ struct GameMechanicsTests {
   @Test func minionArmsMustBeShotOffFirst() {
     let game = makeGame()
     game.robotMinion = RobotMinion(x: 200, y: 300, homeX: 200, homeY: 300, assetName: "RoosterIconPreview")
-    // A bullet in the left hit-zone removes the left arm, not the body.
     game.bullets = [Bullet(x: 200 - (GameState.robotArmHitZone + 6), y: 300)]
     game.collideRobot()
     #expect(game.robotMinion?.hasLeftArm == false)

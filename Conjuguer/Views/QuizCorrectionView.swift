@@ -12,9 +12,6 @@ extension EnvironmentValues {
   @Entry var isBeneathQuiz = false
 }
 
-/// A wrong answer, held: what the learner typed and the right answer, with the letters that differ
-/// marked, a sentence completed, what was wrong when the Conjugator can say, links to the verb's
-/// page and its model's page, and Continue.
 struct QuizCorrectionView: View {
   let question: QuizQuestion
   let correction: QuizCorrection

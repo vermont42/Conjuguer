@@ -116,7 +116,7 @@ def sentence_around(lines, line_number, token):
 
     The block runs out to a blank line, or CONTEXT_LINES away, whichever is nearer. A sentence
     whose start or end is only the edge of that window, not a blank line or the file's edge, is
-    cut off mid-sentence: an earlier version kept those, and a checker handed one completed it.
+    cut off mid-sentence, and is dropped: a checker handed one would complete it.
     """
     low = line_number
     while low > 0 and line_number - low < CONTEXT_LINES and lines[low - 1].strip():
@@ -240,8 +240,8 @@ def english_candidates(verb, english, authors):
     whose author died before 1931.
 
     A quotation carries its `ref`, and `usage` is false; an editors' usage example has no `ref`.
-    Until 2026-10-01 the `ref` was dropped here, so quotations from living authors reached the
-    checkers as anonymous usage examples and passed every check.
+    The `ref` must be kept: without it, quotations from living authors would reach the
+    checkers as anonymous usage examples and pass every check.
     """
     out = []
     for entry in english.get(verb, []):

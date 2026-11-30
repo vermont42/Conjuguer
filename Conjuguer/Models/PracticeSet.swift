@@ -14,7 +14,7 @@ struct PracticeSet: Equatable {
   var custom: CustomQuiz
 
   /// The sharer's level, carried while a part of the choice is left to the level, and while the
-  /// verbs are a collection, whose quiz asks the level's band first (Josh, 2026-11-27, D19), so
+  /// verbs are a collection, whose quiz asks the level's band first (Josh, 2026-11-27), so
   /// that everyone who opens the set is asked the same tenses and verbs.
   var level: QuizLevel?
 
@@ -45,7 +45,7 @@ struct PracticeSet: Equatable {
 
   /// The set a learner shares from the Quiz tab, or nil when it would ask nothing. Their My Verbs
   /// are their own, so the link carries the verbs themselves, and only the starred ones, which the
-  /// learner chose, not the verbs they happened to look up (Josh, 2026-11-27, D20).
+  /// learner chose, not the verbs they happened to look up (Josh, 2026-11-27).
   init?(sharing custom: CustomQuiz, level: QuizLevel, starredVerbs: [Verb]) {
     var shared = custom
     switch custom.verbSet {
@@ -69,13 +69,12 @@ struct PracticeSet: Equatable {
   /// The most verbs a link carries, and a received list keeps.
   static let maximumListCount = 100
 
-  /// The most verbs a QR code carries (Josh, 2026-11-27, D20). Every é or ï of an infinitive takes
+  /// The most verbs a QR code carries (Josh, 2026-11-27). Every é or ï of an infinitive takes
   /// six bytes percent-encoded. The thirty longest infinitives, with every tense, make a code of
   /// version 27 at medium error correction, 125 modules a side, and fifty make version 33. A
   /// hundred fit no code.
   static let maximumQRCodeListCount = 30
 
-  /// The set a QR code carries: a list's first `maximumQRCodeListCount` verbs.
   var carriedByQRCode: PracticeSet {
     guard case .list(let verbKeys) = custom.verbSet, verbKeys.count > Self.maximumQRCodeListCount else {
       return self
@@ -85,8 +84,6 @@ struct PracticeSet: Equatable {
     return carried
   }
 
-  /// Says that the QR code carries only the first verbs of a longer list, or nil when it carries
-  /// them all.
   var qrCodeNote: String? {
     guard case .list(let verbKeys) = custom.verbSet, verbKeys.count > Self.maximumQRCodeListCount else {
       return nil
@@ -133,7 +130,6 @@ struct PracticeSet: Equatable {
     Deeplink.practiceSet(custom, level: level, source: source).url
   }
 
-  /// What a quiz over this set asks: the custom quiz's rules, at the set's level.
   func scope(source: AnalyticsSource) -> QuizScope {
     QuizScope(
       verbs: custom.verbSet?.listedVerbs(myVerbs: []),

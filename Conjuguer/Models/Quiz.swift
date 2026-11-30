@@ -100,7 +100,7 @@ class Quiz {
   private var liveActivity: LiveActivity?
   /// The instant the clock counts from, moved later by the time it stood still, so that the clock
   /// measures time rather than timer ticks: a Speed Round's minute runs on while the app is away
-  /// (Josh, 2026-11-27, D17), and every quiz's clock does too (Josh, 2026-11-29). The Live
+  /// (Josh, 2026-11-27), and every quiz's clock does too (Josh, 2026-11-29). The Live
   /// Activity's timer counts from it.
   private var clockStartDate = Date.now
   /// When the clock stopped, for a held answer or a round's results. Nil while it runs.
@@ -115,8 +115,6 @@ class Quiz {
     Current.settings.quizClock == .show
   }
 
-  // Elapsed time for the Live Activity, nil while the clock is hidden. Reuses Int.timeString so
-  // it matches the in-app formatting past an hour (1:01:05, not 61:05) rather than diverging.
   var elapsedTimeString: String? {
     showsClock ? elapsedTime.timeString : nil
   }
@@ -289,7 +287,6 @@ class Quiz {
     elapsedTime = scope.isSpeedRound ? min(seconds, SpeedRound.duration) : seconds
   }
 
-  /// Stops the clock at the time it reads now, for a held answer or a round's end.
   private func stopClock() {
     guard clockStopDate == nil else {
       return
@@ -317,7 +314,6 @@ class Quiz {
     max(questionReached - 1, 0)
   }
 
-  /// What `quizQuit` and `quizCompletion` both carry.
   private var sessionParameters: [ParameterKey: String] {
     var parameters = [
       ParameterKey.level: level.rawValue,
@@ -815,7 +811,6 @@ class Quiz {
     holdClock()
   }
 
-  /// A held answer stops the clock while its correction or reason is read.
   private func holdClock() {
     stopClock()
     updateLiveActivity()
@@ -877,7 +872,7 @@ class Quiz {
 
   /// A question shown alone and missed in the round's last two waits for the record, which makes
   /// it due, since its re-ask would follow its correction at once or after one question (Josh,
-  /// 2026-11-27, D16). A Verb Essentials blank returns in a step of its own wherever it falls.
+  /// 2026-11-27). A Verb Essentials blank returns in a step of its own wherever it falls.
   static func isReasked(missAt index: Int, in questions: [QuizQuestion]) -> Bool {
     guard questions[index].stepID == nil else {
       return true

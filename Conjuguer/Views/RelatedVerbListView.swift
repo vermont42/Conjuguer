@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-/// Every verb built on one root, which the "All N" chip of a verb page's "Built on" row pushes.
 struct RelatedVerbListView: View {
   let root: String
   let verbs: [Verb]

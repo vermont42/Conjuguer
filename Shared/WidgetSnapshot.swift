@@ -35,7 +35,7 @@ struct WidgetSnapshotBundle: Codable, Equatable {
 }
 
 // The verb-of-the-day payload the app precomputes and writes to the shared container.
-// The widget extension only decodes and renders this — it never loads the verb data or
+// The widget extension only decodes and renders this. It never loads the verb data or
 // runs the conjugation engine itself.
 struct WidgetSnapshot: Codable, Equatable {
   let infinitif: String

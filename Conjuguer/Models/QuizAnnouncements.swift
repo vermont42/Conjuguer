@@ -7,9 +7,7 @@
 
 import UIKit
 
-/// What VoiceOver speaks as a quiz moves: each question as it appears, a second attempt's request,
-/// the Speed Round's warning and its end, and a round's score, best, streak, and challenge. A
-/// French value is spoken in a French voice, and the rest in the interface's.
+/// A French value is spoken in a French voice, and the rest in the interface's.
 extension Quiz {
   private var currentLocaleString: String {
     let currentRegion = Locale.current.region?.identifier ?? "none"
@@ -117,8 +115,7 @@ extension Quiz {
           announceProgress(localeString: currentLocaleString)
           return
         }
-        // A choice question speaks its setting and asks which sentence fits. Its two sentences are
-        // buttons, each read with its tense.
+        // A choice question's two sentences are buttons, each read with its tense.
         if let setting = question.choice?.question.setting {
           Utterer.utter(setting.french, localeString: Utterer.frenchLocaleString)
           Utterer.utter(setting.english, localeString: Utterer.englishLocaleString)
@@ -130,8 +127,6 @@ extension Quiz {
         Utterer.utter(question.verb.infinitif, localeString: Utterer.frenchLocaleString)
         Utterer.utter(L.QuizView.translationWithColon, localeString: currentLocaleString)
         Utterer.utter(question.verb.translation, localeString: Utterer.englishLocaleString)
-        // A sentence speaks itself in place of the pronoun, with the blank where the answer goes,
-        // and then its English.
         if let sentence = question.sentence {
           Utterer.utter(L.Sentences.sentenceWithColon, localeString: currentLocaleString)
           Utterer.utter(question.answerFrame.spokenPrompt, localeString: Utterer.frenchLocaleString)

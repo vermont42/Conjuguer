@@ -21,7 +21,6 @@ struct PracticeRecordTests {
     Self.calendar
   }
 
-  /// Day `day` of 2026-11, at `hour` UTC.
   private func date(_ day: Int, hour: Int = 12) -> Date {
     calendar.date(from: DateComponents(year: 2026, month: 11, day: day, hour: hour)) ?? .distantPast
   }

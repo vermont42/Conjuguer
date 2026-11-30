@@ -86,7 +86,6 @@ struct QuizWidgetView: View {
     .buttonStyle(.plain)
   }
 
-  // Deterministic shuffle keyed on the question ID so the layout is stable across reloads.
   private var shuffledAnswers: [String] {
     var answers = quiz.wrongAnswers
     answers.append(quiz.correctAnswer)

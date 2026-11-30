@@ -229,7 +229,6 @@ enum AnswerDiagnosis: Equatable {
     "réapparaître", "réchapper", "repartir", "ressusciter", "trépasser", "vieillir"
   ]
 
-  /// Every infinitive the diagnosis names in a list.
   static var namedInfinitives: Set<String> {
     transitiveWithAvoir.union(eitherAuxiliary)
   }
@@ -404,7 +403,7 @@ private struct AnswerDiagnoser {
 
   /// A first-group verb whose model changes its spelling (manger, lancer, appeler, céder), conjugated
   /// as parler. The change is read from where parler's form and the right one differ, and an answer
-  /// whose difference is none of the five changes gets no line.
+  /// whose difference is none of the six changes gets no line.
   func spellingChange() -> AnswerDiagnosis? {
     guard verb.model != Self.parlerModelID, PracticeItem.patternBase(of: verb) == Self.parlerModelID else {
       return nil

@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-/// A recognition question's prompt, the conjugation to name, with its irregular letters in red.
 struct RecognitionPromptView: View {
   let prompt: String
 

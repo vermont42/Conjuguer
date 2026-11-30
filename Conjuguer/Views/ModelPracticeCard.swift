@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-/// A model's practice: the model alone, and mixed with the models the learner knows. A model
-/// without a practice of its own says why.
 struct ModelPracticeCard: View {
   let modelID: String
   /// False where the model's row already says so.

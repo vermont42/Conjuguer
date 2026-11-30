@@ -162,7 +162,7 @@ nonisolated class VerbParser: XMLDataParser {
 
       let currentVerbWithPossibleExtraLetters: String
       if let currentExtraLetters = currentExtraLetters {
-        currentVerbWithPossibleExtraLetters = currentVerb + " " + currentExtraLetters // haïr Canada
+        currentVerbWithPossibleExtraLetters = currentVerb + " " + currentExtraLetters
       } else {
         currentVerbWithPossibleExtraLetters = currentVerb
       }

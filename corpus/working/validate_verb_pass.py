@@ -80,8 +80,8 @@ def pick_status(new_example, verb):
     """Classify a corpus or quotation pick against the verb's candidates.
 
     Returns (status, detail, candidate). `verbatim` and `excerpt` are clean; `excerpt` is one
-    whole sentence lifted unchanged out of a longer candidate, which the Stage 2 correction of
-    2026-09-21 calls acceptable. Every other status is a provenance warning:
+    whole sentence lifted unchanged out of a longer candidate, which is acceptable.
+    Every other status is a provenance warning:
     `miscited` (text verbatim, file or line wrong), `wrong_kind` (text is a candidate of
     another kind), `not_public_domain`, and `unmatched` (text edited or from nowhere).
     `late_edition` is a quotation whose edition postdates its author's death by more than

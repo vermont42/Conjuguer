@@ -2,8 +2,7 @@
 //  GameCollisionTests.swift
 //  ConjuguerTests
 //
-//  Characterization tests for the three collision shapes finding #37 flags as
-//  duplicated across the mechanics:
+//  Characterization tests for the three collision shapes the mechanics share:
 //    A. shoot-one-entity  — the first player bullet overlapping a single entity
 //       removes that bullet and triggers an effect (brain, minion, chandelier,
 //       hen, ball re-aim).
@@ -101,7 +100,7 @@ struct GameCollisionTests {
     game.collectDrops()
 
     #expect(game.drops.isEmpty)
-    #expect(game.playerHealth > 0.5) // the baguette healed the player
+    #expect(game.playerHealth > 0.5)
   }
 
   @Test func collectingNoteDotScores() {

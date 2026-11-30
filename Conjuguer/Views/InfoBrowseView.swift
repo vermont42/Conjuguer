@@ -152,8 +152,7 @@ struct InfoBrowseView: View {
   @ViewBuilder
   private func tutorUnavailableCell(reason: LanguageModelUnavailability) -> some View {
     // Only the "Apple Intelligence off" state links anywhere (to Settings); the other
-    // reasons are informational. When it does link, use a Button + the openURL action
-    // rather than an .onTapGesture + UIApplication.shared.open.
+    // reasons are informational.
     if reason == .appleIntelligenceNotEnabled, let url = URL(string: UIApplication.openSettingsURLString) {
       Button {
         openURL(url)

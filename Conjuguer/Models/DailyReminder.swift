@@ -37,7 +37,6 @@ enum DailyReminderPlan {
   static let identifierPrefix = "dailyReminder."
   /// A learner who does not open the app for two weeks stops being reminded.
   static let dayCount = 14
-  /// 18:00, in minutes after midnight.
   static let defaultMinutes = 18 * 60
 
   /// The reminders from `now` on, at `minutes` after midnight of each day, as the record and the

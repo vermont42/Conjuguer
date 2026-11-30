@@ -2,12 +2,9 @@
 //  GameProjectileTests.swift
 //  ConjuguerTests
 //
-//  Characterization tests for the minigame's projectile behaviors that finding
-//  #37 flags as duplicated: the integrate-and-cull loops (player bullets,
-//  enemy bullets, robot bullets) and the homing-fire vector (enemy fire, robot
-//  fire). These pin the CURRENT behavior exactly so the planned extraction of a
-//  shared MovingProjectile helper + homing-vector helper can be verified as
-//  behavior-preserving — a green suite before and after the refactor.
+//  Characterization tests for the minigame's projectile behaviors: the
+//  integrate-and-cull loop (player bullets, enemy bullets, robot bullets) and
+//  the homing-fire vector (enemy fire, robot fire).
 //
 //  Like GameMechanicsTests, these drive the per-behavior helpers directly with
 //  explicit dt values and hand-placed entities rather than the nondeterministic
@@ -131,13 +128,11 @@ struct GameProjectileTests {
     #expect(bullet.x == near.x)
     #expect(bullet.y == near.y)
 
-    // Velocity is normalize(player - shooter) * enemyBulletSpeed.
     let dx = game.playerX - near.x
     let dy = game.playerY - near.y
     let length = max(1, hypot(dx, dy))
     #expect(isClose(bullet.velocityX, dx / length * GameState.enemyBulletSpeed))
     #expect(isClose(bullet.velocityY, dy / length * GameState.enemyBulletSpeed))
-    // Independent sanity check on the speed constant.
     #expect(isClose(magnitude(bullet.velocityX, bullet.velocityY), GameState.enemyBulletSpeed))
   }
 
@@ -165,7 +160,6 @@ struct GameProjectileTests {
     let first = try #require(game.robotBullets.first)
     #expect(first.x == minion.x)
     #expect(first.y == minion.y)
-    // Straight down the column toward the player: no horizontal component.
     #expect(isClose(first.velocityX, 0))
     #expect(first.velocityY > 0)
     #expect(isClose(magnitude(first.velocityX, first.velocityY), GameState.robotBulletSpeed))

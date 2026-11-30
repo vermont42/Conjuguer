@@ -17,8 +17,7 @@ extension VerbModel {
     let order: VerbSort
   }
 
-  /// The model's entries, the most frequent first, read from its own list of dictionary keys.
-  /// Each entry of a doubled infinitive counts.
+  /// The model's entries, the most frequent first. Each entry of a doubled infinitive counts.
   @MainActor var entriesByFrequency: [Verb] {
     if let cached = Self.entriesCache[id], !cached.isEmpty {
       return cached

@@ -453,15 +453,14 @@ def attach_revisions(n, names):
 # ---------------------------------------------------------------- validation
 
 EMPH = re.compile(r"\*(?!~)[^*~\n]+?\*")
-# The plan's pattern flagged every present-tense passive (est formé, est issu), which the plan itself
-# allows. This keeps the real hits: avoir + participle, and être + the participle of a verb that
-# takes être.
+# Present-tense passives (est formé, est issu) are allowed, so this keeps only the real hits:
+# avoir + participle, and être + the participle of a verb that takes être.
 PASSE_COMPOSE = re.compile(
     r"\b(?:a|ont) (?:été )?\w{2,}(?:é|ée|és|ées|i|is|it|u|us|ert|ait)\b|"
     r"\b(?:est|sont) (?:devenue?s?|venue?s?|revenue?s?|née?s?|morte?s?|entrée?s?|sortie?s?|partie?s?|"
     r"arrivée?s?|tombée?s?|restée?s?|passée?s?|apparue?s?|parvenue?s?|retournée?s?)\b")
 # Rich paragraphs: the shipped entries' first paragraphs have a median of 76 words (en) and a 10th
-# percentile of 58, so the plan's 90-word floor rejected the house style. 50 sits below the shipped
+# percentile of 58, so a 90-word floor would reject the house style. 50 sits below the shipped
 # 10th percentile of either paragraph.
 RICH_MIN, RICH_MAX = 50, 260
 EMDASH_CLAUSE = re.compile(
@@ -483,9 +482,9 @@ def words(p):
     return len(p.split())
 
 
-# Writers' working vocabulary that must never ship: wave 2 found "a point of general knowledge not
-# given in the shard" (and in French "culture générale", "le dossier") inside entries, and wave 1 had
-# shipped "the shard's source" and "les sources du dossier".
+# Writers' working vocabulary that must never ship: "a point of general knowledge not given in the
+# shard" (and in French "culture générale", "le dossier"), "the shard's source", and "les sources du
+# dossier" have all turned up inside entries.
 PIPELINE_JARGON = re.compile(r"\bshards?\b|general knowledge|connaissances? générales?|culture générale|"
                              r"\bthe skeptic\b|\bdu dossier\b|\ble dossier n|\bin the evidence\b", re.I)
 
@@ -959,7 +958,7 @@ def main():
     p = sub.add_parser("merge")
     p.add_argument("--wave", type=int, required=True)
     p.add_argument("--dry-run", action="store_true")
-    # Since wave 1 the skeptic keeps uncited standard background, so a text it cuts below the rich
+    # The skeptic keeps uncited standard background, so a text it cuts below the rich
     # floor is genuinely thin, and it ships as one short paragraph unless --defer-stubs is passed.
     p.add_argument("--defer-stubs", action="store_true",
                    help="defer a skeptic text too short for two paragraphs instead of shipping it as one short paragraph")

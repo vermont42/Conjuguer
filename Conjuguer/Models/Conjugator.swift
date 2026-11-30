@@ -218,9 +218,7 @@ enum Conjugator {
     return base + ending
   }
 
-  // Finds the first additive stem alteration that applies to any of `tenses` and, if found,
-  // appends an alternate stem (a copy of stems[0] with the alteration applied). Returns whether
-  // an alternate stem was appended. Callers must have already populated stems[0].
+  // Returns whether an alternate stem was appended. Callers must have already populated stems[0].
   @discardableResult
   static func appendAdditiveAlternateStem(to stems: inout [String], from model: VerbModel, matching tenses: [Tense]) -> Bool {
     guard let stemAlterations = model.stemAlterationsRecursive else {

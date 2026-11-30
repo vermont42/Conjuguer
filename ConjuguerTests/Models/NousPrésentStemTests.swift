@@ -6,12 +6,10 @@
 @testable import Conjuguer
 import Testing
 
-// Regression coverage for the `nousPrésentStem` trailing-strip fix. The imparfait
-// and participe présent stems are derived by stripping the -ons ending off the
-// *nous* présent form. A prior global `replacingOccurrences(of: "ons", …)` removed
-// EVERY "ons", mangling any verb whose stem contains an internal "ons"
-// (consommer → "je commais" / "commant", conseiller → "je ceillais", …). These
-// tests pin the correct forms and confirm the previously-correct cases still hold.
+// The imparfait and participe présent stems are derived by stripping the -ons ending off the
+// *nous* présent form, and only that ending. Removing every "ons" would mangle any verb whose
+// stem contains an internal one (consommer → "je commais" / "commant", conseiller → "je
+// ceillais", …). These tests pin both those verbs and verbs whose only "ons" is the ending.
 @MainActor
 struct NousPrésentStemTests {
   private func assertImparfait(_ infinitif: String, _ expected: [String]) {
@@ -22,7 +20,6 @@ struct NousPrésentStemTests {
   }
 
   @Test func testStemWithInternalOnsIsPreserved() {
-    // Verbs whose *nous* stem contains an internal "ons" — the core of the bug.
     assertImparfait("consommer", ["consommais", "consommais", "consommait", "consommions", "consommiez", "consommaient"])
     T.testConjugation(infinitif: "consommer", tense: .participePrésent, expected: "consommant", extraLetters: nil)
 
@@ -34,7 +31,6 @@ struct NousPrésentStemTests {
   }
 
   @Test func testStemWithoutInternalOnsStillCorrect() {
-    // Verbs whose only "ons" was the ending must remain unchanged by the fix.
     assertImparfait("ronronner", ["ronronnais", "ronronnais", "ronronnait", "ronronnions", "ronronniez", "ronronnaient"])
     T.testConjugation(infinitif: "ronronner", tense: .participePrésent, expected: "ronronnant", extraLetters: nil)
 

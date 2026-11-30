@@ -11,7 +11,7 @@ import Testing
 
 extension DeeplinkTests {
   /// A link waits for what showing it would close: the onboarding, a sheet's quiz (Josh,
-  /// 2026-11-27, D21), and, for a page over the tabs, the Quiz tab's results.
+  /// 2026-11-27), and, for a page over the tabs, the Quiz tab's results.
   @MainActor
   @Suite("Links that wait")
   struct LinkWaitingTests {

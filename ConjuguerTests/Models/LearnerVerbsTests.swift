@@ -217,7 +217,7 @@ struct LearnerVerbsTests {
     #expect(record.entries["avoir"]?.openCount == 0)
   }
 
-  /// B16: a learner who starred twelve of the last twenty opens still sees twenty under Recent.
+  /// A learner who starred twelve of the last twenty opens still sees twenty under Recent.
   @Test func recentUnstarredLeavesOutTheStarredBeforeTheLimit() {
     var record = LearnerVerbs()
     let count = LearnerVerbs.recentLimit + 12
@@ -267,7 +267,6 @@ struct LearnerVerbsTests {
     #expect(LearnerVerbs(json: "not json") == nil)
   }
 
-  /// Every learner before this record existed starts with nothing stored.
   @Test func theStoreStartsEmptyWithNothingStored() {
     let store = LearnerVerbStore(getterSetter: GetterSetterFake())
 

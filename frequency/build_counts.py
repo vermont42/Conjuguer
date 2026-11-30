@@ -47,7 +47,7 @@ QUARANTINE_FLOOR = 200
 # credited only with the rare tokens that kept the ligature: manœuvrer and écœurer carried
 # zeros, and œuvrer 18 FrWaC hits. Lexique 4 lists the same verbs under `oe` (manoeuvrer,
 # écoeurer, oeuvrer). When it does, GLÀFF's row is quarantined like a failed join, and the
-# verb is estimated from Lexique 4 instead (found 2026-11-22, browse plan Phase 12).
+# verb is estimated from Lexique 4 instead (found 2026-11-22).
 LIGATURES = (("œ", "oe"), ("Œ", "OE"))
 
 

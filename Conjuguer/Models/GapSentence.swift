@@ -83,7 +83,6 @@ struct GapSentence: Decodable, Identifiable, Hashable {
     parts?.answer ?? ""
   }
 
-  /// The sentence as it reads with its conjugation written in.
   var completed: String {
     french.replacingOccurrences(of: "{", with: "").replacingOccurrences(of: "}", with: "")
   }
@@ -126,7 +125,6 @@ struct GapSentence: Decodable, Identifiable, Hashable {
     return AnswerFrame(segments: segments)
   }
 
-  /// Whether a level asks this sentence: whether it asks the sentence's cell of its verb.
   @MainActor func isAskable(at level: QuizLevel) -> Bool {
     guard let verb, let tense else {
       return false
@@ -194,7 +192,6 @@ extension QuizDraw {
 }
 
 extension AnswerFrame {
-  /// Whether the frame is a sentence's, which is laid out word by word.
   var isSentence: Bool {
     segments.contains { segment in
       if case .context = segment {

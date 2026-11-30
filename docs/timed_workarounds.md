@@ -2,8 +2,7 @@
 
 Every wait the app makes because SwiftUI or UIKit gives it no event to wait for. Each entry says
 what the wait is for, how long it is, and how to tell whether a new iOS has made it unnecessary.
-Gathered by the Closing of [`plans/verb_browse_fixes.md`](../plans/verb_browse_fixes.md) on
-2026-11-27, from every `Task.sleep` in `Conjuguer/`, `Shared/`, and `ConjuguerWidget/`.
+Gathered on 2026-11-27 from every `Task.sleep` in `Conjuguer/`, `Shared/`, and `ConjuguerWidget/`.
 
 To test an entry, set its wait to zero in a scratch build, run the check on the device it names,
 and look for the failure it describes. If the failure is gone on the oldest iOS the app supports,
@@ -14,12 +13,12 @@ as `CLAUDE.md` and the `verify-in-simulator` skill say.
 
 Both browse tabs share these through `SearchEngagement` (`Conjuguer/Utils/SearchEngagement.swift`).
 `docs/feature_architecture.md` § The Learner's Verbs (Recents) describes them as behavior. Each is
-a task that the next one of its kind cancels (B18 of [`verb_browse_review.md`](verb_browse_review.md)).
+a task that the next one of its kind cancels.
 
 | Wait | For | How long | Seen on |
 |---|---|---|---|
-| `SearchEngagement.lingering` | A tap outside an empty search field ends its focus at touch-down. Views that follow the focus (the recents, the accent key row) would vanish under the finger, so they follow `isEngaged`, which lets go after the wait. | 0.7 s after the last loss of focus | iPadOS 26.3 (Konjugieren); Conjuguer's iPad simulator (B3, B9) |
-| `ViewControllerTransitions.waitUntilIdle()` | A push from that same tap arrives while the search is still being dismissed, and UIKit drops it ("the navigation stack will not be updated"). The push, and any accent letter tapped then, waits until no view controller has a transition coordinator or is being dismissed. | Polls every 50 ms, giving up after 1 s; returns at once when nothing is moving, as on iPhone | iPadOS 26.3 (Konjugieren); Conjuguer's iPad simulator (B9) |
+| `SearchEngagement.lingering` | A tap outside an empty search field ends its focus at touch-down. Views that follow the focus (the recents, the accent key row) would vanish under the finger, so they follow `isEngaged`, which lets go after the wait. | 0.7 s after the last loss of focus | iPadOS 26.3 (Konjugieren); Conjuguer's iPad simulator |
+| `ViewControllerTransitions.waitUntilIdle()` | A push from that same tap arrives while the search is still being dismissed, and UIKit drops it ("the navigation stack will not be updated"). The push, and any accent letter tapped then, waits until no view controller has a transition coordinator or is being dismissed. | Polls every 50 ms, giving up after 1 s; returns at once when nothing is moving, as on iPhone | iPadOS 26.3 (Konjugieren); Conjuguer's iPad simulator |
 | `SearchEngagement.popDuration` | A search request (Command-F, a `search` link, the Find a Verb control) that pops a verb page must wait for the pop before focusing the field. Focus set during the pop updates the focus state without making the field first responder, so typing goes nowhere. | 500 ms after the pop begins | Konjugieren, iOS 26 |
 
 **How to tell.** On the iPad simulator, with something in the recents:
@@ -28,8 +27,7 @@ a task that the next one of its kind cancels (B18 of [`verb_browse_review.md`](v
   then focus the empty Models field and tap é. If the page opens and the letter lands, the linger
   is unneeded.
 - **The dismissal wait:** pass `waitForDismissal: {}` to `SearchEngagement`. Repeat the recent-verb
-  tap, then clear the recents, star a verb, choose My Verbs, focus the field, and tap the row (B9's
-  check). If each opens its page and the log has no "navigation stack will not be updated", the
+  tap, then clear the recents, star a verb, choose My Verbs, focus the field, and tap the row. If each opens its page and the log has no "navigation stack will not be updated", the
   wait is unneeded.
 - **The pop:** set `popDuration` to `.zero`. Push a verb page, press Command-F (or open
   `conjuguer://search?q=aller` with `simctl openurl`), and type. Try it on the iPhone too. If the
@@ -79,6 +77,6 @@ listen for whether each prompt is spoken whole. This belongs with release day's 
 ## Waits That Are Not Workarounds
 
 These wait on purpose and need no new iOS to remove them: the "Address copied" note's four
-seconds on screen (`FailedVerbSearchView`; B18 of the review left its race), the entrance
+seconds on screen (`FailedVerbSearchView`), the entrance
 animations' delays in onboarding and the tutor, the Live Activity's stale and linger intervals,
 and the quiz's one-second clock.

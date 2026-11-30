@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-/// The red question-mark diamond beside a heading, which opens an Info article.
 struct ArticleButton: View {
   let hint: String
   let action: () -> Void

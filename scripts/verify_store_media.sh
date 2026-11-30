@@ -155,8 +155,8 @@ check_video() {
   # overshoots: a pure `-c copy` remux of a 30.000 s master yields 30.015 s, having
   # discarded the QuickTime edit list that trims the AAC tail back to the last video frame.
   # Neither -frames:v 900 nor -t 30 prevents that under -c copy — 30.000 s is 1406.25 AAC
-  # packets, so there is no packet boundary to cut on, and an earlier version of this
-  # comment was wrong to claim -t 30 worked. Re-encoding the audio with -shortest does.
+  # packets, so there is no packet boundary to cut on. Re-encoding the audio with
+  # -shortest does.
   # See "The 30.015 s trap" in docs/video_script.md.
   if [[ -n "$dur" ]]; then
     awk -v d="$dur" 'BEGIN { exit !(d > 30.0) }' && \

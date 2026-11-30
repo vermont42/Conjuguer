@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Counts how often each tense occurs in Conjuguer's text corpus.
 
-The verb page orders its tense cards by these counts (Phase 6 of
-plans/browse_and_verb_implementation.md). docs/tense_frequency.md describes the method and
-records the results; read it before changing a rule here.
+The verb page orders its tense cards by these counts. docs/tense_frequency.md describes the method
+and records the results; read it before changing a rule here.
 
 The script reads corpus/working/conjugations.json, which ConjugationMapTool writes from the same
 Conjugator that builds the app's conjugation map, so the count and the page agree on what a

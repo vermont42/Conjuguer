@@ -8,7 +8,6 @@
 import ActivityKit
 import Foundation
 
-// Live Activity payload for an in-progress quiz (Lock Screen + Dynamic Island).
 nonisolated struct QuizActivityAttributes: ActivityAttributes {
   /// The quiz's level, or the name of a Review or My Mistakes session, which asks by none.
   let level: String

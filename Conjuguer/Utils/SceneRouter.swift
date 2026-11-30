@@ -79,8 +79,8 @@ final class SceneRouter {
   func handle(_ link: Deeplink) {
     // On cold launch a widget's URL can arrive via onOpenURL before VerbData finishes its
     // off-main-actor parse, so every lookup would fail. A sheet presented under the onboarding's
-    // cover may never show, and closing a sheet's quiz would end it unasked (Josh, 2026-11-27,
-    // D21: the link waits for the quiz).
+    // cover may never show, and closing a sheet's quiz would end it unasked (Josh, 2026-11-27:
+    // the link waits for the quiz).
     guard !Verb.verbs.isEmpty, !showsOnboarding(), !isQuizUnderWayInSheet else {
       pendingDeeplink = link
       return
@@ -139,7 +139,6 @@ final class SceneRouter {
     tabQuiz = quiz
   }
 
-  /// What a link opens, looked up. Nil when it names nothing that exists.
   private enum Destination {
     case sheet(RoutedSheet.Page)
     case search(SearchRequest)

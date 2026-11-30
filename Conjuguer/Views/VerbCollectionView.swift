@@ -7,9 +7,8 @@
 
 import SwiftUI
 
-/// A featured collection's page: its description, how many of its verbs have been looked up, a
-/// quiz on it, a share button, and its verbs, the most frequent first. A model's collection shows
-/// inside the model's page instead, as `VerbCollectionBar` in its verbs card.
+/// A featured collection's page. A model's collection shows inside the model's page instead, as
+/// `VerbCollectionBar` in its verbs card.
 struct VerbCollectionView: View {
   let destination: VerbCollectionDestination
   @Environment(World.self) private var world
@@ -49,7 +48,6 @@ struct VerbCollectionView: View {
   }
 }
 
-/// How many of a collection's verbs have been looked up, with a quiz on them and a share button.
 struct VerbCollectionBar: View {
   let collection: VerbCollection
   @Environment(World.self) private var world
@@ -112,7 +110,6 @@ struct VerbCollectionBar: View {
   }
 }
 
-/// A featured collection in the Models tab: a row on iPhone, a card on iPad.
 struct VerbCollectionRow: View {
   let collection: VerbCollection
   @Environment(World.self) private var world

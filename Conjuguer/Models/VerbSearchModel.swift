@@ -13,7 +13,6 @@ import Observation
 /// focus and the navigation.
 @Observable
 final class VerbSearchModel {
-  /// One matched verb as the list shows it, with its place in the ranking.
   struct Result: Identifiable {
     let match: VerbSearch.Match
     let position: Int
@@ -175,7 +174,6 @@ final class VerbSearchModel {
     tracker.fieldClosed()
   }
 
-  /// The app left the foreground, which ends a search in progress.
   func appLeftForeground() {
     if let ended = finishSearch() {
       signalEnded(ended)

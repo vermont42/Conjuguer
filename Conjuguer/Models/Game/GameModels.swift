@@ -35,10 +35,10 @@ struct Target: Identifiable {
   var x: CGFloat
   var y: CGFloat
   var isDiving = false
-  var diveWarningTimer: CGFloat = 0 // > 0 while telegraphing the dive with ⚠️
-  var diveProgress: CGFloat = 0     // 0 … 1 across the dive arc
+  var diveWarningTimer: CGFloat = 0
+  var diveProgress: CGFloat = 0
   var diveStartY: CGFloat = 0
-  var homeX: CGFloat = 0            // target column (player's x when the dive launched)
+  var homeX: CGFloat = 0 // target column (player's x when the dive launched)
   var isFrozen = false
 
   var renderScale: CGFloat {
@@ -235,7 +235,7 @@ struct RobotBullet: Identifiable {
   var y: CGFloat
   let velocityX: CGFloat
   let velocityY: CGFloat
-  let isRed: Bool // alternates red / yellow
+  let isRed: Bool
 }
 
 protocol MovingProjectile {

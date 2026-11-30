@@ -22,7 +22,6 @@ struct QuizQuestion {
   let verb: Verb
   let tense: Tense
   var payload = Payload.conjugation
-  /// A missed question asked once more, a few questions after the miss.
   var isReask = false
   /// The questions shown together on one screen, such as a verb's key conjugations in Verb
   /// Essentials, share a step. Nil for a question shown alone.
@@ -49,7 +48,6 @@ struct QuizQuestion {
     return nil
   }
 
-  /// Whether the answer is a typed conjugation, alone or in a sentence's blank.
   var isTyped: Bool {
     switch payload {
     case .conjugation, .sentence:

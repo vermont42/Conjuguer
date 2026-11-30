@@ -107,7 +107,6 @@ nonisolated struct PracticeRecord: Codable, Equatable, Sendable {
       [lastAnswered, lastLookedUp].compactMap { $0 }.max()
     }
 
-    /// Whether the last thing to touch the item was a lookup rather than an answer.
     var wasLastLookedUp: Bool {
       guard let lastLookedUp else {
         return false

@@ -666,7 +666,6 @@ struct QuizView: View {
     }
   }
 
-  /// Replaces the selection, or inserts at the cursor, and leaves the cursor after the letter.
   private func insertLetter(_ letter: String) {
     guard
       case .selection(let range) = inputSelection?.indices,

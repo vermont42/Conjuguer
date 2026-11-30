@@ -13,8 +13,8 @@ import UIKit
 // size warms that cache so the first real Text render is a cache hit. The cache
 // is process-wide, so warming in a throwaway offscreen bitmap benefits SwiftUI.
 enum GlyphWarmer {
-  // (glyph, font point size) pairs. Safe to call off the main actor: it only
-  // does UIKit text drawing into private offscreen contexts, which is thread-safe.
+  // Safe to call off the main actor: it only does UIKit text drawing into private offscreen
+  // contexts, which is thread-safe.
   nonisolated static func warm(_ glyphs: [(String, CGFloat)]) {
     let format = UIGraphicsImageRendererFormat()
     format.scale = 3 // @3x covers the densest device; warms the largest bitmap.

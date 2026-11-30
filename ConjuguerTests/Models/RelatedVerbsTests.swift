@@ -139,8 +139,6 @@ struct RelatedVerbsTests {
     #expect(frequency.hasPrefix("donner, trouver, passer"))
   }
 
-  // The links named each verb by its dictionary key, "haïr France", where every other screen
-  // says "haïr (France)".
   @Test func aModelsVerbLinksNameADoubledInfinitiveAsTheAppDoes() throws {
     let model = try #require(VerbModel.models["2-3A"])
     let links = model.verbsWithDeepLinks()

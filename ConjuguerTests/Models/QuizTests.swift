@@ -12,8 +12,6 @@ import Testing
 @MainActor
 @Suite(.serialized, .testWorld)
 struct QuizTests {
-  // A seeded quiz is deterministic, so a test can read the built questions, conjugate each
-  // itself, and feed the correct answer back.
   private func makeDeterministicQuiz(level: QuizLevel = .elementary, clock: TestClock = TestClock()) -> Quiz {
     Current.settings.quizLevel = level
     let quiz = Quiz(gameCenter: GameCenterSpy(), seed: 1, now: clock.now)
@@ -93,7 +91,7 @@ struct QuizTests {
 
   /// What the draw asks, `canBeQuizzed`, checked against what each cell is built from rather than
   /// against the defect group's own list: a compound tense needs the participe passé, and the
-  /// conjugator must build the cell. Seoir's and bruire's compound tenses once passed `hasCell`.
+  /// conjugator must build the cell.
   @Test func noCellAQuizMayAskLacksWhatItIsBuiltOn() {
     for verb in Verb.verbs.values where verb.defectGroupId != nil {
       for tense in Tense.allConcreteCases where verb.canBeQuizzed(tense) {
@@ -309,7 +307,7 @@ struct QuizTests {
     quiz.quit()
   }
 
-  /// A miss on the last question is not asked again in the round (Josh, 2026-11-27, D16).
+  /// A miss on the last question is not asked again in the round (Josh, 2026-11-27).
   @Test func aWrongLastAnswerShowsItsCorrectionBeforeTheResults() throws {
     let quiz = makeDeterministicQuiz()
     for question in quiz.questions.dropLast() {

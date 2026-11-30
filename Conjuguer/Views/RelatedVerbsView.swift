@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-/// The verb page's ways to other verbs: a few built on the same base, and the most frequent verbs
-/// of the other bases that share its model, with a way to all of each.
 struct RelatedVerbsView: View {
   let related: RelatedVerbs
   @Environment(\.verbPagePush) private var push

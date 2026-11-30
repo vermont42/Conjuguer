@@ -117,8 +117,7 @@ struct QuizDrawTests {
   // A pool that holds only a verb or two for some role and share would ask them in quiz after
   // quiz. The draw promises at least two core questions a round of nine among eight core verbs, so
   // a core verb is asked in about 3% of questions, and no other verb should be asked as often as
-  // the core verbs are on average. Beginner's three regular -ir verbs once were: définir in 5.5%
-  // of questions, before a pool listed twice counted once in so small a band.
+  // the core verbs are on average.
   @Test(arguments: QuizLevel.allCases)
   func noVerbOutsideTheCoreIsAskedAsOftenAsACoreVerb(level: QuizLevel) {
     let questions = drawn(at: level, seeds: 1 ... 600)

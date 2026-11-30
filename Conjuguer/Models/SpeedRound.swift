@@ -116,7 +116,8 @@ extension QuizDraw {
   /// `count` questions on mastered items, each item asked once before any is asked again, and never
   /// the same item twice running. `previous`, the session's questions so far, carries both across
   /// batches: a batch first asks the items that the cycle the batch before left open has not
-  /// reached, and a pattern does not come back with the verb it was last asked of. A key conjugation asks any cell of its stem that `slots` ask of its verb, as
+  /// reached, and a pattern does not come back with the verb it was last asked of. A key
+  /// conjugation asks any cell of its stem that `slots` ask of its verb, as
   /// `PracticeItem.exercised(by:of:)` credits them, or its own il cell, which is what was mastered:
   /// mastered vient can ask nous venions at Elementary. A pattern asks its cell of a verb from
   /// `band` that shares it, a different one each time where the band has more than one, or of any

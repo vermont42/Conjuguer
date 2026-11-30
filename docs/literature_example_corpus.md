@@ -20,7 +20,7 @@ total; when they conflict, this figure governs.
 
 **Chanson coverage (2026-10-02).** `grokked/chanson.md` covers the whole poem: 291 laisses, Bédier
 verses 1–4002. Laisses I–CLI (1–2034) were translated by Claude (Opus 4.8) in June 2026, and
-CLII–CCXCI (2035–4002) by Claude (Sonnet 5.5) on 2026-10-02 (`plans/chanson_second_half.md`).
+CLII–CCXCI (2035–4002) by Claude (Sonnet 5.5) on 2026-10-02.
 `chanson_examples.json` attaches **5,983 examples to 432 verbs**. Before the second half it held
 3,057 examples on 332 verbs, and every figure below that predates 2026-10-02 counts only the first
 half. On the same day the first half's line numbers were corrected to Bédier's from verse 1389 on.
@@ -122,7 +122,7 @@ unbalanced underscore, which would italicize the rest of a sentence.
 ranked verbs, so government- and technology-domain fallback corpora (mirroring
 Konjugieren's `corpus/government/` and `corpus/technology/` tiers) supplement them under
 `corpus/originals/`. The **government** tier now exists (`corpus/originals/government/`,
-Swiss/French public documents — see `plans/get_government_corpus.md` and
+Swiss/French public documents — see
 `docs/government_corpus_licensing.md`); the modern-prose pass over the literature + government
 tiers is **built and run** (stages 1–3 above) — `json/literature_examples.json` held
 **951/982** verbs with a balanced example + translation at that stage (another historical

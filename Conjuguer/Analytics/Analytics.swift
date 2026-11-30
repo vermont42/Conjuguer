@@ -61,8 +61,7 @@ enum AnalyticsName: String {
 
 /// How the learner reached a verb page or began a quiz. One vocabulary serves every signal that
 /// carries `source`, so that a page and a quiz reached from the same surface carry the same
-/// value, and the names match Konjugieren's and Conjugar's so that the three apps can be read
-/// side by side. `docs/feature_architecture.md` § Analytics says which signals send which values.
+/// value. `docs/feature_architecture.md` § Analytics says which signals send which values.
 enum AnalyticsSource: String, CaseIterable {
   case browse
   case challenge
@@ -247,9 +246,9 @@ enum PracticeSetShareMethod: String, CaseIterable {
 
 extension ParameterKey {
   /// Whether `value` is one this key may carry: a case of its enum, an output of its band, or for
-  /// the two counts, digits. Decision 5 forbids a signal to carry an answer, a score, a count of
-  /// right or wrong answers, or a verb, and a closed set per key holds that by construction rather
-  /// than by audit. `AnalyticsSpy` asks it of every value, and the test trait fails a test that
+  /// the two counts, digits. No signal may carry an answer, a score, a count of right or wrong
+  /// answers, or a verb, and a closed set per key holds that by construction rather than by
+  /// audit. `AnalyticsSpy` asks it of every value, and the test trait fails a test that
   /// sent one outside it. A new key must name its values here.
   func admits(_ value: String) -> Bool {
     switch self {

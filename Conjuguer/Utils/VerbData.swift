@@ -8,9 +8,9 @@
 import Observation
 import SwiftUI
 
-// The four parsed data sets, bundled so a background parse can hand its results to the
-// main actor in one Sendable transfer. The element types are value types whose inits are
-// `nonisolated`, so building them off the main actor is safe.
+// Bundled so a background parse can hand its results to the main actor in one Sendable
+// transfer. The element types are value types whose inits are `nonisolated`, so building them
+// off the main actor is safe.
 nonisolated struct ParsedVerbData: Sendable {
   let models: [String: VerbModel]
   let verbs: [String: Verb]
@@ -18,9 +18,7 @@ nonisolated struct ParsedVerbData: Sendable {
   let verbRankCount: Int
 }
 
-// Owns app-launch data loading. The heavy parse runs off the main actor and only the
-// lightweight publish hops back, with a loading state gating the UI so it never renders
-// against an empty store.
+// A loading state gates the UI so it never renders against an empty store.
 @MainActor
 @Observable
 final class VerbData {
@@ -31,11 +29,10 @@ final class VerbData {
 
   private(set) var state: LoadState = .loading
 
-  // Parses all three data files. Safe to run off the main actor: every type it constructs
-  // has a `nonisolated` init and it touches no main-actor state. It returns its results
-  // for the main actor to publish. VerbParser threads the models dict through locally,
-  // rather than the main-actor `VerbModel.models` store, so verb→model association happens
-  // here without touching shared state.
+  // Safe to run off the main actor: every type it constructs has a `nonisolated` init and it
+  // touches no main-actor state. VerbParser threads the models dict through locally, rather
+  // than the main-actor `VerbModel.models` store, so verb→model association happens here
+  // without touching shared state.
   nonisolated static func parse() -> ParsedVerbData {
     let models = VerbModelParser().parse()
     let (verbs, populatedModels, rankCount) = VerbParser().parse(models: models)
@@ -43,9 +40,8 @@ final class VerbData {
     return ParsedVerbData(models: populatedModels, verbs: verbs, defectGroups: defectGroups, verbRankCount: rankCount)
   }
 
-  // Publishes parsed data into the static stores, then runs the derived-data passes that
-  // read those stores. computeIrregularities / sortVerbs resolve model parents through
-  // VerbModel.models, so they must run on the main actor after the stores are assigned.
+  // computeIrregularities / sortVerbs resolve model parents through VerbModel.models, so they
+  // must run on the main actor after the stores are assigned.
   static func publish(_ parsed: ParsedVerbData) {
     VerbModel.models = parsed.models
     Verb.verbs = parsed.verbs
@@ -55,14 +51,10 @@ final class VerbData {
     VerbModel.sortVerbs()
   }
 
-  // Synchronous load for non-UI launch paths (unit tests, previews) that need the data
-  // ready before anything runs. Launch-time cost is irrelevant there.
   static func loadSynchronously() {
     publish(parse())
   }
 
-  // Async load for the app: the heavy XML parse runs off the main actor (Task.detached),
-  // and only the cheap publish runs back on the main actor before the UI is revealed.
   func load() async {
     await Self.ensureLoaded()
     state = .loaded

@@ -2,18 +2,15 @@
 //  GameDiveArcTests.swift
 //  ConjuguerTests
 //
-//  Characterization tests for the sine-modulated dive-arc that finding #37
-//  flags as duplicated between the dive-bombers (Mechanic 1, GameState+Divers)
-//  and the robot minion's swoop (Mechanic 5, GameState+RobotBoss). Both trace
-//  the same arc — a linearly-interpolated baseline Y plus a 4·depth·t·(1−t)
-//  parabolic dip, with x = homeX + diveWidthAmplitude·sin(t·4π) — differing only
-//  in the baseline's end point and the parabola's depth.
+//  Characterization tests for the sine-modulated dive-arc shared by the
+//  dive-bombers (GameState+Divers) and the robot minion's swoop
+//  (GameState+RobotBoss). Both trace the same arc — a linearly-interpolated
+//  baseline Y plus a 4·depth·t·(1−t) parabolic dip, with
+//  x = homeX + diveWidthAmplitude·sin(t·4π) — differing only in the baseline's
+//  end point and the parabola's depth.
 //
-//  These pin the CURRENT arc so the planned shared diveArc(...) helper can be
-//  verified behavior-preserving. Positions are asserted within a tiny tolerance
-//  (the two call sites spell the linear interpolation differently — a + (b−a)·t
-//  vs a·(1−t) + b·t — which can differ by a sub-ULP; anything a player could see
-//  is orders of magnitude larger).
+//  Positions are asserted within a tiny tolerance; anything a player could see
+//  is orders of magnitude larger.
 //
 
 @testable import Conjuguer
@@ -51,7 +48,7 @@ struct GameDiveArcTests {
     let game = makeGame()
     var diver = Target(kind: .rooster, x: 250, y: 100)
     diver.isDiving = true
-    diver.diveWarningTimer = -1 // past the telegraph window
+    diver.diveWarningTimer = -1
     diver.diveStartY = 100
     diver.homeX = 250
     diver.diveProgress = 0.3

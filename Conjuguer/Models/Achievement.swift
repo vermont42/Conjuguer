@@ -165,10 +165,10 @@ enum Achievement: String, CaseIterable {
 }
 
 extension GameCenter {
-  /// Sends the achievements' progress as the record now stands: when the player signs in, when a
-  /// quiz finishes or is quit, and when a review card is revealed, the moments an item can reach
-  /// the third box. Measuring every level's patterns costs a moment, so nothing is measured while
-  /// signed out. `GameCenterReal` sends only what has risen.
+  /// Sends the achievements' progress as the record now stands: when the player signs in, and when
+  /// a quiz finishes or is quit, the moments an item can reach the third box. Measuring every
+  /// level's patterns costs a moment, so nothing is measured while signed out. `GameCenterReal`
+  /// sends only what has risen.
   func reportAchievements(in record: PracticeRecord) {
     guard isAuthenticated else {
       return

@@ -59,7 +59,7 @@ struct SpeedRoundTests {
 
   /// Every form the Mastery page shows at Advanced, mastered: Beginner's page shows fewer, the
   /// hub's Speed Round row counts what that page counts, and every one of them is in the round's
-  /// pool, so a round that opens has them to ask (S3).
+  /// pool, so a round that opens has them to ask.
   @Test func theLockCountsWhatTheMasteryPageCounts() throws {
     let empty = Mastery(level: .advanced, record: PracticeRecord())
     let everyItem = (empty.regularCells + empty.spellingChangeCells).map(\.item)
@@ -278,7 +278,6 @@ extension QuizTests {
     /// The quiz's clock, since its minute is measured in time. Each test has its own.
     private let clock = TestClock(.now)
 
-    /// Installs a store whose record has mastered `items`.
     @discardableResult
     private func practice(mastering items: [PracticeItem]) throws -> PracticeStore {
       var record = PracticeRecord()
@@ -445,7 +444,7 @@ extension QuizTests {
     }
 
     /// The minute is a minute: a learner who leaves for 90 seconds, as to look a form up, returns
-    /// to a round that is over (Josh, 2026-11-27, D17).
+    /// to a round that is over (Josh, 2026-11-27).
     @Test func timeAwayFromTheAppCountsTowardTheMinute() throws {
       let practice = try practice(mastering: try SpeedRoundTests.items())
       let quiz = started()

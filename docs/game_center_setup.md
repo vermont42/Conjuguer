@@ -134,8 +134,7 @@ leaderboard", and "This app is not available in the Games app".
 Nine achievements, approved by Josh on 2026-11-24, each for a mastery milestone rather than for
 volume of play. An item counts once it is **mastered**, as the app's Mastery page counts it: in the
 third box of the review ladder, which takes two right answers at least three days apart, until a
-wrong answer or a lookup from search starts it over (Josh, 2026-11-27, D5 of
-[`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md)). The four pattern descriptions below,
+wrong answer or a lookup from search starts it over (Josh, 2026-11-27). The four pattern descriptions below,
 as App Store Connect holds them, still give the older wording "a week or more away", which was
 never true of the code; `release.md` holds their replacements for release day. The code is
 `Conjuguer/Models/Achievement.swift`; `AchievementTests.eachAchievementHasItsPermanentID` pins each

@@ -28,17 +28,15 @@ nonisolated enum WidgetDateHelper {
     return calendar
   }
 
-  // Locale-/calendar-independent yyyy-MM-dd. Used in quiz questionIDs, the streak's days, and the
-  // reminders' identifiers, and to match a multi-day snapshot to the day it should display.
-  // `String(format:)` with `%d` is locale-independent, so no DateFormatter (and no per-call
-  // allocation) is needed. Only `calendar`'s time zone is read.
+  // Locale- and calendar-independent yyyy-MM-dd. `String(format:)` with `%d` is
+  // locale-independent, so no DateFormatter (and no per-call allocation) is needed. Only
+  // `calendar`'s time zone is read.
   static func dateString(for date: Date, in calendar: Calendar = calendar) -> String {
     let components = gregorian(in: calendar.timeZone).dateComponents([.year, .month, .day], from: date)
     return String(format: "%04d-%02d-%02d", components.year ?? 0, components.month ?? 0, components.day ?? 0)
   }
 
-  // Parses a `dateString(for:)` value back into that day's midnight, for placing a
-  // decoded snapshot onto a timeline at the right instant.
+  // Parses a `dateString(for:)` value back into that day's midnight.
   static func date(fromDateString string: String, in calendar: Calendar = calendar) -> Date? {
     let parts = string.split(separator: "-").compactMap { Int($0) }
     guard parts.count == 3 else {

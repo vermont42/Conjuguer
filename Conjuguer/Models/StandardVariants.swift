@@ -238,8 +238,8 @@ enum StandardVariants {
 
   // Passer, monter, descendre, sortir, rentrer, retourner, and their re- verbs take avoir with a
   // direct object (j'ai passé un examen, j'ai remonté les valises), and demeurer in the sense of to
-  // live (j'ai demeuré à Paris). The quiz gives no context to rule either out. The participle does not agree
-  // with avoir.
+  // live (j'ai demeuré à Paris). The quiz gives no context to rule either out. The participle does
+  // not agree with avoir.
   private static func withAvoir(_ conjugation: String, verb: Verb, tense: Tense) -> String? {
     guard avoirAlsoAccepted.contains(verb.infinitif), !verb.isReflexive, tense.isCompound, let personNumber = tense.personNumber,
       let participle = Conjugator.conjugatedString(infinitif: verb.infinitif, tense: .participePassé, extraLetters: verb.extraLetters, pronounGender: .masculine)?

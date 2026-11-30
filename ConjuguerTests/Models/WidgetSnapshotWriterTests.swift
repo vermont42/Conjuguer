@@ -107,8 +107,6 @@ struct WidgetSnapshotWriterTests {
     #expect(try Data(contentsOf: url) == first)
   }
 
-  /// T2 through the disk: a relaunch on the same day, with a verb starred since, keeps today's
-  /// verb.
   @Test func aRelaunchAfterMyVerbsChangeKeepsTodaysVerbThroughTheDisk() throws {
     let url = temporaryFile()
     defer { try? FileManager.default.removeItem(at: url) }
@@ -137,7 +135,6 @@ struct WidgetSnapshotWriterTests {
     #expect(try bundle(at: url).snapshots.first == snapshots.first)
   }
 
-  /// The turns of My Verbs reach the next write, a week later, through the file.
   @Test func myVerbsTurnsCarryFromOneWriteToTheNext() throws {
     let url = temporaryFile()
     defer { try? FileManager.default.removeItem(at: url) }
@@ -166,10 +163,9 @@ struct WidgetSnapshotWriterTests {
   }
 
   @Test func testSnapshotWrongAnswersAreNeverSyntheticPadding() throws {
-    // Finding 33: the old fallback appended `correctAnswer + "xx…"` when it ran out of
-    // real forms, surfacing fake options like `parlonsxx`. Sweeping many days, and kept verbs
-    // too defective to supply three wrong answers of their own, no distractor may be the
-    // correct answer with a trailing run of `x` padding.
+    // No distractor may be the correct answer with a trailing run of `x` padding, such as
+    // `parlonsxx`. This holds over many days, and for kept verbs too defective to supply three
+    // wrong answers of their own.
     let start = day("2025-01-01")
     var snapshots: [WidgetSnapshot] = []
     for offset in 0 ..< 40 {
@@ -194,9 +190,8 @@ struct WidgetSnapshotWriterTests {
   }
 
   @Test func testSnapshotDecorrelatesPersonAndTense() throws {
-    // Finding 2: person and tense were welded (both indexed by seed % 6), so only 6 of
-    // 36 combinations ever appeared. Sweeping 36 consecutive days must surface well more
-    // than 6 distinct (pronoun, tense) pairs.
+    // Welded person and tense would show only 6 of 36 combinations, so sweeping 36 consecutive
+    // days must surface well more than 6 distinct (pronoun, tense) pairs.
     var pairs: Set<String> = []
     let start = day("2025-01-01")
     for offset in 0 ..< 36 {
@@ -222,8 +217,8 @@ struct WidgetSnapshotWriterTests {
 
   @Test func testDoubledInfinitifSnapshotsResolveTheirEntry() throws {
     // Doubled infinitives (haïr France/Québec, ouïr, saillir, sortir) have no bare-infinitif
-    // dictionary key, so conjugating or deeplinking by `infinitif` alone found nothing: the
-    // widget showed dashes and opened the verb list instead of the verb.
+    // dictionary key, so conjugating or deeplinking by `infinitif` alone finds nothing: the widget
+    // would show dashes and open the verb list instead of the verb.
     let doubled = VerbDraw.frequentVerbs.filter { $0.extraLetters != nil }
     #expect(!doubled.isEmpty, "The frequent band should hold at least one doubled infinitif.")
     for verb in doubled {
@@ -246,7 +241,6 @@ struct WidgetSnapshotWriterTests {
   }
 
   @Test func testTruncateAppendsEllipsisWhenNoBoundary() {
-    // No period in the prefix, so the truncation falls back to an ellipsis.
     #expect(WidgetSnapshotWriter.truncateToSentenceBoundary("Supercalifragilistic", maxLength: 5) == "Super…")
   }
 

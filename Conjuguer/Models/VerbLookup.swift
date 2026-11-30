@@ -12,8 +12,6 @@ import Foundation
 struct VerbLookup {
   enum Finding: Equatable {
     case infinitive(Verb)
-
-    /// The word is a conjugation of this verb: vais, of aller.
     case conjugation(MatchedConjugation, of: Verb)
 
     /// The word is neither an infinitive nor a conjugation, but other kinds of match found verbs:

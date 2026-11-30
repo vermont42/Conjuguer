@@ -78,7 +78,7 @@ def load_skeptic():
 
 
 def apostrophe_partly(item):
-    """A `partly` on an example that cites the apostrophe. Decision 3's curly apostrophe is the
+    """A `partly` on an example that cites the apostrophe. The curly apostrophe is the
     gloss house style; every shipped example uses the straight one, so the objection may be the
     skeptic misapplying it. The reason still has to be read for any other objection."""
     reason = (item["skeptic"].get("reason") or "").lower()
@@ -94,7 +94,7 @@ PARENTHESIS_RULE = re.compile(r"register|region|house style|forbid|misuse|clarif
 
 
 def parenthesis_gloss(item):
-    """A gloss verdict that leans on decision 3's old "parentheses only for register or region".
+    """A gloss verdict that leans on the rule "parentheses only for register or region".
     Josh amended that rule on 2026-09-27 to allow a parenthesis that fixes which sense of an
     ambiguous English word is meant ("put down (set down)"), so the objection may no longer hold.
     The reason still has to be read for any other objection."""

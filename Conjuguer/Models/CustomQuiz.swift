@@ -50,13 +50,10 @@ struct CustomQuiz: Equatable {
     return choice.rawValue
   }
 
-  /// Why a choice cannot be asked, which the line under a disabled Start says.
   enum Blocker: Equatable {
     case nothingChosen
     case noMyVerbs
-    /// No verb of the list has a cell of the chosen tenses.
     case noCells
-    /// The list has a cell of the chosen tenses, but fewer than three.
     case tooFewCells
 
     var line: String {

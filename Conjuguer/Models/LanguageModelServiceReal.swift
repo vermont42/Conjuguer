@@ -10,10 +10,6 @@ import FoundationModels
 import os
 import Synchronization
 
-// The app's deployment target is iOS 26.0, so FoundationModels is always importable and
-// every symbol below is unconditionally available — no `@available(iOS 26, *)` guards or
-// `#if canImport(FoundationModels)` fences are needed (they could never exclude anything).
-
 nonisolated private let lmsLogger = Logger(subsystem: "software.racecondition.Conjuguer", category: "LanguageModelService")
 
 @MainActor
@@ -32,9 +28,8 @@ class LanguageModelServiceReal: LanguageModelService {
     self.unavailabilityReason = snapshot.reason
   }
 
-  // Re-read model availability on demand (the app calls this when the scene becomes
-  // active) instead of a fixed forever-poll, which woke the process every 5s for the
-  // service's whole lifetime even when the tutor was never opened.
+  // Re-read on demand, when the app's scene becomes active. A fixed poll would wake the process
+  // every 5s for the service's whole lifetime, even when the tutor was never opened.
   func refreshAvailability() {
     let snapshot = Self.snapshot(of: model.availability)
     if snapshot.isAvailable != isAvailable {
@@ -203,7 +198,7 @@ struct ConjugationTool: Tool {
 
   // call(arguments:) is nonisolated and can run off the main actor, while
   // resetCallCount() runs on the main actor, so this counter is mutated across
-  // isolation domains — guard it with a Mutex rather than nonisolated(unsafe).
+  // isolation domains. Guard it with a Mutex rather than nonisolated(unsafe).
   private static let callCount = Mutex(0)
   private static let maxCallsPerSession = 3
 
@@ -293,7 +288,6 @@ struct ConjugationTool: Tool {
     }
   }
 
-  // Strips the reflexive marker (se / s') a model may prepend, and lowercases for dictionary lookup.
   private static func normalizeInfinitif(_ raw: String) -> String {
     var infinitif = raw.trimmingCharacters(in: .whitespaces).lowercased()
     for prefix in ["se ", "s'", "s\u{2019}"] where infinitif.hasPrefix(prefix) {
@@ -330,8 +324,7 @@ struct ConjugationTool: Tool {
     return (folded.contains("imperatif") || folded.contains("imperative") || folded.contains("command")) && !folded.contains("passe")
   }
 
-  // Maps a person-bearing tense name (French or English) to its Tense constructor. Most-specific
-  // compound phrases are matched before their shorter substrings.
+  // Most-specific compound phrases are matched before their shorter substrings.
   private static func tenseBuilder(forName name: String) -> ((PersonNumber) -> Tense)? {
     let folded = folded(name)
 

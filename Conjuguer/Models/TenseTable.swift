@@ -35,7 +35,6 @@ enum TenseTable: CaseIterable {
   static let simple = allCases.filter { !$0.isCompound && $0 != .personless }
   static let compound = allCases.filter(\.isCompound)
 
-  /// Every cell of the page, in order.
   static let allTenses = allCases.flatMap(\.tenses)
 
   var tenses: [Tense] {
@@ -83,14 +82,13 @@ enum TenseTable: CaseIterable {
     representative.isCompound
   }
 
-  /// The tense whose name heads the card. The personless card's rows carry their own names.
+  /// The personless card's rows carry their own names.
   var representative: Tense {
     tenses[0]
   }
 }
 
 extension Tense {
-  /// The card of the verb page that shows this cell.
   var table: TenseTable {
     switch self {
     case .participePassé, .participePrésent, .radicalFutur:
@@ -132,7 +130,6 @@ extension Tense {
     }
   }
 
-  /// The `Info.stableKey` of the article about this tense.
   var articleKey: String {
     switch self {
     case .participePassé:
@@ -182,9 +179,9 @@ extension Tense {
     Info.withStableKey[articleKey]
   }
 
-  /// The name a textbook also uses, shown under the heading as "also simple past" in English and
-  /// "aussi passé défini" in French: each language gets the names its learners' textbooks use.
-  /// Nil where French has no alternate name.
+  /// The name a textbook also uses, shown under the tense's name in the custom quiz picker as
+  /// "simple past" in English and "passé défini" in French: each language gets the names its
+  /// learners' textbooks use. Nil where French has no alternate name.
   var secondName: String? {
     let name: String
     switch self {

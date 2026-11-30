@@ -44,7 +44,6 @@ struct QuizProvider: TimelineProvider {
     return QuizEntry(date: date, snapshot: snapshot, isAnswered: isAnswered, wasCorrect: wasCorrect)
   }
 
-  // Answer state only counts if it was recorded for the question currently on display.
   private func readQuizState(snapshot: WidgetSnapshot) -> (isAnswered: Bool, wasCorrect: Bool) {
     guard let defaults = WidgetConstants.sharedDefaults else {
       return (false, false)

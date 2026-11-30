@@ -62,7 +62,6 @@ enum AnswerSpelling {
     }
   }
 
-  /// The pronoun a pronominal verb's impératif takes after a hyphen: souviens-toi.
   static func impératifReflexiveSuffix(for personNumber: PersonNumber) -> String? {
     switch personNumber {
     case .secondSingular:
@@ -128,7 +127,6 @@ enum AnswerSpelling {
     return readings.filter { !$0.text.isEmpty && seen.insert($0).inserted }
   }
 
-  /// The pronouns that elide, whole and elided.
   private static let elisions: [(whole: String, elided: String)] = [("je", "j'"), ("me", "m'"), ("te", "t'"), ("se", "s'"), ("que", "qu'")]
 
   private static func stripping(_ pronouns: [String], from readings: [PronounReading], hasAspiratedH: Bool) -> [PronounReading] {

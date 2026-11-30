@@ -122,7 +122,6 @@ extension QuizTests {
       return quiz
     }
 
-    /// Answers the first question wrongly and the rest rightly, re-ask included.
     private func finishMissingFirst(_ quiz: Quiz) throws {
       var isFirst = true
       while quiz.quizState == .inProgress {

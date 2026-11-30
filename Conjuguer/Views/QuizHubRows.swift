@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-/// A row of the Quiz tab's hub: a button that starts a session while it has questions, and
-/// otherwise a line saying why it has none.
 struct QuizHubRow: View {
   let title: String
   let detail: String
@@ -18,7 +16,8 @@ struct QuizHubRow: View {
   var outcomes: [DailyChallenge.Outcome]?
   let systemImage: String
   var accessorySystemImage = "play.circle.fill"
-  /// Ends in `_button` while the row starts something, and in `_empty` otherwise.
+  /// The identifier's stem: `_button` is appended while the row starts something, and `_empty`
+  /// otherwise.
   let identifier: String
   let hint: String
   /// Nil for a row with nothing to start.
@@ -47,8 +46,6 @@ struct QuizHubRow: View {
   }
 }
 
-/// A hub row's symbol, title, detail, and what a tap does: a play symbol for a row that starts a
-/// session, a chevron for one that opens a list, and nothing for the last quiz, which only reports.
 struct QuizHubRowContent: View {
   let title: String
   /// A line between the title and the detail, in the title's color: the last quiz's subject.
@@ -123,7 +120,6 @@ struct QuizFactRow<Facts: View, Level: View>: View {
           facts
           level
         }
-        // Tiles of equal height.
         .fixedSize(horizontal: false, vertical: true)
       } else {
         VStack(spacing: Layout.defaultSpacing) {

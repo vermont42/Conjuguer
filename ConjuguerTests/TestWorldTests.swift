@@ -23,7 +23,7 @@ struct TestWorldTests {
     }
   }
 
-  /// Decision 5 is held by the trait, not by each test remembering to look.
+  /// The trait holds this check, so no test has to remember to look.
   @Test func aValueOutsideItsKeysSetFailsTheTest() async {
     await withKnownIssue {
       try await TestWorld.scope { @MainActor in

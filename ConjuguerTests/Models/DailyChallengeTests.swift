@@ -48,8 +48,6 @@ struct DailyChallengeTests {
     #expect(DailyChallenge.Key(day: text, level: .beginner) == nil)
   }
 
-  /// A link opens yesterday's, today's, or tomorrow's challenge by the device's date, and nothing
-  /// else, across a change of month.
   @Test(arguments: [(-30, false), (-2, false), (-1, true), (0, true), (1, true), (2, false), (7, false)])
   func aLinkOpensOnlyYesterdaysTodaysOrTomorrows(offset: Int, opens: Bool) {
     let key = DailyChallenge.Key(date: day(offset), level: .elementary)

@@ -13,7 +13,7 @@ import Foundation
 nonisolated struct ConjugationIndex: Sendable {
   let map: ConjugationMap
 
-  // Only the keys that folding changes, which are 107,000 of 243,000. A folded spelling's
+  // Only the keys that folding changes, which are 108,000 of 243,000. A folded spelling's
   // conjugations are these plus the key spelled as the fold itself, if there is one.
   private let accentedKeysByFold: [String: [String]]
 

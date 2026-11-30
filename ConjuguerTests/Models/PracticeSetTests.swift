@@ -129,7 +129,7 @@ struct PracticeSetTests {
     #expect(keys.count == 100)
   }
 
-  /// A teacher who looked up mourir for herself does not send it to the class (C9).
+  /// A teacher who looked up mourir for herself does not send it to the class.
   @Test func myVerbsWithNothingStarredCannotBeShared() {
     #expect(PracticeSet(sharing: CustomQuiz(tenses: [.imparfait], verbSet: .myVerbs), level: .beginner, starredVerbs: []) == nil)
   }
@@ -334,7 +334,7 @@ extension QuizTests {
     }
 
     /// A teacher's set over a collection asks every student the sharer's band first, so that a
-    /// class is asked the same verbs (Josh, 2026-11-27, D19).
+    /// class is asked the same verbs (Josh, 2026-11-27).
     @Test(arguments: [UInt64(1), 2, 3, 4, 5])
     func aSetOverACollectionAsksABeginnerAndAnAdvancedOpenerTheSameBand(seed: UInt64) throws {
       let shared = try #require(PracticeSet(sharing: CustomQuiz(tenses: [.imparfait], verbSet: .collection(.être)), level: .beginner, starredVerbs: []))

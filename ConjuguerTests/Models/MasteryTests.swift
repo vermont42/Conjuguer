@@ -188,7 +188,6 @@ struct MasteryTests {
     #expect(Mastery(level: .advanced, record: record).masteredVerbCount == 0)
   }
 
-  /// A pattern the level does not ask is not counted, though the record keeps it.
   @Test func aPatternBeyondTheLevelIsNotCounted() {
     var record = PracticeRecord()
     master([pattern("1-1", "imparfait", "fs")], in: &record)

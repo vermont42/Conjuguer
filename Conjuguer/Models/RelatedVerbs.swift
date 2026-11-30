@@ -32,7 +32,8 @@ struct RelatedVerbs: Equatable {
 /// alone fails (oublier ends in lier), so a base counts only when the letters before it are a
 /// verbal prefix and the verb's etymology names the base as a word (`~prendre~`), or the pair is
 /// one of a few known ones. Measured 2026-11-22: about 1,420 verbs have a base, and of the 300 most
-/// frequent, the 65 that do were all right once the false pairs below were removed. See docs/feature_architecture.md § Related Verbs.
+/// frequent, the 65 that do were all right once the false pairs below were removed. See
+/// docs/feature_architecture.md § Related Verbs.
 enum VerbBase {
   /// The allomorphs of French verbal prefixes, as they appear before a base: ap- in apprendre,
   /// res- in ressortir, d- in décrire. main- and satis- are not prefixes, but maintenir and
@@ -50,7 +51,6 @@ enum VerbBase {
     "tra", "trans", "tres"
   ]
 
-  /// The base must be a verb, and three letters is the shortest that is (ouïr aside).
   static let minimumBaseLength = 3
 
   /// Pairs that pass the rule but are wrong, each because its etymology names the base only to

@@ -55,7 +55,6 @@ struct AnswerFrameTests {
     #expect(try frame(infinitif, tense, pronounGender).segments == expected)
   }
 
-  /// A learner who types the frame's own words before or after the answer is still right.
   @Test(arguments: ["parler", "aimer", "haïr France", "aller", "souvenir", "absenter", "être", "falloir"])
   func everyCellHasOneBlankAndAcceptsTheFrameTypedWithTheAnswer(infinitif: String) throws {
     let verb = try #require(Verb.verbs[infinitif])

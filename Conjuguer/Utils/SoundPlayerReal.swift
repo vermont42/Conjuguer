@@ -10,10 +10,9 @@ import os
 class SoundPlayerReal: SoundPlayer {
   private var sounds: [String: AVAudioPlayer] = [:]
   private let soundExtension = "mp3"
-  // Last-play instant keyed per sound so each sound's debounce window is independent.
-  // A single shared clock was bumped by every (even non-debounced) play, so during
-  // active play the frequent non-debounced SFX kept it fresh and any debounced sound
-  // was almost always dropped.
+  // Keyed per sound so each sound's debounce window is independent. A clock shared by all sounds
+  // would be refreshed by every play, even a non-debounced one, and a debounced sound would
+  // almost always be dropped.
   private var instantOfLastPlayBySound: [Sound: TimeInterval] = [:]
   private var musicPlayer: AVAudioPlayer?
   private var savedMusicTime: TimeInterval?
@@ -60,8 +59,7 @@ class SoundPlayerReal: SoundPlayer {
     // stack — measured at ~1.5s on first launch (warm on later launches). Because
     // setup() runs synchronously from ConjuguerApp.init(), doing that here froze
     // app launch. Warm the stack off the main thread instead; the per-sound lazy
-    // load in play(_:) is fast once it's warm. (Replaces the old synchronous
-    // play(.silence) prime — Apple forum thread/23160 — which caused the freeze.)
+    // load in play(_:) is fast once it's warm.
     Task.detached(priority: .userInitiated) {
       Self.warmUpAudioStack()
     }
@@ -164,9 +162,6 @@ class SoundPlayerReal: SoundPlayer {
   }
 
   func warmUpSounds() {
-    // Pre-decode + prepare every effect's AVAudioPlayer off the main thread, then
-    // hand them back to the main actor, so the first play of each sound never
-    // decodes its mp3 on the game loop. Already-loaded sounds are skipped.
     let names = Sound.allCases.map(\.rawValue).filter { sounds[$0] == nil }
     guard !names.isEmpty else {
       return
@@ -228,11 +223,8 @@ class SoundPlayerReal: SoundPlayer {
         return
       }
       player.volume = volume
-      // Dispatch the blocking play() off the main thread so it doesn't stutter the
-      // game loop (see playbackQueue). The player is configured above on the main
-      // actor; only the play() round trip runs in the background. That Bool is the
-      // only in-band signal that a media-services reset has orphaned the players, so
-      // a false hops back to the main actor to rebuild rather than being discarded.
+      // play()'s Bool is the only in-band signal that a media-services reset has orphaned the
+      // players, so a false hops back to the main actor to rebuild rather than being discarded.
       let box = PlayerBox(player: player)
       Self.playbackQueue.async { [weak self] in
         guard !box.player.play() else {

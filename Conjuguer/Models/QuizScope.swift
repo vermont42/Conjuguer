@@ -74,7 +74,7 @@ struct QuizScope {
   /// over a list of verbs (a model's practice, a collection, My Verbs, Test Me, or a custom quiz
   /// or practice set over chosen verbs) is as long as those verbs' cells allow, so its length can
   /// name a one-verb model, and so the verb: five questions at Beginner is clore's model alone
-  /// (P1, 2026-11-29).
+  /// (2026-11-29).
   var sendsQuestionCounts: Bool {
     switch kind {
     case .recordSession, .speedRound, .modelPractice, .collection, .myVerbs, .verbPage:
@@ -88,20 +88,20 @@ struct QuizScope {
 
   /// Whether a round after the first sends `quizCompletion`, `quizQuit`, or `quizAbandon`. A
   /// Review or My Mistakes session offers another round only while due or missed items remain, so
-  /// a second round's signal would say that more than ten were missed (Josh, 2026-11-27, D18).
+  /// a second round's signal would say that more than ten were missed (Josh, 2026-11-27).
   var signalsLaterRounds: Bool {
     recordSession == nil
   }
 
   /// A Review or My Mistakes session's time says roughly how long it was, and so how many items
-  /// were due or missed: "3-15s" is one or two, and "2m+" about ten (D18).
+  /// were due or missed: "3-15s" is one or two, and "2m+" about ten.
   var sendsDuration: Bool {
     recordSession == nil
   }
 
   /// Whether a round mixes in items the practice record says are due. The default quiz's first
   /// round, the ranked one, holds none, so that every learner's ranked round asks the level's mix
-  /// (Josh, 2026-11-27, D13), and its Ten More rounds hold up to `QuizDraw.dueItemLimit`. A daily
+  /// (Josh, 2026-11-27), and its Ten More rounds hold up to `QuizDraw.dueItemLimit`. A daily
   /// session fills itself with them. A quiz over chosen verbs or tenses, or a practice set's, asks
   /// what was chosen, and Review asks nothing else.
   func mixesDueItems(isFirstRound: Bool) -> Bool {
@@ -537,7 +537,7 @@ extension Verb {
 
   /// Whether a quiz may ask this cell: the verb has it, and it is not a pronominal verb's passé
   /// surcomposé, which the conjugator builds as no French does, "elles s'ont été bilées" (Josh,
-  /// 2026-11-27, D23). The verb page still shows it.
+  /// 2026-11-27). The verb page still shows it.
   func canBeQuizzed(_ tense: Tense) -> Bool {
     guard hasCell(tense) else {
       return false

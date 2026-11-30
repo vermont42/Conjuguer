@@ -93,7 +93,6 @@ enum ExampleSource: Hashable {
     return (field(0) ?? "", field(1), field(2))
   }
 
-  // A title that already carries guillemets, such as "« Le Serpent qui danse » dans Les Fleurs du mal", is shown as is.
   private static func citation(author: String, title: String?, year: String?) -> String {
     var parts = [author]
     if let title {

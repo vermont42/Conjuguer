@@ -153,7 +153,7 @@ struct DeeplinkTests {
     let router = SceneRouter()
     router.selectedTab = .settings
 
-    // Finding 9: `-1` passes the upper-bound check but must be rejected by the
+    // `-1` passes the upper-bound check but must be rejected by the
     // `indices.contains` guard rather than trapping on `Info.infos[-1]`.
     router.handleURL(url("conjuguer://info/-1"))
 
@@ -227,9 +227,8 @@ struct DeeplinkTests {
     #expect(router.selectedTab == .settings, "Draining with nothing pending must not change state.")
   }
 
-  /// A link that names nothing must not close what is showing or drop what is pending (B4 of
-  /// docs/verb_browse_review.md), so each starts with a verb page, a search, and a daily session
-  /// waiting.
+  /// A link that names nothing must not close what is showing or drop what is pending, so each
+  /// starts with a verb page, a search, and a daily session waiting.
   @Test(arguments: [
     "conjuguer://verb/nonsense",
     "conjuguer://model/nonsense",
@@ -566,7 +565,7 @@ struct DeeplinkTests {
   }
 
   /// A hand-made link cannot borrow another surface's source: `quiz/start?source=review` would
-  /// start a ranked quiz that reports itself as Review, with its question count (C10).
+  /// start a ranked quiz that reports itself as Review, with its question count.
   @Test func testEachRouteKeepsOnlyItsOwnSources() throws {
     let routes: [(link: String, sources: Set<AnalyticsSource>)] = [
       ("conjuguer://verb/aller", [.control, .lookup, .shortcut, .spotlight, .widget]),

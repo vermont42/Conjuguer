@@ -8,9 +8,8 @@
 @testable import Conjuguer
 import Testing
 
-// Guards the TCAF-audit defectivity fixes: the -traire family must lose its (non-existent in
-// modern French) passé simple and subjonctif imparfait, and a few archaic verbs gained/changed
-// defect groups. Asserts against the view-facing `VerbConjugations.isDefective` path (the form
+// Guards defectivity: the -traire family has no passé simple or subjonctif imparfait in modern
+// French, and a few archaic verbs take defect groups of their own. Asserts against the view-facing `VerbConjugations.isDefective` path (the form
 // dumps in ConjugationMapTool/FormsJSON.swift deliberately ignore defectivity, so they can't
 // validate this).
 @MainActor
@@ -24,7 +23,6 @@ struct DefectivityAuditTests {
     #expect(DefectGroup.defectGroups["26"] != nil, "braire's combined group must parse.")
   }
 
-  // traire / extraire (dg=25): no passé simple, no subjonctif imparfait; everything else kept.
   @Test func testTraireFamilyDropsPasséSimpleAndSubjonctifImparfait() {
     for verb in ["traire", "extraire", "soustraire", "distraire", "abstraire", "raire"] {
       #expect(isDefective(verb, .passéSimple(.thirdSingular)), "\(verb): passé simple must be defective.")
@@ -36,7 +34,6 @@ struct DefectivityAuditTests {
     }
   }
 
-  // braire (dg=26): keeps only 3s/3p (+ pp, p. présent), and also drops passé simple + subj. imparfait.
   @Test func testBraireKeeps3s3pButDropsPasséSimple() {
     #expect(!isDefective("braire", .indicatifPrésent(.thirdSingular)), "il brait must survive.")
     #expect(!isDefective("braire", .indicatifPrésent(.thirdPlural)), "ils braient must survive.")
@@ -45,14 +42,12 @@ struct DefectivityAuditTests {
     #expect(isDefective("braire", .subjonctifImparfait(.thirdSingular)), "subj. imparfait must be defective.")
   }
 
-  // férir (dg=6): only participe passé survives, so "féru" shows where dg=0 had hidden it.
   @Test func testFérirSurfacesParticipePassé() {
     #expect(!isDefective("férir", .participePassé), "féru must survive.")
     #expect(isDefective("férir", .indicatifPrésent(.thirdSingular)), "présent must be defective.")
     #expect(isDefective("férir", .passéSimple(.thirdSingular)), "passé simple must be defective.")
   }
 
-  // poindre (dg=24): 1s/2s/1p/2p drop; 3s/3p and participe passé survive.
   @Test func testPoindreRestrictedToThirdPersons() {
     #expect(isDefective("poindre", .indicatifPrésent(.firstSingular)), "je poins must be defective.")
     #expect(!isDefective("poindre", .indicatifPrésent(.thirdSingular)), "le jour point must survive.")
@@ -70,7 +65,6 @@ struct DefectivityAuditTests {
     #expect(isDefective("béer", .futurSimple(.thirdSingular)), "futur must be defective.")
   }
 
-  // pouvoir (dg=28): no impératif, simple or passé; every other tense kept.
   @Test func testPouvoirHasNoImpératif() {
     #expect(DefectGroup.defectGroups["28"] != nil, "du=hA group must parse.")
     for personNumber in PersonNumber.impératifPersonNumbers {

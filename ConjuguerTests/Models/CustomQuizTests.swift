@@ -154,7 +154,6 @@ struct CustomQuizTests {
     #expect(CustomQuiz.Blocker.noCells.line == L.CustomQuiz.nothingToAsk)
   }
 
-  // Any tense may be chosen, above the learner's level or not.
   @Test func chosenTensesAreAskedAtAnyLevel() {
     let custom = CustomQuiz(tenses: [.passéSimple, .subjonctifImparfait])
     for seed in UInt64(1) ... 40 {

@@ -14,10 +14,6 @@ struct GameView: View {
   @Environment(\.dismiss) private var dismiss
   @State private var gameState = GameState()
 
-  // Geometry of the bottom-left move controls, shared by `arrowControls` (which
-  // lays the buttons out) and `controlRect(in:)` (which carves out the no-fire
-  // zone). Keeping them in one place stops the tap test from drifting from the
-  // visible buttons.
   private static let arrowButtonSize: CGFloat = 64
   private static let arrowSpacing = Layout.tripleDefaultSpacing
   private static let arrowInset = Layout.tripleDefaultSpacing
@@ -25,8 +21,6 @@ struct GameView: View {
   // control doesn't fire instead.
   private static let controlPadding = Layout.defaultSpacing
 
-  // The rectangle (in `.local` coordinates) occupied by the arrow controls,
-  // padded slightly. Taps inside it are reserved for movement and never fire.
   private func controlRect(in size: CGSize) -> CGRect {
     let width = Self.arrowButtonSize * 2 + Self.arrowSpacing
     let height = Self.arrowButtonSize
@@ -51,8 +45,6 @@ struct GameView: View {
       }
       .contentShape(Rectangle())
       .onTapGesture(coordinateSpace: .local) { location in
-        // Tapping anywhere outside the arrow-control rectangle fires a bullet;
-        // taps inside it are reserved for the move controls and never fire.
         if !controlRect(in: geometry.size).contains(location) {
           gameState.fire()
         }
@@ -87,8 +79,6 @@ struct GameView: View {
     }
   }
 
-  // A brief screen shake on boss conversion/defeat. Deterministic (driven by
-  // sineTime) so it needs no per-frame randomness in the view.
   private var shakeOffset: CGSize {
     let shake = gameState.screenShake
     guard shake > 0 else {

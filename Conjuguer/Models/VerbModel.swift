@@ -159,7 +159,6 @@ struct VerbModel: Identifiable, Hashable {
     }
   }
 
-  /// The most irregular first, and alphabetically among models equally irregular.
   static func byIrregularity(_ lhs: VerbModel, _ rhs: VerbModel) -> Bool {
     if lhs.irregularity != rhs.irregularity {
       return lhs.irregularity > rhs.irregularity

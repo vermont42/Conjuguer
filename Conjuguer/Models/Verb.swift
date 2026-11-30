@@ -104,9 +104,6 @@ struct Verb: Identifiable, Hashable {
   nonisolated static let impersonalDefectGroupIDs: Set<String> = ["2", "22", "23"]
   nonisolated static let impersonalInfinitifs: Set<String> = ["pleuvoir", "repleuvoir"]
 
-  /// Whether a compound tense agrees the participle with the subject: elle est allée, elle s'est
-  /// souvenue. Avoir's participle does not, and neither does a pronominal verb's in
-  /// `nonAgreeingPronominals`.
   nonisolated var participleAgreesWithSubject: Bool {
     (isReflexive || auxiliary == .être) && !Self.nonAgreeingPronominals.contains(infinitif)
   }
@@ -117,8 +114,6 @@ struct Verb: Identifiable, Hashable {
   /// arrogés), and conjugation tables print it invariable.
   nonisolated static let nonAgreeingPronominals: Set<String> = ["arroger", "complaire", "entre-nuire", "entrenuire"]
 
-  /// The pronoun gender the verb is asked and shown in: the learner's setting, or masculine for an
-  /// impersonal verb.
   nonisolated func pronounGender(for setting: PronounGender) -> PronounGender {
     isImpersonal ? .masculine : setting
   }
