@@ -538,6 +538,7 @@ prompts/                            # What Josh wrote to get Claude to do someth
 ├── game2.md                        # Minigame: audio, power-ups, health, enemy fire
 ├── index.md                        # A corpus index of verb forms, to make example mining faster
 ├── landscape.md                    # Make the minigame work in landscape
+├── layout_fixes.md                 # Three layout bugs: the quiz's blank accent keys, Mastery's truncated pronouns, Settings' truncated level names
 ├── model_eval.md                   # The Fable vs. Opus code-review eval, and the ask for its analysis
 ├── onboarding.md                   # Adapt Konjugieren's first-launch onboarding
 ├── pedagogy_review.md              # Review the code the pedagogy port built, as a plan of fixes (done 2026-11-27: plans/pedagogy_fixes.md)

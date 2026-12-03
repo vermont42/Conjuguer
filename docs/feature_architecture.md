@@ -1152,8 +1152,11 @@ as often as the core verbs are on average, at every level.
 **Settings.** The level is stored under `quizLevel`. A new install starts at Beginner. On the first
 launch with levels, a stored `quizDifficulty` of Ridiculous becomes Advanced and anything else
 Elementary, the level nearest Regular's mix; the old key is left in place and no longer read once
-`quizLevel` exists. Settings shows the levels as four tiles, each with a gauge whose needle rises
+`quizLevel` exists. Settings shows the levels as tiles, each with a gauge whose needle rises
 with the level, since a segmented control truncates Intermediate and Intermédiaire on an iPhone.
+The tiles sit two by two, as the app icons do, and in one column at accessibility text sizes: four
+across truncated Élémentaire and Intermédiaire at large text, and two across still did at the
+largest.
 `ChangeLevelTip` invites a change of level after a finished default quiz. Settings attaches its
 popover tips only while it is on screen, since the tab stays alive once visited, and a tip that
 becomes eligible while it is hidden would float over another tab.
@@ -1490,7 +1493,10 @@ does. The answer field is an ordinary `TextField`, so `FrenchLetterKeyRow` sits 
 `ToolbarItem(placement: .keyboard)` above the keyboard, unlike the search fields'. The field binds
 its `TextSelection`, and a key replaces the selection or inserts at the cursor, then leaves the
 cursor after the letter. With a hardware keyboard, iOS draws the toolbar as a floating bar at the
-bottom of the screen.
+bottom of the screen. iOS 26 sizes a keyboard toolbar item from its content's ideal width, so each
+key has an ideal width of 30 points, and the keys use their own padding-free style: ten `.bordered`
+keys left their letters no room and drew empty capsules on an iPhone 16 Pro Max. The row caps
+Dynamic Type at xxxLarge, as the system keyboard does not grow at all.
 
 Every level scores 10 a right answer and nothing else: there is no multiplier and no time bonus.
 The first round of every default quiz reports its score to the leaderboard of the level the quiz

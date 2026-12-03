@@ -11,6 +11,7 @@ import TipKit
 struct SettingsView: View {
   @Environment(World.self) private var world
   @Environment(\.openURL) private var openURL
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var rateReviewDescription = ""
   @State private var showingOnboarding = false
   @State private var showingGame = false
@@ -314,8 +315,8 @@ struct SettingsView: View {
   private var quizLevelPicker: some View {
     let settings = world.settings
     return LazyVGrid(
-      columns: Array(repeating: GridItem(.flexible(), spacing: Layout.defaultSpacing), count: QuizLevel.allCases.count),
-      spacing: Layout.defaultSpacing
+      columns: Array(repeating: GridItem(.flexible(), spacing: Layout.doubleDefaultSpacing), count: dynamicTypeSize.isAccessibilitySize ? 1 : 2),
+      spacing: Layout.doubleDefaultSpacing
     ) {
       ForEach(QuizLevel.allCases, id: \.self) { quizLevel in
         let isSelected = settings.quizLevel == quizLevel

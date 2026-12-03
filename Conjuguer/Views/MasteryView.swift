@@ -118,22 +118,36 @@ struct MasteryView: View {
 
 private struct MasteryRegularCard: View {
   let table: Mastery.PatternTable
+  @ScaledMetric(relativeTo: .footnote) private var cellWidth: CGFloat = 40
 
   var body: some View {
     VStack(alignment: .leading, spacing: Layout.defaultSpacing) {
       MasteryTenseName(slot: table.slot)
 
+      ViewThatFits(in: .horizontal) {
+        rows
+        ScrollView(.horizontal) {
+          rows
+        }
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+      }
+    }
+    .card()
+    .accessibilityIdentifier("mastery_regular_\(table.slot.key)")
+  }
+
+  private var rows: some View {
+    Grid(alignment: .leading, horizontalSpacing: Layout.defaultSpacing, verticalSpacing: Layout.defaultSpacing) {
       ForEach(table.rows) { row in
-        HStack(alignment: .bottom, spacing: Layout.defaultSpacing) {
+        GridRow(alignment: .bottom) {
           Text(verbatim: row.label)
             .font(captionFont)
             .foregroundStyle(Color.customForeground)
-            .frame(width: 92, alignment: .leading)
+            .fixedSize()
             .accessibilityLabel(row.spokenLabel)
 
           if row.cells.count == 1, let cell = row.cells.first, cell.person == nil {
             MasteryMark(state: cell.state)
-            Spacer(minLength: 0)
           } else {
             HStack(spacing: 0) {
               ForEach(row.cells) { cell in
@@ -142,20 +156,18 @@ private struct MasteryRegularCard: View {
                     Text(verbatim: Mastery.personLabel(person))
                       .font(gridPronounFont)
                       .foregroundStyle(Color.customGray)
-                      .lineLimit(1)
+                      .fixedSize()
                       .frenchPronunciation()
                   }
                   MasteryMark(state: cell.state)
                 }
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: cellWidth, maxWidth: .infinity)
               }
             }
           }
         }
       }
     }
-    .card()
-    .accessibilityIdentifier("mastery_regular_\(table.slot.key)")
   }
 }
 

@@ -19,21 +19,30 @@ struct FrenchLetterKeyRow: View {
   let insert: (String) -> Void
 
   var body: some View {
-    HStack(spacing: 6) {
+    HStack(spacing: 4) {
       ForEach(letters, id: \.self) { letter in
         Button {
           insert(letter)
         } label: {
           Text(verbatim: letter)
             .font(.title3)
-            .frame(maxWidth: .infinity, minHeight: 32)
+            .frame(minWidth: 26, idealWidth: 30, maxWidth: .infinity, minHeight: 40)
         }
-        .buttonStyle(.bordered)
-        .tint(.customBlue)
+        .buttonStyle(LetterKeyButtonStyle())
         .frenchPronunciation()
         .accessibilityIdentifier("french_letter_key_\(letter)")
       }
     }
+    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+  }
+}
+
+private struct LetterKeyButtonStyle: ButtonStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .foregroundStyle(Color.customBlue)
+      .background(Color.customBlue.opacity(configuration.isPressed ? 0.3 : 0.15), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+      .contentShape(Rectangle())
   }
 }
 

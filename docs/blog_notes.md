@@ -8435,3 +8435,42 @@ became `ViewPracticeSetOutcome` and `TapSharePracticeSetMethod`, after the signa
 their raw values, which are what TelemetryDeck receives, are untouched. Two docs did not go
 entirely. A round's count still says that re-asks are not counted, and the pronoun helper still
 says that je elides before a vowel or a mute h, since neither name can carry that.
+
+## Three Layout Bugs at Large Text, and One That Wasn't (2026-12-03)
+
+Josh sent four screenshots from his iPhone 16 Pro Max on iOS 26.6 ([`prompts/layout_fixes.md`](../prompts/layout_fixes.md)).
+He expected large Dynamic Type to be behind all three bugs, and it was behind two.
+
+The quiz's accent row showed ten empty capsules above the keyboard, at large text and at small.
+The cause was the row's growth on 2026-11-28, when ï and œ joined search's eight letters. Each key
+was a `.bordered` button, whose style pads its label by about twelve points on each side, and iOS 26
+sizes a keyboard toolbar item from its content's ideal width. Ten bordered keys in that width left
+each letter no room at all, so the capsules drew and the letters did not. Conjugar had learned the
+same lesson with seven keys, and its `SpanishLetterKeyRow` uses a style of its own with no padding.
+Conjuguer's row now does too, a tinted rounded rectangle in the app's blue, and each key has an
+ideal width of 30 points, so the ten keys and their gaps come to 336 points and fit a 375-point SE.
+The simulator showed the squeeze plainly once a hardware keyboard was attached: the floating
+toolbar shrank to a single blob over the Quiz tab, because keys that only said "as wide as you
+like" had no ideal width to offer. The row caps Dynamic Type at xxxLarge, since the system
+keyboard beneath it does not grow at all. Search's row, which uses the same view in the sort
+picker's place, took the new style too.
+
+Mastery's regular-verb tables truncated nous and vous to "n…" and "v…" at Josh's text size.
+Every row's ending sat in a fixed 92-point column, wide enough for "-er (être)" but mostly empty
+beside "-er", and the six persons split what was left. The rows are now a `Grid`, so the ending
+column is as wide as the widest ending in that table and no wider, which gives the persons back
+most of the gap Josh pointed at. Each person's cell has a minimum width that scales with the
+pronouns' text style, and the pronoun no longer truncates. When the table cannot fit, a
+`ViewThatFits` puts it in a horizontal scroll view, as Josh suggested. At the default size
+everything fits on an iPhone 17, and at accessibility-large four persons show and the rest
+scroll into view. The endings scroll with the marks rather than staying pinned; pinning them
+would mean aligning two separately laid-out columns row by row, and with three to five rows the
+loss is small. A first cell width of 48 points left the columns far apart at large sizes, and 40
+fits "vous" with a little air.
+
+The Quiz Level tiles in Settings truncated Elementary and Intermediate four across. They now sit
+two by two, as the app icons below them do. In French at the largest accessibility size, two
+across still truncated Élémentaire and Intermédiaire, so at accessibility sizes the tiles stack in
+one column.
+
+The suite passed, 1,217 tests, with its one standing known issue.
