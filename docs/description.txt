@@ -4,13 +4,15 @@ Conjuguer conjugates 5,210 regular French verbs and 1,116 irregular French verbs
 
 Every French verb has at least one English translation. In fact, tanquer has nine!
 
+Search finds whatever you type: an infinitive, an English meaning, or any conjugation. Type suis and Conjuguer finds both être and suivre; type j’ai mangé and it finds manger. Accents are optional. Each verb page orders its tenses by how often French uses them, shows irregular letters in red, and leads to related verbs. My Verbs keeps the verbs you star and open, and collections, such as the verbs that take être, track what you have looked up.
+
 The Conjugation Tutor answers your questions about French verbs and tenses in plain language and remembers your conversation between visits. Powered by Apple Intelligence, it runs entirely on your device and requires a device that supports Apple Intelligence.
 
-More than a thousand of the most common verbs come with an etymology tracing the verb’s origins, from Latin and Frankish roots to the modern French you use today.
+Every verb comes with an etymology tracing its origins, from Latin and Frankish roots to the modern French you use today.
 
 Every one of the 6,326 verbs shows an example sentence with its English translation. More than 3,500 of these come from real, properly sourced writing: Proust, Zola, Flaubert, La Fontaine, Molière, the “Chanson de Roland”, French and Swiss public documents, Wikipedia, and public-domain quotations from Wiktionary, by authors from Balzac and Hugo to Jules Verne. Claude wrote the rest, for verbs no open source uses. Every source is credited on the Info tab.
 
-Conjuguer reaches beyond the app. A Verb of the Day widget brings a daily verb and its présent conjugations to your Home Screen and Lock Screen, a quiz widget lets you answer a question without opening the app, Control Center can start a quiz or open a random verb, and a Live Activity follows an in-progress quiz from the Lock Screen and Dynamic Island.
+Conjuguer reaches beyond the app. A Verb of the Day widget brings a daily verb and its présent conjugations to your Home Screen and Lock Screen, a quiz widget lets you answer a question without opening the app, and a Live Activity follows an in-progress quiz from the Lock Screen and Dynamic Island. Control Center can start a quiz, open a random verb, or find one, and Siri, Shortcuts, and Spotlight look verbs up from anywhere.
 
 Every tense is fully described, with sample uses from the classics of French literature, including “La chanson de Roland” and “À la recherche du temps perdu”.
 
@@ -18,7 +20,7 @@ Conjuguer has _full_ conjugations for seventy-three defective French verbs, incl
 
 Conjuguer has frequency-of-use rankings for all 6,326 French verbs, from être to humoter. These rankings can help focus vocabulary study.
 
-Conjuguer includes a quiz mode for gamifying study. Quiz results are available in Game Center™, along with achievements for the conjugations you master.
+The quiz is a practice hub. Rounds of ten questions come at four levels, Beginner through Advanced, each with its own Game Center™ leaderboard. Grading accepts what French accepts, and a wrong answer stays on screen with the error named, such as the wrong auxiliary in ai allé. A practice record, kept on your device, brings back what you are learning after 1, 3, 7, 14, and 30 days. Five exercises join the quiz: Verb Essentials, Conjugation Models, Name the Conjugation, Sentences, and Speed Round. A Daily Session keeps a streak, a Daily Challenge asks everyone at your level the same five questions, and teachers can share a custom quiz as a link or a QR code. Game Center achievements mark the conjugations you master.
 
 For a change of pace, a family-friendly, France-themed Arc de Triomphe arcade game is tucked into the Settings screen, complete with power-ups, music, and haptics.
 
@@ -29,22 +31,24 @@ Conjuguer est une application pour apprendre la conjugaison des verbes français
 
 Conjuguer conjugue 5 210 verbes français réguliers et 1 116 verbes français irréguliers à _tous_ les temps.
 
-Chaque verbe français a au moins une traduction anglaise. Le verbe tanquer en a même neuf !
+Chaque verbe français a au moins une traduction anglaise. Le verbe tanquer en a même neuf !
+
+La recherche trouve tout ce que vous tapez : un infinitif, un sens anglais ou n’importe quelle forme conjuguée. Tapez suis, et Conjuguer trouve à la fois être et suivre ; tapez j’ai mangé, et il trouve manger. Les accents sont facultatifs. La page de chaque verbe range ses temps selon leur fréquence en français, montre en rouge les lettres irrégulières et mène aux verbes apparentés. Mes verbes garde les verbes que vous marquez d’une étoile et ceux que vous ouvrez, et les collections, comme les verbes conjugués avec être, comptent ceux que vous avez consultés.
 
 Le tuteur de conjugaison répond à vos questions sur les verbes et les temps français dans un langage clair et garde la mémoire de vos échanges d’une visite à l’autre. Propulsé par Apple Intelligence, il fonctionne entièrement sur votre appareil et nécessite un appareil compatible avec Apple Intelligence.
 
-Plus de mille des verbes les plus courants sont accompagnés d’une étymologie qui retrace leur origine, des racines latines et franciques au français d’aujourd’hui.
+Chaque verbe est accompagné d’une étymologie qui retrace son origine, des racines latines et franciques au français d’aujourd’hui.
 
-Chacun des 6 326 verbes présente une phrase d’exemple accompagnée de sa traduction anglaise. Plus de 3 500 de ces phrases sont tirées de textes réels et dûment référencés : Proust, Zola, Flaubert, La Fontaine, Molière, la « Chanson de Roland », des documents publics français et suisses, Wikipédia et des citations du domaine public relevées dans le Wiktionnaire, d’auteurs allant de Balzac et Hugo à Jules Verne. Claude a rédigé les autres, pour les verbes qu’aucune source ouverte n’emploie. Chaque source est créditée sur l’onglet Info.
+Chacun des 6 326 verbes présente une phrase d’exemple accompagnée de sa traduction anglaise. Plus de 3 500 de ces phrases sont tirées de textes réels et dûment référencés : Proust, Zola, Flaubert, La Fontaine, Molière, la « Chanson de Roland », des documents publics français et suisses, Wikipédia et des citations du domaine public relevées dans le Wiktionnaire, d’auteurs allant de Balzac et Hugo à Jules Verne. Claude a rédigé les autres, pour les verbes qu’aucune source ouverte n’emploie. Chaque source est créditée sur l’onglet Info.
 
-Conjuguer s’étend au-delà de l’application. Un widget « Verbe du jour » apporte un verbe quotidien et ses conjugaisons au présent sur votre écran d’accueil et votre écran verrouillé, un widget de quiz vous permet de répondre à une question sans ouvrir l’application, le centre de contrôle peut lancer un quiz ou ouvrir un verbe au hasard, et une activité en direct suit un quiz en cours depuis l’écran verrouillé et la Dynamic Island.
+Conjuguer s’étend au-delà de l’application. Un widget « Verbe du jour » apporte un verbe quotidien et ses conjugaisons au présent sur votre écran d’accueil et votre écran verrouillé, un widget de quiz vous permet de répondre à une question sans ouvrir l’application, et une activité en direct suit un quiz en cours depuis l’écran verrouillé et la Dynamic Island. Le centre de contrôle peut lancer un quiz, ouvrir un verbe au hasard ou en chercher un, et Siri, Raccourcis et Spotlight trouvent un verbe où que vous soyez.
 
-Chaque temps est décrit en détail, avec des exemples d’emploi tirés des classiques de la littérature française, dont « La chanson de Roland » et « À la recherche du temps perdu ».
+Chaque temps est décrit en détail, avec des exemples d’emploi tirés des classiques de la littérature française, dont « La chanson de Roland » et « À la recherche du temps perdu ».
 
 Conjuguer propose les conjugaisons _complètes_ de soixante-treize verbes français défectifs, y compris des verbes aussi rares que ester, issir et gésir.
 
 Conjuguer indique la fréquence d’emploi des 6 326 verbes français, d’être à humoter. Ce classement permet de cibler l’apprentissage du vocabulaire.
 
-Conjuguer comprend un mode quiz qui rend l’étude ludique. Les résultats des quiz sont disponibles dans Game Center™, ainsi que des succès pour les conjugaisons que vous maîtrisez.
+Le quiz est un véritable espace d’entraînement. Des manches de dix questions se jouent à quatre niveaux, de Débutant à Avancé, chacun avec son classement Game Center™. La notation accepte ce que le français accepte, et une mauvaise réponse reste à l’écran avec l’erreur nommée, comme le mauvais auxiliaire de ai allé. Un suivi, conservé sur votre appareil, ramène ce que vous apprenez après 1, 3, 7, 14 et 30 jours. Cinq exercices rejoignent le quiz : L’essentiel du verbe, Modèles de conjugaison, Identifier la forme verbale, Phrases à trous et Contre-la-montre. La Séance du jour entretient une série, le Défi du jour pose les cinq mêmes questions à tous ceux qui ont votre niveau, et un enseignant peut partager un quiz sur mesure par un lien ou un code QR. Des succès Game Center récompensent les conjugaisons que vous maîtrisez.
 
 Pour changer de rythme, un jeu d’arcade familial aux couleurs de la France, sur le thème de l’Arc de Triomphe, se cache dans l’écran Paramètres, avec bonus, musique et retours haptiques.

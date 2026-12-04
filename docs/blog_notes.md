@@ -8474,3 +8474,63 @@ across still truncated Élémentaire and Intermédiaire, so at accessibility siz
 one column.
 
 The suite passed, 1,217 tests, with its one standing known issue.
+
+## The 2.3 Release Notes, Finished (2026-12-04)
+
+Josh expects nothing more before 2.3, so the release notes are finished. They had stopped on
+2026-10-23 with the verb corrections, the examples, the etymologies, the Chanson, and the widget
+fix. Since then, 165 commits had brought the browse port, the pedagogy port, and both rounds of
+fixes, and the notes said nothing about any of it.
+
+The model was Konjugieren's 1.5 notes, which describe the same two ports for German in four
+paragraphs and a list of corrections. Conjuguer's notes now open with one sentence naming the
+three changes (the quiz rebuilt as a practice hub, a verb list that finds what you type, and the
+corrections), then give three paragraphs to the quiz, one to search, My Verbs, and collections,
+and one to the verb page, before the corrections they used to lead with. The facts came from the
+README, which was rewritten for the ports on 2026-11-24, from the two plans' notes, and from the
+data files where a count could have moved since: 750 gap sentences over 300 verbs and 66 choice
+pairs still hold. The old quiz's thirty timed questions, its time bonus, and its correction on the
+next question's card come from the pedagogy plan's survey of the quiz as it shipped in 2.2.
+
+The corrections needed a recount. The ports had turned up twenty-six more verbs that 2.2
+conjugated wrongly: the sixteen mettre verbs and "j'ai misu", the doubled s of "mépriss", the
+three pronominal verbs whose participle never agrees, écoconcevoir filed under voir, béer's and
+douer's defect groups, and bruire's compound tenses. Before counting "j'ai misu" I checked that the
+bug was in the 2.2 tag's Conjugator and not only in later work, and that 2.2's quiz had mettre in
+its passé composé pool, which is why "mis" joined the apology's list of answers the old quiz marked
+wrong. None of the twenty-six overlaps the thirty-four, so the opening now says sixty. Pouvoir's
+lost impératif gets a sentence but not a count, since pouvoir was already among the thirty-four.
+The defective-verb count of seventy-three still holds by coincidence: douer left and pouvoir
+joined.
+
+Fixes to things that 2.2 never had, such as the large-text layout of the level tiles and the
+accent row, stay out of the notes, as does anything shown to work only in the simulator, such as
+VoiceOver's language per element. The French section now puts a narrow no-break space before its
+colons, which the convention of 2026-11-23 asks of all French text and which the older paragraphs
+predated.
+
+One problem is left for release day. App Store Connect's "What's New" field holds 4,000
+characters, and the notes now run to about 13,200 in English and 14,700 in French. They were
+already at 7,800 before today. Step 2 of `docs/release.md` now says to paste a condensed version.
+
+The same day, Josh asked where the 4,000 came from. I had stated it from memory. Apple's App Store
+Connect reference for platform version information confirms it: "What's New in This Version" is
+limited to 4,000 characters, per localization. He asked for the notes shortened to fit, so the
+file now holds only the short version, 3,356 characters in English and 3,796 in French, measured
+with the narrow no-break spaces. French, always the longer, set the budget. The cut kept the
+headline changes and the examples that make them concrete (suis finding être and suivre, ils
+pouvent, j'ai misu, the apology) and dropped the lists: the per-pattern corrections, the auxiliary
+verbs beyond intervenir, the pronominal and defective changes, the counts behind the examples and
+etymologies, and the Chanson's verse numbers. The long version was never committed. The part
+written before 2026-12-04 is in git at `cbd0bc3`.
+
+Josh then asked for `docs/description.txt`, the App Store description, to match the app. It had
+last changed with the achievements on 2026-11-24 and still said that only a thousand verbs had an
+etymology, and it described the quiz as "a quiz mode for gamifying study". It gained a paragraph on
+search, the verb page, My Verbs, and collections; its quiz paragraph now describes the practice
+hub; its etymology line says every verb; and its paragraph on reaching beyond the app adds the Find
+a Verb control, Siri, Shortcuts, and Spotlight. The figures it already stated were checked against
+the data and still hold: 5,210 regular and 1,116 irregular verbs (which
+`IrregularityMetricTests` pins), seventy-three defective verbs, and the tutor's saved history. The
+French section took the narrow no-break spaces, inside its guillemets too. The description field
+also holds 4,000 characters, and the new text runs to 3,283 in English and 3,858 in French.
