@@ -8,21 +8,16 @@ paths:
 
 ## Editing Localizable.xcstrings Safely
 
-The Edit tool operates on **rendered text**, not raw JSON. This means the JSON escape sequence `\"` appears as a plain `"` in Edit's view. Consequently, any edit that adds, removes, or changes an ASCII double quote (`"`, U+0022) inside a JSON string value silently produces an unescaped `"` in the raw file, breaking JSON syntax.
+**The Edit tool is safe on `.xcstrings` values, ASCII quotes included** (2026-12-10). Through
+2026 it showed JSON's `\"` as a bare `"` and wrote it back unescaped, and this section told
+sessions to edit quotes with Python instead. By Claude Code 2.1.341, Read shows the raw escapes
+and Edit writes them as given; a probe of Conjuguer's catalog that day passed, along with
+Konjugieren's and Conjugar's. Copy `old_string` from Read's output, escapes and all.
 
-**Safe quote types:** Unicode curly quotes (`“` `”` `„`) need no JSON escaping and can be edited freely with the Edit tool. (French body text already uses curly quotes and guillemets `«` `»`, so most prose edits are safe; the hazard is ASCII `"`.)
-
-**The rule:** When an edit to a `.xcstrings` string value involves adding, removing, or changing ASCII `"` (U+0022) characters, use Python via Bash to perform the replacement on the raw file content, not the Edit tool. For example:
-
-```bash
-python3 -c "
-import pathlib
-p = pathlib.Path('Conjuguer/Assets/Localizable.xcstrings')
-t = p.read_text()
-t = t.replace('old escaped content', 'new escaped content')
-p.write_text(t)
-"
-```
+The narrow no-break space (U+202F, below) is a separate hazard, and it remains. In the same probe,
+an `old_string` copied from Read with a plain space where the file had U+202F failed to match.
+That fails safe, since nothing is written, but leave the U+202F out of `old_string`, or edit in
+Python.
 
 **Validation:** After every `.xcstrings` edit (regardless of tool used), validate JSON integrity before building:
 

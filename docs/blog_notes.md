@@ -8534,3 +8534,15 @@ the data and still hold: 5,210 regular and 1,116 irregular verbs (which
 `IrregularityMetricTests` pins), seventy-three defective verbs, and the tutor's saved history. The
 French section took the narrow no-break spaces, inside its guillemets too. The description field
 also holds 4,000 characters, and the new text runs to 3,283 in English and 3,858 in French.
+
+## The Edit Rule Expires (2026-12-10)
+
+For years, `.claude/rules/localization_catalog.md` told sessions to edit any ASCII `"` in the
+catalog with Python, because the Edit tool showed JSON's `\"` as a bare `"` and wrote it back
+unescaped. A Konjugieren session (Phase 0 of `plans/unhobbling.md` there) probed that on copies of
+all five of the three apps' catalogs. In Conjuguer's it changed a word beside `\n` and a word in a
+value holding a narrow no-break space. Every copy parsed with only the intended value changed, so
+the rule is gone, replaced by a dated note. The U+202F hazard turned up live in the same probe:
+copying a line from Read, the session typed a plain space where the file has U+202F, and Edit found
+no match. That fails safe, and the rules file now says so, with the workaround of leaving U+202F out
+of `old_string`. No model release retired the quote rule; a fix to the harness did.

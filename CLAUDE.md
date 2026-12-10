@@ -374,8 +374,8 @@ English source) — e.g. `L.QuizView.score(_:)`, `L.VerbView.sourceWikipedia(_:)
 
 ### Localizable.xcstrings
 
-The app's string catalog is `Conjuguer/Assets/Localizable.xcstrings`. How to edit it safely
-(an ASCII `"` added through the Edit tool breaks the JSON), search it, write its rich-text
+The app's string catalog is `Conjuguer/Assets/Localizable.xcstrings`. How to edit it safely,
+search it, write its rich-text
 markup, and relocalize long texts is in `.claude/rules/localization_catalog.md`, which loads
 when you work with any `.xcstrings` file or `L.swift`.
 
