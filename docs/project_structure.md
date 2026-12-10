@@ -359,6 +359,7 @@ ConjuguerTests/
     ├── DefectivityAuditTests.swift     # Per-family defectivity audit (traire, braire, férir, poindre, pouvoir's impératif, …)
     ├── EngineAuditTests.swift          # Hand-written pins for the stage-A verb-pass fixes (peuvent, dites, suivi, the eight re-modeled verbs, the seventeen être auxiliaries), checked against Wiktionary rather than against the engine
     ├── ExampleSourceTests.swift        # Parsing of example `source` strings (incl. the Wiktionary citation forms), and that every shipped example's source is known
+    ├── InfoLinkTests.swift             # Every ‡…‡ link in every Info article, English and French (read from the catalog), opens an article named in that language or a verb
     ├── ImpersonalVerbTests.swift       # Impersonal verbs take il under any pronoun setting: which verbs are impersonal, the quiz frame, the verb page, and a quiz result; écoconcevoir conjugated like concevoir
     ├── IrregularityMetricTests.swift   # Keeps VerbModel.irregularity and the Info text in agreement: only 1-1/2-1/5-1A score 0%, and the shipped regular/irregular split matches the data
     ├── FrequencyBandTests.swift        # Each band holds its count of infinitives, the bands nest, and the œ verbs and convaincre rank as the 2026-11-22 data fix left them

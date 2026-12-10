@@ -911,6 +911,14 @@ enum L {
       String(localized: "Info.impératifText")
     }
 
+    static var périphrasesVerbalesHeading: String {
+      String(localized: "Info.périphrasesVerbalesHeading")
+    }
+
+    static var périphrasesVerbalesText: String {
+      String(localized: "Info.périphrasesVerbalesText")
+    }
+
     static var passéComposéHeading: String {
       String(localized: "Info.passéComposéHeading")
     }

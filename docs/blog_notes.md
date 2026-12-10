@@ -8535,6 +8535,60 @@ the data and still hold: 5,210 regular and 1,116 irregular verbs (which
 French section took the narrow no-break spaces, inside its guillemets too. The description field
 also holds 4,000 characters, and the new text runs to 3,283 in English and 3,858 in French.
 
+## Je Vais, Je Viens De (2026-12-10)
+
+Josh asked for an Info article on verbal periphrases like the one Conjugar gained on 2026-11-22,
+seeded with four patterns: aller + infinitive, venir de, être sur le point de, and être en train de.
+He asked for proposals before any writing, and for examples from the corpus. Counting candidates
+across the three tiers settled the list. Devoir + infinitive turned out to be the most common of all
+(1,261 hits), faillir and se mettre à and finir par were frequent in the novels, and avoir beau,
+which Josh did not know, had 51 hits, half of them in La Fontaine and Molière. Être sur le point de,
+on Josh's list, was rare (17 hits), so it shares a section with faillir. The imparfait forms, allait
+and venait de, got sections of their own, because they carry nineteenth-century narration.
+
+The answer to his question about the name: French says périphrase verbale, plural périphrases
+verbales, and schoolbooks call the helpers semi-auxiliaires and name the futur proche and the passé
+récent. Spanish perífrasis is the same in the singular and the plural, like crisis, so Conjugar's
+title is plural.
+
+The corpus gave better examples than invented ones would have. Madame Bovary ends on a passé récent
+("Il vient de recevoir la croix d'honneur"). One scene holds three periphrases: Emma pushes Berthe,
+"allait commencer à se maudire, lorsque Charles parut", tells him the child "vient de se blesser", and
+Charles "alla chercher du diachylum", where aller in the passé simple is plain motion. La Fontaine's
+"Nous l'allons montrer tout à l'heure" shows the pronoun before the helper, the order that modern
+French gave up and Spanish kept, and Flaubert still writes "ils s'allaient quitter". The classical
+tier showed something the article now says: Molière and La Fontaine use en train only to mean "in
+full swing" or "in the mood", and Zola still once writes "elle n'était pas en train de rire" in that
+sense. A rough count put the futur simple ahead of the futur proche by about 25 to one in the
+government reports and about four to one in the novels.
+
+Every quotation was checked against the corpus text, and the scene around each was read. That
+caught three wrong glosses before Josh saw them. "Nous allons nous marier ensemble" is Coupeau
+proposing, not announcing. The man who would not have "failli à la moindre de ses habitudes" is the
+surgeon Canivet, not Charles. Pierrot in Dom Juan is slapped on purpose; Sganarelle is the one
+slapped by mistake. A Gervaise line ("Je sors, je vais louer ma boutique") looked like a neat
+ambiguity between motion and future, but in context it is a rueful joke, and it was cut. The two
+regional claims were checked on the web before they went in: the Office québécois de la langue
+française describes être pour and aller pour + infinitive (imminent, usually interrupted, attested
+since the sixteenth century), and a 1990 paper in the Revue québécoise de linguistique derives
+Quebec's first-person future m'as from je m'en vas.
+
+The article goes last in Info.infos, though the browser shows it among the tenses, because an older
+build's `info/<n>` links name articles by position. A new test, InfoLinkTests, reads both languages
+from the catalog and checks that every ‡…‡ link opens an article or a verb. On its first run it
+found a broken link that had shipped: the Defectiveness article linked ‡ouïr‡, which names no verb,
+since the app has ouïr (modern) and ouïr (trad.). It now links the traditional one, whose
+Old-French-style forms are the speculative ones that paragraph describes.
+
+Josh read the English first and approved it unchanged, and then the French was written. It follows
+the house practice of the other French articles, and of Conjugar's Spanish one: the French quotations
+stay as written, their English glosses stay English, and both sides take guillemets. A script set the
+narrow no-break spaces by rule and skipped the text inside links, so it missed the colon in
+"‡parler‡:", where the link ends right before the mark. The punctuation test caught it. A comparison
+confirmed that all 47 quotation pairs and every heading, link, attribution, and marked form match
+the English. The Futur Simple article now ends its uses with a pointer to the new article in both
+languages, as Conjugar's Futuro de Indicativo does.
+
 ## The Edit Rule Expires (2026-12-10)
 
 For years, `.claude/rules/localization_catalog.md` told sessions to edit any ASCII `"` in the

@@ -59,7 +59,9 @@ struct Info: Identifiable, Hashable {
     Info(stableKey: "imperatif_passe", heading: L.Info.impératifPasséHeading, text: L.Info.impératifPasséText, category: .tenses, alwaysUsesFrenchPronunciation: true),
     Info(stableKey: "questions_and_responses", heading: L.Info.questionsAndResponsesHeading, text: L.Info.questionsAndResponsesText, category: .about),
     Info(stableKey: "game_instructions", heading: L.Info.gameInstructionsHeading, text: L.Info.gameInstructionsText, category: .about),
-    Info(stableKey: "credits", heading: L.Info.creditsHeading, text: L.Info.creditsText, category: .about, imageInfo: ImageInfo(filename: "Adams", accessibilityLabel: L.ImageInfo.joshAdams))
+    Info(stableKey: "credits", heading: L.Info.creditsHeading, text: L.Info.creditsText, category: .about, imageInfo: ImageInfo(filename: "Adams", accessibilityLabel: L.ImageInfo.joshAdams)),
+    // Last in the list, though shown among the tenses, so that no earlier article's legacy `info/<n>` position moves.
+    Info(stableKey: "periphrases_verbales", heading: L.Info.périphrasesVerbalesHeading, text: L.Info.périphrasesVerbalesText, category: .tenses, alwaysUsesFrenchPronunciation: true)
   ]
 
   static let withStableKey = Dictionary(uniqueKeysWithValues: infos.map { ($0.stableKey, $0) })
