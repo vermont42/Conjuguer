@@ -8589,6 +8589,10 @@ confirmed that all 47 quotation pairs and every heading, link, attribution, and 
 the English. The Futur Simple article now ends its uses with a pointer to the new article in both
 languages, as Conjugar's Futuro de Indicativo does.
 
+Writing that pointer turned up an older slip in the same article. Its conjugation list labeled
+avoir's futur simple as être's (‡être‡: aurai, auras…). It now gives serai through seront, marked as
+the engine marks them, in both languages.
+
 ## The Edit Rule Expires (2026-12-10)
 
 For years, `.claude/rules/localization_catalog.md` told sessions to edit any ASCII `"` in the
