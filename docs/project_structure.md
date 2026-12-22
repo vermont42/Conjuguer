@@ -506,6 +506,9 @@ plans/                              # What Claude wrote to get another session (
 ├── etymology_fact_check_findings.md # Its result: every confirmed error beside the dictionary's words and a proposed correction (generated)
 ├── etymology_fact_check_first_1001.md # Handoff: fact-check the other 901 of the first 1,001 verbs' etymologies and correct them (done 2026-12-22), with what is left for later
 ├── etymology_fact_check_first_1001_findings.md # Its result: the confirmed errors in those 901 entries, with proposed corrections, doubts, and refuted findings (generated)
+├── etymology_relatives.md          # Check the related words that the 2,114 long etymologies list, such as clavier under claudere, against Wiktionary (done 2026-12-22)
+├── etymology_relatives_first_1001_findings.md # Its result for the first 1,001 verbs: the confirmed errors, with proposed corrections, doubts, and refuted findings (generated)
+├── etymology_relatives_later_findings.md # The same for the 1,113 later long entries (generated)
 ├── etymology_tail.md               # Etymologies for the last 5,325 verbs, in waves; its ledger is the current record, and its "One wave" adds a verb
 ├── fix_and_add_verbs.md            # Fix seven misspelled infinitives and add fifteen missing common verbs
 ├── fix_localization_catalog_warnings.md  # Two String Catalog fixes, for Conjuguer and Konjugieren
@@ -555,6 +558,7 @@ prompts/                            # What Josh wrote to get Claude to do someth
 ├── two_plans.md                    # Ask for Conjuguer ports of Konjugieren's browse and pedagogy plans
 ├── verb_browse_review.md           # Review the code the browse plan built, then ask Josh the open questions and plan the fixes (done 2026-11-25: docs/verb_browse_review.md and plans/verb_browse_fixes.md)
 ├── verb_browse_updates.md          # Browse views: bottom sort picker, shared row, no chevrons
+├── usage_skill.md                  # Gather the usage check for waves of subagents into one check-usage skill, and outline a blog post on it
 ├── verb_frequency.md               # Find frequency-of-use data for every verb (research)
 ├── verb_history.md                 # "A History of the French Verb System": the outline
 ├── verb_pass.md                    # Check every verb's gloss and example with subagents
@@ -566,7 +570,8 @@ prompts/                            # What Josh wrote to get Claude to do someth
 ├── etymology-writer.md         # Writes a shard's English and French etymologies; the canonical etymology brief
 ├── etymology-skeptic.md        # Checks a shard's two-paragraph etymologies against its evidence
 ├── etymology-auditor.md        # Fact-checks a shard of shipped etymologies against CNRTL (plans/etymology_fact_check.md)
-├── etymology-confirmer.md      # Tries to refute that fact-check's findings before anyone acts on them
+├── etymology-relatives-auditor.md # Checks the related words a shard's etymologies list against Wiktionary (plans/etymology_relatives.md)
+├── etymology-confirmer.md      # Tries to refute both audits' findings before anyone acts on them
 ├── etymology-corrector.md      # Writes the corrections for one batch of confirmed errors, in English and French
 ├── verb-checker.md             # Verb pass: checks a shard's glosses, examples and flags against Wiktionary
 └── verb-skeptic.md             # Verb pass: tries to refute the checker's proposed changes
@@ -603,7 +608,9 @@ corpus/                         # Literature-example pipeline; NOT part of any t
 │                               # and reports each wave, which etymology_wave.workflow.js runs through the etymology-writer and
 │                               # etymology-skeptic agents in .claude/agents/;
 │                               # etymology_audit.py samples the shipped etymologies, fetches a CNRTL page for each, shards and scores
-│                               # their fact-check, and applies its corrections (plans/etymology_fact_check.md)
+│                               # their fact-check, and applies its corrections (plans/etymology_fact_check.md), and does the same for the related words they list
+│                               # (plans/etymology_relatives.md); daily_draw.py shows which "built on" links and pinned daily draws an
+│                               # etymology correction changes
 └── grokked/                    # Intermediate per-source extraction output
 
 frequency/                      # Verb-frequency pipeline; NOT part of any target. See frequency/README.md

@@ -8727,3 +8727,46 @@ What remains gathers in one place, the list of relatives that closes many entrie
 says nothing about its cousins, so an auditor can doubt a tie but not disprove it. The local Wiktionary index
 covers most of those words, and a pass over the relatives alone is the obvious next step. It is described
 under *Left for later* in `plans/etymology_fact_check_first_1001.md`.
+
+## Clavier Is Not a Survival of Claudere: Checking the Family Lists (2026-12-22)
+
+Many of the long etymologies end with a list of relatives: French words said to share the verb's root, some
+inherited and some borrowed later. The fact-check could not judge these lists, because a verb's own
+dictionary page says nothing about its cousins. So this pass gave each auditor the Wiktionary etymology, in
+French and in English, of every French word that an entry names in bold. Everything came from the index on
+this Mac, with no web requests. It covered all 2,114 long entries, in two batches.
+
+In the first 1,001 verbs, 116 entries were wrong about a relative, or 12%, and another 114 claimed a little
+too much. In the 1,113 later ones, 13 were wrong, or 1%, and 57 claimed too much. The two groups had the same
+auditors and the same rules, so the difference is in the entries.
+
+The commonest fault was a label on a whole list. An entry would say that French inherited eight words from a
+Latin verb when three of them were borrowed centuries later, or call two words doublets when they come from
+two different Latin verbs. Outright false cousins were rarer and more fun. The entry for blanchir gave albâtre
+as a remnant of Latin albus, "white", but alabaster is a Greek word. Attraper claimed chausse-trape for the
+family of trappe, when it was built from two Old French verbs for treading. And évader said that Latin vādere
+did not survive in French on its own, in an app whose entry for aller explains that je vais comes from it.
+
+Each batch carried 30 planted false relatives. The auditors flagged 59 of the 60, and the last, facétie under
+profiter, was the fault of the plant: the auditor suspected it and filed a doubt, because the evidence it had
+been given could not prove the point. A confirmer refuted another plant for the same reason. That is the
+lesson of justifier again. A planted error has to be provable from what the reader is shown.
+
+When the French and English Wiktionaries disagreed, the entry stood. That rule accounts for most of the
+refuted findings, and it saved collègue, which French Wiktionary traces to a verb for choosing. Both auditors
+who flagged it added that the long vowel of Latin collēga speaks for the entry.
+
+Fresh auditors re-read all 289 corrected entries, mixed with 120 that had passed. One corrected entry was
+still wrong and nine still claimed too much. Of the passed ones, none was wrong and three claimed too much.
+That is far better than the fact-check's recheck, where 7 of 60 passed entries had a fault, probably because
+"is this word a cousin?" is a narrower question than "is this entry true?" Those faults were fixed, and one more
+reader found nothing wrong in the entries corrected last.
+
+The auditors also reported five slips that had nothing to do with cousins, and Josh had those fixed too. The
+French entry for manquer called the manchot a pingouin, which is what an English speaker would write, but the
+pingouin is the auk. Diplômer had Roman officials folding paper, which they did not have.
+
+One link between verbs changed. Embrasser no longer counts as built on brasser, which was false, since it
+comes from bras, the arm. As before, that shifted the pinned verb draws. The Python version of the draw, which
+had lived in a temporary folder, is now `corpus/working/daily_draw.py`, and it predicted both new lists before
+the tests ran. The plan, its results and what is left are in `plans/etymology_relatives.md`.

@@ -9,12 +9,18 @@ There are two runs. The default is the random sample of 200 (2026-12-21), which 
 `--run first` is the 901 of the first 1,001 verbs that the sample did not draw
 (plans/etymology_fact_check_first_1001.md), and writes to audit/first/. Every command takes it.
 
+`--run rel1` and `--run rel2` check something else, the other French words that an entry names as
+relatives or doublets (plans/etymology_relatives.md). A verb's own dictionary page says nothing about
+them, so their evidence is the etymology of each such word in the local Wiktionary index, and there is
+nothing to fetch. rel1 is the first 1,001 verbs and rel2 the 1,113 later entries of two paragraphs.
+
     python3 corpus/working/etymology_audit.py sample   # choose the verbs (fixed seed)
     python3 corpus/working/etymology_audit.py fetch    # one slow request per verb, up to the run's cap
     python3 corpus/working/etymology_audit.py shards   # the auditors' files, planted claims included
     python3 corpus/working/etymology_audit.py check    # every quotation is really in its source
     python3 corpus/working/etymology_audit.py findings # gather the findings for the confirmers
     python3 corpus/working/etymology_audit.py report   # write the review sheet in plans/
+    python3 corpus/working/etymology_audit.py doubts   # relatives runs: old doubts they found alone
     python3 corpus/working/etymology_audit.py fixes    # the correctors' files, one per batch
     python3 corpus/working/etymology_audit.py apply    # make the corrections in audit/corrections/
     python3 corpus/working/etymology_audit.py recheck  # shards of the corrected, uncommitted entries
@@ -55,6 +61,7 @@ class Run:
     requests: int
     shards: int
     findings_per_file: int
+    relatives: bool = False
 
 
 RUNS = {
@@ -62,6 +69,10 @@ RUNS = {
                   "etymology_fact_check.md", requests=200, shards=7, findings_per_file=20),
     "first": Run(ETYM / "audit" / "first", lib.REPO / "plans" / "etymology_fact_check_first_1001_findings.md",
                  "etymology_fact_check_first_1001.md", requests=900, shards=30, findings_per_file=25),
+    "rel1": Run(ETYM / "audit" / "rel1", lib.REPO / "plans" / "etymology_relatives_first_1001_findings.md",
+                "etymology_relatives.md", requests=0, shards=34, findings_per_file=30, relatives=True),
+    "rel2": Run(ETYM / "audit" / "rel2", lib.REPO / "plans" / "etymology_relatives_later_findings.md",
+                "etymology_relatives.md", requests=0, shards=37, findings_per_file=30, relatives=True),
 }
 RUN = RUNS["sample"]
 
@@ -91,6 +102,13 @@ def groups():
 
 
 def cmd_sample(_):
+    if RUN.relatives:
+        first, entries = groups()["first"], load(SHIPPED)["en"]
+        later = [v for v in sorted(entries) if "\n\n" in entries[v] and v not in set(first)]
+        name, verbs = ("first", first) if RUN is RUNS["rel1"] else ("later", later)
+        write(RUN.folder / "sample.json", {"population": {name: len(verbs)}, "sample": {name: verbs}})
+        print(f"{name}: {len(verbs)}")
+        return
     if RUN is RUNS["first"]:
         drawn = set(load(RUNS["sample"].folder / "sample.json")["sample"]["first"])
         verbs = [v for v in groups()["first"] if v not in drawn]
@@ -246,7 +264,38 @@ LONG_PLANTS = [
 ]
 
 
+# False relatives for the relatives runs, each a look-alike put into a true list, after the word before the
+# colon: trahir, from tradere, among the family of trahere. Each run's are in copies of the other run's
+# entries. All were checked against the index, whose text for the word contradicts the list's root.
+RELATIVE_PLANTS = {
+    "rel1": "manier:manuel:manoir décapiter:chef:capture colporter:porter:portrait subvenir:venir:venin "
+            "obséder:siège:séduire abstenir:tenir:ténèbres déférer:transférer:ferveur cueillir:lire:léger "
+            "mouvoir:mouvement:moudre transcrire:scribe:scrupule traîner:trait:trahir divertir:vers:vertu "
+            "corrompre:rompre:rumeur transfuser:fondre:fonder enfreindre:fraction:franchise "
+            "disjoindre:joindre:jongler luire:lumière:luxure disloquer:lieu:loquace colloquer:élocution:locataire "
+            "départir:part:parvis rapatrier:patrie:patrouille oppresser:pression:premier enquérir:quérir:querelle "
+            "convoyer:voie:viande récoler:culture:colère infirmer:ferme:ferment fléchir:flexion:flèche "
+            "gratifier:gré:gratter exciser:incision:céder réséquer:section:sécher",
+    "rel2": "encourager:cœur:corps disposer:position:pont constater:station:estimer introduire:conduire:duel "
+            "profiter:faire:facétie interdire:dire:digérer parcourir:courir:courroie exécuter:suite:sequin "
+            "convoquer:vocation:vœu inclure:clore:client foncer:fond:fondue gérer:gestion:germe "
+            "mentionner:mental:menton naître:natif:nager nommer:nom:nombre ordonner:ordre:ordure "
+            "répéter:pétition:petit sentir:sens:sentier résoudre:solution:solide déterminer:terme:ternir "
+            "enterrer:terrain:terreur valoir:valeur:valet élire:lire:léger renverser:vers:vertu "
+            "participer:part:parvis requérir:quérir:querelle contenir:tenir:ténèbres prévoir:vision:vider "
+            "voyager:voie:viande présider:siège:séduire",
+}
+
+
 def plants():
+    if RUN.relatives:
+        name = next(k for k, run in RUNS.items() if run is RUN)
+        found = []
+        for item in RELATIVE_PLANTS[name].split():
+            verb, before, false = item.split(":")
+            pair = (f"~{before}~, ~", f"~{before}~, ~{false}~, ~")
+            found.append((verb, f"false relative {false}", pair, pair))
+        return found
     return PLANTS + (LONG_PLANTS if RUN is RUNS["first"] else [])
 
 
@@ -290,12 +339,70 @@ def wiktionary_index():
         return pickle.load(handle)
 
 
+# An etymology that names one of these reaches past French, so its reader needs no further step.
+ANCESTORS = re.compile(r"latin|grec|greek|franci|frankish|gaul|german|italien|italian|espagnol|spanish|anglais|"
+                       r"english|occitan|proven|néerl|dutch|norr|norse|arab|celt|portug|onomatop|indo-europ|allemand|picard|normand", re.I)
+BASE = re.compile(r"(?:\b(?:de|du|sur|from|of|verbe?|nom|noun|participe|participle)\s+|\bd['’])([a-zà-ÿœ-]{3,})")
+NOT_BASES = {"old", "middle", "french", "the", "moyen", "ancien", "français", "verbe", "verb", "nom", "noun", "même", "feminine",
+             "participe", "participle", "past", "adjectif", "adjective", "present", "voir", "féminin", "son", "ses", "cette", "avec",
+             "suffixe", "préfixe", "sens", "dérivé", "substantif", "aussi", "forme", "form", "with", "des", "les", "une"}
+
+
+def word_etymology(word, wiktionary):
+    """What each Wiktionary says of a French word, homographs included, short enough that a whole list
+    of relatives can be read beside its entry. The origin comes first in both, so the start is kept."""
+    found = {}
+    for lang in ("fr", "en"):
+        texts = {}
+        for pos, text in wiktionary[lang].get(word, []):
+            text = " ".join(flat(text).split())
+            if text:
+                texts.setdefault(text if len(text) <= 280 else text[:280] + "…", pos)
+        if texts:
+            found[lang] = [f"{pos}: {text}" for text, pos in texts.items()]
+    return found
+
+
+def relatives(verb, en, fr, wiktionary):
+    """The etymology of every other French word that an entry has in bold. Wiktionary often says only
+    that rempart comes from remparer, and that from emparer, so such a word brings its bases' etymologies
+    with it, up to three steps, under `then`."""
+    found = {}
+    # The asterisk is matched and then skipped, since a lookbehind would pair the wrong tildes.
+    for star, bold in re.findall(r"(\*?)~([^~]+)~", en + " " + fr):
+        if star:
+            continue
+        word = re.sub(r"^(?:s['’]|se |une? |l['’]|les? |la )", "", lib.nfc(bold).strip())
+        for form in (word, word.lower()):
+            if form == headword(verb) or form in found or form.startswith("-") or form.endswith("-"):
+                break
+            said = word_etymology(form, wiktionary)
+            if said:
+                found[form] = dict(said)
+                seen, steps = {form}, {}
+                while len(steps) < 3:
+                    texts = " ".join(t for ts in said.values() for t in ts)
+                    bases = [] if ANCESTORS.search(texts) else [b for b in BASE.findall(texts) if b not in NOT_BASES | seen]
+                    base = next((b for b in bases if word_etymology(b, wiktionary)), None)
+                    if base is None:
+                        break
+                    seen.add(base)
+                    said = steps[base] = word_etymology(base, wiktionary)
+                if steps:
+                    found[form]["then"] = steps
+                break
+    return found
+
+
 def record(verb, en, fr, wiktionary):
     """One entry as the agents see it: the texts, and what each source says of the word."""
     word = headword(verb)
-    return {"verb": verb, "en": en, "fr": fr, "dictionaries": evidence(verb),
-            "wiktionary": {lang: [text for pos, text in wiktionary[lang].get(word, []) if pos == "verb"]
-                           for lang in ("fr", "en")}}
+    entry = {"verb": verb, "en": en, "fr": fr, "dictionaries": {} if RUN.relatives else evidence(verb),
+             "wiktionary": {lang: [text for pos, text in wiktionary[lang].get(word, []) if pos == "verb"]
+                            for lang in ("fr", "en")}}
+    if RUN.relatives:
+        entry["relatives"] = relatives(verb, en, fr, wiktionary)
+    return entry
 
 
 def cmd_shards(_):
@@ -317,9 +424,10 @@ def cmd_shards(_):
     for number, items in enumerate(shards, 1):
         rng.shuffle(items)
         write(RUN.folder / "shards" / f"a{number}.json", {"shard": number, "entries": items})
-        covered = sum("tlfi_etymology" in i["dictionaries"] for i in items)
         size = (RUN.folder / "shards" / f"a{number}.json").stat().st_size
-        print(f"a{number}: {len(items)} entries, {covered} with a TLFi etymology, {size // 1000} KB")
+        covered = (f"{sum(len(i['relatives']) for i in items)} relatives" if RUN.relatives
+                   else f"{sum('tlfi_etymology' in i['dictionaries'] for i in items)} with a TLFi etymology")
+        print(f"a{number}: {len(items)} entries, {covered}, {size // 1000} KB")
 
 
 # Faults that are not errors of fact, seen by the auditors and confirmers of the 901. caler was in the
@@ -346,7 +454,8 @@ def read_folder(name):
 def cmd_fixes(options):
     """Every entry with a finding that survived, and those in NOTES, for the correctors. With --recheck,
     it gathers the recheck's findings instead, and the notes are left out as already fixed."""
-    before, notes = ("recheck_", {}) if options.recheck else ("", NOTES)
+    before = "recheck_" if options.recheck else ""
+    notes = NOTES if RUN is RUNS["first"] and not options.recheck else {}
     results, verdicts = read_folder(before + "results"), read_folder(before + "verdicts")
     shipped, wiktionary = load(SHIPPED), wiktionary_index()
     drawn = {v for verbs in load(RUN.folder / "sample.json")["sample"].values() for v in verbs}
@@ -360,11 +469,13 @@ def cmd_fixes(options):
             if kind:
                 verdict = verdicts[f"{verb}#{number}"]
                 found.append({"id": f"{verb}#{number}", "kind": kind, "where": finding["where"], "claim": finding["claim"],
+                              **({"word": finding["word"]} if "word" in finding else {}),
                               "evidence": finding["quote"], "reason": verdict["reason"], "proposed": verdict["correction"]})
         if found or verb in notes:
             entry = record(verb, shipped["en"][verb], shipped["fr"][verb], wiktionary)
             items.append({"verb": verb, "en": entry.pop("en"), "fr": entry.pop("fr"), "findings": found,
-                          "notes": notes.get(verb, ""), **{k: entry[k] for k in ("dictionaries", "wiktionary")}})
+                          "notes": notes.get(verb, ""),
+                          **{k: entry[k] for k in ("dictionaries", "wiktionary", "relatives") if entry.get(k)}})
     parts = max(1, math.ceil(len(items) / 23))
     for part in range(parts):
         mine = items[part::parts]
@@ -497,13 +608,45 @@ def cmd_rescore(_):
                   f" {', '.join(tally[kind])}")
 
 
+def cmd_doubts(_):
+    """How many of the doubts that the two fact-checks left on file, about a word whose etymology is in
+    the shards, the relatives audit raised by itself. Its auditors are not told of them. A doubt was a
+    reader's memory and not evidence, so some are mistaken, and a miss here is not always an error."""
+    mine = read_folder("results")
+    shards = {e["verb"]: e for p in (RUN.folder / "shards").glob("a*.json") for e in load(p)["entries"]}
+    tally = collections.Counter()
+    for folder in (RUNS["sample"].folder / "results", RUNS["first"].folder / "results",
+                   RUNS["first"].folder / "recheck_results"):
+        for path in sorted(folder.glob("*.json")):
+            for item in load(path)["results"]:
+                verb = item["verb"]
+                if verb not in mine or verb not in shards:
+                    continue
+                entry = shards[verb]
+                for doubt in item.get("doubts", []):
+                    said = squeezed(doubt["claim"])
+                    words = [w for w in re.findall(r"~([^~]+)~", doubt["claim"]) if w in entry["relatives"]]
+                    if not words or not any(said in squeezed(entry[lang]) for lang in ("en", "fr")):
+                        continue
+                    raised = " ".join(f.get("word", "") + " " + f["claim"] for f in mine[verb]["findings"])
+                    again = " ".join(d["claim"] for d in mine[verb].get("doubts", []))
+                    how = "finding" if any(w in raised for w in words) else "doubt" if any(w in again for w in words) else "missed"
+                    tally[how] += 1
+                    if how == "missed":
+                        print(f"  {verb}: {doubt['claim']} — {doubt['why']}")
+    print(dict(tally))
+
+
 def cmd_recheck(_):
     """Shards of the corrected entries, for auditors who are not told that they were corrected. The
-    second run mixes in 60 entries in which the audit found nothing, because what a fresh reader finds
+    later runs mix in 60 entries in which the audit found nothing, because what a fresh reader finds
     there is what one reading misses. recheck_clean.json names them, outside the shards."""
     shipped, wiktionary = load(SHIPPED), wiktionary_index()
     verbs = changed_verbs()
-    if RUN is RUNS["first"]:
+    if RUN.relatives:
+        # Both relatives runs are made before a commit, so each takes only its own verbs.
+        verbs = [v for v in verbs if v in {v for vs in load(RUN.folder / "sample.json")["sample"].values() for v in vs}]
+    if RUN is not RUNS["sample"]:
         rng = random.Random(SEED + 2)
         clean = sorted(v for v, r in read_folder("results").items()
                        if r["covered"] and not r["findings"] and v not in {p[0] for p in plants()} and v not in verbs)
@@ -535,7 +678,16 @@ def cmd_findings(options):
     for part in range(parts):
         mine = set(verbs[part::parts])
         chosen = [i for i in items if i["verb"] in mine]
-        write(RUN.folder / out / f"c{part + 1}.json", {"items": chosen})
+        if RUN.relatives:
+            # A list of relatives often has several at fault, so each entry goes in once, with them all.
+            grouped = {}
+            for item in chosen:
+                entry = grouped.setdefault(item["verb"], {**{k: item[k] for k in ("verb", "en", "fr")}, "findings": [],
+                                                          **{k: item[k] for k in ("wiktionary", "relatives")}})
+                entry["findings"].append({"id": item["id"], **item["finding"]})
+            write(RUN.folder / out / f"c{part + 1}.json", {"items": list(grouped.values())})
+        else:
+            write(RUN.folder / out / f"c{part + 1}.json", {"items": chosen})
         print(f"c{part + 1}: {len(chosen)} findings on {len(mine)} entries")
 
 
@@ -573,7 +725,7 @@ def cmd_check(options):
             texts = squeezed(entry["en"]) + "|" + squeezed(entry["fr"])
             sources = {**{k: squeezed(v) for k, v in entry["dictionaries"].items()}, "en": squeezed(entry["en"]),
                        "fr": squeezed(entry["fr"]),
-                       "wiktionary": squeezed(flat(entry["wiktionary"]))}
+                       "wiktionary": squeezed(flat(entry["wiktionary"])), "relatives": squeezed(flat(entry.get("relatives", {})))}
             for number, finding in enumerate(result["findings"], 1):
                 for field, where in (("claim", texts), ("quote", "|".join(sources.values()))):
                     pieces = [squeezed(p) for p in re.split(r"…|\[…\]|\.\.\.", finding[field])]
@@ -628,9 +780,9 @@ def cmd_score(_):
               + ("" if verdicts else "  [unconfirmed]"))
 
 
-SOURCE_NAMES = {"tlfi_etymology": "TLFi", "academie9_etymology": "Académie", "littre_etymology": "Littré",
+SOURCE_NAMES = {"relatives": "Wiktionary", "tlfi_etymology": "TLFi", "academie9_etymology": "Académie", "littre_etymology": "Littré",
                 "dmf": "DMF", "wiktionary": "Wiktionary", "en": "our English text", "fr": "our French text"}
-GROUP_TITLES = {"first": "The first 1,001 entries", "short": "Short entries", "skeptic": "Entries a skeptic had read"}
+GROUP_TITLES = {"later": "The 1,113 later long entries", "first": "The first 1,001 entries", "short": "Short entries", "skeptic": "Entries a skeptic had read"}
 
 
 def source_name(finding, entry):
@@ -640,6 +792,11 @@ def source_name(finding, entry):
     if key in ("fr", "en") and squeezed(finding["quote"]) not in squeezed(entry[key]):
         key = "wiktionary"
     return SOURCE_NAMES.get(key, key)
+
+
+def named(verb, finding):
+    """The heading of a finding: in a relatives run, the related word at fault too."""
+    return f"{verb}: {finding['word']}" if "word" in finding else verb
 
 
 def recheck_section():
@@ -655,7 +812,7 @@ def recheck_section():
             kind = final_kind(verb, number, finding, verdicts)
             if kind:
                 verdict = verdicts[f"{verb}#{number}"]
-                lines += [f"### {verb}", "", f"- **We said:** {finding['claim'].strip()}",
+                lines += [f"### {named(verb, finding)}", "", f"- **We said:** {finding['claim'].strip()}",
                           f"- **Kind:** {kind}, in {'an entry the audit had passed' if verb in clean else 'a corrected entry'}",
                           f"- **Why:** {verdict['reason']}", f"- **Proposed:** {verdict['correction']}", ""]
     lines += ["## The recheck's doubts", "", "Unverified, like the audit's, and about the entries as they now stand.", ""]
@@ -673,7 +830,8 @@ def cmd_report(_):
         entries.update({e["verb"]: e for e in load(RUN.folder / "shards" / path.name)["entries"]})
     for path in sorted((RUN.folder / "verdicts").glob("*.json")):
         verdicts.update({v["id"]: v for v in load(path)["results"]})
-    lines = ["# Etymology fact-check: what was found", "",
+    title = "Related words in the etymologies: what was found" if RUN.relatives else "Etymology fact-check: what was found"
+    lines = [f"# {title}", "",
              "Generated by `corpus/working/etymology_audit.py report` for",
              f"[`{RUN.plan}`]({RUN.plan}). Every finding in the first sections survived a second",
              "reader who tried to refute it. “We say” is the entry as it stood before the corrections.", ""]
@@ -685,7 +843,7 @@ def cmd_report(_):
                 for number, finding in enumerate(results[verb]["findings"], 1):
                     verdict = verdicts[f"{verb}#{number}"]
                     if final_kind(verb, number, finding, verdicts) == kind:
-                        rows += [f"### {verb}", "", f"- **We say:** {finding['claim'].strip()}",
+                        rows += [f"### {named(verb, finding)}", "", f"- **We say:** {finding['claim'].strip()}",
                                  f"- **{source_name(finding, entries[verb])}:** {finding['quote'].strip()[:300]}",
                                  f"- **Why:** {verdict['reason']}", f"- **Proposed:** {verdict['correction']}", ""]
             if rows:
@@ -706,7 +864,7 @@ def cmd_report(_):
 
 
 COMMANDS = {"sample": cmd_sample, "fetch": cmd_fetch, "shards": cmd_shards, "check": cmd_check,
-            "findings": cmd_findings, "fixes": cmd_fixes, "rescore": cmd_rescore,             "apply": cmd_apply, "recheck": cmd_recheck, "score": cmd_score, "report": cmd_report}
+            "findings": cmd_findings, "fixes": cmd_fixes, "rescore": cmd_rescore, "doubts": cmd_doubts, "apply": cmd_apply, "recheck": cmd_recheck, "score": cmd_score, "report": cmd_report}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

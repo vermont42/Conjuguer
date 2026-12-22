@@ -32,6 +32,15 @@ Each item of `entries` has:
 `wrong` means that the claim is false: say what is true. `overstated` means that the claim is disputed or
 uncertain: keep it if it has support, but say whose account it is, and give the TLFi's.
 
+- `relatives`, in some files, in place of `dictionaries`: what the French and English Wiktionaries say of the
+  other French words that the entry names. The findings there are about one of those words, given as `word`.
+  Wiktionary is the authority for them. Usually the best correction is to take the word off the list, in both
+  languages. Reword instead when the word is worth keeping and a few words put it right: "a more distant
+  relative", or "borrowed" for "inherited". Where the fault is only that French "inherited" a list in which some
+  words were borrowed, change the verb and keep the words: "French has", « le français possède ». Say "probably"
+  of a doubtful link, and do not name Wiktionary. Do not replace a word with another. Then check that what is
+  left still reads as a list, and that a closing remark about "all" of the words still holds.
+
 ## How to correct
 
 1. **Check the proposal against the dictionaries first.** It is one reader's sentence, not the text to

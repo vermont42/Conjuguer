@@ -59,7 +59,7 @@ struct VerbDrawTests {
   // generator, the weights, or the band shows here. An edited etymology that gives a verb a base
   // or takes one away moves the weights too.
   @Test func theFrequentDrawMatchesItsReimplementation() {
-    let expected = ["dépenser", "instaurer", "croître", "détacher", "dorer", "faire", "céder", "armer", "briser", "laver"]
+    let expected = ["gazer", "lutter", "tromper", "habituer", "mourir", "évoluer", "examiner", "poser", "nuire", "peser"]
     let drawn = days(from: "2026-11-22", count: 10).map {
       VerbDraw.verbOfTheDay(on: $0, myVerbs: [], frequentVerbs: VerbDraw.frequentVerbs)?.dictionaryKey
     }
@@ -69,7 +69,7 @@ struct VerbDrawTests {
   /// Each My Verbs day records its verb, as the writer does, so that the next takes its turn.
   @Test func myVerbsTakeEveryThirdDayInTurn() throws {
     let myVerbs = try verbs(["être", "venir"])
-    let expected = ["venir", "instaurer", "croître", "être", "dorer", "faire", "venir", "armer", "briser", "être"]
+    let expected = ["venir", "lutter", "tromper", "être", "mourir", "évoluer", "venir", "poser", "nuire", "être"]
     var lastShown: [String: Date] = [:]
     var drawn: [String?] = []
     for date in days(from: "2026-11-22", count: 10) {
