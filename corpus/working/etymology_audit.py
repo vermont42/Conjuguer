@@ -15,8 +15,10 @@ There are two runs. The default is the random sample of 200 (2026-12-21), which 
     python3 corpus/working/etymology_audit.py check    # every quotation is really in its source
     python3 corpus/working/etymology_audit.py findings # gather the findings for the confirmers
     python3 corpus/working/etymology_audit.py report   # write the review sheet in plans/
+    python3 corpus/working/etymology_audit.py fixes    # the correctors' files, one per batch
     python3 corpus/working/etymology_audit.py apply    # make the corrections in audit/corrections/
     python3 corpus/working/etymology_audit.py recheck  # shards of the corrected, uncommitted entries
+    python3 corpus/working/etymology_audit.py rescore  # what the recheck found, after findings --recheck
     python3 corpus/working/etymology_audit.py score    # rates per group, planted claims caught
 """
 import argparse
@@ -320,35 +322,151 @@ def cmd_shards(_):
         print(f"a{number}: {len(items)} entries, {covered} with a TLFi etymology, {size // 1000} KB")
 
 
+# Faults that are not errors of fact, seen by the auditors and confirmers of the 901. caler was in the
+# sample. The désormais correction rests on both Wiktionaries' entries for that word.
+NOTES = {
+    "contrôler": "English: a stray word, “a roadside check, false.”",
+    "analyser": "French: a stray English word, « c'est ~loosen~ un enchevêtrement ». Say it in French, without bold.",
+    "assister": "Both: “the worked example ~ester~” / « l'exemple ~ester~ » is wording left from drafting. Name ~ester~ "
+                "as a French verb from the same root.",
+    "caler": "Both: “the senses asked about belong to the second” / « les sens demandés relèvent du second » is wording "
+             "left from drafting. The reader asked about nothing.",
+    "demeurer": "Both: the -mais of ~désormais~ does not go back to ~mora~. French Wiktionary: « Composé de dès, ore et "
+                "mais, ore ou or au sens de heure et mais au sens de davantage ». Take ~désormais~ out of the family.",
+}
+
+
+def read_folder(name):
+    found = {}
+    for path in sorted((RUN.folder / name).glob("*.json")):
+        found.update({i.get("id", i["verb"] if "verb" in i else None): i for i in load(path)["results"]})
+    return found
+
+
+def cmd_fixes(options):
+    """Every entry with a finding that survived, and those in NOTES, for the correctors. With --recheck,
+    it gathers the recheck's findings instead, and the notes are left out as already fixed."""
+    before, notes = ("recheck_", {}) if options.recheck else ("", NOTES)
+    results, verdicts = read_folder(before + "results"), read_folder(before + "verdicts")
+    shipped, wiktionary = load(SHIPPED), wiktionary_index()
+    drawn = {v for verbs in load(RUN.folder / "sample.json")["sample"].values() for v in verbs}
+    if options.recheck:
+        drawn = set(results)
+    items = []
+    for verb in sorted(drawn | set(notes), key=str.casefold):
+        found = []
+        for number, finding in enumerate(results.get(verb, {"findings": []})["findings"] if verb in drawn else [], 1):
+            kind = final_kind(verb, number, finding, verdicts)
+            if kind:
+                verdict = verdicts[f"{verb}#{number}"]
+                found.append({"id": f"{verb}#{number}", "kind": kind, "where": finding["where"], "claim": finding["claim"],
+                              "evidence": finding["quote"], "reason": verdict["reason"], "proposed": verdict["correction"]})
+        if found or verb in notes:
+            entry = record(verb, shipped["en"][verb], shipped["fr"][verb], wiktionary)
+            items.append({"verb": verb, "en": entry.pop("en"), "fr": entry.pop("fr"), "findings": found,
+                          "notes": notes.get(verb, ""), **{k: entry[k] for k in ("dictionaries", "wiktionary")}})
+    parts = max(1, math.ceil(len(items) / 23))
+    for part in range(parts):
+        mine = items[part::parts]
+        write(RUN.folder / (before + "fixes") / f"{'z' if before else 'x'}{part + 1}.json", {"batch": part + 1, "entries": mine})
+        print(f"{'z' if before else 'x'}{part + 1}: {len(mine)} entries, {sum(len(i['findings']) for i in mine)} findings")
+
+
+def prose_problems(lang, old, new):
+    """The house rules a script can see, for the new words only: the shipped text breaks some of them."""
+    problems = []
+    if lang == "en" and ("«" in new or "»" in new) and "«" not in old:
+        problems.append("guillemets in English")
+    if lang == "fr" and ("“" in new or "”" in new):
+        problems.append("curly quotes in French")
+    if new.count("—") > old.count("—"):
+        problems.append("a new em dash")
+    if lang == "fr" and re.search(r"[^\s«»0-9][:;!?](?:\s|$)", new):
+        problems.append("no space before French punctuation")
+    if re.search(r"«\S|\S»", new):
+        problems.append("no space inside guillemets")
+    if re.search(r"\bthe (?:sources|evidence)\b|\bles sources\b", new, re.I):
+        problems.append("speaks of the sources")
+    return problems
+
+
+def built_on(texts):
+    """`VerbBase.base(of:)` of RelatedVerbs.swift, over every verb: the app finds the verb that another is
+    built on by looking for it in bold in the etymology. So an edit can add or remove a link on the verb
+    page, and it changes the weights of the daily draws, which VerbDrawTests and DailyChallengeTests pin."""
+    source = (lib.REPO / "Conjuguer" / "Models" / "RelatedVerbs.swift").read_text(encoding="utf-8")
+
+    def between(start, end):
+        return source[source.index(start):source.index(end)]
+
+    def pairs(text):
+        return set(re.findall(r'Pair\(verb: "([^"]+)", base: "([^"]+)"\)', text))
+
+    prefixes = re.findall(r'"([^"]+)"', between("static let prefixes", "static let minimumBaseLength"))
+    false, known = pairs(between("falsePairs: Set", "knownPairs: Set")), pairs(between("knownPairs: Set", "struct Pair"))
+    found = {}
+    for verb, text in texts.items():
+        bases = [verb[len(p):] for p in prefixes if verb.startswith(p)]
+        bases = [b for b in bases if len(b) >= 3 and b in texts
+                 and ((verb, b) in known or ((verb, b) not in false and f"~{b}~" in text))]
+        found[verb] = max(bases, key=len, default=None)
+    return found
+
+
 def cmd_apply(_):
-    """Applies audit/corrections/*.json, each a list of {verb, lang, first, last, new}. The passage
-    from the words `first` through the words `last` becomes `new`. `first` must occur exactly once,
-    and one bad correction stops the whole batch, so a half-applied batch cannot be saved."""
-    shipped, problems, touched = load(SHIPPED), [], set()
-    for path in sorted((RUN.folder / "corrections").glob("*.json")):
-        for fix in load(path):
+    """Applies audit/corrections/*.json: a list of {verb, lang, first, last, new}, or an object whose
+    `corrections` is that list. The passage from the words `first` through the next `last` becomes
+    `new`. `first` must occur exactly once, and one bad correction stops the whole batch, so a
+    half-applied batch cannot be saved. Applied files move to corrections/applied/, so that a second
+    run cannot apply them again. A correction with "accept": true skips the prose rules."""
+    shipped, problems, touched, done = load(SHIPPED), [], set(), []
+    before = built_on(shipped["en"])
+    folder = RUN.folder / "corrections"
+    answered = set()
+    for path in sorted(folder.glob("*.json")):
+        data = load(path)
+        done.append(path)
+        if isinstance(data, dict):
+            answered |= {s["id"] for s in data.get("skipped", [])}
+        for fix in data["corrections"] if isinstance(data, dict) else data:
             verb, lang, first, last = fix["verb"], fix["lang"], fix["first"], fix["last"]
+            answered |= set(fix.get("ids", []))
             text = shipped[lang][verb]
+            where = f"{path.name} {verb} {lang}"
             if text.count(first) != 1:
-                problems.append(f"{verb} {lang}: found {text.count(first)} times: {first}")
+                problems.append(f"{where}: found {text.count(first)} times: {first}")
                 continue
             start = text.index(first)
             # When `first` already contains `last`, the passage is `first` alone.
             end = text.find(last, start + len(first) - len(last) if first.endswith(last) else start)
             if end < 0:
-                problems.append(f"{verb} {lang}: no end: {last}")
+                problems.append(f"{where}: no end: {last}")
                 continue
+            old = text[start:end + len(last)]
+            if "\n\n" in old and "\n\n" not in fix["new"]:
+                problems.append(f"{where}: runs across the paragraph break: {first}")
+            if not fix.get("accept"):
+                problems += [f"{where}: {p}: {fix['new'][:140]}" for p in prose_problems(lang, old, fix["new"])]
             shipped[lang][verb] = text[:start] + fix["new"] + text[end + len(last):]
             touched.add((verb, lang))
     for verb, lang in sorted(touched):
         text = shipped[lang][verb]
         problems += [f"{verb} {lang}: {p}" for p in etymology_wave.markup_problems(text)]
-        if any(bad in text for bad in ("  ", " .", " ,", "..")):
+        if any(bad in text for bad in ("  ", " .", " ,", "..", " \n", "\n ")) or text != text.strip():
             problems.append(f"{verb} {lang}: spacing")
+    if (RUN.folder / "fixes").exists() and not (folder / "applied").exists():
+        wanted = {f["id"] for p in (RUN.folder / "fixes").glob("*.json") for e in load(p)["entries"] for f in e["findings"]}
+        problems += [f"no correction answers {i}" for i in sorted(wanted - answered)]
     if problems:
         raise SystemExit("nothing written:\n" + "\n".join(problems))
     SHIPPED.write_text(json.dumps(shipped, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (folder / "applied").mkdir(exist_ok=True)
+    for path in done:
+        path.rename(folder / "applied" / path.name)
     print(f"{len(touched)} texts of {len({v for v, _ in touched})} entries corrected")
+    after = built_on(shipped["en"])
+    for verb in sorted(v for v in after if after[v] != before[v]):
+        print(f"built-on link changed, so check it and the pinned draws: {verb}, {before[verb]} → {after[verb]}")
 
 
 def changed_verbs():
@@ -360,10 +478,39 @@ def changed_verbs():
     return sorted({v for lang in ("en", "fr") for v, text in shipped[lang].items() if committed[lang].get(v) != text})
 
 
+def cmd_rescore(_):
+    """What the recheck found, for the corrected entries and for the 60 clean ones apart. The second
+    figure is the audit's miss rate: errors a fresh reader sees where the first one saw none."""
+    clean = set(load(RUN.folder / "recheck_clean.json")["verbs"])
+    results, verdicts = read_folder("recheck_results"), read_folder("recheck_verdicts")
+    for name, verbs in (("corrected", [v for v in results if v not in clean]), ("clean", sorted(clean))):
+        raw, tally = 0, collections.defaultdict(list)
+        for verb in verbs:
+            findings = results[verb]["findings"]
+            raw += len(findings)
+            for kind in {final_kind(verb, n, f, verdicts) for n, f in enumerate(findings, 1)} - {None}:
+                tally[kind].append(verb)
+        print(f"{name}: {len(verbs)} entries, {raw} findings before confirming")
+        for kind in ("wrong", "overstated"):
+            low, high = wilson(len(tally[kind]), len(verbs))
+            print(f"  {kind}: {len(tally[kind])} ({len(tally[kind]) / len(verbs):.0%}, 95% range {low:.0%} to {high:.0%})"
+                  f" {', '.join(tally[kind])}")
+
+
 def cmd_recheck(_):
-    """Shards of the corrected entries, for auditors who are not told that they were corrected."""
+    """Shards of the corrected entries, for auditors who are not told that they were corrected. The
+    second run mixes in 60 entries in which the audit found nothing, because what a fresh reader finds
+    there is what one reading misses. recheck_clean.json names them, outside the shards."""
     shipped, wiktionary = load(SHIPPED), wiktionary_index()
     verbs = changed_verbs()
+    if RUN is RUNS["first"]:
+        rng = random.Random(SEED + 2)
+        clean = sorted(v for v, r in read_folder("results").items()
+                       if r["covered"] and not r["findings"] and v not in {p[0] for p in plants()} and v not in verbs)
+        chosen = rng.sample(clean, 60)
+        write(RUN.folder / "recheck_clean.json", {"population": len(clean), "verbs": sorted(chosen)})
+        verbs = verbs + chosen
+        rng.shuffle(verbs)
     parts = max(1, math.ceil(len(verbs) / 30))
     for part in range(parts):
         items = [record(v, shipped["en"][v], shipped["fr"][v], wiktionary) for v in verbs[part::parts]]
@@ -371,11 +518,14 @@ def cmd_recheck(_):
         print(f"r{part + 1}: {len(items)} entries")
 
 
-def cmd_findings(_):
-    """Gathers every finding, the planted ones too, for the confirmer to try to refute."""
+def cmd_findings(options):
+    """Gathers every finding, the planted ones too, for the confirmer to try to refute. With --recheck,
+    it gathers the recheck's findings instead."""
+    given, written, out = (("recheck", "recheck_results", "recheck_findings") if options.recheck
+                           else ("shards", "results", "findings"))
     items = []
-    for path in sorted((RUN.folder / "results").glob("a*.json")):
-        records = {e["verb"]: e for e in load(RUN.folder / "shards" / path.name)["entries"]}
+    for path in sorted((RUN.folder / written).glob("*.json")):
+        records = {e["verb"]: e for e in load(RUN.folder / given / path.name)["entries"]}
         for result in load(path)["results"]:
             for number, finding in enumerate(result["findings"], 1):
                 items.append({"id": f"{result['verb']}#{number}", **records[result["verb"]], "finding": finding})
@@ -385,7 +535,7 @@ def cmd_findings(_):
     for part in range(parts):
         mine = set(verbs[part::parts])
         chosen = [i for i in items if i["verb"] in mine]
-        write(RUN.folder / "findings" / f"c{part + 1}.json", {"items": chosen})
+        write(RUN.folder / out / f"c{part + 1}.json", {"items": chosen})
         print(f"c{part + 1}: {len(chosen)} findings on {len(mine)} entries")
 
 
@@ -401,12 +551,14 @@ def flat(value):
     return " ".join(flat(v) for v in (value.values() if isinstance(value, dict) else value))
 
 
-def cmd_check(_):
+def cmd_check(options):
     """Every results file covers its shard, every claim is in the entry, and every quotation is in the
-    evidence. A quotation may elide with an ellipsis, so each piece is looked for on its own."""
+    evidence. A quotation may elide with an ellipsis, so each piece is looked for on its own. With
+    --recheck, it reads the recheck's files instead."""
     problems, read, counts = [], 0, collections.Counter()
-    for path in sorted((RUN.folder / "results").glob("a*.json")):
-        entries = {e["verb"]: e for e in load(RUN.folder / "shards" / path.name)["entries"]}
+    given, written = ("recheck", "recheck_results") if options.recheck else ("shards", "results")
+    for path in sorted((RUN.folder / written).glob("*.json")):
+        entries = {e["verb"]: e for e in load(RUN.folder / given / path.name)["entries"]}
         results = load(path)["results"]
         if [r["verb"] for r in results] != list(entries):
             problems.append(f"{path.name}: verbs or their order differ from the shard")
@@ -490,6 +642,28 @@ def source_name(finding, entry):
     return SOURCE_NAMES.get(key, key)
 
 
+def recheck_section():
+    """What fresh readers found after the corrections: the findings that stood, then their doubts,
+    which are about the entries as corrected and so are more current than the audit's own."""
+    results, verdicts = read_folder("recheck_results"), read_folder("recheck_verdicts")
+    clean = set(load(RUN.folder / "recheck_clean.json")["verbs"])
+    lines = ["## Found by the recheck", "",
+             "Fresh readers read the corrected entries, and 60 in which the audit had found nothing. These faults",
+             "were corrected too.", ""]
+    for verb in sorted(results, key=str.casefold):
+        for number, finding in enumerate(results[verb]["findings"], 1):
+            kind = final_kind(verb, number, finding, verdicts)
+            if kind:
+                verdict = verdicts[f"{verb}#{number}"]
+                lines += [f"### {verb}", "", f"- **We said:** {finding['claim'].strip()}",
+                          f"- **Kind:** {kind}, in {'an entry the audit had passed' if verb in clean else 'a corrected entry'}",
+                          f"- **Why:** {verdict['reason']}", f"- **Proposed:** {verdict['correction']}", ""]
+    lines += ["## The recheck's doubts", "", "Unverified, like the audit's, and about the entries as they now stand.", ""]
+    for verb in sorted(results, key=str.casefold):
+        lines += [f"- **{verb}:** {d['claim'].strip()} *{d['why'].strip()}*" for d in results[verb]["doubts"]]
+    return lines + [""]
+
+
 def cmd_report(_):
     """Writes the review sheet Josh reads before anything is fixed. It carries only the short
     quotation each finding rests on, because the dictionary pages themselves stay out of the repo."""
@@ -502,7 +676,7 @@ def cmd_report(_):
     lines = ["# Etymology fact-check: what was found", "",
              "Generated by `corpus/working/etymology_audit.py report` for",
              f"[`{RUN.plan}`]({RUN.plan}). Every finding in the first sections survived a second",
-             "reader who tried to refute it.", ""]
+             "reader who tried to refute it. “We say” is the entry as it stood before the corrections.", ""]
     refuted, doubts = [], []
     for name, verbs in load(RUN.folder / "sample.json")["sample"].items():
         for kind, title in (("wrong", "wrong"), ("overstated", "overstated")):
@@ -525,17 +699,20 @@ def cmd_report(_):
     lines += ["## Doubts the dictionaries could not settle", "",
               "Raised from the auditors' own knowledge, unverified, and not counted in any rate.", ""] + doubts
     lines += ["", "## Reported, then refuted", ""] + refuted + [""]
+    if (RUN.folder / "recheck_verdicts").exists():
+        lines += recheck_section()
     RUN.report.write_text("\n".join(lines), encoding="utf-8")
     print(f"{RUN.report.name}: {len(doubts)} doubts, {len(refuted)} refuted")
 
 
 COMMANDS = {"sample": cmd_sample, "fetch": cmd_fetch, "shards": cmd_shards, "check": cmd_check,
-            "findings": cmd_findings,             "apply": cmd_apply, "recheck": cmd_recheck, "score": cmd_score, "report": cmd_report}
+            "findings": cmd_findings, "fixes": cmd_fixes, "rescore": cmd_rescore,             "apply": cmd_apply, "recheck": cmd_recheck, "score": cmd_score, "report": cmd_report}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=COMMANDS)
     parser.add_argument("--run", choices=RUNS, default="sample")
+    parser.add_argument("--recheck", action="store_true", help="check the recheck's files, not the audit's")
     options = parser.parse_args()
     RUN = RUNS[options.run]
     COMMANDS[options.command](options)

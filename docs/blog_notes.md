@@ -8686,3 +8686,44 @@ wave of agents, which is now a rule in `docs/subagent_usage.md`; the whole run t
 
 Nothing in the app has changed yet. The findings are in
 `plans/etymology_fact_check_first_1001_findings.md`, and the corrections wait for Josh.
+
+## The Season Is Not a Participle: Correcting 246 Etymologies (2026-12-22)
+
+Josh asked for all 225 entries to be corrected the same day. Ten Opus agents wrote the changes from the
+dictionary pages, in both languages at once, and a script put them in place. The script refuses the whole
+batch if one passage cannot be found exactly once, which is what makes it safe to let ten agents edit one
+file.
+
+The agents were told to change only the faulty passage and to report anything else. That turned out well.
+They named four false family ties that no finding covered, and the best was in être, one of the most-read
+entries in the app: it said that été, the summer, comes from Latin stāre, like été the participle. The
+season is Latin aestas. They also noticed verbs left in the infinitive where the sentence needed a
+conjugated form, such as "one consommer a meal", and a search found the slip in 13 entries. In a conjugation
+app that is an embarrassing thing to ship.
+
+The corrected entries then went to ten fresh auditors who did not know that anything had changed. This time
+60 entries that the audit had passed were mixed in, to measure what one careful reading misses. Ten of the
+239 corrected entries still had a fault, and none came from the corrections. The first audit had missed
+six. It had flagged the other four, and its second readers had dismissed them as quibbles. A new second
+reader, given the same evidence, upheld all four, so on small points the verdict depends on who is reading.
+Of the 60 passed ones, seven had a fault, or 12%. So the audit's 25% was itself too low, and about 75 of the 645 entries it
+called clean probably are not. Catching every planted claim had suggested that the auditors miss nothing.
+What it showed is that they miss nothing as plain as a planted claim.
+
+The test suite then failed in three places, which was a surprise for a change to prose. The app decides that
+one verb is built on another by looking for the second in bold in the first one's etymology, and the daily
+draws give a verb with no base more weight. Two corrections had removed such a word: avouer is not built on
+vouer, and the TLFi builds enfoncer on fond, not foncer. Both links were false, so losing them improves the
+verb pages, but every later draw shifted. A Python version of the draw gave the old list from the old texts
+and the new list from the new ones, which showed that those two links explained the whole change, and the
+three pinned draws were updated. The daily challenge first ships in 2.3, so no learner's challenge moved.
+The correcting script now names any link that an edit moves.
+
+One gap is left open. A challenge link carries a version so that a friend's app can say when it would ask
+other questions, and that version is a hash of the verbs in the band. It does not see a verb's base, so this
+change moved the Advanced challenge and left its version alone.
+
+What remains gathers in one place, the list of relatives that closes many entries. A verb's dictionary page
+says nothing about its cousins, so an auditor can doubt a tie but not disprove it. The local Wiktionary index
+covers most of those words, and a pass over the relatives alone is the obvious next step. It is described
+under *Left for later* in `plans/etymology_fact_check_first_1001.md`.

@@ -504,7 +504,7 @@ plans/                              # What Claude wrote to get another session (
 ├── etymology_affixes [.json]       # Live data: the affix library, build-time cards for verb-forming affixes that the etymology writers read (never shipped)
 ├── etymology_fact_check.md         # Check 200 random etymologies against the TLFi, to learn the error rate and decide whether to check more
 ├── etymology_fact_check_findings.md # Its result: every confirmed error beside the dictionary's words and a proposed correction (generated)
-├── etymology_fact_check_first_1001.md # Handoff: fact-check the other 901 of the first 1,001 verbs' etymologies (done 2026-12-22), and correct them (waiting for Josh)
+├── etymology_fact_check_first_1001.md # Handoff: fact-check the other 901 of the first 1,001 verbs' etymologies and correct them (done 2026-12-22), with what is left for later
 ├── etymology_fact_check_first_1001_findings.md # Its result: the confirmed errors in those 901 entries, with proposed corrections, doubts, and refuted findings (generated)
 ├── etymology_tail.md               # Etymologies for the last 5,325 verbs, in waves; its ledger is the current record, and its "One wave" adds a verb
 ├── fix_and_add_verbs.md            # Fix seven misspelled infinitives and add fifteen missing common verbs
@@ -567,6 +567,7 @@ prompts/                            # What Josh wrote to get Claude to do someth
 ├── etymology-skeptic.md        # Checks a shard's two-paragraph etymologies against its evidence
 ├── etymology-auditor.md        # Fact-checks a shard of shipped etymologies against CNRTL (plans/etymology_fact_check.md)
 ├── etymology-confirmer.md      # Tries to refute that fact-check's findings before anyone acts on them
+├── etymology-corrector.md      # Writes the corrections for one batch of confirmed errors, in English and French
 ├── verb-checker.md             # Verb pass: checks a shard's glosses, examples and flags against Wiktionary
 └── verb-skeptic.md             # Verb pass: tries to refute the checker's proposed changes
 

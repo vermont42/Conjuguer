@@ -56,9 +56,10 @@ struct VerbDrawTests {
 
   // Pinned against an independent Python reimplementation of the draw (SplitMix64 seeded with
   // the day number, weights from the model and the base rule), so that a change to the
-  // generator, the weights, or the band shows here.
+  // generator, the weights, or the band shows here. An edited etymology that gives a verb a base
+  // or takes one away moves the weights too.
   @Test func theFrequentDrawMatchesItsReimplementation() {
-    let expected = ["parvenir", "boire", "distribuer", "rechercher", "prévoir", "vendre", "croître", "visiter", "admirer", "manger"]
+    let expected = ["dépenser", "instaurer", "croître", "détacher", "dorer", "faire", "céder", "armer", "briser", "laver"]
     let drawn = days(from: "2026-11-22", count: 10).map {
       VerbDraw.verbOfTheDay(on: $0, myVerbs: [], frequentVerbs: VerbDraw.frequentVerbs)?.dictionaryKey
     }
@@ -68,7 +69,7 @@ struct VerbDrawTests {
   /// Each My Verbs day records its verb, as the writer does, so that the next takes its turn.
   @Test func myVerbsTakeEveryThirdDayInTurn() throws {
     let myVerbs = try verbs(["être", "venir"])
-    let expected = ["venir", "boire", "distribuer", "être", "prévoir", "vendre", "venir", "visiter", "admirer", "être"]
+    let expected = ["venir", "instaurer", "croître", "être", "dorer", "faire", "venir", "armer", "briser", "être"]
     var lastShown: [String: Date] = [:]
     var drawn: [String?] = []
     for date in days(from: "2026-11-22", count: 10) {

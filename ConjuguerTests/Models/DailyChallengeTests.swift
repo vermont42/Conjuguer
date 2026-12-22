@@ -299,8 +299,8 @@ struct DailyChallengeTests {
     ),
     .advanced: (
       [
-        "latiniser|conditionnelPrésent(Conjuguer.PersonNumber.thirdSingular)",
-        "céder|passéComposé(Conjuguer.PersonNumber.thirdSingular)",
+        "parcelliser|conditionnelPrésent(Conjuguer.PersonNumber.thirdSingular)",
+        "démarrer|passéComposé(Conjuguer.PersonNumber.thirdSingular)",
         "entretenir|futurSimple(Conjuguer.PersonNumber.thirdPlural)",
         "devoir|participePassé",
         "faire|passéSimple(Conjuguer.PersonNumber.firstPlural)"
