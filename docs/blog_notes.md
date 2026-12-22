@@ -8659,3 +8659,30 @@ was worth doing. They found a mistake that a correction had put into affronter, 
 that still leaned on a claim just removed from the first. They also found faults in four entries that
 the first audit had read and passed over, so one reading is not enough. The other 901 of the first
 1,001 are left to a later session, with a plan in `plans/etymology_fact_check_first_1001.md`.
+
+## A Circumflex That Isn't There: Fact-Checking the Other 901 (2026-12-22)
+
+Yesterday's sample found something false in 20 of the 100 entries it drew from the first 1,001 verbs. Today
+the other 901 had the same check: a page for each from CNRTL, thirty Opus 5.6 auditors, and twelve
+second readers who tried to refute every finding. 115 entries are wrong about something, or 13% of the
+893 that could be checked, and another 110 only overstate. The sample had said 20%, with a margin of 13%
+to 29%, so it ran high.
+
+Many of the errors have one shape. The entry tells how French took a concrete Latin word and gave it a new
+sense, and the TLFi shows that Latin had the sense already, or that French had the second sense first.
+Apprendre did not grow from "to take hold of" to "to learn" in French, because Late Latin had made that
+step by the fifth century. A few are plain slips that a glance at the word would have caught: établir and
+écouter are said to have a circumflex, and souffrir a single f.
+
+The planted claims taught something about planting. Twenty of the thirty were new, made in copies of
+long entries so that they would look like their neighbors, and the auditors flagged every one. But a
+second reader refuted the one in justifier, and was right. The TLFi's date of 1521 is for filing type
+matrices, not for justifying a line, so the page did not contradict the false date. A planted claim has
+to be checked against the evidence as strictly as a finding is.
+
+Two smaller things. Asking CNRTL for `<word>/verbe` returns the verb even when a noun shares its
+spelling, so one request per verb was enough. And Josh asked for the usage window to be read before each
+wave of agents, which is now a rule in `docs/subagent_usage.md`; the whole run took 14 points of it.
+
+Nothing in the app has changed yet. The findings are in
+`plans/etymology_fact_check_first_1001_findings.md`, and the corrections wait for Josh.

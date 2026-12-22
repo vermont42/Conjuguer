@@ -466,6 +466,7 @@ docs/                               # Claude's output that informs: research, re
 ├── review_instructions.md          # How Josh reviews the verb pass: defaults, the review page, merging decisions into approvals
 ├── screenshot_playbook.md          # Screenshot workflow: prerequisites, kill switches, driver flags, workarounds, recovery
 ├── screenshots/                    # Captured screenshots produced by the driver (gitignored)
+├── subagent_usage.md               # How to read the five-hour usage window before each wave of subagents, when not to launch, and what a reading and a headless child cost
 ├── technology_corpus_sources.md    # Provenance manifest for the technology corpus tier
 ├── timed_workarounds.md            # Every timed wait the app still makes (iPad search, tutor push, quiz keyboard, VoiceOver): what it waits for, how long, how to tell if iOS fixed it
 ├── tense_frequency.md              # How often each tense occurs in corpus/originals, by folder: the method and counts behind the verb page's order
@@ -503,7 +504,8 @@ plans/                              # What Claude wrote to get another session (
 ├── etymology_affixes [.json]       # Live data: the affix library, build-time cards for verb-forming affixes that the etymology writers read (never shipped)
 ├── etymology_fact_check.md         # Check 200 random etymologies against the TLFi, to learn the error rate and decide whether to check more
 ├── etymology_fact_check_findings.md # Its result: every confirmed error beside the dictionary's words and a proposed correction (generated)
-├── etymology_fact_check_first_1001.md # Handoff: fact-check the other 901 of the first 1,001 verbs' etymologies, and correct them
+├── etymology_fact_check_first_1001.md # Handoff: fact-check the other 901 of the first 1,001 verbs' etymologies (done 2026-12-22), and correct them (waiting for Josh)
+├── etymology_fact_check_first_1001_findings.md # Its result: the confirmed errors in those 901 entries, with proposed corrections, doubts, and refuted findings (generated)
 ├── etymology_tail.md               # Etymologies for the last 5,325 verbs, in waves; its ledger is the current record, and its "One wave" adds a verb
 ├── fix_and_add_verbs.md            # Fix seven misspelled infinitives and add fifteen missing common verbs
 ├── fix_localization_catalog_warnings.md  # Two String Catalog fixes, for Conjuguer and Konjugieren

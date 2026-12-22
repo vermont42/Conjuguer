@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""Fact-check a random sample of the shipped etymologies against CNRTL. See
-plans/etymology_fact_check.md.
+"""Fact-check the shipped etymologies against CNRTL. See plans/etymology_fact_check.md.
 
 Consumes Conjuguer/Models/Etymologies.json, the tail run's status.json (which says how each entry
-was checked when it was written), and one CNRTL page per sampled verb. Everything it writes goes to
-the ignored corpus/working/etymology/audit/, because the pages are copyrighted evidence and never
-ship.
+was checked when it was written), and one CNRTL page per verb. Everything it writes goes to the
+ignored corpus/working/etymology/audit/, because the pages are copyrighted evidence and never ship.
 
-    python3 corpus/working/etymology_audit.py sample   # draw the 200 verbs (fixed seed)
-    python3 corpus/working/etymology_audit.py fetch    # one slow request per verb, at most 200
-    python3 corpus/working/etymology_audit.py shards   # seven shards, planted claims included
-    python3 corpus/working/etymology_audit.py findings # gather the findings for the confirmer
+There are two runs. The default is the random sample of 200 (2026-12-21), which writes to audit/.
+`--run first` is the 901 of the first 1,001 verbs that the sample did not draw
+(plans/etymology_fact_check_first_1001.md), and writes to audit/first/. Every command takes it.
+
+    python3 corpus/working/etymology_audit.py sample   # choose the verbs (fixed seed)
+    python3 corpus/working/etymology_audit.py fetch    # one slow request per verb, up to the run's cap
+    python3 corpus/working/etymology_audit.py shards   # the auditors' files, planted claims included
+    python3 corpus/working/etymology_audit.py check    # every quotation is really in its source
+    python3 corpus/working/etymology_audit.py findings # gather the findings for the confirmers
     python3 corpus/working/etymology_audit.py report   # write the review sheet in plans/
     python3 corpus/working/etymology_audit.py apply    # make the corrections in audit/corrections/
     python3 corpus/working/etymology_audit.py recheck  # shards of the corrected, uncommitted entries
@@ -18,10 +21,13 @@ ship.
 """
 import argparse
 import collections
+import dataclasses
 import json
 import math
+import pathlib
 import pickle
 import random
+import re
 import subprocess
 import sys
 import urllib.error
@@ -32,13 +38,30 @@ import fetch_cnrtl
 import verb_pass_lib as lib
 
 ETYM = lib.WORKING / "etymology"
-REPORT = lib.REPO / "plans" / "etymology_fact_check_findings.md"
-AUDIT = ETYM / "audit"
 SHIPPED = lib.REPO / "Conjuguer" / "Models" / "Etymologies.json"
 SEED = 20261221
 QUOTAS = {"first": 100, "short": 80, "skeptic": 20}
-MAX_REQUESTS = 200
-SHARDS = 7
+
+
+@dataclasses.dataclass(frozen=True)
+class Run:
+    """What differs between the runs. `requests` is what Josh agreed to for that run, so raise it
+    only with his word."""
+    folder: pathlib.Path
+    report: pathlib.Path
+    plan: str
+    requests: int
+    shards: int
+    findings_per_file: int
+
+
+RUNS = {
+    "sample": Run(ETYM / "audit", lib.REPO / "plans" / "etymology_fact_check_findings.md",
+                  "etymology_fact_check.md", requests=200, shards=7, findings_per_file=20),
+    "first": Run(ETYM / "audit" / "first", lib.REPO / "plans" / "etymology_fact_check_first_1001_findings.md",
+                 "etymology_fact_check_first_1001.md", requests=900, shards=30, findings_per_file=25),
+}
+RUN = RUNS["sample"]
 
 
 def load(path):
@@ -66,10 +89,16 @@ def groups():
 
 
 def cmd_sample(_):
+    if RUN is RUNS["first"]:
+        drawn = set(load(RUNS["sample"].folder / "sample.json")["sample"]["first"])
+        verbs = [v for v in groups()["first"] if v not in drawn]
+        write(RUN.folder / "sample.json", {"population": {"first": len(verbs)}, "sample": {"first": verbs}})
+        print(f"first: {len(verbs)}")
+        return
     rng = random.Random(SEED)
     population = groups()
     sample = {name: rng.sample(verbs, QUOTAS[name]) for name, verbs in population.items()}
-    write(AUDIT / "sample.json", {"seed": SEED, "population": {k: len(v) for k, v in population.items()},
+    write(RUN.folder / "sample.json", {"seed": SEED, "population": {k: len(v) for k, v in population.items()},
                                   "sample": sample})
     for name, verbs in sample.items():
         print(f"{name}: {len(verbs)} of {len(population[name])}, e.g. {', '.join(verbs[:8])}")
@@ -80,42 +109,44 @@ def headword(verb):
     return lib.nfc(verb.split(" (")[0])
 
 
-def is_homograph(payload):
-    header = (payload or {}).get("header") or {}
-    return header.get("pos") != "verbe" and any(o.get("pos") == "verbe" for o in header.get("others") or [])
-
-
 def cmd_fetch(_):
-    sample = load(AUDIT / "sample.json")["sample"]
-    verbs = [v for name in QUOTAS for v in sample[name]]
-    made = 0
+    """One page per verb. `/api/word/<word>` opens on the noun for baiser or pouvoir, so ask for
+    `<word>/verbe` first, which answers for a verb with no homograph too. A verb the first request
+    misses gets a plain one at the end, so that the cap falls on those and never on a verb's only
+    page. ledger.json keeps the count and the 404s, so a restarted run neither exceeds the cap nor
+    asks again."""
+    path = RUN.folder / "ledger.json"
+    ledger = load(path) if path.exists() else {"requests": 0, "missing": []}
     urlopen = urllib.request.urlopen
 
     def counted(*args, **kwargs):
-        nonlocal made
-        if made >= MAX_REQUESTS:
-            raise SystemExit(f"stopped at {MAX_REQUESTS} requests")
-        made += 1
+        if ledger["requests"] >= RUN.requests:
+            raise SystemExit(f"stopped at {RUN.requests} requests")
+        ledger["requests"] += 1
+        write(path, ledger)
         return urlopen(*args, **kwargs)
 
     urllib.request.urlopen = counted
     quote = fetch_cnrtl.urllib.parse.quote
-    missing, second = [], []
+    words = [headword(v) for verbs in load(RUN.folder / "sample.json")["sample"].values() for v in verbs]
+
+    def ask(name, route):
+        if name not in ledger["missing"] and fetch_cnrtl.fetch_path(name, route)[0] is None:
+            ledger["missing"].append(name)
+            write(path, ledger)
+
     try:
-        for verb in verbs:
-            word = headword(verb)
-            payload, _ = fetch_cnrtl.fetch_path(word, quote(word))
-            if payload is None:
-                missing.append(verb)
-            elif is_homograph(payload):
-                second.append(word)
-        # The page for baiser or pouvoir opens on the noun, and the verb is a second request. These
-        # come last, so that the cap falls on them and never on a verb's only page.
-        for word in second:
-            fetch_cnrtl.fetch_path(f"{word}.verbe", quote(word) + "/verbe")
+        for index, word in enumerate(words):
+            if not page(word):
+                ask(f"{word}.verbe", quote(word) + "/verbe")
+            if index % 50 == 0:
+                print(f"{index} of {len(words)}, {ledger['requests']} requests", flush=True)
+        for word in words:
+            if not page(word):
+                ask(word, quote(word))
     except urllib.error.HTTPError as error:
         print(f"CNRTL refused with {error.code}; stopping", file=sys.stderr)
-    print(f"requests {made}; no page for {len(missing)}: {', '.join(missing)}; homographs: {', '.join(second)}")
+    print(f"requests {ledger['requests']}; no page for: {', '.join(w for w in words if not page(w))}")
 
 
 def page(verb):
@@ -151,6 +182,70 @@ PLANTS = [
                                    "It adds that the word passed through"),
      ("Il ajoute, comme possibilité, que le mot ait pu passer par", "Il ajoute que le mot passa par")),
 ]
+
+# Twenty more for the 901, in copies of long entries from the sample, since those look like the
+# entries beside them. They follow the kinds of error the sample turned up: sense order, a borrowing
+# where the TLFi has a derivation, a date a century off, a rejected account told as fact. The one for
+# justifier turned out weak: the TLFi's 1521 is another typographic sense, so its page does not
+# contradict the planted date, and a confirmer rightly refuted the finding.
+LONG_PLANTS = [
+    ("louer", "source language", ("descends instead from Latin ~laudāre~ (“to praise”)", "descends instead from Frankish *~lobōn~ (“to praise”)"),
+     ("descend quant à lui du latin ~laudāre~ (« louer »)", "descend quant à lui du francique *~lobōn~ (« louer »)")),
+    ("rouler", "date", ("(around 1180)", "(around 1280)"), ("(vers 1180)", "(vers 1280)")),
+    ("financer", "borrowed, not derived",
+     ("Denominal verb from the noun ~finance~, which arose", "Borrowed in the sixteenth century from Italian ~finanziare~, built on the noun ~finance~, which arose"),
+     ("Verbe dénominal tiré du nom ~finance~, apparu", "Emprunté au seizième siècle à l'italien ~finanziare~, formé sur le nom ~finance~, apparu")),
+    ("rendre", "source of the change",
+     ("contamination from ~prendere~ (“to take, to seize”), so that the verb for “giving back” reshaped itself on the verb for “taking.”",
+      "contamination from ~vendere~ (“to sell”), so that the verb for “giving back” reshaped itself on the verb for “selling.”"),
+     ("contamination de ~prendere~ (« prendre, saisir »), si bien que le verbe du « rendre » se refit sur le verbe du « prendre »",
+      "contamination de ~vendere~ (« vendre »), si bien que le verbe du « rendre » se refit sur le verbe du « vendre »")),
+    ("respecter", "English and French disagree", ("follows by 1566", "follows by 1656"), None),
+    ("couler", "Latin noun", ("derived from the noun ~cōlum~ (“a strainer, sieve”)", "derived from the noun ~collum~ (“a neck, a narrow passage”)"),
+     ("dérivé du nom ~cōlum~ (« passoire, tamis »)", "dérivé du nom ~collum~ (« cou, passage étroit »)")),
+    ("justifier", "date of a sense", ("A delightful late detour is the typographer's sense", "A delightful detour of the eighteenth century is the typographer's sense"),
+     ("Un charmant détour tardif est le sens typographique", "Un charmant détour du XVIIIe siècle est le sens typographique")),
+    ("résider", "sense order",
+     ("French keeps that core in ~résider~, “to dwell, to have one's home,” and extends it figuratively: a difficulty, a power, or a quality can ~résider~ in something, that is, abide or be located there.",
+      "French first took the figurative sense: a difficulty, a power, or a quality can ~résider~ in something, that is, abide or be located there. Only later did the verb mean “to dwell, to have one's home.”"),
+     ("Le français en garde le cœur dans ~résider~, « habiter, avoir son domicile », et l'étend au figuré : une difficulté, un pouvoir, une qualité peuvent ~résider~ en quelque chose, c'est-à-dire s'y tenir ou s'y trouver.",
+      "Le français prit d'abord le sens figuré : une difficulté, un pouvoir, une qualité peuvent ~résider~ en quelque chose, c'est-à-dire s'y tenir ou s'y trouver. Le verbe ne signifia que plus tard « habiter, avoir son domicile ».")),
+    ("prolonger", "date", ("Attested from 1213", "Attested from 1313"), ("Attesté dès 1213", "Attesté dès 1313")),
+    ("sanctionner", "sense order",
+     ("French ~sanctionner~ inherits both: to ~sanctionner~ a law is to give it official approval and force, yet to ~sanctionner~ an offender is to punish —",
+      "French ~sanctionner~ first meant to punish an offender, and only in the twentieth century did it come to mean giving a law official approval and force —"),
+     ("~Sanctionner~ hérite des deux : ~sanctionner~ une loi, c'est lui donner force et approbation officielles, mais ~sanctionner~ un coupable, c'est le punir —",
+      "~Sanctionner~ signifia d'abord punir un coupable, et ce n'est qu'au vingtième siècle qu'il en vint à signifier donner à une loi force et approbation officielles —")),
+    ("copier", "French and English disagree", None, ("Du latin médiéval ~copiare~", "De l'italien ~copiare~")),
+    ("abandonner", "date", ("Attested around 1100", "Attested around 1200"), ("Attesté vers 1100", "Attesté vers 1200")),
+    ("guérir", "source language", ("It comes from Frankish *~warjan~", "It comes from Gothic ~warjan~"),
+     ("Il vient du vieux-francique *~warjan~", "Il vient du gotique ~warjan~")),
+    ("choquer", "dialect", ("in the Picard form ~chuquier~", "in the Norman form ~chuquier~"),
+     ("sous la forme picarde ~chuquier~", "sous la forme normande ~chuquier~")),
+    ("jeter", "root", ("the frequentative of ~jacere~ (“to throw”)", "the frequentative of ~jacēre~ (“to lie, to be stretched out”)"),
+     ("fréquentatif de ~jacere~ (« jeter »)", "fréquentatif de ~jacēre~ (« être étendu »)")),
+    ("achever", "rejected account told as fact",
+     ("From Old French ~achever~ (“to bring to a head, complete”), a derivative formed with the prefix ~a-~ (from Latin ~ad-~, “to, toward”) on ~chief~ (“head, end”), the Old French outcome of Latin ~caput~ (“head”).",
+      "From Vulgar Latin *~accapāre~ (“to bring to a head, complete”), formed in Latin from ~ad-~ (“to, toward”) and ~caput~ (“head”), whence also Old French ~chief~ (“head, end”)."),
+     ("De l'ancien français ~achever~ (« mener à terme, achever »), dérivé formé avec le préfixe ~a-~ (du latin ~ad-~, « vers ») sur ~chief~ (« tête, bout »), l'aboutissement en ancien français du latin ~caput~ (« tête »).",
+      "Du latin vulgaire *~accapāre~ (« mener à terme, achever »), formé en latin de ~ad-~ (« vers ») et de ~caput~ (« tête »), d'où vient aussi l'ancien français ~chief~ (« tête, bout »).")),
+    ("lancer", "formed in French, not inherited",
+     ("from Late Latin ~lanceāre~ (“to wield or hurl a lance”), derived from ~lancea~ (“lance, light spear”)",
+      "a verb formed in French on the noun ~lance~, from Latin ~lancea~ (“lance, light spear”)"),
+     ("du bas latin ~lanceāre~ (« manier ou jeter la lance »), dérivé de ~lancea~ (« lance, javelot léger »)",
+      "verbe formé en français sur le nom ~lance~, du latin ~lancea~ (« lance, javelot léger »)")),
+    ("privilégier", "date", ("From the noun French built the verb ~privilégier~", "From the noun French built, in the nineteenth century, the verb ~privilégier~"),
+     ("Du nom le français bâtit le verbe ~privilégier~", "Du nom le français bâtit au XIXe siècle le verbe ~privilégier~")),
+    ("commercialiser", "borrowed, not derived",
+     ("Derived from the adjective ~commercial~ plus the suffix ~-iser~, which forms", "Borrowed from English ~to commercialize~, made on the adjective ~commercial~ with the suffix that French writes ~-iser~, which forms"),
+     ("Dérivé de l'adjectif ~commercial~ augmenté du suffixe ~-iser~, qui forme", "Emprunté à l'anglais ~to commercialize~, tiré de l'adjectif ~commercial~ au moyen du suffixe que le français écrit ~-iser~ et qui forme")),
+    ("chercher", "date of a change", ("In doing so ~chercher~ displaced the older ~querre~", "By the thirteenth century ~chercher~ had displaced the older ~querre~"),
+     ("Ce faisant, ~chercher~ supplanta l'ancien ~querre~", "Dès le XIIIe siècle, ~chercher~ avait supplanté l'ancien ~querre~")),
+]
+
+
+def plants():
+    return PLANTS + (LONG_PLANTS if RUN is RUNS["first"] else [])
 
 
 def plant(text, pair):
@@ -202,26 +297,26 @@ def record(verb, en, fr, wiktionary):
 
 
 def cmd_shards(_):
-    sample = load(AUDIT / "sample.json")["sample"]
+    sample = load(RUN.folder / "sample.json")["sample"]
     shipped = load(SHIPPED)
     wiktionary = wiktionary_index()
-    planted = {verb for verb, *_ in PLANTS}
+    planted = {verb for verb, *_ in plants()}
     if planted & {v for verbs in sample.values() for v in verbs}:
         raise SystemExit("a planted verb is in the sample")
 
     rng = random.Random(SEED + 1)
-    decks = [[record(v, shipped["en"][v], shipped["fr"][v], wiktionary) for v in sample[name]] for name in QUOTAS]
+    decks = [[record(v, shipped["en"][v], shipped["fr"][v], wiktionary) for v in verbs] for verbs in sample.values()]
     decks.append([record(v, plant(shipped["en"][v], en), plant(shipped["fr"][v], fr), wiktionary)
-                  for v, _, en, fr in PLANTS])
-    shards = [[] for _ in range(SHARDS)]
+                  for v, _, en, fr in plants()])
+    shards = [[] for _ in range(RUN.shards)]
     # Dealing the groups one after another spreads each of them evenly over the shards.
     for index, item in enumerate(item for deck in decks for item in deck):
-        shards[index % SHARDS].append(item)
+        shards[index % RUN.shards].append(item)
     for number, items in enumerate(shards, 1):
         rng.shuffle(items)
-        write(AUDIT / "shards" / f"a{number}.json", {"shard": number, "entries": items})
+        write(RUN.folder / "shards" / f"a{number}.json", {"shard": number, "entries": items})
         covered = sum("tlfi_etymology" in i["dictionaries"] for i in items)
-        size = (AUDIT / "shards" / f"a{number}.json").stat().st_size
+        size = (RUN.folder / "shards" / f"a{number}.json").stat().st_size
         print(f"a{number}: {len(items)} entries, {covered} with a TLFi etymology, {size // 1000} KB")
 
 
@@ -230,7 +325,7 @@ def cmd_apply(_):
     from the words `first` through the words `last` becomes `new`. `first` must occur exactly once,
     and one bad correction stops the whole batch, so a half-applied batch cannot be saved."""
     shipped, problems, touched = load(SHIPPED), [], set()
-    for path in sorted((AUDIT / "corrections").glob("*.json")):
+    for path in sorted((RUN.folder / "corrections").glob("*.json")):
         for fix in load(path):
             verb, lang, first, last = fix["verb"], fix["lang"], fix["first"], fix["last"]
             text = shipped[lang][verb]
@@ -272,25 +367,69 @@ def cmd_recheck(_):
     parts = max(1, math.ceil(len(verbs) / 30))
     for part in range(parts):
         items = [record(v, shipped["en"][v], shipped["fr"][v], wiktionary) for v in verbs[part::parts]]
-        write(AUDIT / "recheck" / f"r{part + 1}.json", {"shard": part + 1, "entries": items})
+        write(RUN.folder / "recheck" / f"r{part + 1}.json", {"shard": part + 1, "entries": items})
         print(f"r{part + 1}: {len(items)} entries")
 
 
 def cmd_findings(_):
     """Gathers every finding, the planted ones too, for the confirmer to try to refute."""
     items = []
-    for path in sorted((AUDIT / "results").glob("a*.json")):
-        records = {e["verb"]: e for e in load(AUDIT / "shards" / path.name)["entries"]}
+    for path in sorted((RUN.folder / "results").glob("a*.json")):
+        records = {e["verb"]: e for e in load(RUN.folder / "shards" / path.name)["entries"]}
         for result in load(path)["results"]:
             for number, finding in enumerate(result["findings"], 1):
                 items.append({"id": f"{result['verb']}#{number}", **records[result["verb"]], "finding": finding})
-    # Three readers, each given whole entries, since one file of them all is too long to read well.
+    # Each reader gets whole entries, since one file of them all is too long to read well.
     verbs = list(dict.fromkeys(i["verb"] for i in items))
-    for part in range(3):
-        mine = set(verbs[part::3])
+    parts = max(1, round(len(items) / RUN.findings_per_file))
+    for part in range(parts):
+        mine = set(verbs[part::parts])
         chosen = [i for i in items if i["verb"] in mine]
-        write(AUDIT / "findings" / f"c{part + 1}.json", {"items": chosen})
+        write(RUN.folder / "findings" / f"c{part + 1}.json", {"items": chosen})
         print(f"c{part + 1}: {len(chosen)} findings on {len(mine)} entries")
+
+
+def squeezed(text):
+    """Letters and digits only, since agents retype the spaces and the quotation marks."""
+    return "".join(c for c in lib.nfc(text).casefold() if c.isalnum())
+
+
+def flat(value):
+    """The words of a Wiktionary section, which is a string in one language and a list in the other."""
+    if isinstance(value, str):
+        return value
+    return " ".join(flat(v) for v in (value.values() if isinstance(value, dict) else value))
+
+
+def cmd_check(_):
+    """Every results file covers its shard, every claim is in the entry, and every quotation is in the
+    evidence. A quotation may elide with an ellipsis, so each piece is looked for on its own."""
+    problems, read, counts = [], 0, collections.Counter()
+    for path in sorted((RUN.folder / "results").glob("a*.json")):
+        entries = {e["verb"]: e for e in load(RUN.folder / "shards" / path.name)["entries"]}
+        results = load(path)["results"]
+        if [r["verb"] for r in results] != list(entries):
+            problems.append(f"{path.name}: verbs or their order differ from the shard")
+        for result in results:
+            entry = entries.get(result["verb"])
+            if entry is None:
+                continue
+            read += 1
+            counts.update(f["kind"] for f in result["findings"])
+            counts["doubts"] += len(result["doubts"])
+            counts["not covered"] += not result["covered"]
+            texts = squeezed(entry["en"]) + "|" + squeezed(entry["fr"])
+            sources = {**{k: squeezed(v) for k, v in entry["dictionaries"].items()}, "en": squeezed(entry["en"]),
+                       "fr": squeezed(entry["fr"]),
+                       "wiktionary": squeezed(flat(entry["wiktionary"]))}
+            for number, finding in enumerate(result["findings"], 1):
+                for field, where in (("claim", texts), ("quote", "|".join(sources.values()))):
+                    pieces = [squeezed(p) for p in re.split(r"…|\[…\]|\.\.\.", finding[field])]
+                    missing = [p for p in pieces if p and p not in where]
+                    if missing or not any(pieces):
+                        problems.append(f"{path.name} {result['verb']}#{number} {field} not found: {finding[field][:160]}")
+    print(f"{read} entries: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
+    print("\n".join(problems) or "every claim and quotation found")
 
 
 def final_kind(verb, number, finding, verdicts):
@@ -310,18 +449,18 @@ def wilson(hits, n):
 
 def cmd_score(_):
     """Reads every results file, and the confirmer's verdicts when they exist."""
-    sample = load(AUDIT / "sample.json")["sample"]
+    sample = load(RUN.folder / "sample.json")["sample"]
     results = {}
-    for path in sorted((AUDIT / "results").glob("a*.json")):
+    for path in sorted((RUN.folder / "results").glob("a*.json")):
         items = load(path)["results"]
-        expected = {e["verb"] for e in load(AUDIT / "shards" / path.name)["entries"]}
+        expected = {e["verb"] for e in load(RUN.folder / "shards" / path.name)["entries"]}
         if {i["verb"] for i in items} != expected:
             print(f"{path.name}: verbs differ from the shard: {expected ^ {i['verb'] for i in items}}")
         results.update({i["verb"]: i for i in items})
     verdicts = {}
-    for path in sorted((AUDIT / "verdicts").glob("*.json")):
+    for path in sorted((RUN.folder / "verdicts").glob("*.json")):
         verdicts.update({v["id"]: v for v in load(path)["results"]})
-    caught = [(v, what, [f["claim"] for f in results[v]["findings"]]) for v, what, *_ in PLANTS if v in results]
+    caught = [(v, what, [f["claim"] for f in results[v]["findings"]]) for v, what, *_ in plants() if v in results]
     print(f"planted claims: {sum(bool(c) for *_, c in caught)} of {len(caught)} entries flagged")
     for verb, what, claims in caught:
         print(f"  {verb} ({what}): {claims or 'MISSED'}")
@@ -342,20 +481,30 @@ SOURCE_NAMES = {"tlfi_etymology": "TLFi", "academie9_etymology": "Académie", "l
 GROUP_TITLES = {"first": "The first 1,001 entries", "short": "Short entries", "skeptic": "Entries a skeptic had read"}
 
 
+def source_name(finding, entry):
+    """Auditors write `fr` for our French text and sometimes for French Wiktionary, whose key in the
+    shard is also `fr`. The quotation itself says which."""
+    key = finding["source"].removeprefix("wiktionary.")
+    if key in ("fr", "en") and squeezed(finding["quote"]) not in squeezed(entry[key]):
+        key = "wiktionary"
+    return SOURCE_NAMES.get(key, key)
+
+
 def cmd_report(_):
     """Writes the review sheet Josh reads before anything is fixed. It carries only the short
     quotation each finding rests on, because the dictionary pages themselves stay out of the repo."""
-    results, verdicts = {}, {}
-    for path in sorted((AUDIT / "results").glob("a*.json")):
+    results, verdicts, entries = {}, {}, {}
+    for path in sorted((RUN.folder / "results").glob("a*.json")):
         results.update({i["verb"]: i for i in load(path)["results"]})
-    for path in sorted((AUDIT / "verdicts").glob("*.json")):
+        entries.update({e["verb"]: e for e in load(RUN.folder / "shards" / path.name)["entries"]})
+    for path in sorted((RUN.folder / "verdicts").glob("*.json")):
         verdicts.update({v["id"]: v for v in load(path)["results"]})
     lines = ["# Etymology fact-check: what was found", "",
              "Generated by `corpus/working/etymology_audit.py report` for",
-             "[`etymology_fact_check.md`](etymology_fact_check.md). Every finding in the first sections survived a second",
+             f"[`{RUN.plan}`]({RUN.plan}). Every finding in the first sections survived a second",
              "reader who tried to refute it.", ""]
     refuted, doubts = [], []
-    for name, verbs in load(AUDIT / "sample.json")["sample"].items():
+    for name, verbs in load(RUN.folder / "sample.json")["sample"].items():
         for kind, title in (("wrong", "wrong"), ("overstated", "overstated")):
             rows = []
             for verb in sorted(verbs, key=str.casefold):
@@ -363,10 +512,11 @@ def cmd_report(_):
                     verdict = verdicts[f"{verb}#{number}"]
                     if final_kind(verb, number, finding, verdicts) == kind:
                         rows += [f"### {verb}", "", f"- **We say:** {finding['claim'].strip()}",
-                                 f"- **{SOURCE_NAMES.get(finding['source'], finding['source'])}:** {finding['quote'].strip()[:300]}",
+                                 f"- **{source_name(finding, entries[verb])}:** {finding['quote'].strip()[:300]}",
                                  f"- **Why:** {verdict['reason']}", f"- **Proposed:** {verdict['correction']}", ""]
             if rows:
-                lines += [f"## {GROUP_TITLES[name]}: {title}", ""] + rows
+                group = "The other 901 common verbs" if RUN is RUNS["first"] else GROUP_TITLES[name]
+                lines += [f"## {group}: {title}", ""] + rows
         for verb in sorted(verbs, key=str.casefold):
             doubts += [f"- **{verb}:** {d['claim'].strip()} *{d['why'].strip()}*" for d in results[verb]["doubts"]]
             refuted += [f"- **{verb}:** {f['claim'].strip()} *{verdicts[f'{verb}#{n}']['reason']}*"
@@ -375,14 +525,17 @@ def cmd_report(_):
     lines += ["## Doubts the dictionaries could not settle", "",
               "Raised from the auditors' own knowledge, unverified, and not counted in any rate.", ""] + doubts
     lines += ["", "## Reported, then refuted", ""] + refuted + [""]
-    REPORT.write_text("\n".join(lines), encoding="utf-8")
-    print(f"{REPORT.name}: {len(doubts)} doubts, {len(refuted)} refuted")
+    RUN.report.write_text("\n".join(lines), encoding="utf-8")
+    print(f"{RUN.report.name}: {len(doubts)} doubts, {len(refuted)} refuted")
 
 
-COMMANDS = {"sample": cmd_sample, "fetch": cmd_fetch, "shards": cmd_shards, "findings": cmd_findings,
-            "apply": cmd_apply, "recheck": cmd_recheck, "score": cmd_score, "report": cmd_report}
+COMMANDS = {"sample": cmd_sample, "fetch": cmd_fetch, "shards": cmd_shards, "check": cmd_check,
+            "findings": cmd_findings,             "apply": cmd_apply, "recheck": cmd_recheck, "score": cmd_score, "report": cmd_report}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=COMMANDS)
-    COMMANDS[parser.parse_args().command](None)
+    parser.add_argument("--run", choices=RUNS, default="sample")
+    options = parser.parse_args()
+    RUN = RUNS[options.run]
+    COMMANDS[options.command](options)

@@ -86,7 +86,7 @@ reader who tried to refute it.
 ### lutter
 
 - **We say:** paralleling the pairs ~fruit~/~fruité~ and ~nuit~/~nuitée~
-- **our French text:** La réduction de -ui- à -u- (insolite : → voir fruit-fruité, nuit-nuitée…)
+- **Wiktionary:** La réduction de -ui- à -u- (insolite : → voir fruit-fruité, nuit-nuitée…)
 - **Why:** French Wiktionary calls the reduction « insolite » and points to fruit-fruité and nuit-nuitée, pairs in which the derived word keeps -ui-. They show why lutter is unusual and are not parallels to it.
 - **Proposed:** Say that the reduction is unusual and dates only to the early seventeenth century, in contrast to fruit/fruité and nuit/nuitée, which keep their -ui-.
 
@@ -142,7 +142,7 @@ reader who tried to refute it.
 ### venir
 
 - **We say:** The Latin verb's awkward conjugation made for a famously irregular French one
-- **our French text:** Parfaitement régulier en latin, ce verbe en passant en français, est devenu irrégulier, du fait de l’évolution phonétique
+- **Wiktionary:** Parfaitement régulier en latin, ce verbe en passant en français, est devenu irrégulier, du fait de l’évolution phonétique
 - **Why:** French Wiktionary, the only source in the file that addresses the point, says the verb was « parfaitement régulier en latin » and became irregular in French through sound change; nothing supports an awkward Latin conjugation.
 - **Proposed:** The verb was regular in Latin, and it was French sound change that made it irregular, as the future stem shows.
 
@@ -374,7 +374,7 @@ reader who tried to refute it.
 ### écrier
 
 - **We say:** French Wiktionary is more hesitant: it calls the origin uncertain, suggests the verb may be a variant of ~écriser~ or ~égriser~
-- **our French text:** (Verbe 2)Dérivé de crier, avec le préfixe é-.
+- **Wiktionary:** (Verbe 2)Dérivé de crier, avec le préfixe é-.
 - **Why:** French Wiktionary attaches the uncertain origin and the link with écriser or égriser to « Verbe 1 », a separate homonym, and derives « Verbe 2 », the one built on crier, simply from crier with the prefix é-.
 - **Proposed:** French Wiktionary derives the verb of crying out simply from ~crier~ with the prefix ~é-~, and its remark about an uncertain origin and ~écriser~ or ~égriser~ belongs to an unrelated homonym and should be removed.
 
