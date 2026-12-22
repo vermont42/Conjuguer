@@ -8628,3 +8628,34 @@ The release notes now say sixty-one verbs.
 
 One of the nine is still open. The app conjugates chauvir like partir (nous chauvons), and GLÀFF
 conjugates it like finir (nous chauvissons).
+
+## The Dictionary Says Otherwise: Fact-Checking 200 Etymologies (2026-12-21)
+
+Every verb has an etymology, and until now nobody had checked a sample of them against a source the
+writers did not use. They had worked mostly from Wiktionary, so an error there passed every check. This
+audit drew 200 verbs at random, fetched one CNRTL page for each, and gave seven Opus 5.6 agents the
+entries beside the TLFi's own etymologies. Ten extra entries carried a planted falsehood, such as a
+swapped source language or a date moved by a century, and the agents caught all ten. A second set of
+agents then tried to refute every finding. They threw out 4 of 57 and softened 7.
+
+What survived: 20 of the 100 entries drawn from the first 1,001 verbs state something false, against 2
+of 72 short ones. The first 1,001 are the common verbs, with the longest entries, and they never had a
+second reader. The errors are mostly in the storytelling: which sense came first, what a prefix adds,
+which century. The écarter entry credits the TLFi with resisting the very account the TLFi gives.
+
+The other lesson is about a phrase. Seven sampled entries say that the sources are silent, limited, or
+split, and four of them are wrong, because the TLFi does answer the question. "The sources do not say"
+only ever meant the sources that the writer had been handed. A search finds similar wording in 369
+entries.
+
+Two things about the method. `fetch_cnrtl.py` used to send Josh's email address with each request, and
+now gives a generic client name. And a verb's own page cannot check an aside about another word, so the
+agents listed 58 such doubts separately, and the true error rate is probably higher than the one
+measured. The findings are in `plans/etymology_fact_check_findings.md`.
+
+Josh asked for the errors to be fixed the same day, and 51 entries were corrected in both languages.
+The corrections then went to two fresh agents who were not told that anything had been edited, which
+was worth doing. They found a mistake that a correction had put into affronter, and second paragraphs
+that still leaned on a claim just removed from the first. They also found faults in four entries that
+the first audit had read and passed over, so one reading is not enough. The other 901 of the first
+1,001 are left to a later session, with a plan in `plans/etymology_fact_check_first_1001.md`.

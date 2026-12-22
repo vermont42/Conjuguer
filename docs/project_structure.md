@@ -501,6 +501,9 @@ plans/                              # What Claude wrote to get another session (
 ├── choice_questions.md             # The review sheet of the 66 choice questions, right sentence first, with each reason as the app words it
 ├── choice_question_redrafts.md     # The review sheet of the eight choice questions that pedagogy_fixes.md redrafted, approved by Josh on 2026-11-28
 ├── etymology_affixes [.json]       # Live data: the affix library, build-time cards for verb-forming affixes that the etymology writers read (never shipped)
+├── etymology_fact_check.md         # Check 200 random etymologies against the TLFi, to learn the error rate and decide whether to check more
+├── etymology_fact_check_findings.md # Its result: every confirmed error beside the dictionary's words and a proposed correction (generated)
+├── etymology_fact_check_first_1001.md # Handoff: fact-check the other 901 of the first 1,001 verbs' etymologies, and correct them
 ├── etymology_tail.md               # Etymologies for the last 5,325 verbs, in waves; its ledger is the current record, and its "One wave" adds a verb
 ├── fix_and_add_verbs.md            # Fix seven misspelled infinitives and add fifteen missing common verbs
 ├── fix_localization_catalog_warnings.md  # Two String Catalog fixes, for Conjuguer and Konjugieren
@@ -559,6 +562,8 @@ prompts/                            # What Josh wrote to get Claude to do someth
 ├── etymology-affix-skeptic.md  # Checks those cards against the writer's source notes
 ├── etymology-writer.md         # Writes a shard's English and French etymologies; the canonical etymology brief
 ├── etymology-skeptic.md        # Checks a shard's two-paragraph etymologies against its evidence
+├── etymology-auditor.md        # Fact-checks a shard of shipped etymologies against CNRTL (plans/etymology_fact_check.md)
+├── etymology-confirmer.md      # Tries to refute that fact-check's findings before anyone acts on them
 ├── verb-checker.md             # Verb pass: checks a shard's glosses, examples and flags against Wiktionary
 └── verb-skeptic.md             # Verb pass: tries to refute the checker's proposed changes
 
@@ -592,7 +597,9 @@ corpus/                         # Literature-example pipeline; NOT part of any t
 │                               # Wiktionary etymologies, parsed formation and base material into an evidence file in the ignored working/etymology/,
 │                               # and etymology_wave.py builds the affix library (the etymology_affixes JSON file in plans/) and selects, validates, merges
 │                               # and reports each wave, which etymology_wave.workflow.js runs through the etymology-writer and
-│                               # etymology-skeptic agents in .claude/agents/
+│                               # etymology-skeptic agents in .claude/agents/;
+│                               # etymology_audit.py samples the shipped etymologies, fetches a CNRTL page for each, shards and scores
+│                               # their fact-check, and applies its corrections (plans/etymology_fact_check.md)
 └── grokked/                    # Intermediate per-source extraction output
 
 frequency/                      # Verb-frequency pipeline; NOT part of any target. See frequency/README.md

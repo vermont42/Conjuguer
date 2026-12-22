@@ -76,6 +76,7 @@ corpus/working/*
 !corpus/working/build_etymology_evidence.py
 !corpus/working/etymology_wave.py
 !corpus/working/etymology_wave.workflow.js
+!corpus/working/etymology_audit.py
 # Gloss changes added to the review by hand or by the false-friend sweep. Nothing regenerates them.
 !corpus/working/added_glosses.json
 # authors_overrides.json is the exception: hand-checked corrections to the Wikidata

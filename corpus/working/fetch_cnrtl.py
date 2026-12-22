@@ -35,7 +35,7 @@ import urllib.request
 import verb_pass_lib as lib
 
 ENDPOINT = "https://www.cnrtl.fr/api/word/"
-USER_AGENT = "Conjuguer-verb-pass/1.0 (https://github.com/vermont42/Conjuguer; vermontcoder@gmail.com)"
+USER_AGENT = "dictionary-lookup/1.0 (slow single-word lookups)"
 CACHE = lib.WORKING / "wiktionary" / "cnrtl_cache"
 EVIDENCE = lib.OUT_DIR / "stage5" / "cnrtl.json"
 SOURCES = ("tlfi", "wiktionnaire", "academie9", "academie8", "littre")
@@ -76,9 +76,17 @@ def fetch_path(name, route):
             path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
             time.sleep(DELAY)
             return payload, False
+        except urllib.error.HTTPError as error:
+            # A 404 is an answer, and any other 4xx is a refusal. Neither is worth asking again.
+            if error.code == 404:
+                time.sleep(DELAY)
+                return None, False
+            if error.code < 500:
+                raise
+            time.sleep(5 * (attempt + 1))
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
             wait = 5 * (attempt + 1)
-            print(f"    {word}: {type(error).__name__} {error}; retrying in {wait}s", file=sys.stderr)
+            print(f"    {name}: {type(error).__name__} {error}; retrying in {wait}s", file=sys.stderr)
             time.sleep(wait)
     return None, False
 
