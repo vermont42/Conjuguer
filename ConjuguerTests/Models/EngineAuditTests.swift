@@ -56,7 +56,8 @@ struct EngineAuditTests {
     ("lécher", "lÈche", "léchons", "lécherai", "léché"),
     ("déféquer", "défÈque", "déféquons", "déféquerai", "déféqué"),
     ("empaqueter", "empaquetTe", "empaquetons", "empaquetTerai", "empaqueté"),
-    ("assortir", "assortis", "assortissons", "assortirai", "assorti")
+    ("assortir", "assortis", "assortissons", "assortirai", "assorti"),
+    ("panteler", "pantelLe", "pantelons", "panteLlerai", "pantelé")
   ])
   func testRemodeledVerbs(infinitif: String, singular: String, plural: String, futur: String, participe: String) {
     T.testConjugation(infinitif: infinitif, tense: .indicatifPrésent(.firstSingular), expected: singular, extraLetters: nil)
@@ -239,5 +240,15 @@ struct EngineAuditTests {
   func testAppelerAndJeterKeepTheirDoubledConsonant(infinitif: String) {
     let présent = T.conjugate(infinitif: infinitif, tense: .indicatifPrésent(.thirdSingular), extraLetters: nil)
     #expect(présent.hasSuffix("Le") || présent.hasSuffix("Te"), "\(infinitif) gave \(présent), which is not the doubled spelling.")
+  }
+
+  // Each model doubles a fixed letter, so a verb on the wrong one gets the other's: rejeter once
+  // gave je rejetle, and panteler je pantelte.
+  @Test(arguments: [("1-3A", "eler"), ("1-3B", "eter")])
+  func testDoublingModelsHoldOnlyVerbsWithTheirConsonant(model: String, ending: String) {
+    let infinitifs = Verb.verbs.values.filter { $0.model == model }.map(\.infinitif)
+    #expect(!infinitifs.isEmpty)
+    let strays = infinitifs.filter { !$0.hasSuffix(ending) }
+    #expect(strays.isEmpty)
   }
 }

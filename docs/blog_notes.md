@@ -8604,3 +8604,27 @@ the rule is gone, replaced by a dated note. The U+202F hazard turned up live in 
 copying a line from Read, the session typed a plain space where the file has U+202F, and Edit found
 no match. That fails safe, and the rules file now says so, with the workaround of leaving U+202F out
 of `old_string`. No model release retired the quote rule; a fix to the harness did.
+
+## Je Pantelte: a Verb on the Wrong Model Since 2021 (2026-12-21)
+
+Josh asked Opus 5.6 for ideas, and looking for them turned up a verb conjugated wrongly. To see
+whether the conjugator needed another review, the session compared its simple tenses with GLÀFF, the
+lexicon already in `frequency/` for its corpus counts, which also lists every inflected form with a
+grammatical tag. Of 294,281 cells that both have, 2,862 disagreed. Nearly all of those are the
+accented futur of verbs like céder (céderai, cèderai), where the app keeps the traditional
+spelling. With differences of accent alone set aside, nine verbs were left. Most are archaic or
+defective, and several had been ruled on in the verb pass. Panteler had not.
+
+It sat on jeter's model, which doubles a t, so the app gave je pantelte and je pantetterai. It had
+done so since the verb was added in April 2021. The verb pass had missed it because its reference
+was English Wiktionary, which has no entry for panteler. It now takes appeler's model: je pantelle,
+je pantellerai. GLÀFF also lists the 1990 spelling, pantèle, but the ruling of 2026-09-20 keeps the
+doubled consonant where both are current.
+
+Rejeter had the mirror image of this mistake until September, with appeler's model and je rejetle.
+A new test in `EngineAuditTests` therefore checks the class and not only the verb: every verb on
+appeler's model must end in -eler, and every verb on jeter's in -eter. Panteler was the only stray.
+The release notes now say sixty-one verbs.
+
+One of the nine is still open. The app conjugates chauvir like partir (nous chauvons), and GLÀFF
+conjugates it like finir (nous chauvissons).

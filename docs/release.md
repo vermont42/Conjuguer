@@ -26,8 +26,8 @@ features or fixes before the release.
 
 1. **Create the new version in App Store Connect**, and set `MARKETING_VERSION` to match.
 2. **Paste the release notes** from [`release_notes_2.3.txt`](release_notes_2.3.txt) into each
-   localization's "What's New in This Version", which takes 4,000 characters. On 2026-12-04 they
-   ran to 3,356 in English and 3,796 in French, so anything added must displace something. If
+   localization's "What's New in This Version", which takes 4,000 characters. On 2026-12-21 they
+   ran to 3,364 in English and 3,808 in French, so anything added must displace something. If
    work lands on `main` after that date, add it to the notes first.
 3. **Check the App Store description**, [`description.txt`](description.txt), against what the
    app now does, in both languages, and paste it into App Store Connect. It was brought up to date
