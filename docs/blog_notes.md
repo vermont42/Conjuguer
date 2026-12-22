@@ -8770,3 +8770,26 @@ One link between verbs changed. Embrasser no longer counts as built on brasser, 
 comes from bras, the arm. As before, that shifted the pinned verb draws. The Python version of the draw, which
 had lived in a temporary folder, is now `corpus/working/daily_draw.py`, and it predicted both new lists before
 the tests ran. The plan, its results and what is left are in `plans/etymology_relatives.md`.
+
+## The Usage Check Becomes a Skill (2026-12-22)
+
+This morning's rule about reading the usage window before each wave of agents lasted half a day in this repo.
+It was the third copy of the same trick, after Konjugieren's `docs/usage.md` and the plans there that repeat
+it, and the copies had already disagreed once about what a reading costs. Josh asked for one home. It is now a
+personal skill, `~/.claude/skills/check-usage/SKILL.md`, one file with no script, and every project on this Mac
+can use it. The section in `CLAUDE.md` and `docs/subagent_usage.md` are gone. A prompt now needs one line:
+launch subagents in waves until the job is done or `check-usage` says to stop.
+
+The skill was tested before anything was removed. With room left, it said to launch. Given a limit of 1% when
+2% was used, a fresh session launched nothing, listed the six files still to do, and ended by asking to be
+continued after 4:50 PM. The best test was in Conjugar, which has never mentioned the check. A fresh session
+there, asked how it would run ten agents, put `check-usage` in its first step. The description alone did that.
+
+Two things were not in the plan. Outside bypass mode, Claude has to be allowed to use the skill at all, not only
+the command inside it, so the first two tests were refused and proved nothing until they were run again. And the
+comment sweep, which stops its waves at 60% to save room for its review, would have read "stop" as the end of
+the session and skipped the review. Its plan now says that only the sweeping stops.
+
+The example meant for the blog post was checked against the session transcripts, since no document recorded it.
+It was right: 27 agents in waves of 10, 10 and 7 took the window from 53% to 59%. The plan and its corrections
+are in `plans/usage_skill.md`, and the outline of the post is `check_usage.md` in the ideation repo.

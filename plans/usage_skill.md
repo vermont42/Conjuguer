@@ -1,6 +1,12 @@
 # Make a check-usage skill
 
-**Status:** written 2026-12-22 for [`prompts/usage_skill.md`](../prompts/usage_skill.md). Josh answered its questions the same day. Not started.
+**Status:** written 2026-12-22 for [`prompts/usage_skill.md`](../prompts/usage_skill.md). Josh answered its questions the same day. Done 2026-12-22.
+
+**What the plan got wrong or missed:**
+- **Outside bypass mode, the skill itself needs approval.** `allowed-tools` pre-approves the command, but Claude's call to a skill that declares it is a permission request of its own. A headless session, which cannot ask, refuses it. The rule `Skill(check-usage)` allows it, and typing `/check-usage` needs no approval. Josh runs in bypass mode, so nothing changes for him, but the post must say it.
+- **The comment sweep must not end when the skill says to stop.** Its 60% limit covers only the sweeping waves, and Phase 2 still has to run. `plans/comment_sweep.md` now says so.
+- **The table missed `plans/example_review_followups.md`** in Konjugieren, whose gloss audit has not been run and had its own copy of the rule. It now names the skill.
+- **A published post has the disproved explanation** of what a reading costs, in a footnote of "Sixty-One Percent More Thought, Five Percent More Prose". Josh had it corrected the same day.
 
 **Goal:** one home for how a session checks the five-hour usage window between waves of subagents. Then remove the copies from the three app repos, and outline a blog post about the skill.
 

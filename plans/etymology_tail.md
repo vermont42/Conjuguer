@@ -316,7 +316,8 @@ reruns whole.
 
 ### One wave
 
-1. **Ask Josh for his five-hour usage %.**
+1. **Run `check-usage`**, and keep the percentage: the wave report (step 6) compares it with a reading
+   taken at the end.
 2. `etymology_wave.py select`, then a workflow that runs the writer shards and then, through
    `pipeline()`, each shard's rich entries into a skeptic. Use `agentType: 'etymology-writer'` /
    `'etymology-skeptic'` and `model: 'sonnet'`. A workflow cannot read files, so the agents write
