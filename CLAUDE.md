@@ -35,6 +35,11 @@ time, write it down rather than doing it: release-day steps, such as App Store C
 `docs/release.md`, and privacy-policy lines wait word for word in `docs/privacy_policy_pending.md`.
 Remove this section when the constraint lifts.
 
+## Waves of Subagents
+
+Before launching each wave of subagents, check the five-hour usage window as
+[`docs/subagent_usage.md`](docs/subagent_usage.md) describes. Single-agent tasks need no check.
+
 ## Prompts, Plans, and Documents
 
 Three folders hold the project's prose, sorted by who wrote a file and what it is for:
